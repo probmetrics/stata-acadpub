@@ -262,44 +262,44 @@ intensity p15               inten100
 
 linepattern p               solid
 linepattern p1line          solid
-linepattern p2line          "3.0 0.90 .70 0.90"
-linepattern p3line          "4.2 1.15"
-linepattern p4line          "1.15 0.85"
-linepattern p5line          "2.8 0.80 .65 0.80 .65 0.80"
-linepattern p6line          "2.8 1.15"
-linepattern p7line          "2.2 0.95 .65 0.95"
+linepattern p2line          "2.8 0.95 .65 0.95"
+linepattern p3line          "2.2 1.25"
+linepattern p4line          "1.20 0.90"
+linepattern p5line          ".35 .95"
+linepattern p6line          "2.6 1.05 .65 1.05 .65 1.05"
+linepattern p7line          "3.6 1.25"
 linepattern p8line          "0.85 0.85"
-linepattern p9line          "3.8 1.05 1.10 1.05"
-linepattern p10line         "1.7 0.95"
-linepattern p11line         "3.2 0.95 .80 0.95 .80 0.95"
-linepattern p12line         "2.2 1.4"
+linepattern p9line          "3.4 1.05 .90 1.05"
+linepattern p10line         "1.6 1.05"
+linepattern p11line         "3.2 0.95 .70 0.95 .70 0.95"
+linepattern p12line         "2.0 1.5"
 linepattern p13line         solid
-linepattern p14line         "3.0 0.90 .70 0.90"
-linepattern p15line         "4.2 1.15"
+linepattern p14line         "2.8 0.95 .65 0.95"
+linepattern p15line         "2.2 1.25"
 
 linepattern p1lineplot      solid
-linepattern p2lineplot      "3.0 0.90 .70 0.90"
-linepattern p3lineplot      "4.2 1.15"
-linepattern p4lineplot      "1.15 0.85"
-linepattern p5lineplot      "2.8 0.80 .65 0.80 .65 0.80"
-linepattern p6lineplot      "2.8 1.15"
-linepattern p7lineplot      "2.2 0.95 .65 0.95"
+linepattern p2lineplot      "2.8 0.95 .65 0.95"
+linepattern p3lineplot      "2.2 1.25"
+linepattern p4lineplot      "1.20 0.90"
+linepattern p5lineplot      ".35 .95"
+linepattern p6lineplot      "2.6 1.05 .65 1.05 .65 1.05"
+linepattern p7lineplot      "3.6 1.25"
 linepattern p8lineplot      "0.85 0.85"
-linepattern p9lineplot      "3.8 1.05 1.10 1.05"
-linepattern p10lineplot     "1.7 0.95"
-linepattern p11lineplot     "3.2 0.95 .80 0.95 .80 0.95"
-linepattern p12lineplot     "2.2 1.4"
+linepattern p9lineplot      "3.4 1.05 .90 1.05"
+linepattern p10lineplot     "1.6 1.05"
+linepattern p11lineplot     "3.2 0.95 .70 0.95 .70 0.95"
+linepattern p12lineplot     "2.0 1.5"
 linepattern p13lineplot     solid
-linepattern p14lineplot     "3.0 0.90 .70 0.90"
-linepattern p15lineplot     "4.2 1.15"
+linepattern p14lineplot     "2.8 0.95 .65 0.95"
+linepattern p15lineplot     "2.2 1.25"
 
 linewidth p                 0.48
 linewidth pline             0.48
-linewidth p1line            0.54
-linewidth p2line            0.48
-linewidth p3line            0.48
+linewidth p1line            0.56
+linewidth p2line            0.50
+linewidth p3line            0.52
 linewidth p4line            0.50
-linewidth p5line            0.48
+linewidth p5line            0.68
 linewidth p6line            0.46
 linewidth p7line            0.46
 linewidth p8line            0.48
@@ -307,15 +307,15 @@ linewidth p9line            0.46
 linewidth p10line           0.46
 linewidth p11line           0.46
 linewidth p12line           0.46
-linewidth p13line           0.48
-linewidth p14line           0.48
-linewidth p15line           0.48
+linewidth p13line           0.50
+linewidth p14line           0.50
+linewidth p15line           0.52
 
-linewidth p1lineplot        0.54
-linewidth p2lineplot        0.48
-linewidth p3lineplot        0.48
+linewidth p1lineplot        0.56
+linewidth p2lineplot        0.50
+linewidth p3lineplot        0.52
 linewidth p4lineplot        0.50
-linewidth p5lineplot        0.48
+linewidth p5lineplot        0.68
 linewidth p6lineplot        0.46
 linewidth p7lineplot        0.46
 linewidth p8lineplot        0.48
@@ -323,9 +323,9 @@ linewidth p9lineplot        0.46
 linewidth p10lineplot       0.46
 linewidth p11lineplot       0.46
 linewidth p12lineplot       0.46
-linewidth p13lineplot       0.48
-linewidth p14lineplot       0.48
-linewidth p15lineplot       0.48
+linewidth p13lineplot       0.50
+linewidth p14lineplot       0.50
+linewidth p15lineplot       0.52
 
 symbol p                    circle
 symbol p1                   circle

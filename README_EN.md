@@ -111,7 +111,7 @@ Each theme is independently rendered at `3200 × 2100 px` across all 12 benchmar
 
 ![06/8 scarlet](figures/preview_theme_06_scarlet.png)
 
-#### 07/8 `burgundy` — Burgundy Wine × Bright Fog Slate × Warm Cream-Sand × Mauve Rose
+#### 07/8 `burgundy` — Burgundy Wine × Bright Fog Slate × Warm Caramel Sand × Cool Steel-Teal
 
 ![07/8 burgundy](figures/preview_theme_07_burgundy.png)
 
@@ -146,14 +146,14 @@ Each theme is independently rendered at `3200 × 2100 px` across all 12 benchmar
 
 | Theme | Style Role | Core Color Signature | Min CR<br>(White) | `min ΔL*`<br>Step | CVD `min ΔE`<br>(D / P / T) |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| **`classic`**<br>(default) | Academic Baseline | **Deep Navy × Warm Terracotta**<br>Steel Sky × Matte Slate | `3.51` | `6.8` | `22.1/22.7/23.2` |
-| **`cblind`** | Multi-Hue CVD-Safe | **Cobalt Blue × Tangerine × Sea-Teal**<br>Charcoal × Plum (Okabe-Ito) | `3.76` | `9.2` | `24.5/30.7/15.6` |
-| **`forest`** | Botanical Heritage | **Deep Forest Pine × Copper Gold**<br>Midnight Indigo × Cool Slate | `3.62` | `8.6` | `30.0/32.1/15.2` |
-| **`arctic`** | Crisp Cold Contrast | **Polar Glacier Cyan × Crimson Focal**<br>Deep Midnight × Granite Slate | `3.83` | `7.9` | `22.9/20.5/12.7` |
-| **`sienna`** | Warm Earthy Finance | **Burnt Copper-Sienna × Petrol-Teal**<br>Marigold Amber × Limestone | `3.15` | `8.1` | `25.3/21.4/28.2` |
-| **`scarlet`** | Minimalist Editorial | **Vivid Scarlet × Charcoal-Navy Ink**<br>Cool Steel × Pewter | `3.80` | `6.0` | `23.1/19.7/22.0` |
-| **`burgundy`** | Luminous Vintage Rose | **Burgundy Wine × Bright Fog Slate**<br>Warm Cream-Sand × Mauve Rose | `3.29` | `11.3` | `17.9/13.5/28.4` |
-| **`mono`** | Monochrome Proof | 12-step Obsidian-to-Silver grayscale<br>(smooth linear ramp) | `3.31` | `10.3` | `10.4/10.3/10.2` |
+| **`classic`**<br>(default) | Academic Baseline | **Deep Navy × Warm Terracotta**<br>Steel Sky × Matte Slate | `3.51` | `6.8` | `22.1/22.9/23.0` |
+| **`cblind`** | Multi-Hue CVD-Safe | **Cobalt Blue × Tangerine × Sea-Teal**<br>Charcoal × Plum (Okabe-Ito) | `3.84` | `9.2` | `24.4/30.5/15.2` |
+| **`forest`** | Botanical Heritage | **Deep Forest Pine × Copper Gold**<br>Midnight Indigo × Cool Slate | `3.62` | `8.6` | `30.0/31.7/15.6` |
+| **`arctic`** | Crisp Cold Contrast | **Polar Glacier Cyan × Crimson Focal**<br>Deep Midnight × Granite Slate | `4.20` | `7.9` | `22.9/20.8/12.6` |
+| **`sienna`** | Warm Earthy Finance | **Burnt Copper-Sienna × Petrol-Teal**<br>Marigold Amber × Limestone | `3.15` | `8.1` | `25.5/21.5/27.8` |
+| **`scarlet`** | Minimalist Editorial | **Vivid Scarlet × Charcoal-Navy Ink**<br>Cool Steel × Pewter | `3.31` | `8.2` | `27.9/23.5/26.3` |
+| **`burgundy`** | Luminous Vintage Rose | **Burgundy Wine × Bright Fog Slate**<br>Warm Sand × Cool Steel-Teal | `3.72` | `7.9` | `18.0/13.8/23.8` |
+| **`mono`** | Monochrome Proof | Interleaved Obsidian-to-Silver grayscale<br>(high contrast on curves & CI bands) | `3.80` | `11.1` | `11.2/11.1/11.1` |
 
 ---
 

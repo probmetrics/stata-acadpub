@@ -507,7 +507,7 @@ program define _figset_build_apply_scheme
             local c2  "212 96 0"
             local c3  "0 116 88"
             local c4  "44 54 66"
-            local c5  "176 78 132"
+            local c5  "194 96 150"
             local c6  "178 120 0"
             local c7  "52 138 192"
             local c8  "42 54 118"
@@ -522,12 +522,12 @@ program define _figset_build_apply_scheme
             local c2  "168 94 20"
             local c3  "30 50 96"
             local c4  "124 136 148"
-            local c5  "32 124 102"
-            local c6  "104 118 52"
+            local c5  "158 108 36"
+            local c6  "32 124 102"
             local c7  "124 60 76"
             local c8  "66 108 92"
             local c9  "158 84 62"
-            local c10 "146 118 54"
+            local c10 "104 118 52"
             local c11 "78 122 82"
             local c12 "42 62 56"
         }
@@ -537,11 +537,11 @@ program define _figset_build_apply_scheme
             local c2  "192 48 70"
             local c3  "24 54 106"
             local c4  "68 80 98"
-            local c5  "26 98 110"
+            local c5  "156 52 84"
             local c6  "116 132 150"
             local c7  "116 74 132"
-            local c8  "58 108 146"
-            local c9  "144 50 66"
+            local c8  "26 98 110"
+            local c9  "58 108 146"
             local c10 "146 126 88"
             local c11 "44 82 106"
             local c12 "88 130 126"
@@ -552,7 +552,7 @@ program define _figset_build_apply_scheme
             local c2  "24 82 94"
             local c3  "188 136 14"
             local c4  "124 116 108"
-            local c5  "54 124 112"
+            local c5  "58 128 116"
             local c6  "108 118 46"
             local c7  "114 58 44"
             local c8  "46 92 98"
@@ -565,63 +565,79 @@ program define _figset_build_apply_scheme
             local hist_idx = 1
             local c1  "186 22 46"
             local c2  "28 40 58"
-            local c3  "70 112 154"
-            local c4  "122 132 144"
-            local c5  "204 72 62"
-            local c6  "46 72 104"
-            local c7  "132 32 48"
+            local c3  "74 124 172"
+            local c4  "134 142 152"
+            local c5  "24 64 76"
+            local c6  "56 122 118"
+            local c7  "198 84 62"
             local c8  "74 88 106"
-            local c9  "172 82 88"
+            local c9  "132 32 48"
             local c10 "102 118 134"
             local c11 "48 92 110"
-            local c12 "52 58 70"
+            local c12 "46 72 104"
         }
         else if "`palette'" == "burgundy" {
-            local hist_idx = 5
+            local hist_idx = 6
             local c1  "119 57 75"
             local c2  "102 114 125"
-            local c3  "172 134 98"
+            local c3  "168 124 76"
             local c4  "50 44 66"
-            local c5  "173 120 134"
-            local c6  "134 143 150"
+            local c5  "52 114 126"
+            local c6  "173 120 134"
             local c7  "176 124 88"
-            local c8  "166 86 106"
+            local c8  "134 143 150"
             local c9  "156 138 120"
             local c10 "125 137 147"
             local c11 "140 96 120"
             local c12 "104 62 82"
         }
         else if "`palette'" == "mono" {
-            local hist_idx = 4
+            local hist_idx = 3
             local c1  "17 24 39"
-            local c2  "106 116 128"
-            local c3  "48 58 72"
-            local c4  "134 142 152"
-            local c5  "72 82 96"
-            local c6  "120 130 142"
-            local c7  "32 42 56"
-            local c8  "94 104 118"
-            local c9  "58 68 82"
-            local c10 "130 138 148"
-            local c11 "40 50 64"
-            local c12 "84 94 108"
+            local c2  "94 104 116"
+            local c3  "122 132 144"
+            local c4  "42 52 66"
+            local c5  "68 78 92"
+            local c6  "110 120 132"
+            local c7  "30 40 54"
+            local c8  "82 92 106"
+            local c9  "54 64 78"
+            local c10 "128 136 146"
+            local c11 "36 46 60"
+            local c12 "102 112 124"
         }
 
         local lp1  "solid"
-        local lp2  "3.0 0.90 .70 0.90"
-        local lp3  "4.2 1.15"
-        local lp4  "1.15 0.85"
-        local lp5  "2.8 0.80 .65 0.80 .65 0.80"
-        local lp6  "2.8 1.15"
-        local lp7  "2.2 0.95 .65 0.95"
+        local lp2  "2.8 0.95 .65 0.95"
+        local lp3  "2.2 1.25"
+        local lp4  "1.20 0.90"
+        local lp5  ".35 .95"
+        local lp6  "2.6 1.05 .65 1.05 .65 1.05"
+        local lp7  "3.6 1.25"
         local lp8  "0.85 0.85"
-        local lp9  "3.8 1.05 1.10 1.05"
-        local lp10 "1.7 0.95"
-        local lp11 "3.2 0.95 .80 0.95 .80 0.95"
-        local lp12 "2.2 1.4"
+        local lp9  "3.4 1.05 .90 1.05"
+        local lp10 "1.6 1.05"
+        local lp11 "3.2 0.95 .70 0.95 .70 0.95"
+        local lp12 "2.0 1.5"
         local lp13 "solid"
-        local lp14 "3.0 0.90 .70 0.90"
-        local lp15 "4.2 1.15"
+        local lp14 "2.8 0.95 .65 0.95"
+        local lp15 "2.2 1.25"
+
+        local lw1  "0.56"
+        local lw2  "0.50"
+        local lw3  "0.52"
+        local lw4  "0.50"
+        local lw5  "0.68"
+        local lw6  "0.46"
+        local lw7  "0.46"
+        local lw8  "0.48"
+        local lw9  "0.46"
+        local lw10 "0.46"
+        local lw11 "0.46"
+        local lw12 "0.46"
+        local lw13 "0.50"
+        local lw14 "0.50"
+        local lw15 "0.52"
 
         * Write all 15 series colors with crisp 3D translucent jewels & white pie dividers
         file write `fh' "linewidth pie 0.90" _n
@@ -641,6 +657,16 @@ program define _figset_build_apply_scheme
             file write `fh' `"color p`j' "`cj'""' _n
             file write `fh' `"color p`j'line "`cj'""' _n
             file write `fh' `"color p`j'lineplot "`cj'""' _n
+            if `"`lp`j''"' == "solid" {
+                file write `fh' "linepattern p`j'line solid" _n
+                file write `fh' "linepattern p`j'lineplot solid" _n
+            }
+            else {
+                file write `fh' `"linepattern p`j'line "`lp`j''""' _n
+                file write `fh' `"linepattern p`j'lineplot "`lp`j''""' _n
+            }
+            file write `fh' "linewidth p`j'line `lw`j''" _n
+            file write `fh' "linewidth p`j'lineplot `lw`j''" _n
             file write `fh' `"color p`j'markfill "`mf'%74""' _n
             file write `fh' `"color p`j'markline "`mr'%96""' _n
             file write `fh' "linewidth p`j'mark 0.35" _n
