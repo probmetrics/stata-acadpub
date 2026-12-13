@@ -433,13 +433,6 @@ program define _figset_build_apply_scheme
     }
     local spath "`tmpdir'/scheme-`sname'.scheme"
 
-    * Ensure c(tmpdir) is on adopath cleanly once
-    local curpath `"`c(adopath)'"'
-    local found_dir = strpos(`"`curpath'"', "`tmpdir'")
-    if `found_dir' == 0 {
-        quietly adopath ++ "`tmpdir'"
-    }
-
     * Always write scheme file if missing (unique name guarantees zero stale memory cache!)
     capture confirm file "`spath'"
     if _rc != 0 {
@@ -739,6 +732,12 @@ program define _figset_build_apply_scheme
         file write `fh' `"color contour_begin "`cbeg'""' _n
         file write `fh' `"color contour_end "`c1'""' _n
         file close `fh'
+    }
+
+    * Ensure Stata actually resolves this generated scheme on adopath (immune to prefix substrings)
+    capture findfile "scheme-`sname'.scheme"
+    if _rc != 0 {
+        quietly adopath ++ "`tmpdir'"
     }
 
     set scheme `sname'
