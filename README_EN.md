@@ -100,16 +100,16 @@ figset, query
 
 </details>
 
-| Theme | Style Role | Core Color Signature | Min Contrast vs. White (`minCR`) | Core 4 Grayscale Step ($\Delta L^*_{\min}$) | Min CVD Distance (`D / P / T`) |
+| Theme | Style Role | Core Color Signature | Min CR<br>(White) | `min ΔL*`<br>Step | CVD `min ΔE`<br>(D / P / T) |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| **`classic`** (default) | Academic Baseline | **Deep Navy × Warm Terracotta × Steel Sky × Matte Slate** | `3.51` | `6.8` | `22.1 / 22.7 / 23.2` |
-| **`cblind`** | Multi-Hue Colorblind-Safe | Extended Okabe-Ito: **Cobalt Blue × Tangerine × Sea-Teal × Charcoal** | `3.76` | `9.2` | `24.5 / 30.7 / 15.6` |
-| **`forest`** | Botanical Heritage | **Deep Forest Pine × Antique Copper Gold × Midnight Indigo × Cool Slate** | `3.62` | `8.6` | `30.0 / 32.1 / 15.2` |
-| **`arctic`** | Crisp Cold Contrast | **Polar Glacier Cyan × Crimson Focal × Deep Midnight × Granite Slate** | `3.83` | `7.9` | `22.9 / 20.5 / 12.7` |
-| **`sienna`** | Warm Earthy Finance | **Burnt Copper-Sienna × Deep Petrol-Teal × Marigold Amber × Limestone** | `3.15` | `8.1` | `25.3 / 21.4 / 28.2` |
-| **`scarlet`** | Minimalist Editorial | **Vivid Lacquer Scarlet × Charcoal-Navy Ink × Cool Steel × Pewter** | `3.80` | `6.0` | `23.1 / 19.7 / 22.0` |
-| **`burgundy`** | Luminous Vintage Rose | **Burgundy Wine × Bright Fog Slate × Warm Cream-Sand × Mauve Rose** | `3.29` | `11.3` | `17.9 / 13.5 / 28.4` |
-| **`mono`** | Monochrome Print Proof | 12-step evenly spaced Obsidian-to-Silver grayscale (smooth ladder) | `3.31` | `10.3` | `10.4 / 10.3 / 10.2` |
+| **`classic`**<br>(default) | Academic Baseline | **Deep Navy × Warm Terracotta**<br>Steel Sky × Matte Slate | `3.51` | `6.8` | `22.1/22.7/23.2` |
+| **`cblind`** | Multi-Hue CVD-Safe | **Cobalt Blue × Tangerine × Sea-Teal**<br>Charcoal × Plum (Okabe-Ito) | `3.76` | `9.2` | `24.5/30.7/15.6` |
+| **`forest`** | Botanical Heritage | **Deep Forest Pine × Copper Gold**<br>Midnight Indigo × Cool Slate | `3.62` | `8.6` | `30.0/32.1/15.2` |
+| **`arctic`** | Crisp Cold Contrast | **Polar Glacier Cyan × Crimson Focal**<br>Deep Midnight × Granite Slate | `3.83` | `7.9` | `22.9/20.5/12.7` |
+| **`sienna`** | Warm Earthy Finance | **Burnt Copper-Sienna × Petrol-Teal**<br>Marigold Amber × Limestone | `3.15` | `8.1` | `25.3/21.4/28.2` |
+| **`scarlet`** | Minimalist Editorial | **Vivid Scarlet × Charcoal-Navy Ink**<br>Cool Steel × Pewter | `3.80` | `6.0` | `23.1/19.7/22.0` |
+| **`burgundy`** | Luminous Vintage Rose | **Burgundy Wine × Bright Fog Slate**<br>Warm Cream-Sand × Mauve Rose | `3.29` | `11.3` | `17.9/13.5/28.4` |
+| **`mono`** | Monochrome Proof | 12-step Obsidian-to-Silver grayscale<br>(smooth linear ramp) | `3.31` | `10.3` | `10.4/10.3/10.2` |
 
 ---
 
@@ -140,21 +140,21 @@ figset, polish export("output/fig1_auto") formats("png pdf") dpi(450) bwcheck
 
 ### 2. Full Options Reference
 
-| Category | Option | Description |
+| Option | Default & Allowed Values | Phase & Description |
 | :--- | :--- | :--- |
-| **Canvas & Theme** | `style(string)` | `default` (5.55×3.60 in) \| `compact` (4.20×3.00) \| `wide` (6.80×3.30) \| `square` (4.20×4.20) \| `slides` (7.20×4.50 bold) |
-| | `palette(string)` | `classic` (default) \| `cblind` \| `forest` \| `arctic` \| `sienna` \| `scarlet` \| `burgundy` \| `mono` |
-| | `barstyle(string)` | `categorical` (default for `classic` & all chromatic themes) \| `ladder` (default 12-step ramp for `mono`; 1–4 translucent ramp on chromatic themes) |
-| | `spines(string)` | `open` (default: top/right removed + faint `#EAECEF` horizontal gridlines) \| `box` (4-sided thin frame, grid suppressed) |
-| **Typography** | `font(string)` | `default` (Stata native) \| `simsun_times` (mixed SimSun + Times New Roman) \| `dengxian` \| `yahei` \| `simsun` |
-| | `cnfont()` / `enfont()` | Custom CJK (`SimSun`) and Latin/numeric (`Times New Roman`) font families for mixed-script mode |
-| | `mathitalic` | Automatically italicize isolated single Latin & Greek variables (`t`, `x`, `τ`) while keeping `(a)–(f)` and uppercase acronyms upright |
-| **Polish & Export** | `polish` | Smart bottom legend layout (`autolegend`/`noautolegend`/`legendcols(#)`/`legendpos()`) plus mixed-script splitting |
-| | `title()` / `xtitle()` / `ytitle()` | Override graph or axis titles post-plot |
-| | `xsize(#)` / `ysize(#)` / `name()` | Adjust graph dimensions before export or target a named graph in memory |
-| | `export(stem)` / `formats()` / `dpi(#)` | Export matching raster/vector deliverables (`png pdf svg eps`; default `"png pdf"` at `450` DPI) |
-| | `bwcheck` | On Windows alongside PNG export, write a perceptual luminance grayscale copy `<stem>_bw.png` |
-| **Session** | `query` / `reset` | Inspect current configuration or restore Stata's native `stcolor` and default device fonts |
+| `style(name)` | Default: `default`<br>`compact` \| `wide` \| `square` \| `slides` | **Pre-plot**: Presets figure dimensions (`5.55×3.60`, `4.20×3.00`, `6.80×3.30`, `4.20×4.20`, `7.20×4.50` in); `slides` enables bold projection styling. |
+| `palette(name)` | Default: `classic`<br>`cblind` \| `forest` \| `arctic`<br>`sienna` \| `scarlet`<br>`burgundy` \| `mono` | **Pre-plot**: Switches among 8 audited palettes with translucent fills, crisp dark outlines, white pie dividers, and 4-way print separation. |
+| `barstyle(mode)` | Color default: `categorical`<br>`mono` default: `ladder`<br>(optional `ladder` for color) | **Pre-plot**: `categorical` keeps series colors unified across chart types; `ladder` renders light-to-dark monochromatic bars (`mono` 12-step / color 1–4). |
+| `spines(type)` | Default: `open` \| Optional: `box` | **Pre-plot**: `open` removes top/right axes and draws faint `#EAECEF` horizontal gridlines; `box` draws a 4-sided thin frame without gridlines. |
+| `font(name)` | Default: `default` (Stata native)<br>`simsun_times` \| `dengxian` \| `yahei` \| `simsun` | **Typography**: Keeps native device fonts by default; `simsun_times` enables mixed SimSun + Times New Roman runs (applied during `polish` or `export`). |
+| `cnfont()`<br>`enfont()` | Default: `SimSun` / `Times New Roman`<br>Any installed font family name | **Typography**: Overrides the CJK or Latin/numeric font family; passing either option automatically activates mixed-script splitting. |
+| `mathitalic` | Off by default (toggle) | **Typography**: Italicizes isolated single Latin & Greek variables (`t`, `x`, `τ`) while keeping panel tags `(a)–(f)` and uppercase acronyms (`ATE`) upright. |
+| `polish` | Post-plot (`autolegend` \| `noautolegend`<br>`legendcols(#)` \| `legendpos()`) | **Post-plot**: Computes plot-centered bottom legend columns by item count and label width (1 row for 2–3, `2×2` for 4, 3–5 cols for 5–12) plus script split. |
+| `title()`<br>`xtitle()` \| `ytitle()` | Keeps existing graph text<br>Any replacement string | **Post-plot**: Overrides the main title or axis titles in memory without re-running the underlying estimation/graph command. |
+| `xsize(#)` \| `ysize(#)`<br>`name(gname)` | Inherits `style` & active graph<br>Inches / graph name in memory | **Post-plot**: Temporarily resizes figure dimensions before export or targets a specific named graph stored in Stata memory. |
+| `export(stem)`<br>`formats()` / `dpi(#)` | Default: `"png pdf"` @ `450` DPI<br>Formats: `png` \| `pdf` \| `svg` \| `eps` | **Export**: Writes matching vector/raster files; PNG pixel width is computed exactly from figure width × DPI (e.g., `5.55 in × 450 = 2498 px`). |
+| `bwcheck` | Off by default (toggle, requires `png`) | **Export**: On Windows alongside PNG export, renders a perceptual grayscale verification image `<stem>_bw.png` to check print legibility. |
+| `query` / `reset` | No extra arguments (session tools) | **Session**: `query` inspects current `figset` configuration; `reset` restores Stata's native `stcolor` scheme and default font settings. |
 
 > You may also use pure Stata scheme syntax without invoking `figset`: `set scheme econpub` or `twoway ..., scheme(econpub)`.
 

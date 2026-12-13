@@ -12,3 +12,7 @@ demo_out/
 Thumbs.db
 desktop.ini
 *.tmp
+
+# Local release archives
+/dist/
+/*.zip
