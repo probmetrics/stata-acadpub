@@ -486,6 +486,7 @@ program define _figset_build_apply_scheme
 
         * --- Palette definitions (7 audited distinct palettes; all CR >= 3.15, BW1-4 >= 6.0) ---
         local hist_idx = 3
+        local ci_anchor ""
         if "`palette'" == "classic" {
             local hist_idx = 3
             local c1  "22 62 108"
@@ -502,12 +503,12 @@ program define _figset_build_apply_scheme
             local c12 "56 70 88"
         }
         else if "`palette'" == "cblind" {
-            local hist_idx = 2
-            local c1  "12 80 148"
-            local c2  "212 96 0"
-            local c3  "0 116 88"
+            local hist_idx = 3
+            local c1  "0 92 168"
+            local c2  "0 122 92"
+            local c3  "224 102 0"
             local c4  "44 54 66"
-            local c5  "194 96 150"
+            local c5  "186 70 138"
             local c6  "178 120 0"
             local c7  "52 138 192"
             local c8  "42 54 118"
@@ -515,81 +516,85 @@ program define _figset_build_apply_scheme
             local c10 "114 126 140"
             local c11 "24 112 142"
             local c12 "126 44 86"
+            local ci_anchor `"`c4'"'
         }
         else if "`palette'" == "forest" {
             local hist_idx = 1
-            local c1  "14 86 58"
-            local c2  "168 94 20"
-            local c3  "30 50 96"
-            local c4  "124 136 148"
-            local c5  "158 108 36"
+            local c1  "16 106 62"
+            local c2  "30 50 96"
+            local c3  "170 94 20"
+            local c4  "130 140 150"
+            local c5  "124 46 78"
             local c6  "32 124 102"
-            local c7  "124 60 76"
-            local c8  "66 108 92"
-            local c9  "158 84 62"
-            local c10 "104 118 52"
+            local c7  "104 118 52"
+            local c8  "158 84 62"
+            local c9  "66 108 92"
+            local c10 "146 118 54"
             local c11 "78 122 82"
             local c12 "42 62 56"
         }
         else if "`palette'" == "arctic" {
             local hist_idx = 1
-            local c1  "24 134 166"
-            local c2  "192 48 70"
-            local c3  "24 54 106"
-            local c4  "68 80 98"
-            local c5  "156 52 84"
-            local c6  "116 132 150"
+            local c1  "18 134 168"
+            local c2  "66 78 98"
+            local c3  "198 42 70"
+            local c4  "132 146 164"
+            local c5  "22 52 108"
+            local c6  "88 130 126"
             local c7  "116 74 132"
-            local c8  "26 98 110"
-            local c9  "58 108 146"
+            local c8  "58 108 146"
+            local c9  "144 50 66"
             local c10 "146 126 88"
-            local c11 "44 82 106"
-            local c12 "88 130 126"
+            local c11 "26 98 110"
+            local c12 "44 82 106"
         }
         else if "`palette'" == "sienna" {
-            local hist_idx = 3
-            local c1  "156 68 22"
-            local c2  "24 82 94"
-            local c3  "188 136 14"
-            local c4  "124 116 108"
-            local c5  "58 128 116"
+            local hist_idx = 5
+            local c1  "176 70 20"
+            local c2  "132 124 116"
+            local c3  "18 92 104"
+            local c4  "74 48 36"
+            local c5  "184 132 10"
             local c6  "108 118 46"
-            local c7  "114 58 44"
-            local c8  "46 92 98"
+            local c7  "144 56 50"
+            local c8  "46 108 112"
             local c9  "184 92 62"
-            local c10 "144 56 50"
-            local c11 "136 92 42"
-            local c12 "64 54 50"
+            local c10 "136 92 42"
+            local c11 "64 54 50"
+            local c12 "114 58 44"
+            local ci_anchor "196 156 88"
         }
         else if "`palette'" == "scarlet" {
             local hist_idx = 1
-            local c1  "186 22 46"
-            local c2  "28 40 58"
-            local c3  "74 124 172"
+            local c1  "204 24 48"
+            local c2  "74 124 172"
+            local c3  "26 32 42"
             local c4  "134 142 152"
-            local c5  "24 64 76"
-            local c6  "56 122 118"
-            local c7  "198 84 62"
+            local c5  "66 132 184"
+            local c6  "48 114 118"
+            local c7  "206 86 58"
             local c8  "74 88 106"
             local c9  "132 32 48"
             local c10 "102 118 134"
-            local c11 "48 92 110"
-            local c12 "46 72 104"
+            local c11 "46 72 104"
+            local c12 "52 58 70"
+            local ci_anchor `"`c4'"'
         }
         else if "`palette'" == "burgundy" {
             local hist_idx = 6
-            local c1  "119 57 75"
-            local c2  "102 114 125"
-            local c3  "168 124 76"
-            local c4  "50 44 66"
-            local c5  "52 114 126"
-            local c6  "173 120 134"
-            local c7  "176 124 88"
-            local c8  "134 143 150"
-            local c9  "156 138 120"
+            local c1  "122 42 68"
+            local c2  "104 114 126"
+            local c3  "114 80 142"
+            local c4  "46 42 64"
+            local c5  "174 132 84"
+            local c6  "173 118 134"
+            local c7  "52 114 126"
+            local c8  "136 144 152"
+            local c9  "156 132 114"
             local c10 "125 137 147"
             local c11 "140 96 120"
-            local c12 "104 62 82"
+            local c12 "96 54 74"
+            local ci_anchor `"`c3'"'
         }
         else if "`palette'" == "mono" {
             local hist_idx = 3
@@ -731,12 +736,15 @@ program define _figset_build_apply_scheme
             }
         }
 
+        if `"`ci_anchor'"' == "" {
+            local ci_anchor `"`c1'"'
+        }
         local chist `"`c`hist_idx''"'
         _figset_hsl_rgb hfill "`chist'" "`palette'" "hist"
         _figset_mix_rgb hline "`c1'"    0 0.14
         _figset_mix_rgb cbeg  "`c1'"    255 0.84
-        _figset_mix_rgb cibg  "`c1'"    210 0.62
-        _figset_mix_rgb cie   "`c1'"    195 0.55
+        _figset_mix_rgb cibg  "`ci_anchor'" 210 0.62
+        _figset_mix_rgb cie   "`ci_anchor'" 195 0.55
         _figset_mix_rgb cibg2 "`c2'"    215 0.55
         _figset_mix_rgb cie2  "`c2'"    200 0.50
         file write `fh' `"intensity box full"' _n
