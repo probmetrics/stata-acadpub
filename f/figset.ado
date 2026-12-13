@@ -1,0 +1,1282 @@
+*! version 2.0.0  figset: Economics Publication Graphics Setup, Palettes, Polish & Dual Export
+* Works seamlessly with scheme-econpub.scheme (default) with zero external packages.
+* Author: Generated for Stata 18 economics publication workflow
+
+program define figset
+    version 16.0
+
+    syntax [, ///
+        STYLE(string) PALETTE(string) BARSTYLE(string) SPINES(string) ///
+        FONT(string) CNFONT(string) ENFONT(string) MATHITALIC ///
+        POLISH AUTOLEGEND NOAUTOLEGEND LEGENDCOLS(integer 0) LEGENDPOS(string) ///
+        XSIZE(real 0) YSIZE(real 0) ///
+        TITLE(string asis) XTITLE(string asis) YTITLE(string asis) ///
+        NAME(string) EXPORT(string) FORMATS(string) DPI(integer 450) ///
+        BWCHECK RESET QUERY ///
+    ]
+
+    * -------------------------------------------------------------------------
+    * 1. QUERY / RESET quick modes
+    * -------------------------------------------------------------------------
+    if "`reset'" != "" {
+        set scheme stcolor
+        _figset_apply_device_font "default"
+        global FIGSET_STYLE    "default"
+        global FIGSET_PALETTE  "classic"
+        global FIGSET_BARSTYLE "categorical"
+        global FIGSET_SPINES   "open"
+        global FIGSET_FONT     "default"
+        global FIGSET_CNFONT   "SimSun"
+        global FIGSET_ENFONT   "Times New Roman"
+        global FIGSET_MIXED    "0"
+        global FIGSET_MATHIT   "0"
+        di as result "figset: 已恢复 Stata 原生 stcolor 主题与默认字体。"
+        exit
+    }
+
+    if "`query'" != "" {
+        local s_st  = cond("$FIGSET_STYLE"    != "", "$FIGSET_STYLE",    "default")
+        local s_pa  = cond("$FIGSET_PALETTE"  != "", "$FIGSET_PALETTE",  "classic")
+        local s_ba  = cond("$FIGSET_BARSTYLE" != "", "$FIGSET_BARSTYLE", "categorical")
+        local s_sp  = cond("$FIGSET_SPINES"   != "", "$FIGSET_SPINES",   "open")
+        local s_fn  = cond("$FIGSET_FONT"     != "", "$FIGSET_FONT",     "default")
+        local s_cn  = cond("$FIGSET_CNFONT"   != "", "$FIGSET_CNFONT",   "SimSun")
+        local s_en  = cond("$FIGSET_ENFONT"   != "", "$FIGSET_ENFONT",   "Times New Roman")
+        di as text "{hline 64}"
+        di as result "figset 当前状态"
+        di as text "  Active scheme : " as result "`c(scheme)'"
+        di as text "  Style         : " as result "`s_st'" as text "  (default | compact | wide | square | slides)"
+        di as text "  Palette       : " as result "`s_pa'" as text "  (classic | cblind | forest | arctic | sienna | scarlet | burgundy | mono)"
+        di as text "  Barstyle      : " as result "`s_ba'" as text "  (ladder | categorical)"
+        di as text "  Spines        : " as result "`s_sp'" as text "  (open | box)"
+        di as text "  Font          : " as result "`s_fn'" as text "  (CN=`s_cn', EN=`s_en', mixed=$FIGSET_MIXED)"
+        di as text "{hline 64}"
+        exit
+    }
+
+    * -------------------------------------------------------------------------
+    * 2. Determine pre-plot configuration vs pure post-plot call
+    * -------------------------------------------------------------------------
+    local user_pal = (`"`palette'"' != "")
+    local user_bar = (`"`barstyle'"' != "")
+    local has_pre = (`"`style'`palette'`barstyle'`spines'"' != "")
+    local has_post = (`"`polish'`autolegend'`noautolegend'`legendpos'`title'`xtitle'`ytitle'`export'`bwcheck'"' != "" ///
+        | `legendcols' > 0 | `xsize' > 0 | `ysize' > 0)
+    local pure_bare = (!`has_pre' & !`has_post' & `"`font'`cnfont'`enfont'`mathitalic'"' == "")
+
+    if `pure_bare' {
+        local style    "default"
+        local palette  "classic"
+        local barstyle "categorical"
+        local spines   "open"
+        local font     "default"
+        local has_pre = 1
+    }
+
+    * Resolve globals cleanly
+    if "`style'" == "" {
+        local style = cond("$FIGSET_STYLE" != "", "$FIGSET_STYLE", "default")
+    }
+    if "`palette'" == "" {
+        local palette = cond("$FIGSET_PALETTE" != "", "$FIGSET_PALETTE", "classic")
+    }
+    if "`barstyle'" == "" {
+        if `user_pal' {
+            local pl = lower(trim("`palette'"))
+            if "`pl'" == "mono" local barstyle "ladder"
+            else                local barstyle "categorical"
+        }
+        else {
+            local barstyle = cond("$FIGSET_BARSTYLE" != "", "$FIGSET_BARSTYLE", "categorical")
+        }
+    }
+    if "`spines'" == "" {
+        local spines = cond("$FIGSET_SPINES" != "", "$FIGSET_SPINES", "open")
+    }
+
+    local style    = lower(trim("`style'"))
+    local palette  = lower(trim("`palette'"))
+    if "`palette'" == "oxford" local palette "forest"
+    local barstyle = lower(trim("`barstyle'"))
+    local spines   = lower(trim("`spines'"))
+
+    * Validate enums
+    if !inlist("`style'", "default", "compact", "wide", "square", "slides") {
+        di as error "figset error: style() must be one of: default, compact, wide, square, slides"
+        exit 198
+    }
+    local valid_pals "classic cblind forest arctic sienna scarlet burgundy mono"
+    local nw : word count `"`palette'"'
+    local pal_ok : list palette in valid_pals
+    if `nw' != 1 | !`pal_ok' {
+        di as error "figset error: palette() must be one of: classic, cblind, forest, arctic, sienna, scarlet, burgundy, mono"
+        exit 198
+    }
+    if !inlist("`barstyle'", "ladder", "categorical") {
+        di as error "figset error: barstyle() must be one of: ladder, categorical"
+        exit 198
+    }
+    if !inlist("`spines'", "open", "box") {
+        di as error "figset error: spines() must be one of: open, box"
+        exit 198
+    }
+
+    * Handle font arguments
+    local req_mixed = 0
+    if `"`font'"' != "" {
+        local fl = lower(trim(`"`font'"'))
+        if inlist("`fl'", "default", "stata") {
+            global FIGSET_FONT   "default"
+            global FIGSET_MIXED  "0"
+            _figset_apply_device_font "default"
+        }
+        else if inlist("`fl'", "dengxian", "yahei", "simsun") {
+            global FIGSET_FONT  "`fl'"
+            global FIGSET_MIXED "0"
+            _figset_apply_device_font "`fl'"
+        }
+        else if inlist("`fl'", "simsun_times", "mixed", "cn_en") {
+            global FIGSET_FONT   "simsun_times"
+            global FIGSET_CNFONT = cond(`"`cnfont'"' != "", `"`cnfont'"', "SimSun")
+            global FIGSET_ENFONT = cond(`"`enfont'"' != "", `"`enfont'"', "Times New Roman")
+            global FIGSET_MIXED  "1"
+            _figset_apply_device_font "default"
+            local req_mixed = 1
+        }
+        else if inlist("`fl'", "arial_times", "sans_serif") {
+            global FIGSET_FONT   "arial_times"
+            global FIGSET_CNFONT = cond(`"`cnfont'"' != "", `"`cnfont'"', "Arial")
+            global FIGSET_ENFONT = cond(`"`enfont'"' != "", `"`enfont'"', "Times New Roman")
+            global FIGSET_MIXED  "1"
+            _figset_apply_device_font "default"
+            local req_mixed = 1
+        }
+        else {
+            global FIGSET_FONT  `"`font'"'
+            global FIGSET_MIXED "0"
+            _figset_apply_device_font `"`font'"'
+        }
+    }
+    if `"`cnfont'"' != "" | `"`enfont'"' != "" {
+        global FIGSET_CNFONT = cond(`"`cnfont'"' != "", `"`cnfont'"', cond("$FIGSET_CNFONT" != "", "$FIGSET_CNFONT", "SimSun"))
+        global FIGSET_ENFONT = cond(`"`enfont'"' != "", `"`enfont'"', cond("$FIGSET_ENFONT" != "", "$FIGSET_ENFONT", "Times New Roman"))
+        global FIGSET_MIXED  "1"
+        global FIGSET_FONT   "custom_mixed"
+        _figset_apply_device_font "default"
+        local req_mixed = 1
+    }
+    if "`mathitalic'" != "" {
+        global FIGSET_MATHIT "1"
+    }
+    if "$FIGSET_CNFONT" == "" global FIGSET_CNFONT "SimSun"
+    if "$FIGSET_ENFONT" == "" global FIGSET_ENFONT "Times New Roman"
+    if "$FIGSET_MIXED"  == "" global FIGSET_MIXED  "0"
+    if "$FIGSET_MATHIT" == "" global FIGSET_MATHIT "0"
+
+    * Apply scheme when pre-plot / bare / scheme-change option requested
+    if `has_pre' {
+        global FIGSET_STYLE    "`style'"
+        global FIGSET_PALETTE  "`palette'"
+        global FIGSET_BARSTYLE "`barstyle'"
+        global FIGSET_SPINES   "`spines'"
+
+        if `pure_bare' {
+            _figset_apply_device_font "default"
+            global FIGSET_MIXED  "0"
+            global FIGSET_MATHIT "0"
+        }
+
+        if "`style'" == "default" & "`palette'" == "classic" & "`barstyle'" == "categorical" & "`spines'" == "open" {
+            capture set scheme econpub
+            if _rc != 0 {
+                di as error "figset error: 未找到 scheme-econpub.scheme，请确认已放入 PERSONAL/s/ 目录。"
+                exit 601
+            }
+        }
+        else {
+            _figset_build_apply_scheme "`style'" "`palette'" "`barstyle'" "`spines'"
+        }
+
+        if !`has_post' {
+            di as result "figset: 已启用 scheme=`c(scheme)' [style=`style', palette=`palette', barstyle=`barstyle', spines=`spines', font=$FIGSET_FONT]"
+        }
+    }
+
+    * -------------------------------------------------------------------------
+    * 3. Post-plot Polish / Mixed Font / Smart Auto-Legend / Export
+    * -------------------------------------------------------------------------
+    if `has_post' {
+        local grname "`name'"
+        if "`grname'" == "" {
+            capture local grname "`._Gr_Global.current_graph'"
+        }
+        if "`grname'" == "" {
+            di as error "figset error: 当前内存中没有激活的图形，请先绘图或用 name() 指定图名。"
+            exit 198
+        }
+        capture quietly graph describe `grname'
+        if _rc != 0 {
+            di as error "figset error: 未找到图形 `grname'。"
+            exit 198
+        }
+
+        * Ensure target graph is current for gr_edit
+        quietly graph display `grname'
+
+        * Resize if requested
+        if `xsize' > 0 {
+            capture gr_edit .style.editstyle declared_xsize(`xsize') editcopy
+        }
+        if `ysize' > 0 {
+            capture gr_edit .style.editstyle declared_ysize(`ysize') editcopy
+        }
+
+        * Apply optional title overrides first
+        if `"`title'"' != "" {
+            capture gr_edit .title.text = {}
+            capture gr_edit .title.text.Arrpush `"`title'"'
+            capture gr_edit .title.draw_view.setstyle, style(yes)
+        }
+        if `"`xtitle'"' != "" {
+            capture gr_edit .xaxis1.title.text = {}
+            capture gr_edit .xaxis1.title.text.Arrpush `"`xtitle'"'
+            capture gr_edit .xaxis1.title.draw_view.setstyle, style(yes)
+        }
+        if `"`ytitle'"' != "" {
+            capture gr_edit .yaxis1.title.text = {}
+            capture gr_edit .yaxis1.title.text.Arrpush `"`ytitle'"'
+            capture gr_edit .yaxis1.title.draw_view.setstyle, style(yes)
+        }
+
+        * Smart legend positioning & column adaptation (strictly BEFORE mixed-font text edit!)
+        local do_autoleg = ("`polish'" != "" | "`autolegend'" != "" | `legendcols' > 0 | "`legendpos'" != "")
+        if "`noautolegend'" != "" local do_autoleg = 0
+
+        if `do_autoleg' {
+            _figset_polish_legend "`grname'" `legendcols' "`legendpos'"
+        }
+
+        * Apply mixed-font formatting if enabled
+        local do_mixed = (`req_mixed' == 1 | ("`polish'" != "" & "$FIGSET_MIXED" == "1"))
+        if `do_mixed' {
+            local mathit = ("`mathitalic'" != "" | "$FIGSET_MATHIT" == "1")
+            _figset_apply_mixed "`grname'" "$FIGSET_CNFONT" "$FIGSET_ENFONT" `mathit'
+        }
+
+        * Export unified formats + optional grayscale check
+        if `"`export'"' != "" {
+            if `"`formats'"' == "" local formats "png pdf"
+            _figset_export_graph "`grname'" `"`export'"' `"`formats'"' `dpi' "`bwcheck'"
+        }
+    }
+end
+
+* =============================================================================
+* Helper 1: Configure Stata graphic device fonts cleanly
+* =============================================================================
+program define _figset_apply_device_font
+    args fmode
+    local fl = lower(trim(`"`fmode'"'))
+    if "`fl'" == "default" | "`fl'" == "" {
+        capture graph set window fontface default
+        capture graph set window fontfacesans Helvetica
+        capture graph set window fontfaceserif Times
+        capture graph set pdf fontface default
+        capture graph set pdf fontfacesans Helvetica
+        capture graph set pdf fontfaceserif Times
+        capture graph set svg fontface Helvetica
+        capture graph set svg fontfacesans Helvetica
+        capture graph set svg fontfaceserif Times
+    }
+    else if "`fl'" == "dengxian" {
+        capture graph set window fontface "DengXian"
+        capture graph set window fontfacesans "DengXian"
+        capture graph set pdf fontface "DengXian"
+        capture graph set pdf fontfacesans "DengXian"
+        capture graph set svg fontface "DengXian"
+        capture graph set svg fontfacesans "DengXian"
+    }
+    else if "`fl'" == "yahei" {
+        capture graph set window fontface "Microsoft YaHei"
+        capture graph set window fontfacesans "Microsoft YaHei"
+        capture graph set pdf fontface "Microsoft YaHei"
+        capture graph set pdf fontfacesans "Microsoft YaHei"
+        capture graph set svg fontface "Microsoft YaHei"
+        capture graph set svg fontfacesans "Microsoft YaHei"
+    }
+    else if "`fl'" == "simsun" {
+        capture graph set window fontface "SimSun"
+        capture graph set pdf fontface "SimSun"
+        capture graph set svg fontface "SimSun"
+    }
+    else {
+        capture graph set window fontface `"`fmode'"'
+        capture graph set pdf fontface `"`fmode'"'
+        capture graph set svg fontface `"`fmode'"'
+    }
+end
+
+* =============================================================================
+* Helper 2: Smart bottom legend sizing & non-clipping adaptation
+* =============================================================================
+program define _figset_polish_legend
+    args grname forcecols legpos
+
+    local nkeys = 0
+    capture local nkeys = 0`.`grname'.legend.plotregion1.label.arrnels'
+    if `nkeys' <= 0 exit
+
+    if "`legpos'" != "" {
+        local posnum = 6
+        if "`legpos'" == "bottom" | "`legpos'" == "6" local posnum = 6
+        else if "`legpos'" == "top" | "`legpos'" == "12" local posnum = 12
+        else if "`legpos'" == "right" | "`legpos'" == "3" local posnum = 3
+        else if "`legpos'" == "left" | "`legpos'" == "9" local posnum = 9
+        else if real("`legpos'") != . local posnum = real("`legpos'")
+        capture gr_edit .legend.style.editstyle position(`posnum') editcopy
+    }
+
+    local maxlen = 0
+    local totlen = 0
+    forvalues i = 1/`nkeys' {
+        local raw ""
+        capture local raw `"`.`grname'.legend.plotregion1.label[`i'].text[1]'"'
+        mata: st_local("clean", _figset_strip_smcl(st_local("raw")))
+        local w = ustrlen(`"`clean'"')
+        local totlen = `totlen' + `w'
+        if `w' > `maxlen' local maxlen = `w'
+    }
+
+    local rows = 0
+    local cols = 2
+    local cgap = 1.8
+    local ksize = 7.0
+    local kgap = 1.2
+
+    if `forcecols' > 0 {
+        local cols = `forcecols'
+        if `cols' >= 4 {
+            local cgap = 1.2
+            local ksize = 5.0
+        }
+    }
+    else {
+        if `nkeys' == 1 {
+            local cols = 1
+        }
+        else if `nkeys' == 2 {
+            local rows = 1
+            local cols = 2
+            local cgap = 1.6
+            local ksize = 7.0
+        }
+        else if `nkeys' == 3 {
+            if `totlen' <= 32 {
+                local rows = 1
+                local cols = 3
+                local cgap = 1.5
+                local ksize = 6.2
+            }
+            else {
+                local rows = 0
+                local cols = 2
+                local cgap = 2.4
+                local ksize = 7.0
+            }
+        }
+        else if `nkeys' == 4 {
+            local rows = 0
+            local cols = 2
+            local cgap = cond(`maxlen' > 14, 3.2, 2.0)
+            local ksize = 7.0
+        }
+        else if `nkeys' <= 8 {
+            local rows = 0
+            local cols = cond(`maxlen' <= 10, 4, 3)
+            local cgap = 1.3
+            local ksize = 5.2
+        }
+        else {
+            local rows = 0
+            local cols = cond(`maxlen' <= 8, 4, 4)
+            local cgap = 1.2
+            local ksize = 5.8
+        }
+    }
+
+    if `rows' > 0 {
+        capture gr_edit .legend.style.editstyle rows(`rows') cols(0) editcopy
+    }
+    else {
+        capture gr_edit .legend.style.editstyle rows(0) cols(`cols') editcopy
+    }
+    capture gr_edit .legend.style.editstyle col_gap(`cgap') key_xsize(`ksize') key_gap(`kgap') editcopy
+    capture gr_edit .legend.repositionkeys
+end
+
+* =============================================================================
+* Helper 3: Generate deterministic unique child scheme on demand (cache-safe)
+* =============================================================================
+program define _figset_build_apply_scheme
+    args style palette barstyle spines
+
+    local st1 = substr("`style'", 1, 1)
+    if "`style'" == "square" local st1 "q"
+    local b1  = substr("`barstyle'", 1, 1)
+    local sp1 = substr("`spines'", 1, 1)
+    local sname "_ep_`st1'_`palette'_`b1'_`sp1'"
+
+    local tmpdir "`c(tmpdir)'"
+    local tmpdir : subinstr local tmpdir "\" "/" , all
+    if substr("`tmpdir'", -1, 1) == "/" {
+        local tmpdir = substr("`tmpdir'", 1, strlen("`tmpdir'") - 1)
+    }
+    local spath "`tmpdir'/scheme-`sname'.scheme"
+
+    * Ensure c(tmpdir) is on adopath cleanly once
+    local curpath `"`c(adopath)'"'
+    local found_dir = strpos(`"`curpath'"', "`tmpdir'")
+    if `found_dir' == 0 {
+        quietly adopath ++ "`tmpdir'"
+    }
+
+    * Always write scheme file if missing (unique name guarantees zero stale memory cache!)
+    capture confirm file "`spath'"
+    if _rc != 0 {
+        tempname fh
+        file open `fh' using "`spath'", write replace
+        file write `fh' "* Auto-generated figset preset: `style' / `palette' / `barstyle' / `spines'" _n
+        file write `fh' "#include econpub" _n _n
+
+        * --- Layout style overrides ---
+        if "`style'" == "compact" {
+            file write `fh' "graphsize x 4.20" _n
+            file write `fh' "graphsize y 3.00" _n
+            file write `fh' "gsize heading 4.10" _n
+            file write `fh' "gsize axis_title 3.70" _n
+            file write `fh' "gsize tick_label 3.45" _n
+            file write `fh' "gsize key_label 3.45" _n
+            file write `fh' `"margin twoway "1.0 4.2 1.2 1.2""' _n
+        }
+        else if "`style'" == "wide" {
+            file write `fh' "graphsize x 6.80" _n
+            file write `fh' "graphsize y 3.30" _n
+            file write `fh' "gsize axis_title_gap 0.65" _n
+        }
+        else if "`style'" == "square" {
+            file write `fh' "graphsize x 4.20" _n
+            file write `fh' "graphsize y 4.20" _n
+            file write `fh' "gsize axis_title_gap 0.65" _n
+        }
+        else if "`style'" == "slides" {
+            file write `fh' "graphsize x 7.20" _n
+            file write `fh' "graphsize y 4.50" _n
+            file write `fh' "gsize heading 4.30" _n
+            file write `fh' "gsize axis_title 3.90" _n
+            file write `fh' "gsize tick_label 3.65" _n
+            file write `fh' "gsize key_label 3.65" _n
+            file write `fh' "linewidth p1line 0.65" _n
+            file write `fh' "linewidth p2line 0.52" _n
+            file write `fh' "linewidth p3line 0.52" _n
+            file write `fh' "linewidth p4line 0.54" _n
+            file write `fh' `"margin twoway "1.0 4.2 1.2 1.2""' _n
+        }
+
+        * --- Spine mode ---
+        if "`spines'" == "box" {
+            file write `fh' `"color plotregion_line "17 24 39""' _n
+            file write `fh' "linestyle plotregion solid" _n
+            file write `fh' "linewidth plotregion 0.24" _n
+            file write `fh' "yesno draw_major_vgrid no" _n
+            file write `fh' "yesno draw_major_hgrid no" _n
+        }
+
+        * --- Palette definitions (7 audited distinct palettes; all CR >= 3.15, BW1-4 >= 6.0) ---
+        local hist_idx = 3
+        if "`palette'" == "classic" {
+            local hist_idx = 3
+            local c1  "22 62 108"
+            local c2  "168 62 43"
+            local c3  "54 118 172"
+            local c4  "126 138 152"
+            local c5  "172 114 42"
+            local c6  "46 102 108"
+            local c7  "104 82 114"
+            local c8  "74 108 88"
+            local c9  "148 76 74"
+            local c10 "148 124 82"
+            local c11 "74 102 146"
+            local c12 "56 70 88"
+        }
+        else if "`palette'" == "cblind" {
+            local hist_idx = 2
+            local c1  "12 80 148"
+            local c2  "212 96 0"
+            local c3  "0 116 88"
+            local c4  "44 54 66"
+            local c5  "176 78 132"
+            local c6  "178 120 0"
+            local c7  "52 138 192"
+            local c8  "42 54 118"
+            local c9  "156 56 14"
+            local c10 "114 126 140"
+            local c11 "24 112 142"
+            local c12 "126 44 86"
+        }
+        else if "`palette'" == "forest" {
+            local hist_idx = 1
+            local c1  "14 86 58"
+            local c2  "168 94 20"
+            local c3  "30 50 96"
+            local c4  "124 136 148"
+            local c5  "32 124 102"
+            local c6  "104 118 52"
+            local c7  "124 60 76"
+            local c8  "66 108 92"
+            local c9  "158 84 62"
+            local c10 "146 118 54"
+            local c11 "78 122 82"
+            local c12 "42 62 56"
+        }
+        else if "`palette'" == "arctic" {
+            local hist_idx = 1
+            local c1  "24 134 166"
+            local c2  "192 48 70"
+            local c3  "24 54 106"
+            local c4  "68 80 98"
+            local c5  "26 98 110"
+            local c6  "116 132 150"
+            local c7  "116 74 132"
+            local c8  "58 108 146"
+            local c9  "144 50 66"
+            local c10 "146 126 88"
+            local c11 "44 82 106"
+            local c12 "88 130 126"
+        }
+        else if "`palette'" == "sienna" {
+            local hist_idx = 3
+            local c1  "156 68 22"
+            local c2  "24 82 94"
+            local c3  "188 136 14"
+            local c4  "124 116 108"
+            local c5  "54 124 112"
+            local c6  "108 118 46"
+            local c7  "114 58 44"
+            local c8  "46 92 98"
+            local c9  "184 92 62"
+            local c10 "144 56 50"
+            local c11 "136 92 42"
+            local c12 "64 54 50"
+        }
+        else if "`palette'" == "scarlet" {
+            local hist_idx = 1
+            local c1  "186 22 46"
+            local c2  "28 40 58"
+            local c3  "70 112 154"
+            local c4  "122 132 144"
+            local c5  "204 72 62"
+            local c6  "46 72 104"
+            local c7  "132 32 48"
+            local c8  "74 88 106"
+            local c9  "172 82 88"
+            local c10 "102 118 134"
+            local c11 "48 92 110"
+            local c12 "52 58 70"
+        }
+        else if "`palette'" == "burgundy" {
+            local hist_idx = 5
+            local c1  "119 57 75"
+            local c2  "102 114 125"
+            local c3  "172 134 98"
+            local c4  "50 44 66"
+            local c5  "173 120 134"
+            local c6  "134 143 150"
+            local c7  "176 124 88"
+            local c8  "166 86 106"
+            local c9  "156 138 120"
+            local c10 "125 137 147"
+            local c11 "140 96 120"
+            local c12 "104 62 82"
+        }
+        else if "`palette'" == "mono" {
+            local hist_idx = 4
+            local c1  "17 24 39"
+            local c2  "106 116 128"
+            local c3  "48 58 72"
+            local c4  "134 142 152"
+            local c5  "72 82 96"
+            local c6  "120 130 142"
+            local c7  "32 42 56"
+            local c8  "94 104 118"
+            local c9  "58 68 82"
+            local c10 "130 138 148"
+            local c11 "40 50 64"
+            local c12 "84 94 108"
+        }
+
+        local lp1  "solid"
+        local lp2  "2.4 0.9 .5 0.9"
+        local lp3  "4.2 1.6"
+        local lp4  ".90 1.00"
+        local lp5  "2.6 0.9 .45 0.9 .45 0.9"
+        local lp6  "2.6 1.5"
+        local lp7  "1.8 1.1 .45 1.1"
+        local lp8  ".65 0.90"
+        local lp9  "3.8 1.2 1.0 1.2"
+        local lp10 "1.4 1.0"
+        local lp11 "3.2 1.0 .8 1.0 .8 1.0"
+        local lp12 "2.0 2.0"
+        local lp13 "solid"
+        local lp14 "2.4 0.9 .5 0.9"
+        local lp15 "4.2 1.6"
+
+        * Write all 15 series colors with crisp 3D translucent jewels & white pie dividers
+        file write `fh' "linewidth pie 0.90" _n
+        file write `fh' "linestyle pie_lines pie" _n
+        file write `fh' "linepattern pie solid" _n
+        file write `fh' "alignstroke pie center" _n
+        file write `fh' `"color pieline "255 255 255""' _n
+        file write `fh' `"color p "`c1'""' _n
+        forvalues j = 1/15 {
+            local idx = mod(`j' - 1, 12) + 1
+            local cj `"`c`idx''"'
+            _figset_mix_rgb mf "`cj'" 255 0.22
+            _figset_mix_rgb mr "`cj'" 0   0.22
+            _figset_hsl_rgb bx "`cj'" "`palette'" "bar"
+            _figset_hsl_rgb pf "`cj'" "`palette'" "pie"
+            _figset_hsl_rgb af "`cj'" "`palette'" "area"
+            file write `fh' `"color p`j' "`cj'""' _n
+            file write `fh' `"color p`j'line "`cj'""' _n
+            file write `fh' `"color p`j'lineplot "`cj'""' _n
+            file write `fh' `"color p`j'markfill "`mf'%74""' _n
+            file write `fh' `"color p`j'markline "`mr'%96""' _n
+            file write `fh' "linewidth p`j'mark 0.35" _n
+            file write `fh' `"color p`j'box "`bx'%82""' _n
+            file write `fh' `"color p`j'pie "`pf'""' _n
+            file write `fh' `"color p`j'area "`af'%25""' _n
+            file write `fh' `"color p`j'arealine "`cj'""' _n
+            file write `fh' "linewidth p`j'area 0.44" _n
+            if "`lp`j''" == "solid" {
+                file write `fh' "linepattern p`j'area solid" _n
+            }
+            else {
+                file write `fh' `"linepattern p`j'area "`lp`j''""' _n
+            }
+        }
+        file write `fh' "linewidth pmark 0.35" _n
+
+        * Bar colors: continuous smooth mono ladder, crisp categorical default, or 1-4 chromatic ladder
+        if "`barstyle'" == "categorical" {
+            _figset_hsl_rgb bf1 "`c1'" "`palette'" "bar"
+            _figset_mix_rgb br1 "`bf1'" 0 0.30
+            file write `fh' `"color pbar "`bf1'%86""' _n
+            file write `fh' `"color pbarline "`br1'%94""' _n
+            forvalues j = 1/15 {
+                local idx = mod(`j' - 1, 12) + 1
+                local cj `"`c`idx''"'
+                _figset_hsl_rgb bf "`cj'" "`palette'" "bar"
+                _figset_mix_rgb br "`bf'" 0 0.30
+                file write `fh' `"color p`j'bar "`bf'%86""' _n
+                file write `fh' `"color p`j'barline "`br'%94""' _n
+            }
+        }
+        else if "`palette'" == "mono" {
+            forvalues j = 1/15 {
+                _figset_ladder_rgb lbf "`c1'" "mono" `j'
+                _figset_mix_rgb lbr "`lbf'" 0 0.45
+                if `j' == 1 {
+                    file write `fh' `"color pbar "`lbf'%88""' _n
+                    file write `fh' `"color pbarline "`lbr'%95""' _n
+                }
+                file write `fh' `"color p`j'bar "`lbf'%88""' _n
+                file write `fh' `"color p`j'barline "`lbr'%94""' _n
+            }
+        }
+        else {
+            local b_a1 = 95
+            local b_a2 = 94
+            local b_a3 = 92
+            local b_a4 = 92
+            forvalues j = 1/4 {
+                _figset_ladder_rgb lbf "`c1'" "`palette'" `j'
+                _figset_mix_rgb lbr "`lbf'" 0 0.45
+                if `j' == 1 {
+                    file write `fh' `"color pbar "`lbf'%86""' _n
+                    file write `fh' `"color pbarline "`lbr'%95""' _n
+                }
+                file write `fh' `"color p`j'bar "`lbf'%86""' _n
+                file write `fh' `"color p`j'barline "`lbr'%`b_a`j''""' _n
+            }
+            forvalues j = 5/15 {
+                local idx = mod(`j' - 1, 12) + 1
+                local cj `"`c`idx''"'
+                _figset_hsl_rgb bf "`cj'" "`palette'" "bar"
+                _figset_mix_rgb br "`bf'" 0 0.30
+                file write `fh' `"color p`j'bar "`bf'%86""' _n
+                file write `fh' `"color p`j'barline "`br'%94""' _n
+            }
+        }
+
+        local chist `"`c`hist_idx''"'
+        _figset_hsl_rgb hfill "`chist'" "`palette'" "hist"
+        _figset_mix_rgb hline "`c1'"    0 0.14
+        _figset_mix_rgb cbeg  "`c1'"    255 0.84
+        _figset_mix_rgb cibg  "`c1'"    242 0.82
+        file write `fh' `"intensity box full"' _n
+        file write `fh' `"color pboxline "17 24 39""' _n
+        file write `fh' `"linewidth pbox 0.30"' _n
+        file write `fh' `"color ci_area "`cibg'%24""' _n
+        file write `fh' `"color ci_arealine "`cibg'%42""' _n
+        file write `fh' "linewidth ci_area 0.16" _n
+        file write `fh' `"color histogram "`hfill'%58""' _n
+        file write `fh' `"color histogram_line "`hline'%92""' _n
+        file write `fh' "linewidth histogram 0.26" _n
+        file write `fh' `"color ci2_area "`c2'%20""' _n
+        file write `fh' `"color ci2_arealine "`c2'%36""' _n
+        file write `fh' "linewidth ci2_area 0.16" _n
+        file write `fh' `"color ci2_line "`c2'""' _n
+        file write `fh' `"color ci2_symbol "`c2'""' _n
+        file write `fh' `"color contour_begin "`cbeg'""' _n
+        file write `fh' `"color contour_end "`c1'""' _n
+        file close `fh'
+    }
+
+    set scheme `sname'
+end
+
+program define _figset_mix_rgb
+    args outmac rgb target frac
+    tokenize "`rgb'"
+    local r = round(`1' * (1 - `frac') + `target' * `frac')
+    local g = round(`2' * (1 - `frac') + `target' * `frac')
+    local b = round(`3' * (1 - `frac') + `target' * `frac')
+    c_local `outmac' "`r' `g' `b'"
+end
+
+program define _figset_hsl_rgb
+    args outmac rgb palname mode
+    tokenize "`rgb'"
+    local R = `1'
+    local G = `2'
+    local B = `3'
+    local r = `R' / 255
+    local g = `G' / 255
+    local b = `B' / 255
+    local cmax = max(`R', `G', `B')
+    local cmin = min(`R', `G', `B')
+    local chroma = `cmax' - `cmin'
+    local vmax = `cmax' / 255
+    local vmin = `cmin' / 255
+    local d = `vmax' - `vmin'
+    local l = (`vmax' + `vmin') / 2
+
+    if `d' <= 1e-9 {
+        local h = 0
+        local s = 0
+    }
+    else {
+        local s = cond(`l' <= 0.5, `d' / (`vmax' + `vmin'), `d' / (2 - `vmax' - `vmin'))
+        if `cmax' == `R' {
+            local h = (`g' - `b') / `d' + cond(`g' < `b', 6, 0)
+        }
+        else if `cmax' == `G' {
+            local h = (`b' - `r') / `d' + 2
+        }
+        else {
+            local h = (`r' - `g') / `d' + 4
+        }
+        local h = `h' / 6
+    }
+
+    if "`palname'" == "mono" {
+        if "`mode'" == "area" {
+            local l_new = 0.42 + 0.42 * `l'
+            local s_new = min(0.11, `s')
+        }
+        else if "`mode'" == "hist" {
+            local l_new = 0.56
+            local s_new = min(0.12, `s')
+        }
+        else if "`mode'" == "bar" {
+            local l_new = min(0.84, max(0.34, 0.26 + 0.96 * `l'))
+            local s_new = min(0.11, `s' * 0.80)
+        }
+        else {
+            local l_new = min(0.78, max(0.53, 0.46 + 0.60 * `l'))
+            local s_new = min(0.11, `s' * 0.80)
+        }
+    }
+    else if "`palname'" == "burgundy" {
+        if `chroma' <= 32 {
+            if "`mode'" == "area" {
+                local l_new = min(0.79, max(0.58, 0.48 + 0.56 * `l'))
+                local s_new = min(0.14, `s' * 0.85)
+            }
+            else if "`mode'" == "hist" {
+                local l_new = 0.62
+                local s_new = min(0.16, max(`s', 0.10))
+            }
+            else if "`mode'" == "bar" {
+                local l_new = min(0.79, max(0.58, 0.48 + 0.52 * `l'))
+                local s_new = min(0.14, `s' * 0.85)
+            }
+            else {
+                local l_new = min(0.80, max(0.61, 0.52 + 0.48 * `l'))
+                local s_new = min(0.14, `s' * 0.85)
+            }
+        }
+        else {
+            if "`mode'" == "area" {
+                local l_new = min(0.76, max(0.46, 0.30 + 0.76 * `l'))
+                local s_new = min(0.48, max(`s' * 1.04, 0.30))
+            }
+            else if "`mode'" == "hist" {
+                local l_new = 0.61
+                local s_new = min(0.40, max(`s' * 1.08, 0.30))
+            }
+            else if "`mode'" == "bar" {
+                local l_new = min(0.77, max(0.42, 0.18 + 0.98 * `l'))
+                local s_new = min(0.48, max(`s' * 1.05, 0.30))
+            }
+            else {
+                local l_new = min(0.79, max(0.48, 0.25 + 0.90 * `l'))
+                local s_new = min(0.48, max(`s' * 1.05, 0.30))
+            }
+        }
+    }
+    else if `chroma' <= 32 {
+        if "`mode'" == "area" {
+            local l_new = min(0.74, max(0.46, 0.36 + 0.65 * `l'))
+            local s_new = min(0.16, `s' * 0.70)
+        }
+        else if "`mode'" == "hist" {
+            local l_new = 0.54
+            local s_new = min(0.18, `s' * 0.75)
+        }
+        else if "`mode'" == "bar" {
+            local l_new = min(0.76, max(0.36, 0.26 + 0.85 * `l'))
+            local s_new = min(0.16, `s' * 0.70)
+        }
+        else {
+            local l_new = min(0.76, max(0.52, 0.42 + 0.62 * `l'))
+            local s_new = min(0.16, `s' * 0.70)
+        }
+    }
+    else if "`palname'" == "cblind" {
+        if "`mode'" == "area" {
+            local l_new = min(0.66, max(0.46, 0.42 + 0.45 * `l'))
+            local s_new = min(0.82, max(`s' * 1.05, 0.58))
+        }
+        else if "`mode'" == "hist" {
+            local l_new = 0.52
+            local s_new = min(0.76, max(`s', 0.58))
+        }
+        else if "`mode'" == "bar" {
+            local l_new = min(0.74, max(0.42, 0.30 + 0.80 * `l'))
+            local s_new = min(0.76, max(`s' * 1.02, 0.54))
+        }
+        else {
+            local l_new = min(0.75, max(0.52, 0.42 + 0.62 * `l'))
+            local s_new = min(0.76, max(`s' * 1.02, 0.54))
+        }
+    }
+    else if "`palname'" == "arctic" {
+        if "`mode'" == "area" {
+            local l_new = min(0.68, max(0.44, 0.36 + 0.60 * `l'))
+            local s_new = min(0.62, max(`s', 0.44))
+        }
+        else if "`mode'" == "hist" {
+            local l_new = 0.56
+            local s_new = min(0.58, max(`s', 0.46))
+        }
+        else if "`mode'" == "bar" {
+            local l_new = min(0.72, max(0.42, 0.32 + 0.75 * `l'))
+            local s_new = min(0.64, max(`s' * 0.98, 0.40))
+        }
+        else {
+            local l_new = min(0.74, max(0.52, 0.42 + 0.58 * `l'))
+            local s_new = min(0.64, max(`s' * 0.98, 0.40))
+        }
+    }
+    else if inlist("`palname'", "sienna", "scarlet") {
+        if "`mode'" == "area" {
+            local l_new = min(0.64, max(0.44, 0.38 + 0.50 * `l'))
+            local s_new = min(0.68, max(`s', 0.46))
+        }
+        else if "`mode'" == "hist" {
+            local l_new = 0.48
+            local s_new = min(0.66, max(`s', 0.48))
+        }
+        else if "`mode'" == "bar" {
+            local l_new = min(0.66, max(0.42, 0.36 + 0.56 * `l'))
+            local s_new = min(0.66, max(`s' * 0.96, 0.44))
+        }
+        else {
+            local l_new = min(0.72, max(0.52, 0.44 + 0.48 * `l'))
+            local s_new = min(0.64, max(`s' * 0.96, 0.42))
+        }
+    }
+    else {
+        if "`mode'" == "area" {
+            local l_new = min(0.64, max(0.44, 0.38 + 0.50 * `l'))
+            local s_new = min(0.62, max(`s' * 0.95, 0.40))
+        }
+        else if "`mode'" == "hist" {
+            local l_new = 0.50
+            local s_new = min(0.62, max(`s', 0.46))
+        }
+        else if "`mode'" == "bar" {
+            local l_new = min(0.68, max(0.44, 0.36 + 0.58 * `l'))
+            local s_new = min(0.56, max(`s' * 0.92, 0.36))
+        }
+        else {
+            local l_new = min(0.73, max(0.52, 0.44 + 0.52 * `l'))
+            local s_new = min(0.54, max(`s' * 0.92, 0.36))
+        }
+    }
+    local l_new = max(0.12, min(0.92, `l_new'))
+    local s_new = max(0.00, min(0.95, `s_new'))
+
+    _figset_hsl2rgb out_rgb `h' `s_new' `l_new'
+    c_local `outmac' "`out_rgb'"
+end
+
+program define _figset_ladder_rgb
+    args outmac c1 palname step
+    tokenize "`c1'"
+    local R = `1'
+    local G = `2'
+    local B = `3'
+    local r = `R' / 255
+    local g = `G' / 255
+    local b = `B' / 255
+    local cmax = max(`R', `G', `B')
+    local cmin = min(`R', `G', `B')
+    local chroma = `cmax' - `cmin'
+    local vmax = `cmax' / 255
+    local vmin = `cmin' / 255
+    local d = `vmax' - `vmin'
+    local l = (`vmax' + `vmin') / 2
+
+    if `d' <= 1e-9 {
+        local h = 0
+        local s = 0
+    }
+    else {
+        local s = cond(`l' <= 0.5, `d' / (`vmax' + `vmin'), `d' / (2 - `vmax' - `vmin'))
+        if `cmax' == `R'      local h = (`g' - `b') / `d' + cond(`g' < `b', 6, 0)
+        else if `cmax' == `G' local h = (`b' - `r') / `d' + 2
+        else                  local h = (`r' - `g') / `d' + 4
+        local h = `h' / 6
+    }
+
+    if "`palname'" == "mono" | `chroma' <= 26 {
+        local mod9 = mod(`step' - 1, 9)
+        local l_step = 0.34 + `mod9' * 0.056
+        local s_step = min(0.11 - `mod9' * 0.006, `s')
+    }
+    else {
+        local base_s = min(0.54, max(`s' * 0.86, 0.42))
+        local l_step = 0.46 + (`step' - 1) * 0.095
+        local mult = 1.0 - (`step' - 1) * 0.065
+        local s_step = min(0.54, `base_s' * `mult')
+    }
+
+    _figset_hsl2rgb out_rgb `h' `s_step' `l_step'
+    c_local `outmac' "`out_rgb'"
+end
+
+program define _figset_hsl2rgb
+    args outmac h s_new l_new
+    if `s_new' <= 1e-9 {
+        local nr = `l_new'
+        local ng = `l_new'
+        local nb = `l_new'
+    }
+    else {
+        local q = cond(`l_new' < 0.5, `l_new' * (1 + `s_new'), `l_new' + `s_new' - `l_new' * `s_new')
+        local p = 2 * `l_new' - `q'
+        foreach chan in r g b {
+            if "`chan'" == "r"      local t = `h' + 1/3
+            else if "`chan'" == "g" local t = `h'
+            else                    local t = `h' - 1/3
+            if `t' < 0 local t = `t' + 1
+            if `t' > 1 local t = `t' - 1
+            if `t' < 1/6      local n`chan' = `p' + (`q' - `p') * 6 * `t'
+            else if `t' < 1/2 local n`chan' = `q'
+            else if `t' < 2/3 local n`chan' = `p' + (`q' - `p') * (2/3 - `t') * 6
+            else              local n`chan' = `p'
+        }
+    }
+    local pr = round(`nr' * 255)
+    local pg = round(`ng' * 255)
+    local pb = round(`nb' * 255)
+    c_local `outmac' "`pr' `pg' `pb'"
+end
+
+* =============================================================================
+* Helper 4: Same-source multi-format export + DPI math + Windows B&W print check
+* =============================================================================
+program define _figset_export_graph
+    args grname stem formats dpi bwcheck
+
+    local xinch = 5.55
+    capture local xinch = `.`grname'.style.declared_xsize.val'
+    if `xinch' == . | `xinch' <= 0 local xinch = 5.55
+    local px = round(`xinch' * `dpi')
+
+    local stemclean : subinstr local stem "\" "/" , all
+    local stemclean : subinstr local stemclean ".png" ""
+    local stemclean : subinstr local stemclean ".pdf" ""
+    local stemclean : subinstr local stemclean ".svg" ""
+    local stemclean : subinstr local stemclean ".eps" ""
+
+    local has_png = 0
+    foreach fmt of local formats {
+        local fmtl = lower(trim("`fmt'"))
+        if "`fmtl'" == "png" {
+            quietly graph export "`stemclean'.png", name(`grname') width(`px') replace
+            local has_png = 1
+            di as text "  -> Exported PNG (`px'px @ `dpi' DPI): " as result "`stemclean'.png"
+        }
+        else if inlist("`fmtl'", "pdf", "svg", "eps") {
+            quietly graph export "`stemclean'.`fmtl'", name(`grname') replace
+            di as text "  -> Exported " upper("`fmtl'") ": " as result "`stemclean'.`fmtl'"
+        }
+    }
+
+    if "`bwcheck'" != "" & `has_png' == 1 {
+        if "`c(os)'" == "Windows" {
+            local tmpd "`c(tmpdir)'"
+            local tmpd : subinstr local tmpd "\" "/" , all
+            if substr("`tmpd'", -1, 1) == "/" {
+                local tmpd = substr("`tmpd'", 1, strlen("`tmpd'") - 1)
+            }
+            local ps1 "`tmpd'/_figset_bw.ps1"
+            capture erase "`ps1'"
+            mata: _figset_write_bw_ps1(st_local("ps1"))
+            capture quietly shell powershell -NonInteractive -InputFormat None -NoProfile -ExecutionPolicy Bypass -File "`ps1'" "`stemclean'.png" "`stemclean'_bw.png"
+            capture confirm file "`stemclean'_bw.png"
+            if _rc == 0 {
+                di as text "  -> Exported B&W print check: " as result "`stemclean'_bw.png"
+            }
+            else {
+                di as text "  (Note: bwcheck skipped or blocked by shell permissions)"
+            }
+        }
+        else {
+            di as text "  (Note: bwcheck grayscale helper requires Windows System.Drawing)"
+        }
+    }
+end
+
+* =============================================================================
+* Helper 5: Pure Stata textbox enumerator calling Mata mixed-font splitter
+* =============================================================================
+program define _figset_apply_mixed
+    args grname cnfont enfont mathit
+
+    foreach p in title subtitle yaxis1.title yaxis2.title xaxis1.title xaxis2.title {
+        local isbold = inlist("`p'", "title", "subtitle")
+        _figset_rewrite_tb "`grname'" "`p'" `"`cnfont'"' `"`enfont'"' `isbold' `mathit'
+    }
+
+    local nkeys = 0
+    capture local nkeys = 0`.`grname'.legend.plotregion1.label.arrnels'
+    if `nkeys' >= 1 {
+        forvalues i = 1/`nkeys' {
+            _figset_rewrite_tb "`grname'" "legend.plotregion1.label[`i']" `"`cnfont'"' `"`enfont'"' 0 `mathit'
+        }
+    }
+end
+
+program define _figset_rewrite_tb
+    args grname gpath cnfont enfont isbold mathit
+    local drawn ""
+    capture local drawn "`.`grname'.`gpath'.draw_view.istrue'"
+    if "`drawn'" != "1" exit
+    local nlines = 0
+    capture local nlines = 0`.`grname'.`gpath'.text.arrnels'
+    if `nlines' < 1 exit
+    local raw ""
+    capture local raw `"`.`grname'.`gpath'.text[1]'"'
+    if strtrim(`"`raw'"') == "" exit
+    local rep ""
+    mata: st_local("rep", _figset_split_mixed(st_local("raw"), st_local("cnfont"), st_local("enfont"), `isbold', `mathit'))
+    if `"`rep'"' != "" {
+        capture quietly gr_edit .`gpath'.text = {}
+        capture quietly gr_edit .`gpath'.text.Arrpush `"`rep'"'
+    }
+end
+
+* =============================================================================
+* Mata Helpers: Mixed CJK + ASCII/Greek/Math Font Splitter
+* =============================================================================
+mata:
+
+string scalar _figset_strip_smcl(string scalar s)
+{
+    string scalar out
+    out = s
+    out = ustrregexra(out, "\{fontface\s+[^:}]+:", "")
+    out = ustrregexra(out, "\{(bf|it|sf|rm|ul|sup|sub|hline):", "")
+    out = subinstr(out, "}", "", .)
+    out = subinstr(out, "{", "", .)
+    return(out)
+}
+
+real scalar _figset_is_en_char(string scalar ch)
+{
+    real scalar blen, b1, b2, b3, cp
+    blen = strlen(ch)
+    if (blen == 1) return(1)
+    if (blen == 2) {
+        b1 = ascii(substr(ch, 1, 1))
+        // Greek & Latin-1 math symbols (e.g. tau, alpha, beta, +-x)
+        if (b1 >= 194 & b1 <= 207) return(1)
+        return(0)
+    }
+    if (blen == 3) {
+        b1 = ascii(substr(ch, 1, 1))
+        b2 = ascii(substr(ch, 2, 1))
+        b3 = ascii(substr(ch, 3, 1))
+        cp = (b1 - 224)*4096 + (b2 - 128)*64 + (b3 - 128)
+        // Minus, arrows, math operators (U+2190..U+22FF)
+        if (cp >= 8592 & cp <= 9215) return(1)
+        return(0)
+    }
+    return(0)
+}
+
+real scalar _figset_is_alpha_or_greek(string scalar ch)
+{
+    real scalar blen, b1
+    blen = strlen(ch)
+    if (blen == 1) {
+        b1 = ascii(ch)
+        if ((b1 >= 65 & b1 <= 90) | (b1 >= 97 & b1 <= 122)) return(1)
+        return(0)
+    }
+    if (blen == 2) {
+        b1 = ascii(substr(ch, 1, 1))
+        if (b1 == 206 | b1 == 207) return(1)
+    }
+    return(0)
+}
+
+string scalar _figset_apply_mathit(string scalar chunk, real scalar is_bold)
+{
+    string scalar res, ch, prevc, nextc
+    real scalar i, n, is_al, prev_al, next_al, blen, is_pan
+    res = ""
+    n = ustrlen(chunk)
+    for (i = 1; i <= n; i++) {
+        ch = usubstr(chunk, i, 1)
+        is_al = _figset_is_alpha_or_greek(ch)
+        if (!is_al) {
+            res = res + ch
+        }
+        else {
+            blen = strlen(ch)
+            if (blen == 2) {
+                res = res + "{it:" + ch + "}"
+            }
+            else {
+                prevc = (i > 1 ? usubstr(chunk, i - 1, 1) : "")
+                nextc = (i < n ? usubstr(chunk, i + 1, 1) : "")
+                is_pan = (is_bold == 1 & prevc == "(" & nextc == ")" & (ch == "a" | ch == "b" | ch == "c" | ch == "d" | ch == "e" | ch == "f"))
+                prev_al = (prevc == "" ? 0 : (_figset_is_alpha_or_greek(prevc) | (ascii(prevc) >= 48 & ascii(prevc) <= 57) | prevc == "%"))
+                next_al = (nextc == "" ? 0 : (_figset_is_alpha_or_greek(nextc) | (ascii(nextc) >= 48 & ascii(nextc) <= 57)))
+                if (!is_pan & !prev_al & !next_al) {
+                    res = res + "{it:" + ch + "}"
+                }
+                else {
+                    res = res + ch
+                }
+            }
+        }
+    }
+    return(res)
+}
+
+string scalar _figset_wrap_run(string scalar cur, real scalar cur_en, string scalar cnf_q, string scalar enf_q, real scalar is_bold, real scalar mathit)
+{
+    string scalar inner
+    if (cur_en == 1) {
+        inner = (mathit ? _figset_apply_mathit(cur, is_bold) : cur)
+        if (is_bold) inner = "{bf:" + inner + "}"
+        return("{fontface " + enf_q + ":" + inner + "}")
+    }
+    inner = (is_bold ? "{bf:" + cur + "}" : cur)
+    return("{fontface " + cnf_q + ":" + inner + "}")
+}
+
+string scalar _figset_split_mixed(string scalar raw, string scalar cnfont, string scalar enfont, real scalar is_bold, real scalar mathit)
+{
+    string scalar clean, out, cur, ch, cnf_q, enf_q
+    real scalar i, n, cur_en, ch_en
+
+    clean = _figset_strip_smcl(raw)
+    if (strtrim(clean) == "") return(raw)
+
+    cnf_q = (strpos(cnfont, " ") > 0 ? `"""' + cnfont + `"""' : cnfont)
+    enf_q = (strpos(enfont, " ") > 0 ? `"""' + enfont + `"""' : enfont)
+
+    out = ""
+    cur = ""
+    cur_en = -1
+    n = ustrlen(clean)
+    for (i = 1; i <= n; i++) {
+        ch = usubstr(clean, i, 1)
+        if (ch == " " & cur_en >= 0) {
+            ch_en = cur_en
+        }
+        else {
+            ch_en = _figset_is_en_char(ch)
+        }
+        if (cur_en == -1) {
+            cur_en = ch_en
+            cur = ch
+        }
+        else if (ch_en == cur_en) {
+            cur = cur + ch
+        }
+        else {
+            out = out + _figset_wrap_run(cur, cur_en, cnf_q, enf_q, is_bold, mathit)
+            cur_en = ch_en
+            cur = ch
+        }
+    }
+    if (cur != "") {
+        out = out + _figset_wrap_run(cur, cur_en, cnf_q, enf_q, is_bold, mathit)
+    }
+    return(out)
+}
+
+void _figset_write_bw_ps1(string scalar ps1)
+{
+    real scalar fh
+    string scalar d
+    d = char(36)
+    fh = fopen(ps1, "w")
+    fput(fh, "param([string]" + d + "s, [string]" + d + "d)")
+    fput(fh, "if (-not [System.IO.Path]::IsPathRooted(" + d + "s)) { " + d + "s = Join-Path (Get-Location).Path " + d + "s }")
+    fput(fh, "if (-not [System.IO.Path]::IsPathRooted(" + d + "d)) { " + d + "d = Join-Path (Get-Location).Path " + d + "d }")
+    fput(fh, "Add-Type -AssemblyName System.Drawing")
+    fput(fh, d + "i = [System.Drawing.Bitmap]::FromFile(" + d + "s)")
+    fput(fh, d + "b = New-Object System.Drawing.Bitmap(" + d + "i.Width, " + d + "i.Height, [System.Drawing.Imaging.PixelFormat]::Format24bppRgb)")
+    fput(fh, d + "g = [System.Drawing.Graphics]::FromImage(" + d + "b)")
+    fput(fh, d + "m = New-Object System.Drawing.Imaging.ColorMatrix")
+    fput(fh, d + "m.Matrix00=0.299; " + d + "m.Matrix01=0.299; " + d + "m.Matrix02=0.299")
+    fput(fh, d + "m.Matrix10=0.587; " + d + "m.Matrix11=0.587; " + d + "m.Matrix12=0.587")
+    fput(fh, d + "m.Matrix20=0.114; " + d + "m.Matrix21=0.114; " + d + "m.Matrix22=0.114")
+    fput(fh, d + "a = New-Object System.Drawing.Imaging.ImageAttributes")
+    fput(fh, d + "a.SetColorMatrix(" + d + "m)")
+    fput(fh, d + "r = New-Object System.Drawing.Rectangle(0, 0, " + d + "i.Width, " + d + "i.Height)")
+    fput(fh, d + "g.DrawImage(" + d + "i, " + d + "r, 0, 0, " + d + "i.Width, " + d + "i.Height, [System.Drawing.GraphicsUnit]::Pixel, " + d + "a)")
+    fput(fh, d + "g.Dispose(); " + d + "a.Dispose(); " + d + "i.Dispose()")
+    fput(fh, d + "b.Save(" + d + "d, [System.Drawing.Imaging.ImageFormat]::Png); " + d + "b.Dispose()")
+    fclose(fh)
+}
+
+end

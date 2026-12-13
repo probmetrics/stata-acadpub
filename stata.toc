@@ -1,0 +1,3 @@
+v 3
+d Materials by probmetrics (https://github.com/probmetrics/stata-econpub)
+p econpub Publication-grade economics graphics scheme & figset toolkit

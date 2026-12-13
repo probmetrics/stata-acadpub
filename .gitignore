@@ -1,0 +1,14 @@
+# Stata temp & log files
+*.log
+*.smcl
+*.gph
+_figset_bw.ps1
+scheme-_fs*.scheme
+scheme-_ep_*.scheme
+demo_out/
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
