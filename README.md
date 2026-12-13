@@ -85,9 +85,41 @@ figset, query
 | :---: | :---: |
 | ![cblind1与econpub cblind对比](figures/preview_cblind_upgrade.png) | ![中英混排导出示例](figures/preview_mixed_polish.png) |
 
-### 3. 全量 8 套主题 × 12 类基准图型总览矩阵
+### 3. 全量 8 套主题 × 12 类基准图型逐套展示
 
-![8套主题12类基准图型全量总览](figures/preview_all8_grid.png)
+每套主题均基于统一 12 类基准图型（第 12 格采用 `2×2` `by()` 分面散点）独立生成 `3200 × 2100 px` 高清展板，以下依次展示全部 8 套主题：
+
+#### 01/8 `classic` — 深海藏蓝 × 暖陶红 × 钢天蓝 × 哑光石板灰（默认基线）
+
+![01/8 classic](figures/preview_theme_01_classic.png)
+
+#### 02/8 `cblind` — 扩展 Okabe-Ito：深钴蓝 × 亮橘橙 × 海碧青 × 深炭灰（高区分色盲安全）
+
+![02/8 cblind](figures/preview_theme_02_cblind.png)
+
+#### 03/8 `forest` — 深松林绿 × 复古铜金 × 午夜靛 × 银石灰（森松学院）
+
+![03/8 forest](figures/preview_theme_03_forest.png)
+
+#### 04/8 `arctic` — 极地冰川青 × 绯红珊瑚焦点 × 极夜深蓝 × 花岗岩（冷感高反差）
+
+![04/8 arctic](figures/preview_theme_04_arctic.png)
+
+#### 05/8 `sienna` — 焦赭赤陶 × 石油深青 × 万寿菊琥珀 × 暖石灰（暖阳大地）
+
+![05/8 sienna](figures/preview_theme_05_sienna.png)
+
+#### 06/8 `scarlet` — 正漆朱红 × 深炭墨蓝 × 冷钢蓝 × 锡灰（极简社论）
+
+![06/8 scarlet](figures/preview_theme_06_scarlet.png)
+
+#### 07/8 `burgundy` — 勃艮第酒红 × 亮雾岩灰 × 暖奶油米褐 × 玫瑰褐（亮透社论）
+
+![07/8 burgundy](figures/preview_theme_07_burgundy.png)
+
+#### 08/8 `mono` — 12 级均分曜石至银灰纯黑白灰阶（平滑连续阶梯）
+
+![08/8 mono](figures/preview_theme_08_mono.png)
 
 <details>
 <summary>展开查看更多跨图型专项对比（分组独立卡片：堆叠条形图 & 密度面积图、箱线 & 折线、全量饼图与 2×2 分面散点）</summary>

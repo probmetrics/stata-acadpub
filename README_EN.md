@@ -83,9 +83,41 @@ figset, query
 | :---: | :---: |
 | ![cblind1 vs econpub cblind](figures/preview_cblind_upgrade.png) | ![Mixed typography export](figures/preview_mixed_polish.png) |
 
-### 3. Complete 8 Themes × 12 Benchmark Graphs Matrix
+### 3. All 8 Curated Themes across the 12-Graph Benchmark
 
-![8 Themes across 12 Benchmark Graphs](figures/preview_all8_grid.png)
+Each theme is independently rendered at `3200 × 2100 px` across all 12 benchmark chart types (with a crisp `2×2` `by()` faceted scatter in Panel 12), presented sequentially below:
+
+#### 01/8 `classic` — Deep Navy × Warm Terracotta × Steel Sky × Matte Slate (Default)
+
+![01/8 classic](figures/preview_theme_01_classic.png)
+
+#### 02/8 `cblind` — Extended Okabe-Ito: Cobalt Blue × Tangerine × Sea-Teal × Charcoal
+
+![02/8 cblind](figures/preview_theme_02_cblind.png)
+
+#### 03/8 `forest` — Deep Forest Pine × Antique Copper Gold × Midnight Indigo × Cool Slate
+
+![03/8 forest](figures/preview_theme_03_forest.png)
+
+#### 04/8 `arctic` — Polar Glacier Cyan × Crimson Focal × Deep Midnight × Granite Slate
+
+![04/8 arctic](figures/preview_theme_04_arctic.png)
+
+#### 05/8 `sienna` — Burnt Copper-Sienna × Deep Petrol-Teal × Marigold Amber × Limestone
+
+![05/8 sienna](figures/preview_theme_05_sienna.png)
+
+#### 06/8 `scarlet` — Vivid Lacquer Scarlet × Charcoal-Navy Ink × Cool Steel × Pewter
+
+![06/8 scarlet](figures/preview_theme_06_scarlet.png)
+
+#### 07/8 `burgundy` — Burgundy Wine × Bright Fog Slate × Warm Cream-Sand × Mauve Rose
+
+![07/8 burgundy](figures/preview_theme_07_burgundy.png)
+
+#### 08/8 `mono` — 12-Step Obsidian-to-Silver Grayscale (Smooth Linear Ramp)
+
+![08/8 mono](figures/preview_theme_08_mono.png)
 
 <details>
 <summary>Expand additional cross-chart comparisons (Grouped Theme Cards: Stacked Hbar & Density Area, Box & Line, Pie Overview, and 2×2 By-Facets)</summary>
