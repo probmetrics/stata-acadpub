@@ -608,20 +608,20 @@ program define _figset_build_apply_scheme
         }
 
         local lp1  "solid"
-        local lp2  "2.4 0.9 .5 0.9"
-        local lp3  "4.2 1.6"
-        local lp4  ".90 1.00"
-        local lp5  "2.6 0.9 .45 0.9 .45 0.9"
-        local lp6  "2.6 1.5"
-        local lp7  "1.8 1.1 .45 1.1"
-        local lp8  ".65 0.90"
-        local lp9  "3.8 1.2 1.0 1.2"
-        local lp10 "1.4 1.0"
-        local lp11 "3.2 1.0 .8 1.0 .8 1.0"
-        local lp12 "2.0 2.0"
+        local lp2  "3.0 0.90 .70 0.90"
+        local lp3  "4.2 1.15"
+        local lp4  "1.15 0.85"
+        local lp5  "2.8 0.80 .65 0.80 .65 0.80"
+        local lp6  "2.8 1.15"
+        local lp7  "2.2 0.95 .65 0.95"
+        local lp8  "0.85 0.85"
+        local lp9  "3.8 1.05 1.10 1.05"
+        local lp10 "1.7 0.95"
+        local lp11 "3.2 0.95 .80 0.95 .80 0.95"
+        local lp12 "2.2 1.4"
         local lp13 "solid"
-        local lp14 "2.4 0.9 .5 0.9"
-        local lp15 "4.2 1.6"
+        local lp14 "3.0 0.90 .70 0.90"
+        local lp15 "4.2 1.15"
 
         * Write all 15 series colors with crisp 3D translucent jewels & white pie dividers
         file write `fh' "linewidth pie 0.90" _n
@@ -648,13 +648,8 @@ program define _figset_build_apply_scheme
             file write `fh' `"color p`j'pie "`pf'""' _n
             file write `fh' `"color p`j'area "`af'%25""' _n
             file write `fh' `"color p`j'arealine "`cj'""' _n
-            file write `fh' "linewidth p`j'area 0.44" _n
-            if "`lp`j''" == "solid" {
-                file write `fh' "linepattern p`j'area solid" _n
-            }
-            else {
-                file write `fh' `"linepattern p`j'area "`lp`j''""' _n
-            }
+            file write `fh' "linewidth p`j'area 0.46" _n
+            file write `fh' "linepattern p`j'area solid" _n
         }
         file write `fh' "linewidth pmark 0.35" _n
 
@@ -714,19 +709,24 @@ program define _figset_build_apply_scheme
         _figset_hsl_rgb hfill "`chist'" "`palette'" "hist"
         _figset_mix_rgb hline "`c1'"    0 0.14
         _figset_mix_rgb cbeg  "`c1'"    255 0.84
-        _figset_mix_rgb cibg  "`c1'"    242 0.82
+        _figset_mix_rgb cibg  "`c1'"    210 0.62
+        _figset_mix_rgb cie   "`c1'"    195 0.55
+        _figset_mix_rgb cibg2 "`c2'"    215 0.55
+        _figset_mix_rgb cie2  "`c2'"    200 0.50
         file write `fh' `"intensity box full"' _n
         file write `fh' `"color pboxline "17 24 39""' _n
         file write `fh' `"linewidth pbox 0.30"' _n
-        file write `fh' `"color ci_area "`cibg'%24""' _n
-        file write `fh' `"color ci_arealine "`cibg'%42""' _n
-        file write `fh' "linewidth ci_area 0.16" _n
+        file write `fh' `"color ci_area "`cibg'%35""' _n
+        file write `fh' `"color ci_arealine "`cie'%70""' _n
+        file write `fh' "linewidth ci_area 0.24" _n
+        file write `fh' "linepattern ci_area solid" _n
         file write `fh' `"color histogram "`hfill'%58""' _n
         file write `fh' `"color histogram_line "`hline'%92""' _n
         file write `fh' "linewidth histogram 0.26" _n
-        file write `fh' `"color ci2_area "`c2'%20""' _n
-        file write `fh' `"color ci2_arealine "`c2'%36""' _n
-        file write `fh' "linewidth ci2_area 0.16" _n
+        file write `fh' `"color ci2_area "`cibg2'%30""' _n
+        file write `fh' `"color ci2_arealine "`cie2'%60""' _n
+        file write `fh' "linewidth ci2_area 0.24" _n
+        file write `fh' "linepattern ci2_area solid" _n
         file write `fh' `"color ci2_line "`c2'""' _n
         file write `fh' `"color ci2_symbol "`c2'""' _n
         file write `fh' `"color contour_begin "`cbeg'""' _n

@@ -8,7 +8,7 @@
 
 `econpub` 是面向经济学实证研究、数值模拟复制包（Replication Package）与学术汇报的 Stata 绘图主题与增强命令集，包含基础主题 [scheme-econpub.scheme](s/scheme-econpub.scheme) 与交互式控制命令 [figset.ado](f/figset.ado)。**零第三方依赖**，安装后即可在 Stata 中直接启用。
 
-*Summary in English*: `econpub` delivers a pure-white, open-spine publication Stata scheme alongside the `figset` helper command. All 8 curated high-distinctness 12-color palettes are quantitatively audited for WCAG sRGB graphical contrast (`>= 3.15:1`), grayscale luminance progression (`CIE L* >= 6.0`), color-vision deficiency safety (`>= 12.7`), and confidence-band contrast (`>= 3.28:1`), paired with 3D translucent marker/bar/box fills, crisp borders, white-separated pie slices, pattern-redundant area contours, smart bottom legend centering, non-destructive mixed CJK/Times typography, and exact-DPI dual export.
+*Summary in English*: `econpub` delivers a pure-white, open-spine publication Stata scheme alongside the `figset` helper command. All 8 curated high-distinctness 12-color palettes are quantitatively audited for WCAG sRGB graphical contrast (`>= 3.15:1`), grayscale luminance progression (`CIE L* >= 6.0`), color-vision deficiency safety (`>= 12.7`), and confidence-band contrast (`>= 3.28:1`), paired with 3D translucent marker/bar/box fills, crisp borders, white-separated pie slices, crisp solid area contours, smart bottom legend centering, non-destructive mixed CJK/Times typography, and exact-DPI dual export.
 
 ---
 
