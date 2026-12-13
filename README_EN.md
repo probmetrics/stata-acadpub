@@ -17,7 +17,7 @@
 3. **4-Way Print & Grayscale Orthogonal Encoding**: Every series combines distinct **hue + CIE $L^*$ luminance spacing + line pattern + filled/hollow geometric markers**, paired with Windows `bwcheck` grayscale proof export.
 4. **Plot-Centered Borderless Bottom Legends**: Legends align cleanly to the plot region (`legend_span no`) with smart row/column sizing via `figset, polish` (1 row for 2–3 concise items, 2×2 for 4 items, 3–5 columns for larger sets).
 5. **Non-Destructive Dual-Script Typography**: Preserves Stata's native font by default; for bilingual/CJK manuscripts, `font(simsun_times) mathitalic` splits mixed text runs into **SimSun + Times New Roman** with automatic italics on isolated math/Greek variables while keeping panel tags like `(a)`–`(f)` and uppercase acronyms (`ATE`, `DID`) upright.
-6. **12-Graph Benchmark Validated**: Stress-tested across all 12 complex chart types inspired by [`stata-schemepack`](https://github.com/asjadnaqvi/stata-schemepack) (`scatter`, `line`, `pie`, `box`, `histogram`, `bar`, stacked `hbar`, `lpolyci`, `rcapsym`, density `area`, labeled `scatter`, and 12-panel `by()` facets).
+6. **12-Graph Benchmark Validated**: Stress-tested across all 12 complex chart types inspired by [`stata-schemepack`](https://github.com/asjadnaqvi/stata-schemepack) (`scatter`, `line`, `pie`, `box`, `histogram`, `bar`, stacked `hbar`, `lpolyci`, `rcapsym`, density `area`, labeled `scatter`, and `2×2` `by()` facets).
 
 ---
 
@@ -88,15 +88,27 @@ figset, query
 ![8 Themes across 12 Benchmark Graphs](figures/preview_all8_grid.png)
 
 <details>
-<summary>Expand additional cross-chart comparisons (Stacked Hbar, Density Area, Box & Line, Pie Overview, 4x3 By-Facets)</summary>
+<summary>Expand additional cross-chart comparisons (Grouped Theme Cards: Stacked Hbar & Density Area, Box & Line, Pie Overview, and 2×2 By-Facets)</summary>
 
-| 8-Theme Stacked Hbar & Density Area (`Hbar + Area`) | Cross-Graph Differentiation (`Box + Line`) |
-| :---: | :---: |
-| ![8 themes Hbar and Area](figures/preview_palettes_8.png) | ![Box and Line across 8 themes](figures/preview_multitype.png) |
+#### A. Stacked Hbar & Density Area across 8 Themes (Isolated Theme Cards, Grouped 4+4)
 
-| 8-Theme White-Divided Pies (`Pie`) | 12-Group `by()` Faceted Scatter (`4×3` Layout) |
-| :---: | :---: |
-| ![8 themes pie overview](figures/preview_pie_all8.png) | ![12-group by scatter](figures/preview_by_12.png) |
+![Group 1 Hbar and Area](figures/preview_palettes_g1.png)
+
+![Group 2 Hbar and Area](figures/preview_palettes_g2.png)
+
+#### B. Cross-Graph Differentiation: Box & Line (Isolated Theme Cards, Grouped 4+4)
+
+![Group 1 Box and Line](figures/preview_multitype_g1.png)
+
+![Group 2 Box and Line](figures/preview_multitype_g2.png)
+
+#### C. White-Divided Pie Charts across All 8 Themes
+
+![8 themes pie overview](figures/preview_pie_all8.png)
+
+#### D. 4-Group `by()` Faceted Scatter (`2×2` Layout)
+
+![2x2 by() faceted scatter](figures/preview_by_4.png)
 
 </details>
 

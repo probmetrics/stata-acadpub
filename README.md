@@ -19,7 +19,7 @@
 3. **黑白打印四重正交区分**：每条曲线同步绑定独立 **色相 + 灰度 $L^*$ 阶梯 + 线型 + 空/实心几何标记**，支持通过 `bwcheck` 一键输出灰度打印核验图。
 4. **居中紧凑底端图例与智能排版**：图例相对绘图区居中对齐（`legend_span no`）且去边框；`figset, polish` 按图例项数与标签字符长度自动决定 1 行（2–3 短项）、2×2（4 项）或 3–5 列（5–12 项）防裁切布局。
 5. **非侵入式字体策略**：默认**保留 Stata 原生字体**；需要投稿中文或双语期刊时，可按需开启 `font(simsun_times) mathitalic`，通过 `gr_edit` 将文本拆分为 **宋体（中文）+ Times New Roman（英文/数字/希腊字母）+ 孤立变量斜体**，同时保留 `(a)–(f)` 加粗分图号与 `ATE`/`DID` 等全大写缩写正体。
-6. **12 类复杂图型全量实测**：参考 [stata-schemepack](https://github.com/asjadnaqvi/stata-schemepack) 的 12 类图型基准测试集（12 组散点、12 组折线、10 组饼图、9 变量箱图/直方图/柱图/百分比堆叠条图、`lpolyci` 置信带、`rcapsym` 范围图、核密度面积图、标签散点与 12 组 `by()` 分面图），确保全部 8 套主题开箱即用。
+6. **12 类复杂图型全量实测**：参考 [stata-schemepack](https://github.com/asjadnaqvi/stata-schemepack) 的 12 类图型基准测试集（12 组散点、12 组折线、10 组饼图、9 变量箱图/直方图/柱图/百分比堆叠条图、`lpolyci` 置信带、`rcapsym` 范围图、核密度面积图、标签散点与 `2×2` `by()` 分面图），确保全部 8 套主题开箱即用。
 
 ---
 
@@ -90,15 +90,27 @@ figset, query
 ![8套主题12类基准图型全量总览](figures/preview_all8_grid.png)
 
 <details>
-<summary>展开查看更多跨图型专项对比（堆叠条形图、核密度面积图、箱线/折线对比、全量饼图与分面子图）</summary>
+<summary>展开查看更多跨图型专项对比（分组独立卡片：堆叠条形图 & 密度面积图、箱线 & 折线、全量饼图与 2×2 分面散点）</summary>
 
-| 8 套主题堆叠条形图 & 密度面积图 (`Hbar + Area`) | 跨图型分化实测 (`Box + Line`) |
-| :---: | :---: |
-| ![8套配色Hbar与Area对比](figures/preview_palettes_8.png) | ![Box与Line跨图型区分](figures/preview_multitype.png) |
+#### A. 8 套主题堆叠条形图 & 密度面积图（`Hbar + Area` · 独立主题卡片分组对比）
 
-| 8 套主题纯白分割饼图全览 (`Pie`) | 12 组 `by()` 分面散点 (`4×3` 紧凑布局) |
-| :---: | :---: |
-| ![8套配色饼图全览](figures/preview_pie_all8.png) | ![12组分面散点图](figures/preview_by_12.png) |
+![第一组 Hbar 与 Area 对比](figures/preview_palettes_g1.png)
+
+![第二组 Hbar 与 Area 对比](figures/preview_palettes_g2.png)
+
+#### B. 跨图型分化实测：箱线图 & 折线图（`Box + Line` · 独立主题卡片分组对比）
+
+![第一组 Box 与 Line 对比](figures/preview_multitype_g1.png)
+
+![第二组 Box 与 Line 对比](figures/preview_multitype_g2.png)
+
+#### C. 8 套主题纯白分割饼图全览（`Pie`）
+
+![8套配色饼图全览](figures/preview_pie_all8.png)
+
+#### D. 4 组 `by()` 分面散点（`2×2` 清晰布局）
+
+![4组 2×2 by() 分面散点图](figures/preview_by_4.png)
 
 </details>
 
