@@ -478,9 +478,10 @@ color p14barline            "146 80 68%94"
 color p15bar                "110 161 204%86"
 color p15barline            "77 113 143%94"
 
-color histogram             "61 133 194%58"
-color histogram_line        "19 53 93%92"
-linewidth histogram         0.26
+color histogram             "74 138 192%68"
+color histogram_line        "48 94 134%94"
+linewidth histogram         0.40
+alignstroke histogram       inside
 
 color pboxline              "17 24 39"
 color p1box                 "59 125 200%82"

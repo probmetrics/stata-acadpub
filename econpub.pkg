@@ -2,7 +2,7 @@ v 3
 d 'ECONPUB': Economics publication graphics scheme (econpub) and figset toolkit
 d
 d Author: probmetrics
-d Distribution-Date: 20261213
+d Distribution-Date: 20261214
 d Requires: Stata 16.0 (Stata 18 recommended)
 d License: MIT
 d URL: https://github.com/probmetrics/stata-econpub

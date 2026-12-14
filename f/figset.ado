@@ -424,7 +424,7 @@ program define _figset_build_apply_scheme
     if "`style'" == "square" local st1 "q"
     local b1  = substr("`barstyle'", 1, 1)
     local sp1 = substr("`spines'", 1, 1)
-    local sname "_ep_`st1'_`palette'_`b1'_`sp1'"
+    local sname "_ep2_`st1'_`palette'_`b1'_`sp1'"
 
     local tmpdir "`c(tmpdir)'"
     local tmpdir : subinstr local tmpdir "\" "/" , all
@@ -486,9 +486,13 @@ program define _figset_build_apply_scheme
 
         * --- Palette definitions (7 audited distinct palettes; all CR >= 3.15, BW1-4 >= 6.0) ---
         local hist_idx = 3
+        local hist_fill ""
+        local hist_rim  ""
         local ci_anchor ""
         if "`palette'" == "classic" {
             local hist_idx = 3
+            local hist_fill "74 138 192"
+            local hist_rim  "48 94 134"
             local c1  "22 62 108"
             local c2  "168 62 43"
             local c3  "54 118 172"
@@ -503,7 +507,9 @@ program define _figset_build_apply_scheme
             local c12 "56 70 88"
         }
         else if "`palette'" == "cblind" {
-            local hist_idx = 3
+            local hist_idx = 5
+            local hist_fill "136 114 178"
+            local hist_rim  "90 72 126"
             local c1  "0 92 168"
             local c2  "0 122 92"
             local c3  "224 102 0"
@@ -520,6 +526,8 @@ program define _figset_build_apply_scheme
         }
         else if "`palette'" == "forest" {
             local hist_idx = 1
+            local hist_fill "92 142 112"
+            local hist_rim  "58 96 74"
             local c1  "16 106 62"
             local c2  "30 50 96"
             local c3  "170 94 20"
@@ -535,6 +543,8 @@ program define _figset_build_apply_scheme
         }
         else if "`palette'" == "arctic" {
             local hist_idx = 1
+            local hist_fill "64 162 192"
+            local hist_rim  "40 110 134"
             local c1  "18 134 168"
             local c2  "66 78 98"
             local c3  "198 42 70"
@@ -549,7 +559,9 @@ program define _figset_build_apply_scheme
             local c12 "44 82 106"
         }
         else if "`palette'" == "sienna" {
-            local hist_idx = 5
+            local hist_idx = 3
+            local hist_fill "62 134 144"
+            local hist_rim  "38 90 98"
             local c1  "176 70 20"
             local c2  "132 124 116"
             local c3  "18 92 104"
@@ -565,7 +577,9 @@ program define _figset_build_apply_scheme
             local ci_anchor "196 156 88"
         }
         else if "`palette'" == "scarlet" {
-            local hist_idx = 1
+            local hist_idx = 3
+            local hist_fill "98 110 126"
+            local hist_rim  "62 72 86"
             local c1  "204 24 48"
             local c2  "74 124 172"
             local c3  "26 32 42"
@@ -582,6 +596,8 @@ program define _figset_build_apply_scheme
         }
         else if "`palette'" == "burgundy" {
             local hist_idx = 6
+            local hist_fill "182 130 146"
+            local hist_rim  "126 84 98"
             local c1  "122 42 68"
             local c2  "104 114 126"
             local c3  "114 80 142"
@@ -598,6 +614,8 @@ program define _figset_build_apply_scheme
         }
         else if "`palette'" == "mono" {
             local hist_idx = 3
+            local hist_fill "152 160 170"
+            local hist_rim  "100 108 118"
             local c1  "17 24 39"
             local c2  "94 104 116"
             local c3  "122 132 144"
@@ -739,9 +757,15 @@ program define _figset_build_apply_scheme
         if `"`ci_anchor'"' == "" {
             local ci_anchor `"`c1'"'
         }
-        local chist `"`c`hist_idx''"'
-        _figset_hsl_rgb hfill "`chist'" "`palette'" "hist"
-        _figset_mix_rgb hline "`c1'"    0 0.14
+        if `"`hist_fill'"' != "" & `"`hist_rim'"' != "" {
+            local hfill `"`hist_fill'"'
+            local hline `"`hist_rim'"'
+        }
+        else {
+            local chist `"`c`hist_idx''"'
+            _figset_hsl_rgb hfill "`chist'" "`palette'" "hist"
+            _figset_mix_rgb hline "`hfill'" 0 0.32
+        }
         _figset_mix_rgb cbeg  "`c1'"    255 0.84
         _figset_mix_rgb cibg  "`ci_anchor'" 210 0.62
         _figset_mix_rgb cie   "`ci_anchor'" 195 0.55
@@ -754,9 +778,10 @@ program define _figset_build_apply_scheme
         file write `fh' `"color ci_arealine "`cie'%70""' _n
         file write `fh' "linewidth ci_area 0.24" _n
         file write `fh' "linepattern ci_area solid" _n
-        file write `fh' `"color histogram "`hfill'%58""' _n
-        file write `fh' `"color histogram_line "`hline'%92""' _n
-        file write `fh' "linewidth histogram 0.26" _n
+        file write `fh' `"color histogram "`hfill'%68""' _n
+        file write `fh' `"color histogram_line "`hline'%94""' _n
+        file write `fh' "linewidth histogram 0.40" _n
+        file write `fh' "alignstroke histogram inside" _n
         file write `fh' `"color ci2_area "`cibg2'%30""' _n
         file write `fh' `"color ci2_arealine "`cie2'%60""' _n
         file write `fh' "linewidth ci2_area 0.24" _n
