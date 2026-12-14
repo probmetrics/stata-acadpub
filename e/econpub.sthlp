@@ -30,8 +30,8 @@ You can activate the default theme directly via standard Stata syntax ({stata se
 {pstd}2. Click to switch {bf:figset} palettes directly:{p_end}
 {phang2}{bf:Classic (Default)} - {stata figset, palette(classic):classic} (Deep Navy x Warm Terracotta, balanced 12-series publication baseline){p_end}
 {phang2}{bf:Colorblind-Safe}   - {stata figset, palette(cblind):cblind} (Okabe-Ito Multi-Hue: Blue x Tangerine x Sea-Teal x Charcoal){p_end}
-{phang2}{bf:Nature & Frost}    - {stata figset, palette(forest):forest} (Forest Pine x Copper Gold x Midnight Indigo) | {stata figset, palette(arctic):arctic} (Glacier Turquoise x Crimson Focal x Polar Blue){p_end}
-{phang2}{bf:Warm & Editorial} - {stata figset, palette(sienna):sienna} (Burnt Sienna x Petrol-Teal x Marigold Amber) | {stata figset, palette(scarlet):scarlet} (Lacquer Scarlet x Charcoal Ink x Cool Steel) | {stata figset, palette(burgundy):burgundy} (Burgundy Wine x Slate Rock x Warm Sand x Mauve Rose){p_end}
+{phang2}{bf:Nature & Frost}    - {stata figset, palette(forest):forest} (Forest Pine Green x Copper Gold x Woodland Plum) | {stata figset, palette(arctic):arctic} (Polar Glacier Cyan x Crimson Coral x Midnight Navy){p_end}
+{phang2}{bf:Warm & Editorial} - {stata figset, palette(sienna):sienna} (Burnt Sienna x Petrol-Teal x Marigold Amber) | {stata figset, palette(scarlet):scarlet} (Vivid Scarlet x Jet Charcoal Ink x Steel Cobalt) | {stata figset, palette(burgundy):burgundy} (Burgundy Wine x Dusty Lavender x Warm Champagne x Fog Slate){p_end}
 {phang2}{bf:Monochrome Print}  - {stata figset, palette(mono):mono} (12-step Obsidian-Slate grayscale){p_end}
 
 {pstd}3. Try a sample graph & polish:{p_end}

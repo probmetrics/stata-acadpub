@@ -125,12 +125,12 @@ After generating a graph, {cmd:figset, polish} inspects legend item count and cl
 Every palette provides 12 audited base series (with clean 13-15 fallback wrapping) where all thin lines and marker rims achieve WCAG sRGB graphical contrast >= 3.15:1 against pure white ({cmd:#FFFFFF}), core series 1-4 maintain CIE L* luminance separation >= 6.0 for grayscale print, marker fills / bars / boxplots / pies pair rich mineral fills with crisp outlines, and double-layered confidence bands retain line contrast >= 3.0:1:
 
 {p 8 12 2}{bf:classic} {hline 1} (Default) Balanced Economics Journal Deep Navy ({cmd:#163E6C}) x Warm Terracotta ({cmd:#A83E2B}) x Steel Sky ({cmd:#3676AC}) x Cool Slate ({cmd:#7E8A98}) with muted secondary stones.{p_end}
-{p 8 12 2}{bf:cblind} {hline 1} Multi-hue Okabe-Ito/Tol colorblind-safe Deep Sea Blue x Vermilion Tangerine x Sea-Teal Green x Dark Charcoal Slate x Orchid Purple (zero red-green confusion; distinct across all 12 groups).{p_end}
-{p 8 12 2}{bf:forest} {hline 1} Green-leaning Deep Forest Pine ({cmd:#0E563A}) x Antique Copper Gold x Midnight Indigo x Cool Slate (Tritan-safe, rich botanical depth; backward alias {bf:oxford} also accepted).{p_end}
-{p 8 12 2}{bf:arctic} {hline 1} Polar Glacier Ice Cyan x Sharp Crimson Focal x Deep Polar Midnight Blue x Dark Granite Slate.{p_end}
-{p 8 12 2}{bf:sienna} {hline 1} Warm Mediterranean Burnt Copper-Sienna x Deep Petrol-Teal x Rich Marigold Amber x Warm Limestone Slate.{p_end}
-{p 8 12 2}{bf:scarlet} {hline 1} Crisp minimalist Editorial Lacquer Scarlet x Deep Charcoal-Navy Ink x Cool Steel Blue x Cool Pewter Silver (zero yellow/mint clutter).{p_end}
-{p 8 12 2}{bf:burgundy} {hline 1} Understated editorial Burgundy Wine ({cmd:#77394B}) x Cool Slate Rock ({cmd:#5A6670}/{cmd:#7D8993}) x Warm Sand-Beige x Dusty Mauve Rose ({cmd:#AD7886}).{p_end}
+{p 8 12 2}{bf:cblind} {hline 1} Multi-hue Okabe-Ito/Tol colorblind-safe Cobalt Blue x Sea-Teal Green x Vivid Tangerine Orange x Charcoal Slate x Orchid Magenta (zero red-green confusion; distinct across all 12 groups).{p_end}
+{p 8 12 2}{bf:forest} {hline 1} Botanical Pine Emerald Green ({cmd:#106A3E}) x Midnight Indigo x Vintage Copper Gold x Silver Slate x Woodland Plum (rich foliage depth; backward alias {bf:oxford} also accepted).{p_end}
+{p 8 12 2}{bf:arctic} {hline 1} Polar Glacier Ice Cyan x Dark Granite Slate x Vivid Polar Crimson x Silver Frost x Deep Midnight Arctic Navy.{p_end}
+{p 8 12 2}{bf:sienna} {hline 1} Warm Mediterranean Burnt Copper-Sienna x Warm Limestone x Deep Petrol-Teal x Espresso Umber x Rich Marigold Gold.{p_end}
+{p 8 12 2}{bf:scarlet} {hline 1} Crisp minimalist Editorial Vivid Scarlet x Steel Blue x Jet Charcoal Ink x Tin Pewter Silver (high-contrast Swiss press aesthetic).{p_end}
+{p 8 12 2}{bf:burgundy} {hline 1} Understated editorial Burgundy Wine ({cmd:#7A2A44}) x Fog Pewter Slate x Dusty Lavender-Violet x Deep Plum Ink x Warm Champagne Sand.{p_end}
 {p 8 12 2}{bf:mono} {hline 1} 12-step evenly spaced Obsidian-Slate grayscale (recommended up to 6 nominal groups or ordered grayscale bars).{p_end}
 
 
