@@ -6,6 +6,7 @@ _figset_bw.ps1
 scheme-_fs*.scheme
 scheme-_ep_*.scheme
 scheme-_ep2_*.scheme
+scheme-_ep5_*.scheme
 demo_out/
 
 # OS / Editor junk

@@ -3,23 +3,24 @@
 **Language / 语言**: **中文文档 (`README.md`)** | **[English Documentation (README_EN.md)](README_EN.md)**
 
 [![Stata](https://img.shields.io/badge/Stata-%3E%3D%2016.0%20(18%20rec.)-163E6C.svg)](#二安装方式--installation)
+[![Version](https://img.shields.io/badge/Version-2.2.0-3676AC.svg)](#一核心特性--key-features)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-3E7CB1.svg)](#一核心特性--key-features)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A83E2B.svg)](LICENSE)
 
-`econpub` 是面向经济学实证研究、数值模拟复制包（Replication Package）与学术汇报的 Stata 绘图主题与增强命令集，包含基础主题 [scheme-econpub.scheme](s/scheme-econpub.scheme) 与交互式控制命令 [figset.ado](f/figset.ado)。**零第三方依赖**，安装后即可在 Stata 中直接启用。
+`econpub` 是面向经济学实证研究、数值模拟复制包（Replication Package）与学术汇报的 Stata 绘图主题与增强命令集，包含基础主题 [scheme-econpub.scheme](s/scheme-econpub.scheme) 与交互式控制命令 [figset.ado](f/figset.ado)。**零第三方依赖**，安装后即可在 Stata 16.0+（推荐 Stata 18）中直接启用。
 
-*Summary in English*: `econpub` delivers a pure-white, open-spine publication Stata scheme alongside the `figset` helper command. All 8 curated high-distinctness 12-color palettes are quantitatively audited for WCAG sRGB graphical contrast (`>= 3.15:1`), grayscale luminance progression (`CIE L* >= 6.0`), color-vision deficiency safety (`>= 12.7`), and confidence-band contrast (`>= 3.28:1`), paired with 3D translucent marker/bar/box fills, crisp borders, white-separated pie slices, crisp solid area contours, smart bottom legend centering, non-destructive mixed CJK/Times typography, and exact-DPI dual export.
+*Summary in English*: `econpub` (`v2.2.0`) delivers a pure-white, open-spine publication Stata scheme alongside the `figset` command. All 8 audited 12-color palettes pass WCAG sRGB graphical contrast (`minCR >= 3.17:1`) on `#FFFFFF`, paired with default 3D translucent `jewel` scatters (`%74` fill + `%96` rim) or `clean` rings, `default`/`crisp` bar & histogram edges, `categorical`/`ladder` bars, plot-centered bottom legends with automatic `wide`/`slides` symbol scaling and CJK width compaction (`graph combine`-safe), non-destructive mixed CJK/Times typography, and exact-DPI dual export.
 
 ---
 
 ## 一、核心特性 / Key Features
 
-1. **学术期刊冷暖对偶基线（默认 `classic`）**：采用实证经济学期刊经典的 **深海藏蓝 `#163E6C` × 暖陶红 `#A83E2B`** 冷暖对偶主色，自然区分基准估计与对照/稳健性序列，并扩展至 12–15 组高对比序列。
-2. **立体透亮质感与白色分割饼图**：全部 8 套主题自动派生 **“浅透内芯 × 深化实线边框”**，改善散点重叠与深色箱图吞没中位线的问题；饼图配备纯白无外晕分割线（`alignstroke center` + `pieline white`）；柱图支持 `categorical`（彩色方案默认，全图型组色一致）与 `ladder`（`mono` 默认 12 级连续灰阶，彩色方案亦可显式启用）双模式。
-3. **黑白打印四重正交区分**：每条曲线同步绑定独立 **色相 + 灰度 $L^*$ 阶梯 + 线型 + 空/实心几何标记**，支持通过 `bwcheck` 一键输出灰度打印核验图。
-4. **居中紧凑底端图例与智能排版**：图例相对绘图区居中对齐（`legend_span no`）且去边框；`figset, polish` 按图例项数与标签字符长度自动决定 1 行（2–3 短项）、2×2（4 项）或 3–5 列（5–12 项）防裁切布局。
-5. **非侵入式字体策略**：默认**保留 Stata 原生字体**；需要投稿中文或双语期刊时，可按需开启 `font(simsun_times) mathitalic`，通过 `gr_edit` 将文本拆分为 **宋体（中文）+ Times New Roman（英文/数字/希腊字母）+ 孤立变量斜体**，同时保留 `(a)–(f)` 加粗分图号与 `ATE`/`DID` 等全大写缩写正体。
-6. **12 类复杂图型全量实测**：参考 [stata-schemepack](https://github.com/asjadnaqvi/stata-schemepack) 的 12 类图型基准测试集（12 组散点、12 组折线、10 组饼图、9 变量箱图/直方图/柱图/百分比堆叠条图、`lpolyci` 置信带、`rcapsym` 范围图、核密度面积图、标签散点与 `2×2` `by()` 分面图），确保全部 8 套主题开箱即用。
+1. **学术期刊冷暖对偶基线（默认 `classic`）**：采用实证经济学期刊经典的 **深海藏蓝 `#163E6C` × 暖陶红 `#A83E2B` × 钢天蓝 `#3676AC` × 哑光石板灰 `#7E8A98`** 冷暖对偶主色，自然区分基准估计与对照/稳健性序列，并扩展至 12–15 组高对比序列。
+2. **立体宝石散点 (`jewel`) 与细腻边框控制 (`histstyle`)**：全部 8 套主题默认采用 **宝石立体散点 (`markstyle(jewel)`)**（`%74` 浅透内芯 + `%96` 深化外框、`0.35` 线宽），同时保留白底空心 (`clean`) 切换；直方图支持常规 `default` 边框与细线 `crisp` 模式（适配高密度分箱聚束图）；饼图配备纯白无外晕分割线（`alignstroke center` + `pieline white`）；柱图支持 `categorical`（彩色方案默认，全图型组色一致）与 `ladder`（`mono` 默认 12 级连续灰阶，彩色方案亦可显式指定 1–4 渐变）。
+3. **黑白打印与色觉友好四重正交区分**：每条曲线同步绑定独立 **色相 + 线型 + 线宽 + 空/实心几何标记**，8 套配色全量白底对比度均满足 `minCR >= 3.17`；`classic`/`arctic`/`sienna`/`scarlet`/`burgundy`/`mono` 同时保持核心灰度阶差 `min ΔL* >= 6.7`，`cblind` 专为色觉障碍读者提供 `min ΔE >= 19.8` 的全色域强区分；Windows 下支持 `bwcheck` 一键输出灰度打印核验图。
+4. **底端居中智能图例与 `graph combine` 居中保持**：图例相对绘图区居中对齐（`legend_span no`）且去边框。`figset, polish` 自动完成多项排版优化：按项数与中英文视觉长度智能选择列数；识别 `style(wide)` / `style(slides)` 并按比例自动拉长图例线型符号与列距；计算精准标签宽写入 `specified_textwidth16`，彻底消除 Stata 按 UTF-8 字节估算汉字导致的右侧隐形留白与左偏现象——先对各子图执行 `figset, polish` 再 `graph combine`，各分图图例居中可在拼图中自动完整保留。
+5. **非侵入式字体与混排策略**：默认**保留 Stata 原生字体**；需要投稿中文或双语期刊时，可开启 `font(simsun_times) mathitalic`（亦提供 `font(arial_times)` 及任意 `cnfont()` / `enfont()` 组合），通过 `gr_edit` 将标题、坐标轴标题与图例拆分为 **宋体（中文）+ Times New Roman（英文/数字/希腊字母）+ 孤立变量斜体**，同时保留 `(a)–(f)` 加粗分图号与 `ATE`/`DID` 等全大写缩写正体。
+6. **20 类图型三段式基准验证（零私有数据依赖）**：基于 [stata-schemepack](https://github.com/asjadnaqvi/stata-schemepack) 12 类基准图型（Part 1 & Part 2）扩展纳入 8 类常见实证经济学高级图型（Part 3：聚束图、双组中位直方图、正负误差柱、设定对照柱、事件研究、多维系数误差棒、敏感性阶梯界、分组折线 CI）。配套全模拟数据脚本 [examples/render_showcase_boards.do](examples/render_showcase_boards.do) 全程由 Mata 向量化生成确定性模拟数据，不依赖任何私有论文数据。
 
 ---
 
@@ -39,7 +40,7 @@ net install econpub, from("https://raw.githubusercontent.com/probmetrics/stata-e
 
 ### 方式 2：离线包安装（分享给合作者或离线环境）
 
-解压发布压缩包 `stata-econpub-v2.0.0.zip`（或克隆仓库）后，在 Stata 中执行以下任一方式：
+解压对应版本发布压缩包（或克隆仓库）后，在 Stata 中执行以下任一方式：
 
 ```stata
 * 方法 A：切换至解压目录运行一键安装脚本
@@ -71,106 +72,128 @@ figset, query
 
 ---
 
-## 三、基准对比与 8 套精选主题全览 / Benchmarks & Visual Gallery
+## 三、对比预览与全量 8 套主题三段式展示 / Visual Gallery
 
-### 1. 原生主题对比与 12 类基准图型实测（Stata `stcolor` vs. `econpub`）
+### 1. 原生主题对比与中英混排居中效果（`stcolor` vs. `econpub v2.2`）
 
-| Stata 原生 `stcolor` vs. `econpub`（散点 / 柱图 / 箱图 / 置信带） | `econpub` 默认方案 12 类基准图型全览 (`classic`) |
+| Stata 原生 `stcolor` vs. `econpub`（散点 / 柱图 / 箱图 / 置信带） | 宋体 + Times New Roman + `mathitalic` @ 450 DPI（图例精确居中） |
 | :---: | :---: |
-| ![Stata原生stcolor与econpub对比](figures/preview_before_after.png) | ![12类基准图型实测](figures/preview_asjad12.png) |
-
-### 2. 色盲安全方案演进对比（`cblind1` vs. `econpub cblind`）与双语排版导出
-
-| `stata-schemepack` 原版 `cblind1` vs. `econpub cblind` | 宋体 + Times New Roman + `mathitalic` 450 DPI 混排 |
-| :---: | :---: |
-| ![cblind1与econpub cblind对比](figures/preview_cblind_upgrade.png) | ![中英混排导出示例](figures/preview_mixed_polish.png) |
-
-### 3. 全量 8 套主题 × 12 类基准图型逐套展示
-
-每套主题均基于统一 12 类基准图型（第 12 格采用 `2×2` `by()` 分面散点）独立生成 `3200 × 2100 px` 高清展板，以下依次展示全部 8 套主题：
-
-#### 01/8 `classic` — 深海藏蓝 × 暖陶红 × 钢天蓝 × 哑光石板灰（默认基线）
-
-![01/8 classic](figures/preview_theme_01_classic.png)
-
-#### 02/8 `cblind` — 扩展 Okabe-Ito：深钴蓝 × 亮橘橙 × 海碧青 × 深炭灰（高区分色盲安全）
-
-![02/8 cblind](figures/preview_theme_02_cblind.png)
-
-#### 03/8 `forest` — 深松林绿 × 复古铜金 × 林地莓紫 × 午夜靛（森松学院）
-
-![03/8 forest](figures/preview_theme_03_forest.png)
-
-#### 04/8 `arctic` — 极地冰川青 × 绯红珊瑚焦点 × 极夜深蓝 × 花岗岩（冷感高反差）
-
-![04/8 arctic](figures/preview_theme_04_arctic.png)
-
-#### 05/8 `sienna` — 焦赭赤陶 × 石油深青 × 万寿菊琥珀 × 暖石灰（暖阳大地）
-
-![05/8 sienna](figures/preview_theme_05_sienna.png)
-
-#### 06/8 `scarlet` — 正漆朱红 × 纯炭墨黑 × 冷钢蓝 × 锡灰（极简社论）
-
-![06/8 scarlet](figures/preview_theme_06_scarlet.png)
-
-#### 07/8 `burgundy` — 勃艮第酒红 × 雾紫靛 × 暖麦香槟 × 亮雾岩灰（莫兰迪酒红）
-
-![07/8 burgundy](figures/preview_theme_07_burgundy.png)
-
-#### 08/8 `mono` — 12 级均分曜石至银灰纯黑白灰阶（平滑连续阶梯）
-
-![08/8 mono](figures/preview_theme_08_mono.png)
-
-<details>
-<summary>展开查看更多跨图型专项对比（分组独立卡片：堆叠条形图 & 密度面积图、箱线 & 折线、全量饼图与 2×2 分面散点）</summary>
-
-#### A. 8 套主题堆叠条形图 & 密度面积图（`Hbar + Area` · 独立主题卡片分组对比）
-
-![第一组 Hbar 与 Area 对比](figures/preview_palettes_g1.png)
-
-![第二组 Hbar 与 Area 对比](figures/preview_palettes_g2.png)
-
-#### B. 跨图型分化实测：箱线图 & 折线图（`Box + Line` · 独立主题卡片分组对比）
-
-![第一组 Box 与 Line 对比](figures/preview_multitype_g1.png)
-
-![第二组 Box 与 Line 对比](figures/preview_multitype_g2.png)
-
-#### C. 8 套主题纯白分割饼图全览（`Pie`）
-
-![8套配色饼图全览](figures/preview_pie_all8.png)
-
-#### D. 4 组 `by()` 分面散点（`2×2` 清晰布局）
-
-![4组 2×2 by() 分面散点图](figures/preview_by_4.png)
-
-</details>
-
-| 代号 | 主题定位 | 核心色脉 | 白底对比度<br>`minCR` | 核心灰度差<br>`min ΔL*` | 色盲最小距离<br>`ΔE (D / P / T)` |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| **`classic`**（默认） | 经典学术基线 | **深海藏蓝 × 暖陶红**<br>钢天蓝 × 哑光石板灰 | `3.51` | `6.8` | `22.1 / 22.9 / 23.0` |
-| **`cblind`** | 高区分色盲安全 | **深钴蓝 × 亮橘橙 × 海碧青**<br>深炭灰 × 梅紫（Okabe-Ito 扩展） | `3.46` | `6.5` | `26.4 / 32.8 / 14.1` |
-| **`forest`** | 森松铜金 | **深松绿 × 复古铜金 × 林地莓紫**<br>午夜靛 × 银石灰 | `3.42` | `8.6` | `29.5 / 27.1 / 23.1` |
-| **`arctic`** | 极地冰川 | **极光青蓝 × 绯红珊瑚焦点**<br>极夜深蓝 × 花岗岩 | `3.17` | `7.5` | `20.4 / 13.4 / 24.0` |
-| **`sienna`** | 暖陶琥珀 | **焦赭赤陶 × 石油深青**<br>万寿菊琥珀 × 暖石灰 | `4.10` | `8.2` | `28.1 / 21.1 / 32.6` |
-| **`scarlet`** | 朱绯墨黑 | **正漆朱红 × 纯炭墨黑**<br>冷钢蓝 × 锡灰 | `3.31` | `6.7` | `27.9 / 23.5 / 26.3` |
-| **`burgundy`** | 勃艮第紫灰 | **勃艮第酒红 × 雾紫靛**<br>暖麦香槟 × 亮雾岩灰 | `4.89` | `7.6` | `21.0 / 11.0 / 19.0` |
-| **`mono`** | 黑白灰阶 | 12 级曜石至银灰交错阶梯<br>纯黑白灰阶（含奇数曲线反差） | `3.80` | `11.1` | `11.2 / 11.1 / 11.1` |
+| ![Stata原生stcolor与econpub对比](figures/preview_before_after.png) | ![中英混排导出示例](figures/preview_mixed_polish.png) |
 
 ---
 
-## 四、快速上手与语法速查 / Quick Start & Reference
+### 2. 全量 8 套主题 × 20 类代表图型（三段式独立高清展板）
 
-### 1. 开箱示例（可运行 [examples/demo_econpub.do](examples/demo_econpub.do)）
+每套主题均拆分为三幅独立清晰展板（Part 1–2 来自 `stata-schemepack` 12 类基准测试；Part 3 来自 `examples/render_showcase_boards.do` 纯 Mata 模拟的 8 类实证代表图与中英混排）：
+- **Part 1/3（6 图，`2800×1687 px`）**：`1. Scatter (jewel default)` / `2. Line (12 groups)` / `3. Scatter + Labels` / `4. By Graphs (2x2)` / `5. Confidence Bands` / `6. Range Plot`
+- **Part 2/3（6 图，`2800×1687 px`）**：`7. Histogram` / `8. Density Area` / `9. Box` / `10. Bar` / `11. Hbar Stacked (%)` / `12. Pie`
+- **Part 3/3（8 图，`3200×1812 px`）**：`13. Bunching Histogram + Fit` / `14. Overlaid Histograms + Medians` / `15. Signed Bar + CI` / `16. Specification Bars + CI` / `17. Event Study` / `18. Paired Coefficient Error Bars` / `19. Sensitivity Bounds` / `20. Grouped Line + CI`
+
+#### 01/8 `classic` — 深海藏蓝 × 暖陶红 × 钢天蓝 × 哑光石板灰（默认基线）
+![classic Part 1](figures/board_01_classic_p1.png)
+![classic Part 2](figures/board_01_classic_p2.png)
+![classic Part 3](figures/board_01_classic_p3.png)
+
+---
+
+#### 02/8 `cblind` — 扩展 Okabe-Ito：深钴蓝 × 亮橘橙 × 翠绿青 × 深炭灰（色盲强区分）
+![cblind Part 1](figures/board_02_cblind_p1.png)
+![cblind Part 2](figures/board_02_cblind_p2.png)
+![cblind Part 3](figures/board_02_cblind_p3.png)
+
+---
+
+#### 03/8 `forest` — 深松林绿 × 复古铜金 × 皇室钴蓝 × 冷石灰（别名 `oxford`）
+![forest Part 1](figures/board_03_forest_p1.png)
+![forest Part 2](figures/board_03_forest_p2.png)
+![forest Part 3](figures/board_03_forest_p3.png)
+
+---
+
+#### 04/8 `arctic` — 极地冰川青 × 深石板灰 × 绯红珊瑚焦点 × 银霜灰
+![arctic Part 1](figures/board_04_arctic_p1.png)
+![arctic Part 2](figures/board_04_arctic_p2.png)
+![arctic Part 3](figures/board_04_arctic_p3.png)
+
+---
+
+#### 05/8 `sienna` — 焦赭赤陶 × 暖石灰 × 石油深青 × 浓咖褐
+![sienna Part 1](figures/board_05_sienna_p1.png)
+![sienna Part 2](figures/board_05_sienna_p2.png)
+![sienna Part 3](figures/board_05_sienna_p3.png)
+
+---
+
+#### 06/8 `scarlet` — 正漆朱红 × 冷钢蓝 × 炭墨黑 × 锡灰（极简社论）
+![scarlet Part 1](figures/board_06_scarlet_p1.png)
+![scarlet Part 2](figures/board_06_scarlet_p2.png)
+![scarlet Part 3](figures/board_06_scarlet_p3.png)
+
+---
+
+#### 07/8 `burgundy` — 勃艮第酒红 × 雾岩灰 × 梅子紫靛 × 深梅黑
+![burgundy Part 1](figures/board_07_burgundy_p1.png)
+![burgundy Part 2](figures/board_07_burgundy_p2.png)
+![burgundy Part 3](figures/board_07_burgundy_p3.png)
+
+---
+
+#### 08/8 `mono` — 12 级曜石至银灰纯黑白灰阶（`barstyle` 默认 `ladder`）
+![mono Part 1](figures/board_08_mono_p1.png)
+![mono Part 2](figures/board_08_mono_p2.png)
+![mono Part 3](figures/board_08_mono_p3.png)
+
+---
+
+### 3. 全 8 套主题量化审计指标（基于实际 RGB 精确计算）
+
+| 代号 | 主题定位 | 核心色脉（序列 1–4） | 全序列白底最小对比度<br>`minCR` | 核心组亮度最小阶差<br>`min ΔL* (1–4)` | 色盲最小色差<br>`ΔE (D / P / T)` |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| **`classic`**（默认） | 经典学术基线 | **深海藏蓝 × 暖陶红 × 钢天蓝 × 石板灰** | `3.51` | `6.8` | `22.1 / 22.7 / 23.2` |
+| **`cblind`** | 高区分色盲安全 | **深钴蓝 × 亮橘橙 × 翠绿青 × 深炭灰** | `3.42` | `3.5` | `37.3 / 37.3 / 19.8` |
+| **`forest`** | 森松铜金 | **深松绿 × 复古铜金 × 皇室钴蓝 × 冷石灰** | `3.70` | `0.8` | `28.0 / 28.3 / 11.7` |
+| **`arctic`** | 极地冰川 | **极川青蓝 × 深石板灰 × 绯红珊瑚 × 银霜** | `3.17` | `7.5` | `20.1 / 13.3 / 24.0` |
+| **`sienna`** | 暖陶琥珀 | **焦赭赤陶 × 暖石灰 × 石油深青 × 浓咖褐** | `3.31` | `8.2` | `28.2 / 21.2 / 32.3` |
+| **`scarlet`** | 朱绯墨黑 | **正漆朱红 × 冷钢蓝 × 炭墨黑 × 锡灰** | `3.31` | `6.7` | `27.5 / 22.9 / 26.3` |
+| **`burgundy`** | 勃艮第紫灰 | **勃艮第酒红 × 雾岩灰 × 梅子紫 × 深梅黑** | `3.24` | `7.6` | `20.6 / 11.3 / 18.8` |
+| **`mono`** | 黑白灰阶 | **曜石黑至银灰交错序列** | `3.59` | `11.1` | `11.2 / 11.1 / 11.2` |
+
+> 注：`minCR` 为全套 1–12 序列相对纯白画布 `#FFFFFF` 的 WCAG sRGB 对比度最小值（均高于非文本图形 `3.0:1` 门槛）；`cblind` 与 `forest` 组 1–3 依托高频色相及色觉正交分离并配以不同虚实线型和几何标记实现黑白可辨。
+
+---
+
+## 四、主程序与 `polish` 配合工作流、快速上手与完整选项说明
+
+### 1. 两阶段主流程与状态记忆规则
+
+`figset` 严格区分 **“绘前配置”** 与 **“绘后润色导出（`polish`）”** 两个阶段：
+
+1. **绘前设置阶段**：`figset [, pre_plot_options]` 修改当前 Stata 图形主题（`econpub` 或在 `c(tmpdir)` 自动生成的缓存子主题 `_ep5_*`）及全局会话变量 `$FIGSET_*`，**只作用于之后新绘制的图形**（不会改变内存里已画好的旧图配色）。
+2. **标准 Stata 绘图**：正常执行 `twoway`、`histogram`、`graph bar/hbar/box/pie`、`coefplot`、`binscatter` 等命令。
+3. **绘后润色与导出阶段**：执行 `figset, polish [...]` 对内存中的当前图（或 `name()` 指定图）依次完成五个步骤：
+   - ① 若传入 `xsize()`/`ysize()` 或 `title()`/`xtitle()`/`ytitle()`，先就地更新尺寸与标题文本；
+   - ② 除非显式传入 `noautolegend`，按字符视觉宽与当前方案自适应底端图例列数（`wide` 自动按 `1.60x` 拉长符号线，`slides` 按 `1.12x`），调用 `.legend.repositionkeys` 后再将精确 `specified_textwidth16` 写回含中文标签，消除中文图例右侧虚高留白并严格居中；
+   - ③ 为条形/箱线分类轴以及 `twoway ..., xlabel(..., noticks)` 轴补全 `textgap(1.65)` 防贴边保护；
+   - ④ 仅在图例宽度锁死**之后**，按需执行中英/数学混排拆词（`{fontface ...}` 与 `{it:...}`），故不会破坏图例居中；
+   - ⑤ 若传入 `export()`，按精确像素宽度 `round(图宽 * DPI)` 同步导出多种格式（Windows 下含 `png` 时支持 `bwcheck`）。
+
+> **语法与状态持久化注意点**：
+> - **完整拼写选项**：`figset` 全部选项在主程序中使用完整名称定义，调用时须写出全称（例如 `figset, palette(cblind)` 和 `figset, polish`，不可简写为 `pal()` 或 `pol`）。
+> - **空参数调用 vs 局部更新**：不带任何选项运行 `figset` 会**全面还原默认出厂基线**（关闭混排与 `mathitalic`）；若仅传入部分绘前选项（如 `figset, palette(cblind)`），则会**保留**此前已设定的字体、`style`、`spines`、`markstyle`、`histstyle`。例外规则：未显式指定 `barstyle()` 时，切换到 `palette(mono)` 会自动将 `barstyle` 切为 `ladder`，切回其他彩色方案时自动恢复 `categorical`。
+> - **混排字体粘滞**：若在绘前先执行了 `figset, font(simsun_times) mathitalic`，后续每画完一张图直接运行 `figset, polish` 即可自动应用宋体 + Times + 数学斜体，无需重复写字体参数；退出混排模式可调用无参 `figset`、`figset, font(default)` 或 `figset, reset`。
+> - **不会破坏内存结果**：`figset` 全程不调用 `discard`，已跑出的回归估计 `e()`/`r()` 与内存中其他命名图形均不受影响。
+
+---
+
+### 2. 单图、`style(wide)`、`by()` 分面与 `graph combine` 搭配示例
+
+#### A. 单图标准写法与 `wide` 宽幅事件研究（自动拉长图例线段）
 
 ```stata
-* Step 1: 绘前设定（无参数即启用 classic 默认主题 + 原生字体）
-figset
-* 或切换配色/画幅/边框，例如：
-* figset, style(wide) palette(burgundy) barstyle(categorical) spines(box)
-
-* Step 2: 照常使用 Stata 绘图命令
 sysuse auto, clear
+
+* 1. 宽幅事件研究 / 多序列长时序（符号宽度与列距自动放大）
+figset, style(wide) palette(classic)
 twoway ///
     (scatter price weight if foreign==0) ///
     (scatter price weight if foreign==1) ///
@@ -179,31 +202,71 @@ twoway ///
     title("(a) 汽车价格与整车自重关系 (N=74)") ///
     xtitle("整车重量 w") ytitle("售价 p（美元）") ///
     legend(order(1 "国产车" 2 "进口车" 3 "国产拟合" 4 "进口拟合"))
-
-* Step 3: 绘后一键排版、混排字体与多格式 450 DPI 导出
 figset, polish font(simsun_times) mathitalic ///
-    export("output/fig1_auto") formats("png pdf") dpi(450) bwcheck
+    export("output/fig1_wide") formats("png pdf") dpi(450) bwcheck
 ```
 
-### 2. 选项说明 / Options
+#### B. 高密度分箱直方图 (`histstyle(crisp)`) 与白芯空心散点 (`markstyle(clean)`)
+
+```stata
+figset, palette(cblind) histstyle(crisp) markstyle(clean)
+histogram mpg, bin(20) percent title("细线边界直方图示例")
+figset, polish font(simsun_times)
+```
+
+#### C. 多子图拼接 `graph combine`（核心规则：**每个子图须在拼接前先 `polish`**）
+
+`graph combine` 合并子图时会自动**原样保留各子图在拼接前已锁定的图例居中宽度（`specified_textwidth16`）、`noticks` 间距和混排字体**；反之，若未经润色就直接拼图，在合并后的主图上调用 `figset, polish` 仅作用于外层总标题和总图例，无法穿透修正已嵌入的子图。推荐配方如下：
+
+```stata
+* 1. 拼接子图推荐使用 compact 画幅以保证字号饱满清晰
+figset, style(compact) palette(classic)
+
+* 2. 逐张绘制子图，并在拼接前分别执行 figset, polish
+twoway (scatter mpg weight if foreign==0) (lfit mpg weight if foreign==0), ///
+    title("(a) 国产样本") xtitle("整车重量 x") ytitle("油耗 y") ///
+    legend(order(1 "观测散点" 2 "线性拟合")) name(p1, replace)
+figset, polish font(simsun_times) mathitalic name(p1)
+
+twoway (scatter mpg weight if foreign==1) (lfit mpg weight if foreign==1), ///
+    title("(b) 进口样本") xtitle("整车重量 x") ytitle("油耗 y") ///
+    legend(order(1 "观测散点" 2 "线性拟合")) name(p2, replace)
+figset, polish font(simsun_times) mathitalic name(p2)
+
+* 3. 拼合并按需对总图外框执行混排与导出
+graph combine p1 p2, cols(2) xsize(9.6) ysize(4.0) iscale(0.68) ///
+    title("分样本拟合对照 (N=74)") name(comb, replace)
+figset, polish font(simsun_times) mathitalic name(comb) ///
+    export("output/fig_combine") formats("png pdf") dpi(450)
+```
+
+> 对于 `twoway ..., by(...)` 分面图，直接绘图后运行一次 `figset, polish` 即可。
+
+---
+
+### 3. 完整选项速查表 / Options
 
 | 选项 | 默认值与可选参数 | 适用阶段与功能说明 |
 | :--- | :--- | :--- |
-| `style(name)` | 默认：`default`<br>可选：`compact` \| `wide` \| `square` \| `slides` | **绘前**：控制画幅与字号基线，依次对应 `5.55×3.60`、`4.20×3.00`、`6.80×3.30`、`4.20×4.20` 与 `7.20×4.50`（`slides` 自动加粗大字以适配投影）。 |
-| `palette(name)` | 默认：`classic`<br>`cblind` \| `forest` \| `arctic`<br>`sienna` \| `scarlet`<br>`burgundy` \| `mono` | **绘前**：切换 8 套量化审计配色；自动派生浅透内芯、深化边框、纯白分割饼图及黑白打印四重正交区分。 |
-| `barstyle(mode)` | 彩色默认：`categorical`<br>`mono` 默认：`ladder`<br>（彩色亦可显式传 `ladder`） | **绘前**：`categorical` 保持全图型组色一致；`ladder` 启用浅到深同色阶梯（`mono` 为 12 级，彩色为 1–4 级渐变）。 |
-| `spines(type)` | 默认：`open` \| 可选：`box` | **绘前**：`open` 去除上右框线并配 `#EAECEF` 淡水平网格；`box` 启用四边细框并隐藏辅助网格。 |
-| `font(name)` | 默认：`default`（Stata 原生）<br>可选：`simsun_times` \| `dengxian` \| `yahei` \| `simsun` | **字体**：`default` 保持原生字体不变；`simsun_times` 启用宋体+Times 混排（配合 `polish` 或在导出时生效）。 |
-| `cnfont()`<br>`enfont()` | 默认：`SimSun` / `Times New Roman`<br>可传入任意系统已安装字体名 | **字体**：分别自定义中文与西文/数字字体，显式指定任一项即自动启用中英混排拆词模式。 |
-| `mathitalic` | 默认关闭（开关选项） | **字体**：混排时自动将孤立单字母（`t`、`x`、`N`）及希腊字母设斜体，同时保留 `(a)–(f)` 标号与 `ATE`/`DID` 等缩写正体。 |
-| `polish` | 绘后按需调用（`autolegend` \| `noautolegend`<br>`legendcols(#)` \| `legendpos()`） | **绘后**：按图例项数与标签字符长自动计算底端居中列数（2–3 短项单行、4 项 `2×2`、5–12 项 3–5 列）并执行混排。 |
-| `title()`<br>`xtitle()` \| `ytitle()` | 默认沿用原图标题<br>可传入任意新标题字符串 | **绘后**：无需重跑绘图命令，临时替换或覆盖主标题与坐标轴标题。 |
-| `xsize(#)` \| `ysize(#)`<br>`name(gname)` | 默认沿用 `style` 与当前图<br>可传英寸数值或内存中图名 | **绘后**：临时微调输出宽高（英寸），或选中内存中非当前图形进行图例润色与导出。 |
-| `export(stem)`<br>`formats()` \| `dpi(#)` | 默认：`"png pdf"` @ `450` DPI<br>格式：`png` \| `pdf` \| `svg` \| `eps` | **导出**：同源批量输出矢量与位图；PNG 宽度按图宽换算精确像素（如 `5.55 in × 450 = 2498 px`）。 |
-| `bwcheck` | 默认关闭（开关选项，需含 `png`） | **导出**：Windows 下随 PNG 导出同步生成 `<stem>_bw.png` 灰度图，便于直接核验黑白打印与影印分辨度。 |
-| `query` / `reset` | 无附加参数（会话命令） | **会话**：`query` 查看当前激活方案与字体状态；`reset` 一键还原 Stata 原生 `stcolor` 与默认字体。 |
+| `style(name)` | 默认：`default`<br>可选：`compact` \| `wide` \| `square` \| `slides` | **绘前**：控制画幅尺寸与字号基线：`default`（`5.55×3.60`）、`compact`（`4.45×3.35`，适配拼图子面板）、`wide`（`6.80×3.30`，自动加长图例线长并扩列距）、`square`（`4.20×4.20`）与 `slides`（`7.20×4.50` 加粗投屏）。 |
+| `palette(name)` | 默认：`classic`<br>`cblind` \| `forest`（别名 `oxford`） \| `arctic`<br>`sienna` \| `scarlet` \| `burgundy` \| `mono` | **绘前**：切换 8 套审计配色；自动派生浅透内芯、深化边框、纯白分割饼图及四重打印区分。 |
+| `barstyle(mode)` | 彩色默认：`categorical`<br>`mono` 默认：`ladder`<br>（彩色亦可显式传 `ladder`） | **绘前**：`categorical` 保持全图型组色一致；`ladder` 启用由深到浅渐变阶梯（`mono` 为 12 级连续灰阶，彩色方案仅对 1–4 组施加渐变、5–15 组回归分类色）。 |
+| `spines(type)` | 默认：`open` \| 可选：`box` | **绘前**：`open` 去除上右框线并配 `#EAECEF` 淡实线水平网格；`box` 启用四边细框并隐藏主辅助网格。 |
+| `markstyle(type)` | 默认：`jewel` \| 可选：`clean` | **绘前**：`jewel`（默认）为 `%74` 半透内芯 + `%96` 深色 `0.35` 边框立体散点；`clean` 为高亮白心（`"255 255 255%96"`）配高饱和 `0.44` 边框。 |
+| `histstyle(type)` | 默认：`default` \| 可选：`crisp` | **绘前**：控制直方图与柱图边框粗细；`default` 为 `0.40`/`0.28`，`crisp` 切为极细线框（`0.12`/`0.14`），适合 50–200+ 窄箱聚束直方图。 |
+| `font(name)` | 默认：`default`（Stata 原生）<br>混排：`simsun_times`（`mixed`/`cn_en`） \| `arial_times`（`sans_serif`）<br>设备：`dengxian` \| `yahei` \| `simsun` \| 任意字体名 | **字体**：`default` 保持 Stata 原生字体不变；`simsun_times` / `arial_times` 开启宋体（或 Arial）+ Times 混排，可在 `polish` 或绘前粘滞生效；`dengxian`/`yahei`/`simsun` 直接绑定 Stata 设备级字体。 |
+| `cnfont()`<br>`enfont()` | 默认：`SimSun` / `Times New Roman`<br>可传入任意系统已安装字体名 | **字体**：分别自定义中文与西文/数字字体，显式指定任一项即自动开启混排拆词模式。 |
+| `mathitalic` | 默认关闭（粘滞开关选项） | **字体**：混排时自动将孤立单字母（`t`、`x`、`N`）及希腊字母设斜体，同时保留 `(a)–(f)` 加粗分图号与 `ATE`/`DID`/`CI` 等全大写缩写正体。 |
+| `polish` | 绘后按需调用 | **绘后**：执行底端图例智能分列、宽幅线长缩放、中文图例精准居中、无刻度/分类轴间距保护、混排字体拆分及可选导出。 |
+| `autolegend`<br>`noautolegend` | `polish` 时默认自动启用图例排版 | **绘后**：`noautolegend` 在混排或导出时保留手工设定的 `legend(cols(...) ...)` 行列排列；单独调用 `autolegend` 则仅排版图例不改动字体与轴间距。 |
+| `legendcols(#)`<br>`legendpos(pos)` | 整型列数 / 方位名（`bottom`/`top`/`right`/`left` 或 `1–12` 钟点数字） | **绘后**：强行指定图例列数或图例位置（`cols >= 4` 时自动紧凑排列），并继续保留宽度修正与中文居中。 |
+| `title()`<br>`xtitle()` \| `ytitle()` | 默认沿用原图标题<br>可传入任意新标题字符串 | **绘后**：无需重跑绘图命令，直接在内存中替换主标题或坐标轴标题（混排模式下请保持单行逻辑字符串）。 |
+| `xsize(#)` \| `ysize(#)`<br>`name(gname)` | 默认沿用当前尺寸与当前激活图<br>可传英寸数值或内存中图名 | **绘后**：临时微调输出宽高（英寸），或指定对内存中非当前活跃图形执行排版与导出。 |
+| `export(stem)`<br>`formats()` \| `dpi(#)` | 默认：`"png pdf"` @ `450` DPI<br>格式：`png` \| `pdf` \| `svg` \| `eps` | **导出**：自动剔除后缀，按精确图宽换算 PNG 像素（如 `5.55 × 450 = 2498 px`、`6.80 × 450 = 3060 px`、`4.45 × 450 = 2003 px`）并同源输出矢量图。 |
+| `bwcheck` | 默认关闭（开关选项，需含 `png`） | **导出**：Windows 下随 PNG 导出同步生成 `<stem>_bw.png` 感知亮度灰度图（`0.299R + 0.587G + 0.114B`），便于核验黑白打印表现。 |
+| `query` / `reset` | 无附加参数（会话命令） | **会话**：`query` 查看当前激活方案与所有 `$FIGSET_*` 状态；`reset` 恢复 Stata 原生 `stcolor` 主题与默认字体设置。 |
 
-> **也可不经过 `figset` 直接使用标准主题语法**：`set scheme econpub` 或 `twoway ..., scheme(econpub)`。
+> **也可不经过 `figset` 直接使用标准主题语法**：`set scheme econpub` 或 `twoway ..., scheme(econpub)`（即刻享有 `classic` 配色、`jewel` 立体散点、`notickgap 1.65` 与底端居中图例）。
 
 ---
 
@@ -211,23 +274,24 @@ figset, polish font(simsun_times) mathitalic ///
 
 ```text
 stata-econpub/
-├── stata.toc                    # Stata net install 包目录索引
-├── econpub.pkg                  # Stata net install 文件清单（v2.0.0）
-├── install_local.do             # 合作者解压后离线一键安装脚本
-├── README.md                    # 中文使用、基准对比与致谢指南（本文件）
-├── README_EN.md                 # 面向国际用户的完整英文指南
-├── LICENSE                      # MIT License (Copyright (c) 2026 probmetrics)
+├── stata.toc                        # Stata net install 包目录索引
+├── econpub.pkg                      # Stata net install 文件清单（v2.2.0）
+├── install_local.do                 # 合作者解压后离线一键安装脚本
+├── README.md                        # 中文使用、对比与设计指南（本文件）
+├── README_EN.md                     # 面向国际用户的完整英文指南
+├── LICENSE                          # MIT License (Copyright (c) 2026 probmetrics)
 ├── .gitignore
 ├── e/
-│   └── econpub.sthlp            # help econpub 主包交互式帮助卡片
+│   └── econpub.sthlp                # help econpub 主包交互式帮助卡片
 ├── f/
-│   ├── figset.ado               # figset 主程序（v2.0.0）
-│   └── figset.sthlp             # help figset 完整帮助手册
+│   ├── figset.ado                   # figset 主程序（v2.2.0）
+│   └── figset.sthlp                 # help figset 完整帮助手册
 ├── s/
-│   └── scheme-econpub.scheme    # 默认出版级图形主题文件
+│   └── scheme-econpub.scheme        # 默认出版级图形主题文件（v2.2.0）
 ├── examples/
-│   └── demo_econpub.do          # 零外部数据依赖开箱演示脚本
-└── figures/                     # README 展示高清对比与 8 主题预览图
+│   ├── demo_econpub.do              # 开箱入门与拼图工作流演示脚本
+│   └── render_showcase_boards.do    # 全 8 套配色三段式 20 图纯模拟看板生成脚本（Mata）
+└── figures/                         # README 基准对比与全 8 主题三段式高清看板
 ```
 
 ---
@@ -236,7 +300,7 @@ stata-econpub/
 
 本项目在设计、实现与验证过程中深受以下开源工作与可视化标准体系的启发，特此致谢：
 
-1. **Asjad Naqvi 与 [`stata-schemepack`](https://github.com/asjadnaqvi/stata-schemepack)**：直接启发了本项目的无框白底美学定位、`net install` 仓库分发规范、`cblind1` 无障碍色板思路，以及用于全量压测的 **12 类基准图形测试矩阵与模拟测试数据集**。
+1. **Asjad Naqvi 与 [`stata-schemepack`](https://github.com/asjadnaqvi/stata-schemepack)**：直接启发了本项目的无框白底美学定位、`net install` 仓库分发规范、`cblind1` 无障碍色板思路，以及用于 12 类基准测试的验证矩阵与公开测试数据集。
 2. **Stata 社区绘图与主题生态先驱**：感谢 **Trenton Mize**（[`cleanplots`](https://www.trentonmize.com/software/cleanplots)）、**Daniel Bischof**（`blindschemes` / `plotplain`）以及 **Ben Jann**（`grstyle`、`palettes`、`colrspace`）在 Stata 出版级配色与样式定制上的开创性工作（底层基于 Stata 原生 `stcolor` 主题体系通过 `#include stcolor` 扩展实现）。
 3. **色彩科学与无障碍评价体系**：`cblind` 与全系 8 套方案的量化校核立足 **Masataka Okabe & Kei Ito** *Color Universal Design (CUD)* 原则、**Paul Tol** 科学配色指南、**W3C WCAG** 非文本图形对比度准则、**CIE $L^*a^*b^*$** 均匀色彩空间与灰度阶梯度量，以及 **Machado, Oliveira & Fernandes (2009)** 色觉缺陷仿真矩阵。
 4. **科学配色与版式灵感**：感谢学术绘图美学与期刊数据可视化实践（含 *Edward Tufte* 高数据-墨水比理念及《勃艮第岩灰》等科学图表配色分享对 `burgundy` 方案的灵感启发）。

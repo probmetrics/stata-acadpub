@@ -3,21 +3,22 @@
 **中文说明 / Language**: **[中文文档 (README.md)](README.md)** | **English Documentation (`README_EN.md`)**
 
 [![Stata](https://img.shields.io/badge/Stata-%3E%3D%2016.0%20(18%20rec.)-163E6C.svg)](#2-installation)
+[![Version](https://img.shields.io/badge/Version-2.2.0-3676AC.svg)](#1-key-features)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-3E7CB1.svg)](#1-key-features)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A83E2B.svg)](LICENSE)
 
-`econpub` provides a clean, pure-white, open-spine publication Stata graphics scheme ([scheme-econpub.scheme](s/scheme-econpub.scheme)) paired with the interactive [figset.ado](f/figset.ado) configuration, legend-formatting, typography, and exact-DPI export utility. It has **zero external package dependencies** and runs out of the box in empirical papers, replication packages, and academic presentations.
+`econpub` (`v2.2.0`) delivers a pure-white, open-spine publication Stata graphics scheme ([scheme-econpub.scheme](s/scheme-econpub.scheme)) paired with the interactive [figset.ado](f/figset.ado) configuration, legend-layout, typography, and exact-DPI export utility. It has **zero third-party package dependencies** and runs out of the box in empirical economics manuscripts, replication packages, and academic presentations on Stata 16.0+ (Stata 18 recommended).
 
 ---
 
 ## 1. Key Features
 
-1. **Journal-Ready Warm/Cool Baseline (`classic` default)**: Anchored on deep navy (`#163E6C`) × warm terracotta (`#A83E2B`) × steel blue (`#3676AC`) × cool slate, cleanly separating primary estimates, comparison baselines, and reference series across up to 12–15 distinct groups.
-2. **3D Translucent Fills & White-Separated Pies**: All 8 curated themes synthesize translucent inner fills with crisp darker borders (`markfill`/`markline`, `bar`/`barline`, `box`/`pboxline`) to keep overlapping scatter clouds and boxplot medians legible; pie charts use pure-white centered dividers (`alignstroke center`, `pieline white`); bar charts support both `categorical` (default for all chromatic palettes) and `ladder` (default 12-step continuous grayscale progression for `mono`, opt-in 1–4 ramp for chromatic themes).
-3. **4-Way Print & Grayscale Orthogonal Encoding**: Every series combines distinct **hue + CIE $L^*$ luminance spacing + line pattern + filled/hollow geometric markers**, paired with Windows `bwcheck` grayscale proof export.
-4. **Plot-Centered Borderless Bottom Legends**: Legends align cleanly to the plot region (`legend_span no`) with smart row/column sizing via `figset, polish` (1 row for 2–3 concise items, 2×2 for 4 items, 3–5 columns for larger sets).
-5. **Non-Destructive Dual-Script Typography**: Preserves Stata's native font by default; for bilingual/CJK manuscripts, `font(simsun_times) mathitalic` splits mixed text runs into **SimSun + Times New Roman** with automatic italics on isolated math/Greek variables while keeping panel tags like `(a)`–`(f)` and uppercase acronyms (`ATE`, `DID`) upright.
-6. **12-Graph Benchmark Validated**: Stress-tested across all 12 complex chart types inspired by [`stata-schemepack`](https://github.com/asjadnaqvi/stata-schemepack) (`scatter`, `line`, `pie`, `box`, `histogram`, `bar`, stacked `hbar`, `lpolyci`, `rcapsym`, density `area`, labeled `scatter`, and `2×2` `by()` facets).
+1. **Journal Warm/Cool Baseline (`classic` default)**: Anchored on deep navy (`#163E6C`) × warm terracotta (`#A83E2B`) × steel sky blue (`#3676AC`) × cool slate (`#7E8A98`), extending cleanly across 12–15 distinct series.
+2. **3D Translucent `jewel` Scatters, `crisp` Edges & White-Separated Pies**: All 8 curated themes default to `markstyle(jewel)` (`%74` translucent mineral fill + `%96` crisp darker rim, width `0.35`), with an optional hollow white-centered `markstyle(clean)` ring mode; histograms support balanced `default` (`0.40`) or hairline `histstyle(crisp)` (`0.12` borders for 50–200+ narrow-bin bunching histograms); pie charts render crisp white centered dividers; bar charts support both `categorical` (default on all chromatic palettes) and `ladder` (`mono` 12-step continuous gray ramp / 1–4 chromatic ramp).
+3. **WCAG Graphical Contrast & Multi-Way Print Distinction**: All 8 palettes pass `minCR >= 3.17:1` against `#FFFFFF` across all 12 series (`classic`, `arctic`, `sienna`, `scarlet`, `burgundy`, and `mono` also preserve core grayscale luminance spacing `min ΔL* >= 6.7`, while `cblind` achieves CVD `min ΔE >= 19.8`), combined with distinct dash patterns, line weights, filled/hollow symbols, and Windows `bwcheck` grayscale proofing.
+4. **Plot-Centered Bottom Legends & `graph combine` Preservation**: Legends align strictly to the plot region (`legend_span no`) without frames. `figset, polish` computes visual CJK/ASCII column counts, scales key lengths automatically under `style(wide)` (`1.60x`) and `style(slides)` (`1.12x`), locks compact `specified_textwidth16` widths after `.legend.repositionkeys` to eliminate excessive UTF-8 byte right-padding on CJK labels, protects `noticks`/category axis clearance (`textgap(1.65)`), and preserves subplot centering seamlessly when subplots are pre-polished before `graph combine`.
+5. **Non-Destructive Bilingual Typography**: Leaves Stata's native device fonts untouched by default; when needed, `font(simsun_times) mathitalic` (or `arial_times` / custom `cnfont()` & `enfont()`) splits titles, axis titles, and legend labels cleanly into **SimSun + Times New Roman** with italics on isolated single-letter variables and Greek symbols while preserving bold `(a)–(f)` tags and uppercase acronyms (`ATE`, `DID`).
+6. **20-Panel 3-Part Showcase across All 8 Themes (Self-Contained Simulation)**: Combines the 12 [`stata-schemepack`](https://github.com/asjadnaqvi/stata-schemepack) benchmark graphs (`Part 1` & `Part 2`) with an 8-panel applied-economics gallery (`Part 3`, 100% pure-Stata + vectorized Mata simulation in [examples/render_showcase_boards.do](examples/render_showcase_boards.do) with zero private external data dependencies).
 
 ---
 
@@ -31,13 +32,13 @@ Run in Stata:
 net install econpub, from("https://raw.githubusercontent.com/probmetrics/stata-econpub/main") replace
 ```
 
-Re-run the same command with `replace` anytime to upgrade to the latest release.
+Re-run the same command with `replace` anytime to upgrade to the latest version.
 
 ---
 
 ### Option 2: Offline Install (Collaborators & Restricted Networks)
 
-Download `stata-econpub-v2.0.0.zip` from [Releases](https://github.com/probmetrics/stata-econpub/releases) (or clone the repository), unzip, and run either:
+Download the release zip archive (or clone the repository), unzip, and run either:
 
 ```stata
 * Method A: run the bundled offline installer
@@ -52,7 +53,7 @@ net install econpub, from("path/to/stata-econpub") replace
 
 ### Option 3: Embed Inside a Replication Package (Zero Global `PLUS` Edits)
 
-Copy `e/`, `f/`, and `s/` into a subfolder of your replication package (e.g. `code/stata-econpub/`) and add one line at the top of your master `.do` file:
+Copy `e/`, `f/`, and `s/` into a subfolder of your replication package (e.g. `code/stata-econpub/`) and add two lines at the top of your master `.do` file:
 
 ```stata
 adopath ++ "code/stata-econpub"
@@ -69,138 +70,186 @@ figset, query
 
 ---
 
-## 3. Benchmarks & Visual Gallery (All 8 Curated Themes)
+## 3. Benchmarks & Visual Gallery (8 Curated Palettes × 3-Part Showcase)
 
-### 1. Native Stata (`stcolor`) vs. `econpub` (`classic`) & 12-Graph Benchmark
+### 1. Native Stata (`stcolor`) vs. `econpub` (`classic`) & Exact-Centered Bilingual Export
 
-| Stata Native (`stcolor`) vs. `econpub` (`classic`) | All 12 Benchmark Graph Types (`scheme=econpub`) |
+| Stata Native (`stcolor`) vs. `econpub` (`classic`) | Bilingual Typography (`SimSun` + `Times New Roman` + `mathitalic`) |
 | :---: | :---: |
-| ![Stata native vs econpub](figures/preview_before_after.png) | ![12-graph benchmark suite](figures/preview_asjad12.png) |
-
-### 2. Colorblind-Safe Evolution (`cblind1` vs. `econpub cblind`) & Mixed-Script Export
-
-| Original `cblind1` (`stata-schemepack`) vs. `econpub cblind` | Bilingual Typography + `mathitalic` @ 450 DPI |
-| :---: | :---: |
-| ![cblind1 vs econpub cblind](figures/preview_cblind_upgrade.png) | ![Mixed typography export](figures/preview_mixed_polish.png) |
-
-### 3. All 8 Curated Themes across the 12-Graph Benchmark
-
-Each theme is independently rendered at `3200 × 2100 px` across all 12 benchmark chart types (with a crisp `2×2` `by()` faceted scatter in Panel 12), presented sequentially below:
-
-#### 01/8 `classic` — Deep Navy × Warm Terracotta × Steel Sky × Matte Slate (Default)
-
-![01/8 classic](figures/preview_theme_01_classic.png)
-
-#### 02/8 `cblind` — Extended Okabe-Ito: Cobalt Blue × Tangerine × Sea-Teal × Charcoal
-
-![02/8 cblind](figures/preview_theme_02_cblind.png)
-
-#### 03/8 `forest` — Deep Forest Pine × Antique Copper Gold × Woodland Plum × Indigo
-
-![03/8 forest](figures/preview_theme_03_forest.png)
-
-#### 04/8 `arctic` — Polar Glacier Cyan × Crimson Focal × Deep Midnight × Granite Slate
-
-![04/8 arctic](figures/preview_theme_04_arctic.png)
-
-#### 05/8 `sienna` — Burnt Copper-Sienna × Deep Petrol-Teal × Marigold Amber × Limestone
-
-![05/8 sienna](figures/preview_theme_05_sienna.png)
-
-#### 06/8 `scarlet` — Vivid Lacquer Scarlet × Jet Charcoal Ink × Steel Cobalt × Pewter
-
-![06/8 scarlet](figures/preview_theme_06_scarlet.png)
-
-#### 07/8 `burgundy` — Burgundy Wine × Dusty Lavender × Warm Champagne Sand × Fog Slate
-
-![07/8 burgundy](figures/preview_theme_07_burgundy.png)
-
-#### 08/8 `mono` — 12-Step Obsidian-to-Silver Grayscale (Smooth Linear Ramp)
-
-![08/8 mono](figures/preview_theme_08_mono.png)
-
-<details>
-<summary>Expand additional cross-chart comparisons (Grouped Theme Cards: Stacked Hbar & Density Area, Box & Line, Pie Overview, and 2×2 By-Facets)</summary>
-
-#### A. Stacked Hbar & Density Area across 8 Themes (Isolated Theme Cards, Grouped 4+4)
-
-![Group 1 Hbar and Area](figures/preview_palettes_g1.png)
-
-![Group 2 Hbar and Area](figures/preview_palettes_g2.png)
-
-#### B. Cross-Graph Differentiation: Box & Line (Isolated Theme Cards, Grouped 4+4)
-
-![Group 1 Box and Line](figures/preview_multitype_g1.png)
-
-![Group 2 Box and Line](figures/preview_multitype_g2.png)
-
-#### C. White-Divided Pie Charts across All 8 Themes
-
-![8 themes pie overview](figures/preview_pie_all8.png)
-
-#### D. 4-Group `by()` Faceted Scatter (`2×2` Layout)
-
-![2x2 by() faceted scatter](figures/preview_by_4.png)
-
-</details>
-
-| Theme | Style Role | Core Color Signature | Min CR<br>(White) | `min ΔL*`<br>Step | CVD `min ΔE`<br>(D / P / T) |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| **`classic`**<br>(default) | Academic Baseline | **Deep Navy × Warm Terracotta**<br>Steel Sky × Matte Slate | `3.51` | `6.8` | `22.1/22.9/23.0` |
-| **`cblind`** | Multi-Hue CVD-Safe | **Cobalt Blue × Tangerine × Sea-Teal**<br>Charcoal × Plum (Okabe-Ito) | `3.46` | `6.5` | `26.4/32.8/14.1` |
-| **`forest`** | Botanical Heritage | **Deep Forest Pine × Copper Gold × Plum**<br>Midnight Indigo × Cool Slate | `3.42` | `8.6` | `29.5/27.1/23.1` |
-| **`arctic`** | Crisp Cold Contrast | **Polar Glacier Cyan × Crimson Focal**<br>Deep Midnight × Granite Slate | `3.17` | `7.5` | `20.4/13.4/24.0` |
-| **`sienna`** | Warm Earthy Finance | **Burnt Copper-Sienna × Petrol-Teal**<br>Marigold Amber × Limestone | `4.10` | `8.2` | `28.1/21.1/32.6` |
-| **`scarlet`** | Minimalist Editorial | **Vivid Scarlet × Jet Charcoal Ink**<br>Cool Steel × Pewter | `3.31` | `6.7` | `27.9/23.5/26.3` |
-| **`burgundy`** | Luminous Vintage Rose | **Burgundy Wine × Dusty Lavender**<br>Warm Champagne × Fog Slate | `4.89` | `7.6` | `21.0/11.0/19.0` |
-| **`mono`** | Monochrome Proof | Interleaved Obsidian-to-Silver grayscale<br>(high contrast on curves & CI bands) | `3.80` | `11.1` | `11.2/11.1/11.1` |
+| ![Stata native vs econpub](figures/preview_before_after.png) | ![Mixed typography export](figures/preview_mixed_polish.png) |
 
 ---
 
-## 4. Quick Start & Command Reference
+### 2. All 8 Themes across 20 Chart Types (3-Part High-Resolution Showcase)
 
-### 1. Minimal Example (see [examples/demo_econpub.do](examples/demo_econpub.do))
+Each theme is independently rendered across three readable boards (Parts 1–2 follow the 12-graph `stata-schemepack` benchmark; Part 3 demonstrates 8 empirical economics graph types simulated purely in Mata):
+- **Part 1/3 (`2800×1687 px`)**: `1. Scatter (jewel default)` / `2. Line (12 groups)` / `3. Scatter + Labels` / `4. By Graphs (2x2)` / `5. Confidence Bands` / `6. Range Plot`
+- **Part 2/3 (`2800×1687 px`)**: `7. Histogram` / `8. Density Area` / `9. Box` / `10. Bar` / `11. Hbar Stacked (%)` / `12. Pie`
+- **Part 3/3 (`3200×1812 px`)**: `13. Bunching Histogram + Fit` / `14. Overlaid Histograms + Medians` / `15. Signed Bar + CI` / `16. Specification Bars + CI` / `17. Event Study` / `18. Paired Coefficient Error Bars` / `19. Sensitivity Bounds` / `20. Grouped Line + CI`
+
+#### 01/8 `classic` — Academic Navy × Warm Terracotta × Steel Sky × Cool Slate (Default)
+![classic Part 1](figures/board_01_classic_p1.png)
+![classic Part 2](figures/board_01_classic_p2.png)
+![classic Part 3](figures/board_01_classic_p3.png)
+
+---
+
+#### 02/8 `cblind` — Extended Okabe-Ito: Cobalt Blue × Vermilion Orange × Sea-Teal Green × Charcoal
+![cblind Part 1](figures/board_02_cblind_p1.png)
+![cblind Part 2](figures/board_02_cblind_p2.png)
+![cblind Part 3](figures/board_02_cblind_p3.png)
+
+---
+
+#### 03/8 `forest` — Forest Pine Green × Antique Copper Gold × Royal Slate Blue (alias `oxford`)
+![forest Part 1](figures/board_03_forest_p1.png)
+![forest Part 2](figures/board_03_forest_p2.png)
+![forest Part 3](figures/board_03_forest_p3.png)
+
+---
+
+#### 04/8 `arctic` — Polar Glacier Cyan × Deep Slate × Polar Crimson Focal × Silver Frost
+![arctic Part 1](figures/board_04_arctic_p1.png)
+![arctic Part 2](figures/board_04_arctic_p2.png)
+![arctic Part 3](figures/board_04_arctic_p3.png)
+
+---
+
+#### 05/8 `sienna` — Burnt Copper-Sienna × Warm Limestone × Petrol-Teal × Espresso Umber
+![sienna Part 1](figures/board_05_sienna_p1.png)
+![sienna Part 2](figures/board_05_sienna_p2.png)
+![sienna Part 3](figures/board_05_sienna_p3.png)
+
+---
+
+#### 06/8 `scarlet` — Lacquer Crimson × Steel Blue × Jet Charcoal Ink × Pewter
+![scarlet Part 1](figures/board_06_scarlet_p1.png)
+![scarlet Part 2](figures/board_06_scarlet_p2.png)
+![scarlet Part 3](figures/board_06_scarlet_p3.png)
+
+---
+
+#### 07/8 `burgundy` — Burgundy Wine × Fog Pewter × Dusty Plum × Deep Plum Ink
+![burgundy Part 1](figures/board_07_burgundy_p1.png)
+![burgundy Part 2](figures/board_07_burgundy_p2.png)
+![burgundy Part 3](figures/board_07_burgundy_p3.png)
+
+---
+
+#### 08/8 `mono` — 12-Step Obsidian-to-Silver Grayscale (`barstyle(ladder)` by default)
+![mono Part 1](figures/board_08_mono_p1.png)
+![mono Part 2](figures/board_08_mono_p2.png)
+![mono Part 3](figures/board_08_mono_p3.png)
+
+---
+
+### 3. Quantitative Palette Audit (Computed Directly from `v2.2.0` RGBs)
+
+| Theme | Role | Core Signature (Series 1–4) | Min CR (1–12)<br>(vs. White) | `min ΔL*`<br>(Series 1–4) | CVD `min ΔE`<br>(D / P / T) |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| **`classic`** (default) | Academic Baseline | **Deep Navy × Terracotta × Steel Sky × Slate** | `3.51` | `6.8` | `22.1 / 22.7 / 23.2` |
+| **`cblind`** | Multi-Hue CVD-Safe | **Cobalt Blue × Vermilion × Sea-Teal × Charcoal** | `3.42` | `3.5` | `37.3 / 37.3 / 19.8` |
+| **`forest`** | Botanical Pine | **Pine Green × Antique Copper × Royal Blue × Slate** | `3.70` | `0.8` | `28.0 / 28.3 / 11.7` |
+| **`arctic`** | Crisp Cold Contrast | **Glacier Cyan × Deep Slate × Crimson Focal × Frost** | `3.17` | `7.5` | `20.1 / 13.3 / 24.0` |
+| **`sienna`** | Warm Earthy Finance | **Burnt Sienna × Limestone × Petrol-Teal × Umber** | `3.31` | `8.2` | `28.2 / 21.2 / 32.3` |
+| **`scarlet`** | Minimalist Editorial | **Lacquer Crimson × Steel Blue × Charcoal × Pewter** | `3.31` | `6.7` | `27.5 / 22.9 / 26.3` |
+| **`burgundy`** | Editorial Wine | **Burgundy Wine × Fog Pewter × Dusty Plum × Ink** | `3.24` | `7.6` | `20.6 / 11.3 / 18.8` |
+| **`mono`** | Monochrome Print | **Obsidian-to-Silver Grayscale** | `3.59` | `11.1` | `11.2 / 11.1 / 11.2` |
+
+> Note: `minCR` reports the lowest WCAG sRGB graphical contrast against `#FFFFFF` across all 12 series (`>= 3.0:1` non-text threshold passed everywhere). `cblind` and `forest` distinguish core series 1–3 cleanly in hue/CVD space paired with orthogonal dash patterns and symbols for monochrome legibility.
+
+---
+
+## 4. Workflow, Pairing with `polish` & Full Options Reference
+
+### 1. Two-Step Lifecycle & State Rules
+
+`figset` strictly separates **pre-plot scheme configuration** from **post-plot `polish` & export editing**:
+
+1. **Pre-plot**: `figset [, pre_plot_options]` selects the scheme (`econpub` or cached `_ep5_*` child scheme in `c(tmpdir)`), device font, and sticky session globals `$FIGSET_*`. It governs graphs drawn **after** the call (never alters colors of already-drawn graphs in memory).
+2. **Plot**: Run `twoway`, `histogram`, `graph bar/hbar/box/pie`, `coefplot`, `binscatter`, etc.
+3. **Post-plot**: `figset, polish [...]` executes five ordered steps on the active graph (or `name()`):
+   - Applies optional `xsize()`/`ysize()` and `title()`/`xtitle()`/`ytitle()` overrides;
+   - Computes responsive bottom legend columns (`autolegend` unless `noautolegend`), scales `key_xsize`/`col_gap` under `style(wide)` (`1.60x`) and `style(slides)` (`1.12x`), runs `.legend.repositionkeys`, and **then** writes calibrated `specified_textwidth16` onto CJK/wide labels so Chinese/mixed legends center strictly on the plot region;
+   - Enforces `textgap(1.65)` clearance on category axes (`grpaxis`, `supaxis`, `varaxis`) and `twoway ..., xlabel(..., noticks)` axes;
+   - Splits single-line textboxes into mixed font spans when `font(simsun_times|arial_times)`, `cnfont()`, `enfont()`, or sticky `FIGSET_MIXED=1` is active (running *after* legend width locking so `{fontface}` tags never disturb centering);
+   - Exports exact-DPI raster/vector deliverables via `export()` (and optional Windows `bwcheck`).
+
+> **Key usage notes**:
+> - **Full option spelling**: All option names in `figset` must be spelled out in full (e.g., `palette(cblind)`, `polish` — not abbreviated forms like `pal()` or `pol`).
+> - **Bare `figset` vs partial calls**: Calling `figset` with **no arguments** resets all pre-plot options and clears `FIGSET_MIXED`/`FIGSET_MATHIT`; calling partial options such as `figset, palette(cblind)` preserves your active `style`, `spines`, `markstyle`, `histstyle`, and sticky fonts (note: switching `palette(mono)` without `barstyle()` selects `barstyle(ladder)`, while any chromatic `palette()` defaults back to `barstyle(categorical)`).
+> - **Sticky fonts**: Setting `figset, font(simsun_times) mathitalic` once before plotting allows subsequent `figset, polish` calls to apply bilingual splitting automatically until cleared by bare `figset`, `figset, font(default)`, or `figset, reset`.
+> - **Safe for estimation results**: `figset` never calls `discard`; `e()`, `r()`, and other named graphs in memory stay intact.
+
+---
+
+### 2. Practical Recipes (Single Plots, `style(wide)`, and `graph combine`)
+
+#### A. Wide Event Study (`style(wide)` automatic symbol scaling)
 
 ```stata
-* Step 1: Activate defaults (bare figset = classic palette + native Stata fonts)
-figset
-* Or customize dimensions, theme, bar mode, and spines:
-* figset, style(wide) palette(burgundy) barstyle(categorical) spines(box)
-
-* Step 2: Plot using standard Stata graph commands
-sysuse auto, clear
+figset, style(wide) palette(classic)
 twoway ///
     (scatter price weight if foreign==0) ///
     (scatter price weight if foreign==1) ///
     (lfit price weight if foreign==0) ///
     (lfit price weight if foreign==1), ///
-    title("(a) Price vs. Curb Weight (N=74)") ///
-    xtitle("Weight (lbs)") ytitle("Price (USD)") ///
-    legend(order(1 "Domestic" 2 "Foreign" 3 "Domestic fit" 4 "Foreign fit"))
-
-* Step 3: Post-plot polish & multi-format exact-DPI export
-figset, polish export("output/fig1_auto") formats("png pdf") dpi(450) bwcheck
+    title("(a) 汽车价格与整车自重关系 (N=74)") ///
+    xtitle("整车重量 w") ytitle("售价 p（美元）") ///
+    legend(order(1 "国产车" 2 "进口车" 3 "国产拟合" 4 "进口拟合"))
+figset, polish font(simsun_times) mathitalic ///
+    export("output/fig1_wide") formats("png pdf") dpi(450) bwcheck
 ```
 
-### 2. Full Options Reference
+#### B. Multi-Panel `graph combine` (Crucial Rule: **Polish Each Subplot BEFORE Combining**)
+
+```stata
+* 1. Use compact preset for crisp subplot readability
+figset, style(compact) palette(classic)
+
+* 2. Draw and polish EACH subplot individually before combining
+twoway (scatter mpg weight if foreign==0) (lfit mpg weight if foreign==0), ///
+    title("(a) 国产样本") xtitle("整车重量 x") ytitle("油耗 y") ///
+    legend(order(1 "观测散点" 2 "线性拟合")) name(p1, replace)
+figset, polish font(simsun_times) mathitalic name(p1)
+
+twoway (scatter mpg weight if foreign==1) (lfit mpg weight if foreign==1), ///
+    title("(b) 进口样本") xtitle("整车重量 x") ytitle("油耗 y") ///
+    legend(order(1 "观测散点" 2 "线性拟合")) name(p2, replace)
+figset, polish font(simsun_times) mathitalic name(p2)
+
+* 3. Combine (preserves centered legends & fonts) and export outer figure
+graph combine p1 p2, cols(2) xsize(9.6) ysize(4.0) iscale(0.68) ///
+    title("分样本拟合对照 (N=74)") name(comb, replace)
+figset, polish font(simsun_times) mathitalic name(comb) ///
+    export("output/fig_combine") formats("png pdf") dpi(450)
+```
+
+---
+
+### 3. Complete Options Reference
 
 | Option | Default & Allowed Values | Phase & Description |
 | :--- | :--- | :--- |
-| `style(name)` | Default: `default`<br>`compact` \| `wide` \| `square` \| `slides` | **Pre-plot**: Presets figure dimensions (`5.55×3.60`, `4.20×3.00`, `6.80×3.30`, `4.20×4.20`, `7.20×4.50` in); `slides` enables bold projection styling. |
-| `palette(name)` | Default: `classic`<br>`cblind` \| `forest` \| `arctic`<br>`sienna` \| `scarlet`<br>`burgundy` \| `mono` | **Pre-plot**: Switches among 8 audited palettes with translucent fills, crisp dark outlines, white pie dividers, and 4-way print separation. |
-| `barstyle(mode)` | Color default: `categorical`<br>`mono` default: `ladder`<br>(optional `ladder` for color) | **Pre-plot**: `categorical` keeps series colors unified across chart types; `ladder` renders light-to-dark monochromatic bars (`mono` 12-step / color 1–4). |
-| `spines(type)` | Default: `open` \| Optional: `box` | **Pre-plot**: `open` removes top/right axes and draws faint `#EAECEF` horizontal gridlines; `box` draws a 4-sided thin frame without gridlines. |
-| `font(name)` | Default: `default` (Stata native)<br>`simsun_times` \| `dengxian` \| `yahei` \| `simsun` | **Typography**: Keeps native device fonts by default; `simsun_times` enables mixed SimSun + Times New Roman runs (applied during `polish` or `export`). |
-| `cnfont()`<br>`enfont()` | Default: `SimSun` / `Times New Roman`<br>Any installed font family name | **Typography**: Overrides the CJK or Latin/numeric font family; passing either option automatically activates mixed-script splitting. |
-| `mathitalic` | Off by default (toggle) | **Typography**: Italicizes isolated single Latin & Greek variables (`t`, `x`, `τ`) while keeping panel tags `(a)–(f)` and uppercase acronyms (`ATE`) upright. |
-| `polish` | Post-plot (`autolegend` \| `noautolegend`<br>`legendcols(#)` \| `legendpos()`) | **Post-plot**: Computes plot-centered bottom legend columns by item count and label width (1 row for 2–3, `2×2` for 4, 3–5 cols for 5–12) plus script split. |
-| `title()`<br>`xtitle()` \| `ytitle()` | Keeps existing graph text<br>Any replacement string | **Post-plot**: Overrides the main title or axis titles in memory without re-running the underlying estimation/graph command. |
-| `xsize(#)` \| `ysize(#)`<br>`name(gname)` | Inherits `style` & active graph<br>Inches / graph name in memory | **Post-plot**: Temporarily resizes figure dimensions before export or targets a specific named graph stored in Stata memory. |
-| `export(stem)`<br>`formats()` / `dpi(#)` | Default: `"png pdf"` @ `450` DPI<br>Formats: `png` \| `pdf` \| `svg` \| `eps` | **Export**: Writes matching vector/raster files; PNG pixel width is computed exactly from figure width × DPI (e.g., `5.55 in × 450 = 2498 px`). |
-| `bwcheck` | Off by default (toggle, requires `png`) | **Export**: On Windows alongside PNG export, renders a perceptual grayscale verification image `<stem>_bw.png` to check print legibility. |
-| `query` / `reset` | No extra arguments (session tools) | **Session**: `query` inspects current `figset` configuration; `reset` restores Stata's native `stcolor` scheme and default font settings. |
+| `style(name)` | Default: `default`<br>`compact` \| `wide` \| `square` \| `slides` | **Pre-plot**: Presets canvas size and font scale (`default` `5.55×3.60`, `compact` `4.45×3.35` for subplots, `wide` `6.80×3.30` with automatic legend key widening, `square` `4.20×4.20`, `slides` `7.20×4.50` bold). |
+| `palette(name)` | Default: `classic`<br>`cblind` \| `forest` (`oxford`) \| `arctic`<br>`sienna` \| `scarlet` \| `burgundy` \| `mono` | **Pre-plot**: Switches among 8 audited palettes with translucent fills, darker borders, white pie dividers, and orthogonal line/marker differentiation. |
+| `barstyle(mode)` | Color default: `categorical`<br>`mono` default: `ladder`<br>(optional `ladder` on color) | **Pre-plot**: `categorical` aligns bar colors with scatter/box series; `ladder` uses light-to-dark shade steps (`mono` 12-step continuous gray; color 1–4 ordered ramp + 5–15 categorical fallback). |
+| `spines(type)` | Default: `open` \| Optional: `box` | **Pre-plot**: `open` removes top/right axes with `#EAECEF` solid horizontal grid; `box` draws a 4-sided closed frame with major grids off. |
+| `markstyle(type)` | Default: `jewel` \| Optional: `clean` | **Pre-plot**: `jewel` pairs `%74` translucent inner fills with `%96` dark `0.35` rims; `clean` fills interiors with crisp white (`%96`) and `0.44` saturated rims. |
+| `histstyle(type)` | Default: `default` \| Optional: `crisp` | **Pre-plot**: Sets histogram/bar stroke width (`0.40`/`0.28` standard vs `0.12`/`0.14` hairline edges in `crisp` for dense 50–200+ bin bunching charts). |
+| `font(name)` | Default: `default` (Stata native)<br>`simsun_times` (`mixed`/`cn_en`) \| `arial_times` (`sans_serif`)<br>`dengxian` \| `yahei` \| `simsun` \| OS font | **Typography**: Keeps native device fonts at `default`; `simsun_times` / `arial_times` enable bilingual script splitting; `dengxian`/`yahei`/`simsun` bind device-level Stata fonts. |
+| `cnfont()`<br>`enfont()` | Default: `SimSun` / `Times New Roman`<br>Any installed font family name | **Typography**: Overrides the CJK or Latin/numeric/Greek font family and automatically activates mixed-script splitting (`FIGSET_MIXED=1`). |
+| `mathitalic` | Off by default (sticky toggle) | **Typography**: Italicizes isolated single Latin & Greek variables (`t`, `x`, `τ`) while keeping panel tags `(a)–(f)` and uppercase acronyms (`ATE`, `DID`) upright. |
+| `polish` | Post-plot master pass | **Post-plot**: Runs smart bottom legend layout & CJK centering, wide key boost, `noticks`/category gap protection, active mixed-font splitting, and optional export. |
+| `autolegend`<br>`noautolegend` | On automatically under `polish` | **Post-plot**: `noautolegend` preserves manual `legend(cols(...))` during mixed-font polishing/export; `autolegend` alone updates legend columns/centering without touching fonts. |
+| `legendcols(#)`<br>`legendpos(pos)` | Column integer / clock pos (`bottom`, `top`, `right`, `left`, or `1–12`) | **Post-plot**: Locks column count or legend position explicitly while preserving CJK legend width compaction and centering. |
+| `title()`<br>`xtitle()` \| `ytitle()` | Keeps existing text<br>Any replacement string | **Post-plot**: Overrides title or axis titles directly in memory without re-running the plot command (keep each string single-line under mixed mode). |
+| `xsize(#)` \| `ysize(#)`<br>`name(gname)` | Inherits active figure dimensions<br>Inches / graph name in memory | **Post-plot**: Overrides figure size before export or targets a named graph stored in memory. |
+| `export(stem)`<br>`formats()` \| `dpi(#)` | Default: `"png pdf"` @ `450` DPI<br>Formats: `png` \| `pdf` \| `svg` \| `eps` | **Export**: Strips accidental extensions and exports exact-DPI PNG (`round(xsize * dpi)`) alongside selected vector formats. |
+| `bwcheck` | Off by default (toggle, requires `png`) | **Export**: On Windows alongside PNG export, writes grayscale proof `<stem>_bw.png` (`0.299R + 0.587G + 0.114B`). |
+| `query` / `reset` | No arguments (session commands) | **Session**: `query` inspects active scheme and `$FIGSET_*` globals; `reset` restores Stata's `stcolor` scheme and native device fonts. |
 
-> You may also use pure Stata scheme syntax without invoking `figset`: `set scheme econpub` or `twoway ..., scheme(econpub)`.
+> Pure Stata scheme syntax (`set scheme econpub` or `twoway ..., scheme(econpub)`) works directly without calling `figset`.
 
 ---
 
@@ -208,23 +257,24 @@ figset, polish export("output/fig1_auto") formats("png pdf") dpi(450) bwcheck
 
 ```text
 stata-econpub/
-├── stata.toc                    # Stata net install table of contents
-├── econpub.pkg                  # Stata net install package manifest (v2.0.0)
-├── install_local.do             # Offline installer for unzipped collaboration bundles
-├── README.md                    # Chinese guide (中文使用与设计指南)
-├── README_EN.md                 # English guide (this document)
-├── LICENSE                      # MIT License (Copyright (c) 2026 probmetrics)
+├── stata.toc                        # Stata net install table of contents
+├── econpub.pkg                      # Stata net install package manifest (v2.2.0)
+├── install_local.do                 # Offline installer for unzipped collaboration bundles
+├── README.md                        # Chinese guide (中文使用与设计指南)
+├── README_EN.md                     # English guide (this document)
+├── LICENSE                          # MIT License (Copyright (c) 2026 probmetrics)
 ├── .gitignore
 ├── e/
-│   └── econpub.sthlp            # help econpub interactive quick switcher
+│   └── econpub.sthlp                # help econpub interactive quick switcher
 ├── f/
-│   ├── figset.ado               # Main figset command (v2.0.0)
-│   └── figset.sthlp             # Full help figset reference manual
+│   ├── figset.ado                   # Main figset command (v2.2.0)
+│   └── figset.sthlp                 # Full help figset reference manual
 ├── s/
-│   └── scheme-econpub.scheme    # Base publication scheme file
+│   └── scheme-econpub.scheme        # Base publication scheme file (v2.2.0)
 ├── examples/
-│   └── demo_econpub.do          # Self-contained showcase script (no external data needed)
-└── figures/                     # Benchmark comparisons & 8-theme visual gallery
+│   ├── demo_econpub.do              # Quick starter & graph combine workflow script
+│   └── render_showcase_boards.do    # Pure-Mata deterministic generator for all 24 showcase boards
+└── figures/                         # Native contrast preview & all 8 themes (3-part showcase boards)
 ```
 
 ---
@@ -233,7 +283,7 @@ stata-econpub/
 
 This project builds on and owes generous credit to:
 
-1. **Asjad Naqvi & [`stata-schemepack`](https://github.com/asjadnaqvi/stata-schemepack)**: Direct inspiration for the white open-spine aesthetic, GitHub `net install` packaging, accessible `cblind1` design philosophy, and the **12-graph benchmark evaluation suite & test dataset** used throughout our gallery.
+1. **Asjad Naqvi & [`stata-schemepack`](https://github.com/asjadnaqvi/stata-schemepack)**: Direct inspiration for the white open-spine aesthetic, GitHub `net install` packaging, accessible `cblind1` design philosophy, and the 12-graph benchmark suite & test dataset.
 2. **Stata Community Visualization Pioneers**: **Trenton Mize** ([`cleanplots`](https://www.trentonmize.com/software/cleanplots)), **Daniel Bischof** (`blindschemes` / `plotplain`), and **Ben Jann** (`grstyle`, `palettes`, `colrspace`) for advancing publication-grade graphics ergonomics in Stata (`scheme-econpub.scheme` extends Stata's built-in `stcolor` via `#include stcolor`).
 3. **Color Science & Accessibility Frameworks**: **Masataka Okabe & Kei Ito** (*Color Universal Design*), **Paul Tol** (*Colour Schemes*), **W3C WCAG** non-text contrast criteria, **CIE $L^*a^*b^*$** perceptual uniformity metrics, and **Machado, Oliveira & Fernandes (2009)** CVD simulation matrices.
 4. **Data Visualization Craft**: **Edward Tufte**'s data-ink principles and scientific palette curation notes (including Burgundy × Slate Rock × Warm Sand harmonies inspiring `burgundy`).
@@ -244,4 +294,4 @@ This project builds on and owes generous credit to:
 
 - **License**: [MIT License](LICENSE)
 - **Maintainer**: `probmetrics` ([https://github.com/probmetrics/stata-econpub](https://github.com/probmetrics/stata-econpub))
-- If you use `econpub` / `figset` in published research or replication packages, you may cite `econpub / figset (https://github.com/probmetrics/stata-econpub)`.
+- If you use `econpub` / `figset` in published research or replication packages, please cite `econpub / figset (https://github.com/probmetrics/stata-econpub)`.

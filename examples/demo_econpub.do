@@ -1,5 +1,5 @@
 *! demo_econpub.do
-* Self-contained quick showcase of scheme-econpub + figset v2.0.0
+* Self-contained quick showcase of scheme-econpub + figset v2.2.0
 clear all
 set more off
 set seed 20261213
@@ -7,9 +7,9 @@ set seed 20261213
 capture mkdir "demo_out"
 
 * -----------------------------------------------------------------------------
-* 1. Default classic academic baseline + Auto-Legend + Mixed SimSun & Times Export
+* 1. Default classic baseline + Wide layout + Mixed SimSun & Times Export
 * -----------------------------------------------------------------------------
-figset
+figset, style(wide)
 
 set obs 17
 gen t = (_n - 1) - 4
@@ -30,9 +30,9 @@ figset, polish font(simsun_times) mathitalic name(g_event) ///
     export("demo_out/fig1_event_study") formats("png pdf") dpi(450) bwcheck
 
 * -----------------------------------------------------------------------------
-* 2. Translucent Dual-Y Histogram + Kernel Fit under native Stata font
+* 2. Dense Histogram (histstyle(crisp)) + Dual-Y Kernel Fit
 * -----------------------------------------------------------------------------
-figset
+figset, histstyle(crisp)
 clear
 set obs 240
 gen double x = rnormal(0, 1.15)
@@ -51,27 +51,29 @@ twoway ///
 figset, polish name(g_hist) export("demo_out/fig2_hist_fit") formats("png") dpi(300)
 
 * -----------------------------------------------------------------------------
-* 3. Alternate Palette Showcase using built-in sysuse auto
+* 3. Multi-Panel graph combine Pairing Workflow (Polish subplots BEFORE combining)
 * -----------------------------------------------------------------------------
 sysuse auto, clear
+figset, style(compact) palette(cblind)
 
-figset, palette(cblind) barstyle(categorical)
-twoway (scatter price weight if foreign==0) (scatter price weight if foreign==1), ///
-    title("cblind: 3D Translucent Scatter") legend(order(1 "Domestic" 2 "Foreign")) ///
-    name(g_cblind, replace)
-figset, polish name(g_cblind) export("demo_out/fig3_cblind_scatter") formats("png") dpi(300)
+twoway (scatter price weight if foreign==0) (lfit price weight if foreign==0), ///
+    title("(a) 国产样本") xtitle("整车重量 w") ytitle("售价 p") ///
+    legend(order(1 "观测散点" 2 "线性拟合")) name(sub_dom, replace)
+figset, polish font(simsun_times) mathitalic name(sub_dom)
 
-figset, palette(scarlet)
-graph box mpg trunk turn length, by(foreign) title("scarlet: Box Plots") ///
-    name(g_scar, replace)
-graph export "demo_out/fig4_scarlet_box.png", name(g_scar) width(1800) replace
+twoway (scatter price weight if foreign==1) (lfit price weight if foreign==1), ///
+    title("(b) 进口样本") xtitle("整车重量 w") ytitle("售价 p") ///
+    legend(order(1 "观测散点" 2 "线性拟合")) name(sub_for, replace)
+figset, polish font(simsun_times) mathitalic name(sub_for)
 
-figset, palette(burgundy)
-graph hbar (mean) mpg headroom trunk turn, over(foreign) percentages stack ///
-    title("burgundy: Stacked Hbar (Burgundy x Slate x Sand)") ///
-    name(g_burg, replace)
-graph export "demo_out/fig5_burgundy_hbar.png", name(g_burg) width(1800) replace
+graph combine sub_dom sub_for, cols(2) xsize(9.6) ysize(4.0) iscale(0.68) ///
+    title("分样本散点与线性拟合对比 (N=74)") name(g_combine, replace)
+figset, polish font(simsun_times) mathitalic name(g_combine) ///
+    export("demo_out/fig3_cblind_combine") formats("png") dpi(300)
 
+* -----------------------------------------------------------------------------
+* 4. Reset back to factory classic baseline and inspect status
+* -----------------------------------------------------------------------------
 figset
 figset, query
 di as result "demo_econpub completed cleanly!"

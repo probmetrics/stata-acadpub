@@ -1,4 +1,4 @@
-*! version 2.0.0  figset: Economics Publication Graphics Setup, Palettes, Polish & Dual Export
+*! version 2.2.0  figset: Economics Publication Graphics Setup, Palettes, Polish & Dual Export
 * Works seamlessly with scheme-econpub.scheme (default) with zero external packages.
 * Author: Generated for Stata 18 economics publication workflow
 
@@ -7,6 +7,7 @@ program define figset
 
     syntax [, ///
         STYLE(string) PALETTE(string) BARSTYLE(string) SPINES(string) ///
+        MARKSTYLE(string) HISTSTYLE(string) ///
         FONT(string) CNFONT(string) ENFONT(string) MATHITALIC ///
         POLISH AUTOLEGEND NOAUTOLEGEND LEGENDCOLS(integer 0) LEGENDPOS(string) ///
         XSIZE(real 0) YSIZE(real 0) ///
@@ -21,27 +22,31 @@ program define figset
     if "`reset'" != "" {
         set scheme stcolor
         _figset_apply_device_font "default"
-        global FIGSET_STYLE    "default"
-        global FIGSET_PALETTE  "classic"
-        global FIGSET_BARSTYLE "categorical"
-        global FIGSET_SPINES   "open"
-        global FIGSET_FONT     "default"
-        global FIGSET_CNFONT   "SimSun"
-        global FIGSET_ENFONT   "Times New Roman"
-        global FIGSET_MIXED    "0"
-        global FIGSET_MATHIT   "0"
+        global FIGSET_STYLE     "default"
+        global FIGSET_PALETTE   "classic"
+        global FIGSET_BARSTYLE  "categorical"
+        global FIGSET_SPINES    "open"
+        global FIGSET_MARKSTYLE "jewel"
+        global FIGSET_HISTSTYLE "default"
+        global FIGSET_FONT      "default"
+        global FIGSET_CNFONT    "SimSun"
+        global FIGSET_ENFONT    "Times New Roman"
+        global FIGSET_MIXED     "0"
+        global FIGSET_MATHIT    "0"
         di as result "figset: 已恢复 Stata 原生 stcolor 主题与默认字体。"
         exit
     }
 
     if "`query'" != "" {
-        local s_st  = cond("$FIGSET_STYLE"    != "", "$FIGSET_STYLE",    "default")
-        local s_pa  = cond("$FIGSET_PALETTE"  != "", "$FIGSET_PALETTE",  "classic")
-        local s_ba  = cond("$FIGSET_BARSTYLE" != "", "$FIGSET_BARSTYLE", "categorical")
-        local s_sp  = cond("$FIGSET_SPINES"   != "", "$FIGSET_SPINES",   "open")
-        local s_fn  = cond("$FIGSET_FONT"     != "", "$FIGSET_FONT",     "default")
-        local s_cn  = cond("$FIGSET_CNFONT"   != "", "$FIGSET_CNFONT",   "SimSun")
-        local s_en  = cond("$FIGSET_ENFONT"   != "", "$FIGSET_ENFONT",   "Times New Roman")
+        local s_st  = cond("$FIGSET_STYLE"     != "", "$FIGSET_STYLE",     "default")
+        local s_pa  = cond("$FIGSET_PALETTE"   != "", "$FIGSET_PALETTE",   "classic")
+        local s_ba  = cond("$FIGSET_BARSTYLE"  != "", "$FIGSET_BARSTYLE",  "categorical")
+        local s_sp  = cond("$FIGSET_SPINES"    != "", "$FIGSET_SPINES",    "open")
+        local s_mk  = cond("$FIGSET_MARKSTYLE" != "", "$FIGSET_MARKSTYLE", "jewel")
+        local s_hi  = cond("$FIGSET_HISTSTYLE" != "", "$FIGSET_HISTSTYLE", "default")
+        local s_fn  = cond("$FIGSET_FONT"      != "", "$FIGSET_FONT",      "default")
+        local s_cn  = cond("$FIGSET_CNFONT"    != "", "$FIGSET_CNFONT",    "SimSun")
+        local s_en  = cond("$FIGSET_ENFONT"    != "", "$FIGSET_ENFONT",    "Times New Roman")
         di as text "{hline 64}"
         di as result "figset 当前状态"
         di as text "  Active scheme : " as result "`c(scheme)'"
@@ -49,6 +54,8 @@ program define figset
         di as text "  Palette       : " as result "`s_pa'" as text "  (classic | cblind | forest | arctic | sienna | scarlet | burgundy | mono)"
         di as text "  Barstyle      : " as result "`s_ba'" as text "  (ladder | categorical)"
         di as text "  Spines        : " as result "`s_sp'" as text "  (open | box)"
+        di as text "  Markstyle     : " as result "`s_mk'" as text "  (jewel | clean)"
+        di as text "  Histstyle     : " as result "`s_hi'" as text "  (default | crisp)"
         di as text "  Font          : " as result "`s_fn'" as text "  (CN=`s_cn', EN=`s_en', mixed=$FIGSET_MIXED)"
         di as text "{hline 64}"
         exit
@@ -59,17 +66,19 @@ program define figset
     * -------------------------------------------------------------------------
     local user_pal = (`"`palette'"' != "")
     local user_bar = (`"`barstyle'"' != "")
-    local has_pre = (`"`style'`palette'`barstyle'`spines'"' != "")
+    local has_pre = (`"`style'`palette'`barstyle'`spines'`markstyle'`histstyle'"' != "")
     local has_post = (`"`polish'`autolegend'`noautolegend'`legendpos'`title'`xtitle'`ytitle'`export'`bwcheck'"' != "" ///
         | `legendcols' > 0 | `xsize' > 0 | `ysize' > 0)
     local pure_bare = (!`has_pre' & !`has_post' & `"`font'`cnfont'`enfont'`mathitalic'"' == "")
 
     if `pure_bare' {
-        local style    "default"
-        local palette  "classic"
-        local barstyle "categorical"
-        local spines   "open"
-        local font     "default"
+        local style     "default"
+        local palette   "classic"
+        local barstyle  "categorical"
+        local spines    "open"
+        local markstyle "jewel"
+        local histstyle "default"
+        local font      "default"
         local has_pre = 1
     }
 
@@ -93,12 +102,20 @@ program define figset
     if "`spines'" == "" {
         local spines = cond("$FIGSET_SPINES" != "", "$FIGSET_SPINES", "open")
     }
+    if "`markstyle'" == "" {
+        local markstyle = cond("$FIGSET_MARKSTYLE" != "", "$FIGSET_MARKSTYLE", "jewel")
+    }
+    if "`histstyle'" == "" {
+        local histstyle = cond("$FIGSET_HISTSTYLE" != "", "$FIGSET_HISTSTYLE", "default")
+    }
 
-    local style    = lower(trim("`style'"))
-    local palette  = lower(trim("`palette'"))
+    local style     = lower(trim("`style'"))
+    local palette   = lower(trim("`palette'"))
     if "`palette'" == "oxford" local palette "forest"
-    local barstyle = lower(trim("`barstyle'"))
-    local spines   = lower(trim("`spines'"))
+    local barstyle  = lower(trim("`barstyle'"))
+    local spines    = lower(trim("`spines'"))
+    local markstyle = lower(trim("`markstyle'"))
+    local histstyle = lower(trim("`histstyle'"))
 
     * Validate enums
     if !inlist("`style'", "default", "compact", "wide", "square", "slides") {
@@ -118,6 +135,14 @@ program define figset
     }
     if !inlist("`spines'", "open", "box") {
         di as error "figset error: spines() must be one of: open, box"
+        exit 198
+    }
+    if !inlist("`markstyle'", "jewel", "clean") {
+        di as error "figset error: markstyle() must be one of: jewel, clean"
+        exit 198
+    }
+    if !inlist("`histstyle'", "default", "crisp") {
+        di as error "figset error: histstyle() must be one of: default, crisp"
         exit 198
     }
 
@@ -175,10 +200,12 @@ program define figset
 
     * Apply scheme when pre-plot / bare / scheme-change option requested
     if `has_pre' {
-        global FIGSET_STYLE    "`style'"
-        global FIGSET_PALETTE  "`palette'"
-        global FIGSET_BARSTYLE "`barstyle'"
-        global FIGSET_SPINES   "`spines'"
+        global FIGSET_STYLE     "`style'"
+        global FIGSET_PALETTE   "`palette'"
+        global FIGSET_BARSTYLE  "`barstyle'"
+        global FIGSET_SPINES    "`spines'"
+        global FIGSET_MARKSTYLE "`markstyle'"
+        global FIGSET_HISTSTYLE "`histstyle'"
 
         if `pure_bare' {
             _figset_apply_device_font "default"
@@ -186,7 +213,7 @@ program define figset
             global FIGSET_MATHIT "0"
         }
 
-        if "`style'" == "default" & "`palette'" == "classic" & "`barstyle'" == "categorical" & "`spines'" == "open" {
+        if "`style'" == "default" & "`palette'" == "classic" & "`barstyle'" == "categorical" & "`spines'" == "open" & "`markstyle'" == "jewel" & "`histstyle'" == "default" {
             capture set scheme econpub
             if _rc != 0 {
                 di as error "figset error: 未找到 scheme-econpub.scheme，请确认已放入 PERSONAL/s/ 目录。"
@@ -194,11 +221,11 @@ program define figset
             }
         }
         else {
-            _figset_build_apply_scheme "`style'" "`palette'" "`barstyle'" "`spines'"
+            _figset_build_apply_scheme "`style'" "`palette'" "`barstyle'" "`spines'" "`markstyle'" "`histstyle'"
         }
 
         if !`has_post' {
-            di as result "figset: 已启用 scheme=`c(scheme)' [style=`style', palette=`palette', barstyle=`barstyle', spines=`spines', font=$FIGSET_FONT]"
+            di as result "figset: 已启用 scheme=`c(scheme)' [style=`style', palette=`palette', barstyle=`barstyle', spines=`spines', mark=`markstyle', hist=`histstyle', font=$FIGSET_FONT]"
         }
     }
 
@@ -254,6 +281,27 @@ program define figset
 
         if `do_autoleg' {
             _figset_polish_legend "`grname'" `legendcols' "`legendpos'"
+        }
+        if "`polish'" != "" {
+            * Guarantee clean label-to-spine clearance on bar category axes AND twoway noticks axes
+            foreach ax in grpaxis supaxis varaxis {
+                capture {
+                    if "`.`grname'.`ax'.classname'" == "axis" {
+                        gr_edit .`ax'.style.editstyle majorstyle(tickstyle(textgap(1.65))) editcopy
+                    }
+                }
+            }
+            foreach ax in xaxis1 xaxis2 yaxis1 yaxis2 {
+                capture {
+                    if "`.`grname'.`ax'.classname'" == "axis" {
+                        local stks "`.`grname'.`ax'.style.majorstyle.tickstyle.show_ticks.stylename'"
+                        local tlen = `.`grname'.`ax'.style.majorstyle.tickstyle.length.val'
+                        if "`stks'" == "no" | (`tlen' == 0) {
+                            gr_edit .`ax'.style.editstyle majorstyle(tickstyle(textgap(1.65))) editcopy
+                        }
+                    }
+                }
+            }
         }
 
         * Apply mixed-font formatting if enabled
@@ -342,22 +390,32 @@ program define _figset_polish_legend
         local raw ""
         capture local raw `"`.`grname'.legend.plotregion1.label[`i'].text[1]'"'
         mata: st_local("clean", _figset_strip_smcl(st_local("raw")))
-        local w = ustrlen(`"`clean'"')
+        local asc = ustrregexra(`"`clean'"', "[^\x00-\x7F]", "")
+        local nwide = ustrlen(`"`clean'"') - ustrlen(`"`asc'"')
+        local w = ceil(0.65 * ustrlen(`"`asc'"')) + 2 * `nwide'
         local totlen = `totlen' + `w'
         if `w' > `maxlen' local maxlen = `w'
     }
 
+    local is_compact = (strpos("`c(scheme)'", "_ep5_c") == 1)
+    local is_wide    = (strpos("`c(scheme)'", "_ep5_w") == 1 | strpos("`c(scheme)'", "_ep5_s") == 1)
+    local lim2 = cond(`is_compact', 36, cond(`is_wide', 60, 44))
+    local lim3 = cond(`is_compact', 34, cond(`is_wide', 56, 46))
+
     local rows = 0
     local cols = 2
-    local cgap = 1.8
-    local ksize = 7.0
-    local kgap = 1.2
+    local cgap = 2.3
+    local ksize = 7.6
+    local kysize = 3.05
+    local kgap = 1.3
 
     if `forcecols' > 0 {
         local cols = `forcecols'
         if `cols' >= 4 {
-            local cgap = 1.2
-            local ksize = 5.0
+            local cgap = 1.8
+            local ksize = 6.6
+            local kysize = 2.95
+            local kgap = 1.2
         }
     }
     else {
@@ -365,43 +423,90 @@ program define _figset_polish_legend
             local cols = 1
         }
         else if `nkeys' == 2 {
-            local rows = 1
-            local cols = 2
-            local cgap = 1.6
-            local ksize = 7.0
+            if `totlen' <= `lim2' & `maxlen' <= 25 {
+                local rows = 1
+                local cols = 2
+            }
+            else {
+                local rows = 0
+                local cols = 1
+            }
+            local cgap = 2.3
+            local ksize = 7.6
+            local kysize = 3.05
+            local kgap = 1.3
         }
         else if `nkeys' == 3 {
-            if `totlen' <= 32 {
+            if `totlen' <= `lim3' {
                 local rows = 1
                 local cols = 3
-                local cgap = 1.5
-                local ksize = 6.2
+                local cgap = 2.1
+                local ksize = 7.4
+                local kysize = 3.05
+                local kgap = 1.3
             }
             else {
                 local rows = 0
                 local cols = 2
-                local cgap = 2.4
-                local ksize = 7.0
+                local cgap = 2.3
+                local ksize = 7.4
+                local kysize = 3.05
+                local kgap = 1.3
             }
         }
         else if `nkeys' == 4 {
             local rows = 0
             local cols = 2
-            local cgap = cond(`maxlen' > 14, 3.2, 2.0)
-            local ksize = 7.0
+            local cgap = 2.3
+            local ksize = 7.4
+            local kysize = 3.05
+            local kgap = 1.3
+        }
+        else if `nkeys' == 5 {
+            local rows = 0
+            local cols = cond(`totlen' <= 28 & `maxlen' <= 8, 5, cond(`maxlen' > 16, 2, 3))
+            local cgap = 2.0
+            local ksize = 7.2
+            local kysize = 3.00
+            local kgap = 1.25
         }
         else if `nkeys' <= 8 {
             local rows = 0
-            local cols = cond(`maxlen' <= 10, 4, 3)
-            local cgap = 1.3
-            local ksize = 5.2
+            local cols = cond(`maxlen' <= 9, 4, cond(`maxlen' <= 13, 3, 2))
+            local cgap = cond(`cols' == 2, 2.3, 1.9)
+            local ksize = cond(`cols' == 2, 7.4, 7.0)
+            local kysize = 3.00
+            local kgap = 1.25
+        }
+        else if `nkeys' == 9 {
+            local rows = 0
+            local cols = cond(`maxlen' <= 13, 3, 2)
+            local cgap = 2.0
+            local ksize = 7.0
+            local kysize = 3.00
+            local kgap = 1.25
         }
         else {
             local rows = 0
-            local cols = cond(`maxlen' <= 8, 4, 4)
-            local cgap = 1.2
-            local ksize = 5.8
+            local cols = cond(`maxlen' <= 11, 4, 3)
+            local cgap = 1.8
+            local ksize = 6.6
+            local kysize = 2.95
+            local kgap = 1.2
         }
+    }
+
+    local _ep_w = (strpos("`c(scheme)'", "_ep5_w") == 1)
+    local _ep_s = (strpos("`c(scheme)'", "_ep5_s") == 1)
+    if `_ep_w' {
+        local ksize = round(`ksize' * 1.60, 0.1)
+        local kysize = round(`kysize' + 0.25, 0.05)
+        local cgap = round(`cgap' + 0.8, 0.1)
+        local kgap = round(`kgap' + 0.25, 0.05)
+    }
+    else if `_ep_s' {
+        local ksize = round(`ksize' * 1.12, 0.1)
+        local kysize = round(`kysize' + 0.15, 0.05)
     }
 
     if `rows' > 0 {
@@ -410,21 +515,66 @@ program define _figset_polish_legend
     else {
         capture gr_edit .legend.style.editstyle rows(0) cols(`cols') editcopy
     }
-    capture gr_edit .legend.style.editstyle col_gap(`cgap') key_xsize(`ksize') key_gap(`kgap') editcopy
+    capture gr_edit .legend.style.editstyle col_gap(`cgap') key_xsize(`ksize') key_ysize(`kysize') key_gap(`kgap') editcopy
     capture gr_edit .legend.repositionkeys
+
+    * Compensate Stata's UTF-8 byte-based CJK textwidth over-allocation per label
+    * so CJK/mixed legends stay tightly spaced and centered on plotregion
+    local nlbl = 0
+    capture local nlbl = 0`.`grname'.legend.plotregion1.label.arrnels'
+    local tsz = 0
+    capture local tsz = `.`grname'.legend.plotregion1.label[1].style.size.gmval'
+    local any_wide = 0
+    if `nlbl' > 0 & `tsz' > 0 {
+        forvalues li = 1/`nlbl' {
+            local nlines = 1
+            capture local nlines = `.`grname'.legend.plotregion1.label[`li'].text.arrnels'
+            if `nlines' < 1 | `nlines' >= . local nlines = 1
+            local maxw = 0
+            local haswide = 0
+            forvalues ln = 1/`nlines' {
+                local ltxt ""
+                capture local ltxt `"`.`grname'.legend.plotregion1.label[`li'].text[`ln']'"'
+                local _fs_asc ""
+                local _fs_nwide = 0
+                mata: _figset_split_asc_wide(st_local("ltxt"))
+                if `_fs_nwide' > 0 {
+                    local haswide = 1
+                    local lsz = `tsz'
+                    capture local lsz = `.`grname'.legend.plotregion1.label[`li'].style.size.gmval'
+                    if `lsz' <= 0 | `lsz' >= . local lsz = `tsz'
+                    local lasc = 0
+                    if `"`_fs_asc'"' != `""' {
+                        local lasc : _length `"`_fs_asc'"'
+                        if `lasc' == . local lasc = 0
+                    }
+                    local lw = `lsz' * (0.98 * `lasc' + `_fs_nwide' * 1.04 + 0.30)
+                    if `lw' > `maxw' local maxw = `lw'
+                }
+            }
+            if `haswide' == 1 & `maxw' > 0 {
+                capture gr_edit .legend.plotregion1.label[`li'].specified_textwidth16.setstyle, style(`maxw')
+            }
+        }
+    }
 end
 
 * =============================================================================
 * Helper 3: Generate deterministic unique child scheme on demand (cache-safe)
 * =============================================================================
 program define _figset_build_apply_scheme
-    args style palette barstyle spines
+    args style palette barstyle spines markstyle histstyle
+
+    if "`markstyle'" == "" local markstyle "jewel"
+    if "`histstyle'" == "" local histstyle "default"
 
     local st1 = substr("`style'", 1, 1)
     if "`style'" == "square" local st1 "q"
     local b1  = substr("`barstyle'", 1, 1)
     local sp1 = substr("`spines'", 1, 1)
-    local sname "_ep2_`st1'_`palette'_`b1'_`sp1'"
+    local m1  = substr("`markstyle'", 1, 1)
+    local h1  = substr("`histstyle'", 1, 1)
+    local sname "_ep5_`st1'`b1'`sp1'`m1'`h1'_`palette'"
 
     local tmpdir "`c(tmpdir)'"
     local tmpdir : subinstr local tmpdir "\" "/" , all
@@ -438,28 +588,38 @@ program define _figset_build_apply_scheme
     if _rc != 0 {
         tempname fh
         file open `fh' using "`spath'", write replace
-        file write `fh' "* Auto-generated figset preset: `style' / `palette' / `barstyle' / `spines'" _n
+        file write `fh' "* Auto-generated figset preset: `style' / `palette' / `barstyle' / `spines' / `markstyle' / `histstyle'" _n
         file write `fh' "#include econpub" _n _n
 
         * --- Layout style overrides ---
         if "`style'" == "compact" {
-            file write `fh' "graphsize x 4.20" _n
-            file write `fh' "graphsize y 3.00" _n
-            file write `fh' "gsize heading 4.10" _n
-            file write `fh' "gsize axis_title 3.70" _n
-            file write `fh' "gsize tick_label 3.45" _n
+            file write `fh' "graphsize x 4.45" _n
+            file write `fh' "graphsize y 3.35" _n
+            file write `fh' "gsize heading 4.00" _n
+            file write `fh' "gsize axis_title 3.60" _n
+            file write `fh' "gsize tick_label 3.35" _n
             file write `fh' "gsize key_label 3.45" _n
-            file write `fh' `"margin twoway "1.0 4.2 1.2 1.2""' _n
+            file write `fh' "gsize legend_key_xsize 7.4" _n
+            file write `fh' "gsize legend_key_ysize 3.00" _n
+            file write `fh' "gsize axis_title_gap 0.95" _n
+            file write `fh' "gsize notickgap 1.65" _n
+            file write `fh' `"margin twoway "1.0 4.0 1.2 1.2""' _n
         }
         else if "`style'" == "wide" {
             file write `fh' "graphsize x 6.80" _n
             file write `fh' "graphsize y 3.30" _n
-            file write `fh' "gsize axis_title_gap 0.65" _n
+            file write `fh' "gsize key_label 3.48" _n
+            file write `fh' "gsize legend_key_xsize 11.8" _n
+            file write `fh' "gsize legend_key_ysize 3.30" _n
+            file write `fh' "gsize legend_key_gap 1.55" _n
+            file write `fh' "gsize legend_colgap 3.0" _n
+            file write `fh' "gsize legend_col_gap 3.0" _n
+            file write `fh' "gsize axis_title_gap 0.75" _n
         }
         else if "`style'" == "square" {
             file write `fh' "graphsize x 4.20" _n
             file write `fh' "graphsize y 4.20" _n
-            file write `fh' "gsize axis_title_gap 0.65" _n
+            file write `fh' "gsize axis_title_gap 0.72" _n
         }
         else if "`style'" == "slides" {
             file write `fh' "graphsize x 7.20" _n
@@ -467,7 +627,9 @@ program define _figset_build_apply_scheme
             file write `fh' "gsize heading 4.30" _n
             file write `fh' "gsize axis_title 3.90" _n
             file write `fh' "gsize tick_label 3.65" _n
-            file write `fh' "gsize key_label 3.65" _n
+            file write `fh' "gsize key_label 3.72" _n
+            file write `fh' "gsize legend_key_xsize 8.2" _n
+            file write `fh' "gsize legend_key_ysize 3.20" _n
             file write `fh' "linewidth p1line 0.65" _n
             file write `fh' "linewidth p2line 0.52" _n
             file write `fh' "linewidth p3line 0.52" _n
@@ -510,10 +672,10 @@ program define _figset_build_apply_scheme
             local hist_idx = 5
             local hist_fill "136 114 178"
             local hist_rim  "90 72 126"
-            local c1  "0 92 168"
-            local c2  "0 122 92"
-            local c3  "224 102 0"
-            local c4  "44 54 66"
+            local c1  "0 104 176"
+            local c2  "213 94 0"
+            local c3  "0 158 115"
+            local c4  "48 58 70"
             local c5  "186 70 138"
             local c6  "178 120 0"
             local c7  "52 138 192"
@@ -529,9 +691,9 @@ program define _figset_build_apply_scheme
             local hist_fill "92 142 112"
             local hist_rim  "58 96 74"
             local c1  "16 106 62"
-            local c2  "30 50 96"
-            local c3  "170 94 20"
-            local c4  "130 140 150"
+            local c2  "174 96 20"
+            local c3  "36 92 152"
+            local c4  "124 134 144"
             local c5  "124 46 78"
             local c6  "32 124 102"
             local c7  "104 118 52"
@@ -690,9 +852,17 @@ program define _figset_build_apply_scheme
             }
             file write `fh' "linewidth p`j'line `lw`j''" _n
             file write `fh' "linewidth p`j'lineplot `lw`j''" _n
-            file write `fh' `"color p`j'markfill "`mf'%74""' _n
-            file write `fh' `"color p`j'markline "`mr'%96""' _n
-            file write `fh' "linewidth p`j'mark 0.35" _n
+            if "`markstyle'" == "clean" {
+                file write `fh' `"color p`j'markfill "255 255 255%96""' _n
+                file write `fh' `"color p`j'markline "`cj'""' _n
+                file write `fh' "linewidth p`j'mark 0.44" _n
+                file write `fh' "symbolsize p`j' 1.24" _n
+            }
+            else {
+                file write `fh' `"color p`j'markfill "`mf'%74""' _n
+                file write `fh' `"color p`j'markline "`mr'%96""' _n
+                file write `fh' "linewidth p`j'mark 0.35" _n
+            }
             file write `fh' `"color p`j'box "`bx'%82""' _n
             file write `fh' `"color p`j'pie "`pf'""' _n
             file write `fh' `"color p`j'area "`af'%25""' _n
@@ -700,7 +870,12 @@ program define _figset_build_apply_scheme
             file write `fh' "linewidth p`j'area 0.46" _n
             file write `fh' "linepattern p`j'area solid" _n
         }
-        file write `fh' "linewidth pmark 0.35" _n
+        if "`markstyle'" == "clean" {
+            file write `fh' "linewidth pmark 0.44" _n
+        }
+        else {
+            file write `fh' "linewidth pmark 0.35" _n
+        }
 
         * Bar colors: continuous smooth mono ladder, crisp categorical default, or 1-4 chromatic ladder
         if "`barstyle'" == "categorical" {
@@ -780,7 +955,13 @@ program define _figset_build_apply_scheme
         file write `fh' "linepattern ci_area solid" _n
         file write `fh' `"color histogram "`hfill'%68""' _n
         file write `fh' `"color histogram_line "`hline'%94""' _n
-        file write `fh' "linewidth histogram 0.40" _n
+        if "`histstyle'" == "crisp" {
+            file write `fh' "linewidth histogram 0.12" _n
+            file write `fh' "linewidth pbar 0.14" _n
+        }
+        else {
+            file write `fh' "linewidth histogram 0.40" _n
+        }
         file write `fh' "alignstroke histogram inside" _n
         file write `fh' `"color ci2_area "`cibg2'%30""' _n
         file write `fh' `"color ci2_arealine "`cie2'%60""' _n
@@ -1183,6 +1364,17 @@ string scalar _figset_strip_smcl(string scalar s)
     return(out)
 }
 
+void _figset_split_asc_wide(string scalar raw)
+{
+    string scalar clean, asc
+    real scalar nwide
+    clean = _figset_strip_smcl(raw)
+    asc = ustrregexra(clean, "[^\x00-\x7F]", "")
+    nwide = ustrlen(clean) - ustrlen(asc)
+    st_local("_fs_asc", asc)
+    st_local("_fs_nwide", strofreal(nwide))
+}
+
 real scalar _figset_is_en_char(string scalar ch)
 {
     real scalar blen, b1, b2, b3, cp
@@ -1222,6 +1414,14 @@ real scalar _figset_is_alpha_or_greek(string scalar ch)
     return(0)
 }
 
+real scalar _figset_is_ascii_digit(string scalar ch)
+{
+    real scalar c
+    if (strlen(ch) != 1) return(0)
+    c = ascii(ch)
+    return(c >= 48 & c <= 57)
+}
+
 string scalar _figset_apply_mathit(string scalar chunk, real scalar is_bold)
 {
     string scalar res, ch, prevc, nextc
@@ -1243,8 +1443,8 @@ string scalar _figset_apply_mathit(string scalar chunk, real scalar is_bold)
                 prevc = (i > 1 ? usubstr(chunk, i - 1, 1) : "")
                 nextc = (i < n ? usubstr(chunk, i + 1, 1) : "")
                 is_pan = (is_bold == 1 & prevc == "(" & nextc == ")" & (ch == "a" | ch == "b" | ch == "c" | ch == "d" | ch == "e" | ch == "f"))
-                prev_al = (prevc == "" ? 0 : (_figset_is_alpha_or_greek(prevc) | (ascii(prevc) >= 48 & ascii(prevc) <= 57) | prevc == "%"))
-                next_al = (nextc == "" ? 0 : (_figset_is_alpha_or_greek(nextc) | (ascii(nextc) >= 48 & ascii(nextc) <= 57)))
+                prev_al = (prevc == "" ? 0 : (_figset_is_alpha_or_greek(prevc) | _figset_is_ascii_digit(prevc) | prevc == "%"))
+                next_al = (nextc == "" ? 0 : (_figset_is_alpha_or_greek(nextc) | _figset_is_ascii_digit(nextc)))
                 if (!is_pan & !prev_al & !next_al) {
                     res = res + "{it:" + ch + "}"
                 }
