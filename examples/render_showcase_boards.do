@@ -19,7 +19,6 @@ capture mkdir "`outdir'"
 clear
 graph drop _all
 discard
-capture mata: mata drop _figset_apply_mathit() _figset_wrap_run() _figset_split_mixed() _figset_is_alpha_or_greek() _figset_is_en_char() _figset_split_asc_wide() _figset_strip_smcl() _figset_write_bw_ps1() _figset_is_ascii_digit()
 capture mata: mata drop _sb_sim_schemepack() _sb_sim_p13() _sb_sim_p14() _sb_sim_p15() _sb_sim_p16() _sb_sim_p17() _sb_sim_p18() _sb_sim_p19() _sb_sim_p20()
 set more off
 
@@ -27,11 +26,6 @@ local tmp "`c(tmpdir)'"
 local tmp : subinstr local tmp "\" "/", all
 if substr("`tmp'", -1, 1) == "/" local tmp = substr("`tmp'", 1, strlen("`tmp'") - 1)
 local ddir "`tmp'/acadpub_cache"
-
-capture confirm file "`tmp'/vat_proto/ado/f/figset.ado"
-if _rc == 0 {
-    adopath ++ "`tmp'/vat_proto/ado"
-}
 
 * -----------------------------------------------------------------------------
 * Compiled Mata simulation helpers (zero private data, single-pass vectorized)

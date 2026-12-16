@@ -12,20 +12,34 @@
 {title:Title}
 
 {phang}
-{bf:acadpub} {hline 2} Publication-grade Stata graphics scheme ({bf:scheme-acadpub.scheme}) and interactive {help figset} toolkit for social sciences and empirical research
+{bf:acadpub} {hline 2} Publication-grade Stata graphics scheme
+({bf:scheme-acadpub.scheme}) and interactive {help figset} toolkit
+for social sciences and empirical research{p_end}
 
 
 {marker overview}{...}
 {title:Overview}
 
 {pstd}
-{it:Requirements: Stata 16.0 or higher (Stata 18 recommended). Zero third-party dependencies.}
+{it:Requirements: Stata 18.0 or higher. Zero third-party dependencies.}
 
 {pstd}
-{bf:acadpub} provides a publication-ready default Stata graphics scheme paired with the {help figset} control command. Designed across quantitative social sciences and empirical research (including economics, political science, sociology, management, public policy, education, and demography), it establishes pure-white open-spine canvases, plot-centered borderless bottom legends, four-way B&W orthogonal line/marker differentiation across 12+ series, translucent {cmd:jewel} scatter markers and bars with darker crisp rims, white-separated pie slices, and calibrated title/axis spacing.
+{bf:acadpub} provides a publication-ready default Stata graphics scheme paired
+with the {help figset} control command. Designed across quantitative social
+sciences and empirical research (including economics, political science,
+sociology, management, public policy, education, and demography), it
+establishes pure-white open-spine canvases, plot-centered borderless bottom
+legends, four-way B&W orthogonal line/marker differentiation across 12+
+series, translucent {cmd:jewel} scatter markers and bars with darker crisp
+rims, white-separated pie slices, and calibrated title/axis spacing.
 
 {pstd}
-You can use the baseline theme directly via native Stata syntax ({stata set scheme acadpub}) or access all 8 audited palettes, 5 layout ratios, {cmd:markstyle(jewel|clean)}, {cmd:histstyle(default|crisp)}, post-plot {cmd:polish} bottom-legend compaction & CJK centering, bilingual {bf:SimSun} + {bf:Times New Roman} font splitting, and exact-DPI export via {help figset}.
+You can use the baseline theme directly via native Stata syntax
+({stata set scheme acadpub}) or access all 8 audited palettes, 5 layout
+ratios, {cmd:markstyle(jewel|clean)}, {cmd:histstyle(default|crisp)},
+post-plot {cmd:polish} bottom-legend compaction & CJK centering, bilingual
+{bf:SimSun} + {bf:Times New Roman} font splitting, and exact-DPI export via
+{help figset}.
 
 
 {marker switcher}{...}
@@ -35,31 +49,55 @@ You can use the baseline theme directly via native Stata syntax ({stata set sche
 {phang2}{stata sysuse auto, clear}{p_end}
 
 {pstd}2. Click to switch {bf:figset} palettes directly:{p_end}
-{phang2}{bf:Classic (Default)} - {stata figset, palette(classic):classic} (Deep Navy x Warm Terracotta, balanced 12-series publication baseline){p_end}
-{phang2}{bf:Colorblind-Safe}   - {stata figset, palette(cblind):cblind} (Okabe-Ito Multi-Hue: Cobalt Blue x Vermilion Orange x Sea-Teal Green x Charcoal){p_end}
-{phang2}{bf:Forest & Frost}   - {stata figset, palette(forest):forest} (Forest Pine Green x Antique Copper Gold x Royal Slate Blue; alias {cmd:oxford}) | {stata figset, palette(arctic):arctic} (Polar Glacier Cyan x Crimson Coral x Slate){p_end}
-{phang2}{bf:Warm & Editorial} - {stata figset, palette(sienna):sienna} (Burnt Copper-Sienna x Petrol-Teal x Limestone) | {stata figset, palette(scarlet):scarlet} (Lacquer Crimson x Steel Blue x Charcoal Ink) | {stata figset, palette(burgundy):burgundy} (Burgundy Wine x Fog Pewter x Dusty Plum){p_end}
-{phang2}{bf:Monochrome Print}  - {stata figset, palette(mono):mono} (12-step Obsidian-to-Silver grayscale; defaults to {cmd:barstyle(ladder)}){p_end}
+{phang2}{bf:Classic (Default)} - {stata figset, palette(classic):classic}
+(Deep Navy x Warm Terracotta, balanced 12-series publication baseline){p_end}
+{phang2}{bf:Colorblind-Safe} - {stata figset, palette(cblind):cblind}
+(Okabe-Ito Multi-Hue: Cobalt Blue x Vermilion Orange x Sea-Teal x Charcoal){p_end}
+{phang2}{bf:Forest & Frost} - {stata figset, palette(forest):forest}
+(Forest Pine Green x Antique Copper Gold x Royal Blue; alias {cmd:oxford})
+| {stata figset, palette(arctic):arctic}
+(Polar Glacier Cyan x Crimson Coral x Slate){p_end}
+{phang2}{bf:Warm & Editorial} - {stata figset, palette(sienna):sienna}
+(Burnt Sienna x Petrol-Teal x Limestone)
+| {stata figset, palette(scarlet):scarlet}
+(Lacquer Crimson x Steel Blue x Charcoal Ink)
+| {stata figset, palette(burgundy):burgundy}
+(Burgundy Wine x Fog Pewter x Dusty Plum){p_end}
+{phang2}{bf:Monochrome Print} - {stata figset, palette(mono):mono}
+(12-step Obsidian-to-Silver grayscale; defaults to
+{cmd:barstyle(ladder)}){p_end}
 
 {pstd}3. Plot and polish:{p_end}
-{phang2}{stata twoway (scatter price weight if foreign==0) (scatter price weight if foreign==1) (lfit price weight if foreign==0) (lfit price weight if foreign==1)}{p_end}
+{phang2}{stata twoway (scatter price weight if !foreign) (scatter price weight if foreign) (lfit price weight if !foreign) (lfit price weight if foreign)}{p_end}
 {phang2}{stata figset, polish}{p_end}
 {phang2}{stata graph bar (mean) mpg headroom trunk turn, over(foreign)}{p_end}
 
 {pstd}4. Typical 2-step & {cmd:graph combine} usage:{p_end}
-{phang2}Pre-plot options ({cmd:style()}, {cmd:palette()}, {cmd:markstyle()}, {cmd:histstyle()}, etc.) affect subsequent graphs; post-plot {cmd:figset, polish} formats bottom legends, protects {cmd:noticks}/category gaps, splits mixed CJK/Latin fonts, and exports. For {cmd:graph combine}, use {cmd:figset, style(compact)} and run {cmd:figset, polish} on {bf:each subplot before combining} so subpanel legend centering is preserved automatically. Full details & syntax (note options are spelled in full): {help figset}.{p_end}
+{phang2}Pre-plot options ({cmd:style()}, {cmd:palette()}, {cmd:markstyle()},
+{cmd:histstyle()}, etc.) affect subsequent graphs; post-plot
+{cmd:figset, polish} formats bottom legends, protects
+{cmd:noticks}/category gaps, splits mixed CJK/Latin fonts, and exports. For
+{cmd:graph combine}, use {cmd:figset, style(compact)} and run
+{cmd:figset, polish} on {bf:each subplot before combining} so subpanel legend
+centering is preserved automatically. Full details & syntax (note options are
+spelled in full): {help figset}.{p_end}
 
 
 {marker author}{...}
 {title:Acknowledgments & License}
 
 {pstd}
-Inspired by Asjad Naqvi's {browse "https://github.com/asjadnaqvi/stata-schemepack":stata-schemepack}, Trenton Mize's {bf:cleanplots}, Daniel Bischof's {bf:blindschemes}, Ben Jann's {bf:grstyle}/{bf:palettes}/{bf:colrspace}, Masataka Okabe & Kei Ito's Color Universal Design (CUD), and Paul Tol's scientific color schemes.
+Inspired by Asjad Naqvi's
+{browse "https://github.com/asjadnaqvi/stata-schemepack":stata-schemepack},
+Trenton Mize's {bf:cleanplots}, Daniel Bischof's {bf:blindschemes}, Ben
+Jann's {bf:grstyle}/{bf:palettes}/{bf:colrspace}, Masataka Okabe & Kei Ito's
+Color Universal Design (CUD), and Paul Tol's scientific color schemes.
 
-{p 4 4 2}
-Version       : {bf:acadpub} v2.3.0{break}
-Release Date  : 16 Dec 2026{break}
-Components    : {cmd:figset.ado}, {cmd:figset.sthlp}, {cmd:scheme-acadpub.scheme}, {cmd:acadpub.sthlp}{break}
-Repository    : {browse "https://github.com/probmetrics/stata-acadpub":https://github.com/probmetrics/stata-acadpub}{break}
-License       : MIT
-{smcl}
+{p2colset 4 19 21 2}{...}
+{p2col :Version}{bf:acadpub} v2.3.0{p_end}
+{p2col :Release Date}16 Dec 2026{p_end}
+{p2col :Components}{cmd:figset.ado}, {cmd:figset.sthlp},
+{cmd:scheme-acadpub.scheme}, {cmd:acadpub.sthlp}{p_end}
+{p2col :Repository}{browse "https://github.com/probmetrics/stata-acadpub":https://github.com/probmetrics/stata-acadpub}{p_end}
+{p2col :License}MIT{p_end}
+{p2colreset}{...}

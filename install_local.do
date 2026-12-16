@@ -9,7 +9,7 @@ if `"`pkgdir'"' == "" {
     local pkgdir `"`c(pwd)'"'
 }
 local pkgdir : subinstr local pkgdir "\" "/", all
-if substr(`"`pkgdir'"', -1, 1) == "/" {
+if strlen(`"`pkgdir'"') > 3 & substr(`"`pkgdir'"', -1, 1) == "/" {
     local pkgdir = substr(`"`pkgdir'"', 1, strlen(`"`pkgdir'"') - 1)
 }
 

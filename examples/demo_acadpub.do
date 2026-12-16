@@ -9,6 +9,7 @@ capture mkdir "demo_out"
 * -----------------------------------------------------------------------------
 * 1. Default classic baseline + Wide layout + Mixed SimSun & Times Export
 * -----------------------------------------------------------------------------
+figset
 figset, style(wide)
 
 set obs 17
@@ -32,6 +33,7 @@ figset, polish font(simsun_times) mathitalic name(g_event) ///
 * -----------------------------------------------------------------------------
 * 2. Dense Histogram (histstyle(crisp)) + Dual-Y Kernel Fit
 * -----------------------------------------------------------------------------
+figset
 figset, histstyle(crisp)
 clear
 set obs 240

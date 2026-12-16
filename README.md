@@ -2,12 +2,12 @@
 
 **Language / 语言**: **中文文档 (`README.md`)** | **[English Documentation (README_EN.md)](README_EN.md)**
 
-[![Stata](https://img.shields.io/badge/Stata-%3E%3D%2016.0%20(18%20rec.)-163E6C.svg)](#二安装方式--installation)
+[![Stata](https://img.shields.io/badge/Stata-%3E%3D%2018.0-163E6C.svg)](#二安装方式--installation)
 [![Version](https://img.shields.io/badge/Version-2.3.0-3676AC.svg)](#一核心特性--key-features)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-3E7CB1.svg)](#一核心特性--key-features)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A83E2B.svg)](LICENSE)
 
-`acadpub` 是面向社会科学量化研究、经济学与多学科实证论文、数值模拟复现包（Replication Package）与学术汇报的 Stata 绘图主题与增强命令集，包含基础主题 [scheme-acadpub.scheme](s/scheme-acadpub.scheme) 与交互式控制命令 [figset.ado](f/figset.ado)。**零第三方依赖**，安装后即可在 Stata 16.0+（推荐 Stata 18）中直接启用。
+`acadpub` 是面向社会科学量化研究、经济学与多学科实证论文、数值模拟复现包（Replication Package）与学术汇报的 Stata 绘图主题与增强命令集，包含基础主题 [scheme-acadpub.scheme](s/scheme-acadpub.scheme) 与交互式控制命令 [figset.ado](f/figset.ado)。**零第三方依赖**，安装后即可在 Stata 18.0+ 中直接启用。
 
 *Summary in English*: `acadpub` (`v2.3.0`) delivers a pure-white, open-spine publication Stata scheme for economics and quantitative social sciences alongside the `figset` command. All 8 audited 12-color palettes pass WCAG sRGB graphical contrast (`minCR >= 3.17:1`) on `#FFFFFF`, paired with default 3D translucent `jewel` scatters (`%74` fill + `%96` rim) or `clean` rings, `default`/`crisp` bar & histogram edges, `categorical`/`ladder` bars, plot-centered bottom legends with automatic `wide`/`slides` symbol scaling and CJK width compaction (`graph combine`-safe), non-destructive mixed CJK/Times typography, and exact-DPI dual export.
 
@@ -16,7 +16,7 @@
 ## 一、核心特性 / Key Features
 
 1. **学术期刊冷暖对偶基线（默认 `classic`）**：采用定量社会科学与实证研究期刊经典的 **深海藏蓝 `#163E6C` × 暖陶红 `#A83E2B` × 钢天蓝 `#3676AC` × 哑光石板灰 `#7E8A98`** 冷暖对偶主色，自然区分基准估计与对照/稳健性序列，并扩展至 12–15 组高对比序列。
-2. **立体宝石散点 (`jewel`) 与细腻边框控制 (`histstyle`)**：全部 8 套主题默认采用 **宝石立体散点 (`markstyle(jewel)`)**（`%74` 浅透内芯 + `%96` 深化外框、`0.35` 线宽），同时保留白底空心 (`clean`) 切换；直方图支持常规 `default` 边框与细线 `crisp` 模式（适配高密度分箱聚束图）；饼图配备纯白无外晕分割线（`alignstroke center` + `pieline white`）；柱图支持 `categorical`（彩色方案默认，全图型组色一致）与 `ladder`（`mono` 默认 12 级连续灰阶，彩色方案亦可显式指定 1–4 渐变）。
+2. **立体宝石散点 (`jewel`) 与细腻边框控制 (`histstyle`)**：全部 8 套主题默认采用 **宝石立体散点 (`markstyle(jewel)`)**（`%74` 浅透内芯 + `%96` 深化外框、`0.35` 线宽），同时保留白底空心 (`clean`) 切换；直方图支持常规 `default` 边框与细线 `crisp` 模式（适配高密度分箱聚束图）；饼图配备纯白无外晕分割线（`alignstroke center` + `pieline white`）；柱图支持 `categorical`（彩色方案默认，全图型组色一致）与 `ladder`（`mono` 默认 9 级连续灰阶，彩色方案亦可显式指定 1–4 渐变）。
 3. **黑白打印与色觉友好四重正交区分**：每条曲线同步绑定独立 **色相 + 线型 + 线宽 + 空/实心几何标记**，8 套配色全量白底对比度均满足 `minCR >= 3.17`；`classic`/`arctic`/`sienna`/`scarlet`/`burgundy`/`mono` 同时保持核心灰度阶差 `min ΔL* >= 6.7`，`cblind` 专为色觉障碍读者提供 `min ΔE >= 19.8` 的全色域强区分；Windows 下支持 `bwcheck` 一键输出灰度打印核验图。
 4. **底端居中智能图例与 `graph combine` 居中保持**：图例相对绘图区居中对齐（`legend_span no`）且去边框。`figset, polish` 自动完成多项排版优化：按项数与中英文视觉长度智能选择列数；识别 `style(wide)` / `style(slides)` 并按比例自动拉长图例线型符号与列距；计算精准标签宽写入 `specified_textwidth16`，彻底消除 Stata 按 UTF-8 字节估算汉字导致的右侧隐形留白与左偏现象——先对各子图执行 `figset, polish` 再 `graph combine`，各分图图例居中可在拼图中自动完整保留。
 5. **非侵入式字体与混排策略**：默认**保留 Stata 原生字体**；需要投稿中文或双语期刊时，可开启 `font(simsun_times) mathitalic`（亦提供 `font(arial_times)` 及任意 `cnfont()` / `enfont()` 组合），通过 `gr_edit` 将标题、坐标轴标题与图例拆分为 **宋体（中文）+ Times New Roman（英文/数字/希腊字母）+ 孤立变量斜体**，同时保留 `(a)–(f)` 加粗分图号与 `ATE`/`DID` 等全大写缩写正体。
@@ -250,13 +250,13 @@ figset, polish font(simsun_times) mathitalic name(comb) ///
 | :--- | :--- | :--- |
 | `style(name)` | 默认：`default`<br>可选：`compact` \| `wide` \| `square` \| `slides` | **绘前**：控制画幅尺寸与字号基线：`default`（`5.55×3.60`）、`compact`（`4.45×3.35`，适配拼图子面板）、`wide`（`6.80×3.30`，自动加长图例线长并扩列距）、`square`（`4.20×4.20`）与 `slides`（`7.20×4.50` 加粗投屏）。 |
 | `palette(name)` | 默认：`classic`<br>`cblind` \| `forest`（别名 `oxford`） \| `arctic`<br>`sienna` \| `scarlet` \| `burgundy` \| `mono` | **绘前**：切换 8 套审计配色；自动派生浅透内芯、深化边框、纯白分割饼图及四重打印区分。 |
-| `barstyle(mode)` | 彩色默认：`categorical`<br>`mono` 默认：`ladder`<br>（彩色亦可显式传 `ladder`） | **绘前**：`categorical` 保持全图型组色一致；`ladder` 启用由深到浅渐变阶梯（`mono` 为 12 级连续灰阶，彩色方案仅对 1–4 组施加渐变、5–15 组回归分类色）。 |
+| `barstyle(mode)` | 彩色默认：`categorical`<br>`mono` 默认：`ladder`<br>（彩色亦可显式传 `ladder`） | **绘前**：`categorical` 保持全图型组色一致；`ladder` 启用由深到浅渐变阶梯（`mono` 为 9 级连续灰阶循环，彩色方案仅对 1–4 组施加渐变、5–15 组回归分类色）。 |
 | `spines(type)` | 默认：`open` \| 可选：`box` | **绘前**：`open` 去除上右框线并配 `#EAECEF` 淡实线水平网格；`box` 启用四边细框并隐藏主辅助网格。 |
 | `markstyle(type)` | 默认：`jewel` \| 可选：`clean` | **绘前**：`jewel`（默认）为 `%74` 半透内芯 + `%96` 深色 `0.35` 边框立体散点；`clean` 为高亮白心（`"255 255 255%96"`）配高饱和 `0.44` 边框。 |
 | `histstyle(type)` | 默认：`default` \| 可选：`crisp` | **绘前**：控制直方图与柱图边框粗细；`default` 为 `0.40`/`0.28`，`crisp` 切为极细线框（`0.12`/`0.14`），适合 50–200+ 窄箱聚束直方图。 |
 | `font(name)` | 默认：`default`（Stata 原生）<br>混排：`simsun_times`（`mixed`/`cn_en`） \| `arial_times`（`sans_serif`）<br>设备：`dengxian` \| `yahei` \| `simsun` \| 任意字体名 | **字体**：`default` 保持 Stata 原生字体不变；`simsun_times` / `arial_times` 开启宋体（或 Arial）+ Times 混排，可在 `polish` 或绘前粘滞生效；`dengxian`/`yahei`/`simsun` 直接绑定 Stata 设备级字体。 |
 | `cnfont()`<br>`enfont()` | 默认：`SimSun` / `Times New Roman`<br>可传入任意系统已安装字体名 | **字体**：分别自定义中文与西文/数字字体，显式指定任一项即自动开启混排拆词模式。 |
-| `mathitalic` | 默认关闭（粘滞开关选项） | **字体**：混排时自动将孤立单字母（`t`、`x`、`N`）及希腊字母设斜体，同时保留 `(a)–(f)` 加粗分图号与 `ATE`/`DID`/`CI` 等全大写缩写正体。 |
+| `mathitalic`<br>`nomathitalic` | 默认关闭（粘滞开关选项） | **字体**：`mathitalic` 混排时自动将孤立单字母（`t`、`x`、`N`）及希腊字母设斜体，同时保留 `(a)–(h)` 加粗分图号与 `ATE`/`DID`/`CI` 等全大写缩写正体；`nomathitalic` 关闭斜体开关。 |
 | `polish` | 绘后按需调用 | **绘后**：执行底端图例智能分列、宽幅线长缩放、中文图例精准居中、无刻度/分类轴间距保护、混排字体拆分及可选导出。 |
 | `autolegend`<br>`noautolegend` | `polish` 时默认自动启用图例排版 | **绘后**：`noautolegend` 在混排或导出时保留手工设定的 `legend(cols(...) ...)` 行列排列；单独调用 `autolegend` 则仅排版图例不改动字体与轴间距。 |
 | `legendcols(#)`<br>`legendpos(pos)` | 整型列数 / 方位名（`bottom`/`top`/`right`/`left` 或 `1–12` 钟点数字） | **绘后**：强行指定图例列数或图例位置（`cols >= 4` 时自动紧凑排列），并继续保留宽度修正与中文居中。 |

@@ -3,12 +3,12 @@
 * Author: Generated for Stata 18 academic & social science publication workflow
 
 program define figset
-    version 16.0
+    version 18.0
 
     syntax [, ///
         STYLE(string) PALETTE(string) BARSTYLE(string) SPINES(string) ///
         MARKSTYLE(string) HISTSTYLE(string) ///
-        FONT(string) CNFONT(string) ENFONT(string) MATHITALIC ///
+        FONT(string) CNFONT(string) ENFONT(string) MATHITALIC NOMATHITALIC ///
         POLISH AUTOLEGEND NOAUTOLEGEND LEGENDCOLS(integer 0) LEGENDPOS(string) ///
         XSIZE(real 0) YSIZE(real 0) ///
         TITLE(string asis) XTITLE(string asis) YTITLE(string asis) ///
@@ -47,6 +47,8 @@ program define figset
         local s_fn  = cond("$FIGSET_FONT"      != "", "$FIGSET_FONT",      "default")
         local s_cn  = cond("$FIGSET_CNFONT"    != "", "$FIGSET_CNFONT",    "SimSun")
         local s_en  = cond("$FIGSET_ENFONT"    != "", "$FIGSET_ENFONT",    "Times New Roman")
+        local s_mx  = cond("$FIGSET_MIXED"     != "", "$FIGSET_MIXED",     "0")
+        local s_mi  = cond("$FIGSET_MATHIT"    != "", "$FIGSET_MATHIT",    "0")
         di as text "{hline 64}"
         di as result "figset current configuration"
         di as text "  Active scheme : " as result "`c(scheme)'"
@@ -56,7 +58,7 @@ program define figset
         di as text "  Spines        : " as result "`s_sp'" as text "  (open | box)"
         di as text "  Markstyle     : " as result "`s_mk'" as text "  (jewel | clean)"
         di as text "  Histstyle     : " as result "`s_hi'" as text "  (default | crisp)"
-        di as text "  Font          : " as result "`s_fn'" as text "  (CN=`s_cn', EN=`s_en', mixed=$FIGSET_MIXED)"
+        di as text "  Font          : " as result "`s_fn'" as text "  (CN=`s_cn', EN=`s_en', mixed=`s_mx', mathitalic=`s_mi')"
         di as text "{hline 64}"
         exit
     }
@@ -65,11 +67,60 @@ program define figset
     * 2. Determine pre-plot configuration vs pure post-plot call
     * -------------------------------------------------------------------------
     local user_pal = (`"`palette'"' != "")
-    local user_bar = (`"`barstyle'"' != "")
     local has_pre = (`"`style'`palette'`barstyle'`spines'`markstyle'`histstyle'"' != "")
     local has_post = (`"`polish'`autolegend'`noautolegend'`legendpos'`title'`xtitle'`ytitle'`export'`bwcheck'"' != "" ///
         | `legendcols' > 0 | `xsize' > 0 | `ysize' > 0)
-    local pure_bare = (!`has_pre' & !`has_post' & `"`font'`cnfont'`enfont'`mathitalic'"' == "")
+    local pure_bare = (!`has_pre' & !`has_post' & `"`font'`cnfont'`enfont'`mathitalic'`nomathitalic'"' == "")
+
+    if `legendcols' < 0 {
+        di as error "figset error: legendcols() must be a positive integer"
+        exit 198
+    }
+    if `xsize' < 0 | `ysize' < 0 {
+        di as error "figset error: xsize() and ysize() must be positive numbers"
+        exit 198
+    }
+    if `dpi' <= 0 {
+        di as error "figset error: dpi() must be a positive integer"
+        exit 198
+    }
+
+    local posnum = 0
+    if `"`legendpos'"' != "" {
+        local lp = lower(trim(`"`legendpos'"'))
+        if "`lp'" == "bottom"      local posnum = 6
+        else if "`lp'" == "top"    local posnum = 12
+        else if "`lp'" == "right"  local posnum = 3
+        else if "`lp'" == "left"   local posnum = 9
+        else {
+            local pr = real("`lp'")
+            if `pr' == . | `pr' != floor(`pr') | `pr' < 1 | `pr' > 12 {
+                di as error "figset error: legendpos() must be bottom, top, right, left, or integer 1-12"
+                exit 198
+            }
+            local posnum = `pr'
+        }
+    }
+
+    local fmt_clean ""
+    if `"`export'"' != "" {
+        local fmt_raw = cond(`"`formats'"' == "", "png pdf", `"`formats'"')
+        local fmt_raw : subinstr local fmt_raw "," " ", all
+        foreach fmt of local fmt_raw {
+            local fmtl = lower(trim("`fmt'"))
+            if "`fmtl'" == "" continue
+            if !inlist("`fmtl'", "png", "pdf", "svg", "eps") {
+                di as error "figset error: formats() may only include png, pdf, svg, eps"
+                exit 198
+            }
+            local fmt_clean "`fmt_clean' `fmtl'"
+        }
+        local fmt_clean = strtrim("`fmt_clean'")
+        if "`fmt_clean'" == "" {
+            di as error "figset error: formats() resolved to empty format list"
+            exit 198
+        }
+    }
 
     if `pure_bare' {
         local style     "default"
@@ -148,11 +199,14 @@ program define figset
 
     * Handle font arguments
     local req_mixed = 0
+    local pre_fl ""
     if `"`font'"' != "" {
         local fl = lower(trim(`"`font'"'))
+        local pre_fl "`fl'"
         if inlist("`fl'", "default", "stata") {
             global FIGSET_FONT   "default"
             global FIGSET_MIXED  "0"
+            global FIGSET_MATHIT "0"
             _figset_apply_device_font "default"
         }
         else if inlist("`fl'", "dengxian", "yahei", "simsun") {
@@ -183,20 +237,33 @@ program define figset
         }
     }
     if `"`cnfont'"' != "" | `"`enfont'"' != "" {
+        if inlist("`pre_fl'", "dengxian", "yahei", "simsun") {
+            di as text "figset note: cnfont()/enfont() switches from device font `pre_fl' to mixed-font splitting mode."
+        }
         global FIGSET_CNFONT = cond(`"`cnfont'"' != "", `"`cnfont'"', cond("$FIGSET_CNFONT" != "", "$FIGSET_CNFONT", "SimSun"))
         global FIGSET_ENFONT = cond(`"`enfont'"' != "", `"`enfont'"', cond("$FIGSET_ENFONT" != "", "$FIGSET_ENFONT", "Times New Roman"))
         global FIGSET_MIXED  "1"
-        global FIGSET_FONT   "custom_mixed"
+        if !inlist("`pre_fl'", "simsun_times", "mixed", "cn_en", "arial_times", "sans_serif") {
+            global FIGSET_FONT "custom_mixed"
+        }
         _figset_apply_device_font "default"
         local req_mixed = 1
+    }
+    if "`nomathitalic'" != "" {
+        global FIGSET_MATHIT "0"
     }
     if "`mathitalic'" != "" {
         global FIGSET_MATHIT "1"
     }
+    if "$FIGSET_FONT"   == "" global FIGSET_FONT   "default"
     if "$FIGSET_CNFONT" == "" global FIGSET_CNFONT "SimSun"
     if "$FIGSET_ENFONT" == "" global FIGSET_ENFONT "Times New Roman"
     if "$FIGSET_MIXED"  == "" global FIGSET_MIXED  "0"
     if "$FIGSET_MATHIT" == "" global FIGSET_MATHIT "0"
+
+    if !`has_pre' & !`has_post' & "$FIGSET_STYLE" == "" {
+        local has_pre = 1
+    }
 
     * Apply scheme when pre-plot / bare / scheme-change option requested
     if `has_pre' {
@@ -209,6 +276,7 @@ program define figset
 
         if `pure_bare' {
             _figset_apply_device_font "default"
+            global FIGSET_FONT   "default"
             global FIGSET_MIXED  "0"
             global FIGSET_MATHIT "0"
         }
@@ -258,21 +326,15 @@ program define figset
             capture gr_edit .style.editstyle declared_ysize(`ysize') editcopy
         }
 
-        * Apply optional title overrides first
+        * Apply optional title overrides first (stripping outer string-asis quotes cleanly)
         if `"`title'"' != "" {
-            capture gr_edit .title.text = {}
-            capture gr_edit .title.text.Arrpush `"`title'"'
-            capture gr_edit .title.draw_view.setstyle, style(yes)
+            _figset_set_title title `"`title'"'
         }
         if `"`xtitle'"' != "" {
-            capture gr_edit .xaxis1.title.text = {}
-            capture gr_edit .xaxis1.title.text.Arrpush `"`xtitle'"'
-            capture gr_edit .xaxis1.title.draw_view.setstyle, style(yes)
+            _figset_set_title xaxis1.title `"`xtitle'"'
         }
         if `"`ytitle'"' != "" {
-            capture gr_edit .yaxis1.title.text = {}
-            capture gr_edit .yaxis1.title.text.Arrpush `"`ytitle'"'
-            capture gr_edit .yaxis1.title.draw_view.setstyle, style(yes)
+            _figset_set_title yaxis1.title `"`ytitle'"'
         }
 
         * Smart legend positioning & column adaptation (strictly BEFORE mixed-font text edit!)
@@ -280,7 +342,7 @@ program define figset
         if "`noautolegend'" != "" local do_autoleg = 0
 
         if `do_autoleg' {
-            _figset_polish_legend "`grname'" `legendcols' "`legendpos'"
+            _figset_polish_legend "`grname'" `legendcols' `posnum'
         }
         if "`polish'" != "" {
             * Guarantee clean label-to-spine clearance on bar category axes AND twoway noticks axes
@@ -308,15 +370,36 @@ program define figset
         local do_mixed = (`req_mixed' == 1 | ("`polish'" != "" & "$FIGSET_MIXED" == "1"))
         if `do_mixed' {
             local mathit = ("`mathitalic'" != "" | "$FIGSET_MATHIT" == "1")
+            if "`nomathitalic'" != "" local mathit = 0
             _figset_apply_mixed "`grname'" "$FIGSET_CNFONT" "$FIGSET_ENFONT" `mathit'
+        }
+        else if "`polish'" != "" & "`mathitalic'" != "" {
+            di as text "figset note: mathitalic applies with font(simsun_times), font(arial_times), cnfont(), or enfont()."
         }
 
         * Export unified formats + optional grayscale check
         if `"`export'"' != "" {
-            if `"`formats'"' == "" local formats "png pdf"
-            _figset_export_graph "`grname'" `"`export'"' `"`formats'"' `dpi' "`bwcheck'"
+            _figset_export_graph "`grname'" `"`export'"' `"`fmt_clean'"' `dpi' "`bwcheck'"
+        }
+        else if "`bwcheck'" != "" {
+            di as text "  (Note: bwcheck requires export() and png in formats())"
         }
     }
+end
+
+program define _figset_set_title
+    args tpath rawstr
+    local txt `"`rawstr'"'
+    local len = strlen(`"`txt'"')
+    if `len' >= 4 & substr(`"`txt'"', 1, 2) == char(96) + char(34) & substr(`"`txt'"', -2, 2) == char(34) + char(39) {
+        local txt = substr(`"`txt'"', 3, `len' - 4)
+    }
+    else if `len' >= 2 & substr(`"`txt'"', 1, 1) == char(34) & substr(`"`txt'"', -1, 1) == char(34) {
+        local txt = substr(`"`txt'"', 2, `len' - 2)
+    }
+    capture gr_edit .`tpath'.text = {}
+    capture gr_edit .`tpath'.text.Arrpush `"`txt'"'
+    capture gr_edit .`tpath'.draw_view.setstyle, style(yes)
 end
 
 * =============================================================================
@@ -354,13 +437,19 @@ program define _figset_apply_device_font
     }
     else if "`fl'" == "simsun" {
         capture graph set window fontface "SimSun"
+        capture graph set window fontfacesans Helvetica
         capture graph set pdf fontface "SimSun"
+        capture graph set pdf fontfacesans Helvetica
         capture graph set svg fontface "SimSun"
+        capture graph set svg fontfacesans Helvetica
     }
     else {
         capture graph set window fontface `"`fmode'"'
+        capture graph set window fontfacesans Helvetica
         capture graph set pdf fontface `"`fmode'"'
+        capture graph set pdf fontfacesans Helvetica
         capture graph set svg fontface `"`fmode'"'
+        capture graph set svg fontfacesans Helvetica
     }
 end
 
@@ -368,37 +457,43 @@ end
 * Helper 2: Smart bottom legend sizing & non-clipping adaptation
 * =============================================================================
 program define _figset_polish_legend
-    args grname forcecols legpos
+    args grname forcecols posnum
+
+    local ldraw ""
+    capture local ldraw "`.`grname'.legend.draw_view.istrue'"
+    if "`ldraw'" != "1" exit
 
     local nkeys = 0
     capture local nkeys = 0`.`grname'.legend.plotregion1.label.arrnels'
     if `nkeys' <= 0 exit
 
-    if "`legpos'" != "" {
-        local posnum = 6
-        if "`legpos'" == "bottom" | "`legpos'" == "6" local posnum = 6
-        else if "`legpos'" == "top" | "`legpos'" == "12" local posnum = 12
-        else if "`legpos'" == "right" | "`legpos'" == "3" local posnum = 3
-        else if "`legpos'" == "left" | "`legpos'" == "9" local posnum = 9
-        else if real("`legpos'") != . local posnum = real("`legpos'")
-        capture gr_edit .legend.style.editstyle position(`posnum') editcopy
+    local cur_pos = 6
+    if `posnum' >= 1 & `posnum' <= 12 {
+        capture gr_edit ._setstyle_xyz_position legend `posnum'
+        local cur_pos = `posnum'
     }
+    local is_side_pos = inlist(`cur_pos', 2, 3, 4, 8, 9, 10)
 
     local maxlen = 0
     local totlen = 0
     forvalues i = 1/`nkeys' {
         local raw ""
         capture local raw `"`.`grname'.legend.plotregion1.label[`i'].text[1]'"'
-        mata: st_local("clean", _figset_strip_smcl(st_local("raw")))
-        local asc = ustrregexra(`"`clean'"', "[^\x00-\x7F]", "")
-        local nwide = ustrlen(`"`clean'"') - ustrlen(`"`asc'"')
-        local w = ceil(0.65 * ustrlen(`"`asc'"')) + 2 * `nwide'
+        local _fs_asc ""
+        local _fs_nwide = 0
+        mata: _figset_split_asc_wide(st_local("raw"))
+        local n_asc = cond(`"`_fs_asc'"' == "", 0, ustrlen(`"`_fs_asc'"'))
+        local w = ceil(0.65 * `n_asc') + 2 * `_fs_nwide'
         local totlen = `totlen' + `w'
         if `w' > `maxlen' local maxlen = `w'
     }
 
-    local is_compact = (strpos("`c(scheme)'", "_ap5_c") == 1)
-    local is_wide    = (strpos("`c(scheme)'", "_ap5_w") == 1 | strpos("`c(scheme)'", "_ap5_s") == 1)
+    local dxsz = 5.55
+    capture local dxsz = `.`grname'.style.declared_xsize.val'
+    if `dxsz' == . | `dxsz' <= 0 local dxsz = 5.55
+    local is_compact = (`dxsz' < 4.9 | strpos("`c(scheme)'", "_ap5_c") == 1)
+    local is_wide    = (`dxsz' >= 6.4 | strpos("`c(scheme)'", "_ap5_w") == 1 | strpos("`c(scheme)'", "_ap5_s") == 1)
+    local is_slides  = (`dxsz' >= 7.0 | strpos("`c(scheme)'", "_ap5_s") == 1)
     local lim2 = cond(`is_compact', 36, cond(`is_wide', 60, 44))
     local lim3 = cond(`is_compact', 34, cond(`is_wide', 56, 46))
 
@@ -417,6 +512,13 @@ program define _figset_polish_legend
             local kysize = 2.95
             local kgap = 1.2
         }
+    }
+    else if `is_side_pos' {
+        local cols = 1
+        local cgap = 2.0
+        local ksize = 7.0
+        local kysize = 3.00
+        local kgap = 1.25
     }
     else {
         if `nkeys' == 1 {
@@ -496,8 +598,8 @@ program define _figset_polish_legend
         }
     }
 
-    local _ep_w = (strpos("`c(scheme)'", "_ap5_w") == 1)
-    local _ep_s = (strpos("`c(scheme)'", "_ap5_s") == 1)
+    local _ep_w = (`is_wide' & !`is_slides')
+    local _ep_s = `is_slides'
     if `_ep_w' {
         local ksize = round(`ksize' * 1.60, 0.1)
         local kysize = round(`kysize' + 0.25, 0.05)
@@ -524,7 +626,6 @@ program define _figset_polish_legend
     capture local nlbl = 0`.`grname'.legend.plotregion1.label.arrnels'
     local tsz = 0
     capture local tsz = `.`grname'.legend.plotregion1.label[1].style.size.gmval'
-    local any_wide = 0
     if `nlbl' > 0 & `tsz' > 0 {
         forvalues li = 1/`nlbl' {
             local nlines = 1
@@ -587,7 +688,7 @@ program define _figset_build_apply_scheme
     capture confirm file "`spath'"
     if _rc != 0 {
         tempname fh
-        file open `fh' using "`spath'", write replace
+        quietly file open `fh' using "`spath'", write replace
         file write `fh' "* Auto-generated figset preset: `style' / `palette' / `barstyle' / `spines' / `markstyle' / `histstyle'" _n
         file write `fh' "#include acadpub" _n _n
 
@@ -646,7 +747,7 @@ program define _figset_build_apply_scheme
             file write `fh' "yesno draw_major_hgrid no" _n
         }
 
-        * --- Palette definitions (7 audited distinct palettes; all CR >= 3.15, BW1-4 >= 6.0) ---
+        * --- Palette definitions (8 audited distinct palettes; minCR >= 3.17) ---
         local hist_idx = 3
         local hist_fill ""
         local hist_rim  ""
@@ -871,7 +972,10 @@ program define _figset_build_apply_scheme
             file write `fh' "linepattern p`j'area solid" _n
         }
         if "`markstyle'" == "clean" {
+            file write `fh' `"color pmarkfill "255 255 255%96""' _n
+            file write `fh' `"color pmarkline "`c1'""' _n
             file write `fh' "linewidth pmark 0.44" _n
+            file write `fh' "symbolsize p 1.24" _n
         }
         else {
             file write `fh' "linewidth pmark 0.35" _n
@@ -958,6 +1062,9 @@ program define _figset_build_apply_scheme
         if "`histstyle'" == "crisp" {
             file write `fh' "linewidth histogram 0.12" _n
             file write `fh' "linewidth pbar 0.14" _n
+            forvalues j = 1/15 {
+                file write `fh' "linewidth p`j'bar 0.14" _n
+            }
         }
         else {
             file write `fh' "linewidth histogram 0.40" _n
@@ -1265,10 +1372,7 @@ program define _figset_export_graph
     local px = round(`xinch' * `dpi')
 
     local stemclean : subinstr local stem "\" "/" , all
-    local stemclean : subinstr local stemclean ".png" ""
-    local stemclean : subinstr local stemclean ".pdf" ""
-    local stemclean : subinstr local stemclean ".svg" ""
-    local stemclean : subinstr local stemclean ".eps" ""
+    local stemclean = ustrregexra(`"`stemclean'"', "(?i)\.(png|pdf|svg|eps)$", "", 1)
 
     local has_png = 0
     foreach fmt of local formats {
@@ -1284,8 +1388,11 @@ program define _figset_export_graph
         }
     }
 
-    if "`bwcheck'" != "" & `has_png' == 1 {
-        if "`c(os)'" == "Windows" {
+    if "`bwcheck'" != "" {
+        if `has_png' != 1 {
+            di as text "  (Note: bwcheck skipped because png is not in formats())"
+        }
+        else if "`c(os)'" == "Windows" {
             local tmpd "`c(tmpdir)'"
             local tmpd : subinstr local tmpd "\" "/" , all
             if substr("`tmpd'", -1, 1) == "/" {
@@ -1293,6 +1400,7 @@ program define _figset_export_graph
             }
             local ps1 "`tmpd'/_figset_bw.ps1"
             capture erase "`ps1'"
+            capture erase "`stemclean'_bw.png"
             mata: _figset_write_bw_ps1(st_local("ps1"))
             capture quietly shell powershell -NonInteractive -InputFormat None -NoProfile -ExecutionPolicy Bypass -File "`ps1'" "`stemclean'.png" "`stemclean'_bw.png"
             capture confirm file "`stemclean'_bw.png"
@@ -1315,16 +1423,29 @@ end
 program define _figset_apply_mixed
     args grname cnfont enfont mathit
 
-    foreach p in title subtitle yaxis1.title yaxis2.title xaxis1.title xaxis2.title {
-        local isbold = inlist("`p'", "title", "subtitle")
+    foreach p in title subtitle yaxis1.title yaxis2.title xaxis1.title xaxis2.title ///
+        b1title l1title r1title t1title note caption plotregion1.title plotregion1.subtitle {
+        local isbold = inlist("`p'", "title", "subtitle", "plotregion1.title", "plotregion1.subtitle")
         _figset_rewrite_tb "`grname'" "`p'" `"`cnfont'"' `"`enfont'"' `isbold' `mathit'
     }
 
-    local nkeys = 0
-    capture local nkeys = 0`.`grname'.legend.plotregion1.label.arrnels'
-    if `nkeys' >= 1 {
-        forvalues i = 1/`nkeys' {
-            _figset_rewrite_tb "`grname'" "legend.plotregion1.label[`i']" `"`cnfont'"' `"`enfont'"' 0 `mathit'
+    foreach byax in plotregion1.xaxis1 plotregion1.yaxis1 {
+        local nby = 0
+        capture local nby = 0`.`grname'.`byax'.arrnels'
+        forvalues k = 1/`nby' {
+            _figset_rewrite_tb "`grname'" "`byax'[`k'].title" `"`cnfont'"' `"`enfont'"' 0 `mathit'
+        }
+    }
+
+    local ldraw ""
+    capture local ldraw "`.`grname'.legend.draw_view.istrue'"
+    if "`ldraw'" == "1" {
+        local nkeys = 0
+        capture local nkeys = 0`.`grname'.legend.plotregion1.label.arrnels'
+        if `nkeys' >= 1 {
+            forvalues i = 1/`nkeys' {
+                _figset_rewrite_tb "`grname'" "legend.plotregion1.label[`i']" `"`cnfont'"' `"`enfont'"' 0 `mathit'
+            }
         }
     }
 end
@@ -1355,12 +1476,106 @@ mata:
 
 string scalar _figset_strip_smcl(string scalar s)
 {
-    string scalar out
-    out = s
-    out = ustrregexra(out, "\{fontface\s+[^:}]+:", "")
-    out = ustrregexra(out, "\{(bf|it|sf|rm|ul|sup|sub|hline):", "")
-    out = subinstr(out, "}", "", .)
-    out = subinstr(out, "{", "", .)
+    string scalar out, ch, rest, tag
+    real scalar n, i, col_pos, close_pos, top
+    real rowvector keep_stack
+
+    out = ""
+    n = strlen(s)
+    keep_stack = J(1, 0, 0)
+    i = 1
+    while (i <= n) {
+        ch = substr(s, i, 1)
+        if (ch == "{") {
+            rest = substr(s, i + 1, .)
+            if (substr(rest, 1, 1) == "&") {
+                close_pos = strpos(rest, "}")
+                if (close_pos > 1) {
+                    out = out + "?"
+                    i = i + 1 + close_pos
+                    continue
+                }
+            }
+            col_pos = strpos(rest, ":")
+            if (col_pos > 1) {
+                tag = substr(rest, 1, col_pos - 1)
+                if (tag == "sup" | tag == "superscript" | tag == "sub" | tag == "subscript" | strpos(tag, "fontface") == 1 | tag == "bf" | tag == "it" | tag == "sf" | tag == "rm" | tag == "ul" | tag == "hline" | tag == "stSans" | tag == "stSerif" | tag == "stMono" | tag == "stSymbol") {
+                    keep_stack = (keep_stack, 0)
+                    i = i + 1 + col_pos
+                    continue
+                }
+            }
+            out = out + ch
+            keep_stack = (keep_stack, 1)
+            i = i + 1
+        }
+        else if (ch == "}" & cols(keep_stack) > 0) {
+            top = keep_stack[cols(keep_stack)]
+            keep_stack = (cols(keep_stack) > 1 ? keep_stack[1..(cols(keep_stack)-1)] : J(1, 0, 0))
+            if (top == 1) out = out + "}"
+            i = i + 1
+        }
+        else {
+            out = out + ch
+            i = i + 1
+        }
+    }
+    return(out)
+}
+
+string scalar _figset_prep_mixed(string scalar s)
+{
+    string scalar out, ch, rest, tag, mapped
+    real scalar n, i, col_pos, close_pos, top
+    real rowvector keep_stack
+
+    out = ""
+    n = strlen(s)
+    keep_stack = J(1, 0, 0)
+    i = 1
+    while (i <= n) {
+        ch = substr(s, i, 1)
+        if (ch == "{") {
+            rest = substr(s, i + 1, .)
+            if (substr(rest, 1, 1) == "&") {
+                close_pos = strpos(rest, "}")
+                if (close_pos > 1) {
+                    out = out + substr(s, i, close_pos + 1)
+                    i = i + 1 + close_pos
+                    continue
+                }
+            }
+            col_pos = strpos(rest, ":")
+            if (col_pos > 1) {
+                tag = substr(rest, 1, col_pos - 1)
+                if (tag == "sup" | tag == "superscript" | tag == "sub" | tag == "subscript") {
+                    mapped = (tag == "superscript" ? "sup" : (tag == "subscript" ? "sub" : tag))
+                    out = out + "{" + mapped + ":"
+                    keep_stack = (keep_stack, 1)
+                    i = i + 1 + col_pos
+                    continue
+                }
+                if (strpos(tag, "fontface") == 1 | tag == "bf" | tag == "it" | tag == "sf" | tag == "rm" | tag == "ul" | tag == "hline" | tag == "stSans" | tag == "stSerif" | tag == "stMono" | tag == "stSymbol") {
+                    keep_stack = (keep_stack, 0)
+                    i = i + 1 + col_pos
+                    continue
+                }
+            }
+            out = out + ch
+            keep_stack = (keep_stack, 1)
+            i = i + 1
+        }
+        else if (ch == "}" & cols(keep_stack) > 0) {
+            top = keep_stack[cols(keep_stack)]
+            keep_stack = (cols(keep_stack) > 1 ? keep_stack[1..(cols(keep_stack)-1)] : J(1, 0, 0))
+            if (top == 1) out = out + "}"
+            i = i + 1
+        }
+        else {
+            out = out + ch
+            i = i + 1
+        }
+    }
     return(out)
 }
 
@@ -1442,7 +1657,7 @@ string scalar _figset_apply_mathit(string scalar chunk, real scalar is_bold)
             else {
                 prevc = (i > 1 ? usubstr(chunk, i - 1, 1) : "")
                 nextc = (i < n ? usubstr(chunk, i + 1, 1) : "")
-                is_pan = (is_bold == 1 & prevc == "(" & nextc == ")" & (ch == "a" | ch == "b" | ch == "c" | ch == "d" | ch == "e" | ch == "f"))
+                is_pan = (is_bold == 1 & prevc == "(" & nextc == ")" & (ch == "a" | ch == "b" | ch == "c" | ch == "d" | ch == "e" | ch == "f" | ch == "g" | ch == "h"))
                 prev_al = (prevc == "" ? 0 : (_figset_is_alpha_or_greek(prevc) | _figset_is_ascii_digit(prevc) | prevc == "%"))
                 next_al = (nextc == "" ? 0 : (_figset_is_alpha_or_greek(nextc) | _figset_is_ascii_digit(nextc)))
                 if (!is_pan & !prev_al & !next_al) {
@@ -1459,9 +1674,42 @@ string scalar _figset_apply_mathit(string scalar chunk, real scalar is_bold)
 
 string scalar _figset_wrap_run(string scalar cur, real scalar cur_en, string scalar cnf_q, string scalar enf_q, real scalar is_bold, real scalar mathit)
 {
-    string scalar inner
+    string scalar inner, ch
+    real scalar j, m, depth, start, closep
+
     if (cur_en == 1) {
-        inner = (mathit ? _figset_apply_mathit(cur, is_bold) : cur)
+        if (mathit) {
+            inner = ""
+            m = ustrlen(cur)
+            j = 1
+            start = 1
+            while (j <= m) {
+                ch = usubstr(cur, j, 1)
+                if (ch == "{") {
+                    if (j > start) {
+                        inner = inner + _figset_apply_mathit(usubstr(cur, start, j - start), is_bold)
+                    }
+                    depth = 1
+                    closep = j + 1
+                    while (closep <= m & depth > 0) {
+                        if (usubstr(cur, closep, 1) == "{") depth = depth + 1
+                        else if (usubstr(cur, closep, 1) == "}") depth = depth - 1
+                        closep = closep + 1
+                    }
+                    inner = inner + usubstr(cur, j, closep - j)
+                    j = closep
+                    start = j
+                    continue
+                }
+                j = j + 1
+            }
+            if (start <= m) {
+                inner = inner + _figset_apply_mathit(usubstr(cur, start, m - start + 1), is_bold)
+            }
+        }
+        else {
+            inner = cur
+        }
         if (is_bold) inner = "{bf:" + inner + "}"
         return("{fontface " + enf_q + ":" + inner + "}")
     }
@@ -1471,10 +1719,10 @@ string scalar _figset_wrap_run(string scalar cur, real scalar cur_en, string sca
 
 string scalar _figset_split_mixed(string scalar raw, string scalar cnfont, string scalar enfont, real scalar is_bold, real scalar mathit)
 {
-    string scalar clean, out, cur, ch, cnf_q, enf_q
-    real scalar i, n, cur_en, ch_en
+    string scalar clean, out, cur, ch, cnf_q, enf_q, tok
+    real scalar i, n, cur_en, ch_en, depth, endp
 
-    clean = _figset_strip_smcl(raw)
+    clean = _figset_prep_mixed(raw)
     if (strtrim(clean) == "") return(raw)
 
     cnf_q = (strpos(cnfont, " ") > 0 ? `"""' + cnfont + `"""' : cnfont)
@@ -1484,8 +1732,34 @@ string scalar _figset_split_mixed(string scalar raw, string scalar cnfont, strin
     cur = ""
     cur_en = -1
     n = ustrlen(clean)
-    for (i = 1; i <= n; i++) {
+    i = 1
+    while (i <= n) {
         ch = usubstr(clean, i, 1)
+        if (ch == "{") {
+            depth = 1
+            endp = i + 1
+            while (endp <= n & depth > 0) {
+                if (usubstr(clean, endp, 1) == "{") depth = depth + 1
+                else if (usubstr(clean, endp, 1) == "}") depth = depth - 1
+                endp = endp + 1
+            }
+            tok = usubstr(clean, i, endp - i)
+            ch_en = 1
+            if (cur_en == -1) {
+                cur_en = ch_en
+                cur = tok
+            }
+            else if (ch_en == cur_en) {
+                cur = cur + tok
+            }
+            else {
+                out = out + _figset_wrap_run(cur, cur_en, cnf_q, enf_q, is_bold, mathit)
+                cur_en = ch_en
+                cur = tok
+            }
+            i = endp
+            continue
+        }
         if (ch == " " & cur_en >= 0) {
             ch_en = cur_en
         }
@@ -1504,6 +1778,7 @@ string scalar _figset_split_mixed(string scalar raw, string scalar cnfont, strin
             cur_en = ch_en
             cur = ch
         }
+        i = i + 1
     }
     if (cur != "") {
         out = out + _figset_wrap_run(cur, cur_en, cnf_q, enf_q, is_bold, mathit)
