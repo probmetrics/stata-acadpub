@@ -1,8 +1,8 @@
-*! demo_econpub.do
-* Self-contained quick showcase of scheme-econpub + figset v2.2.0
+*! demo_acadpub.do
+* Self-contained quick showcase of scheme-acadpub + figset v2.3.0
 clear all
 set more off
-set seed 20261213
+set seed 20261216
 
 capture mkdir "demo_out"
 
@@ -76,4 +76,4 @@ figset, polish font(simsun_times) mathitalic name(g_combine) ///
 * -----------------------------------------------------------------------------
 figset
 figset, query
-di as result "demo_econpub completed cleanly!"
+di as result "demo_acadpub completed cleanly!"

@@ -1,5 +1,5 @@
 *! render_showcase_boards.do
-* Self-contained 3-Part Showcase Gallery generator for econpub (v2.2+)
+* Self-contained 3-Part Showcase Gallery generator for acadpub (v2.3.0+)
 * - Parts 1-2 (Panels 1-12): public stata-schemepack benchmark data (with Mata offline fallback)
 * - Part 3 (Panels 13-20): 100% pure-Stata + Mata deterministic simulation (zero private files)
 *
@@ -26,7 +26,7 @@ set more off
 local tmp "`c(tmpdir)'"
 local tmp : subinstr local tmp "\" "/", all
 if substr("`tmp'", -1, 1) == "/" local tmp = substr("`tmp'", 1, strlen("`tmp'") - 1)
-local ddir "`tmp'/econpub_cache"
+local ddir "`tmp'/acadpub_cache"
 
 capture confirm file "`tmp'/vat_proto/ado/f/figset.ado"
 if _rc == 0 {
@@ -506,7 +506,7 @@ program define _render_showcase_theme
         figset, polish font(simsun_times) mathitalic
 
         graph combine p3_1 p3_2 p3_3 p3_4 p3_5 p3_6 p3_7 p3_8, cols(4) xsize(16.6) ysize(9.4) iscale(0.42) ///
-            title("`pal' (`desc') — Part 3/3: Empirical Economics Gallery") name(b_p3, replace)
+            title("`pal' (`desc') — Part 3/3: Empirical Research Gallery") name(b_p3, replace)
         graph export "`outdir'/board_`num'_`pal'_p3.png", width(3200) replace
 
         graph drop _all

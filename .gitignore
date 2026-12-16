@@ -7,6 +7,7 @@ scheme-_fs*.scheme
 scheme-_ep_*.scheme
 scheme-_ep2_*.scheme
 scheme-_ep5_*.scheme
+scheme-_ap5_*.scheme
 demo_out/
 
 # OS / Editor junk

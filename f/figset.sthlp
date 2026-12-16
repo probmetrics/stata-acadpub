@@ -1,9 +1,9 @@
 {smcl}
-{* *! version 2.2.0  15dec2026}{...}
+{* *! version 2.3.0  16dec2026}{...}
 {vieweralsosee "[G-2] graph set" "help graph_set"}{...}
 {vieweralsosee "[G-2] graph combine" "help graph_combine"}{...}
 {vieweralsosee "[G-2] set scheme" "help set_scheme"}{...}
-{vieweralsosee "econpub" "help econpub"}{...}
+{vieweralsosee "acadpub" "help acadpub"}{...}
 {viewerjumpto "Syntax" "figset##syntax"}{...}
 {viewerjumpto "Description" "figset##description"}{...}
 {viewerjumpto "Workflow & Pairing" "figset##workflow"}{...}
@@ -12,7 +12,7 @@
 {viewerjumpto "Examples" "figset##examples"}{...}
 {viewerjumpto "Technical Remarks" "figset##remarks"}{...}
 {viewerjumpto "Author" "figset##author"}{...}
-{right:package {bf:econpub} v2.2.0 ({browse "https://github.com/probmetrics/stata-econpub":GitHub})}
+{right:package {bf:acadpub} v2.3.0 ({browse "https://github.com/probmetrics/stata-acadpub":GitHub})}
 {hline}
 {title:Title}
 
@@ -73,10 +73,10 @@
 {title:Description}
 
 {pstd}
-{cmd:figset} pairs with {help econpub:scheme-econpub.scheme} to provide a complete, zero-dependency publication workflow. It enforces pure-white open-spine canvases, plot-area centered borderless bottom legends, four-way B&W orthogonal line/marker distinction (hue + grayscale luminance + dash pattern + filled/hollow symbol), translucent jewel scatters and bars with darker crisp rims, white-divided pie wedges, calibrated title/axis gaps, non-destructive bilingual text splitting, and exact-DPI export.
+{cmd:figset} pairs with {help acadpub:scheme-acadpub.scheme} to provide a complete, zero-dependency publication workflow across quantitative social sciences and empirical research. It enforces pure-white open-spine canvases, plot-area centered borderless bottom legends, four-way B&W orthogonal line/marker distinction (hue + grayscale luminance + dash pattern + filled/hollow symbol), translucent jewel scatters and bars with darker crisp rims, white-divided pie wedges, calibrated title/axis gaps, non-destructive bilingual text splitting, and exact-DPI export.
 
 {pstd}
-Calling bare {cmd:figset} (no options) restores the factory baseline ({cmd:scheme=econpub}, {cmd:style=default}, {cmd:palette=classic}, {cmd:barstyle=categorical}, {cmd:spines=open}, {cmd:markstyle=jewel}, {cmd:histstyle=default}, {cmd:font=default}, and resets mixed/math-italic toggles to off). Whenever non-baseline combinations are chosen, {cmd:figset} deterministically synthesizes and caches a child scheme named {cmd:_ep5_<codes>_<palette>.scheme} in {cmd:c(tmpdir)} inheriting from {bf:econpub}, without calling {cmd:discard} — so stored estimation results ({cmd:e()}, {cmd:r()}) and in-memory graphs remain untouched.
+Calling bare {cmd:figset} (no options) restores the factory baseline ({cmd:scheme=acadpub}, {cmd:style=default}, {cmd:palette=classic}, {cmd:barstyle=categorical}, {cmd:spines=open}, {cmd:markstyle=jewel}, {cmd:histstyle=default}, {cmd:font=default}, and resets mixed/math-italic toggles to off). Whenever non-baseline combinations are chosen, {cmd:figset} deterministically synthesizes and caches a child scheme named {cmd:_ap5_<codes>_<palette>.scheme} in {cmd:c(tmpdir)} inheriting from {bf:acadpub}, without calling {cmd:discard} — so stored estimation results ({cmd:e()}, {cmd:r()}) and in-memory graphs remain untouched.
 
 
 {marker workflow}{...}
@@ -109,7 +109,7 @@ Note on mixed-call behavior: If pre-plot options (such as {opt palette(scarlet)}
 When {cmd:figset, polish} runs on target graph {it:grname} (active graph unless {opt name()} is given), it performs five steps in strict sequence:
 
 {p 8 12 2}Step 1 {hline 1} Apply optional {opt xsize()}/{opt ysize()} and {opt title()}/{opt xtitle()}/{opt ytitle()} overrides.{p_end}
-{p 8 12 2}Step 2 {hline 1} Unless {opt noautolegend} is specified, compute smart bottom legend columns using visual character widths (weighting ASCII at 0.65 and wide/CJK glyphs at 2.0, calibrated to active {cmd:c(scheme)} width): 1 item -> 1 col; 2 items -> 1x2 (or 1 col if long); 3 items -> 1x3 (or 2 cols if long); 4 items -> 2x2; 5-12 items -> adaptive 2-5 cols. Detect {cmd:style(wide)} ({cmd:c(scheme)} prefix {cmd:_ep5_w}) to boost {cmd:key_xsize} by 1.60x and widen column/key gaps (and {cmd:style(slides)} by 1.12x). Call {cmd:.legend.repositionkeys}, {bf:then} calculate compact per-label widths and write {cmd:specified_textwidth16} onto labels containing non-ASCII glyphs so Stata stops reserving excess UTF-8 byte padding and keeps Chinese/mixed legends strictly centered on the plot region.{p_end}
+{p 8 12 2}Step 2 {hline 1} Unless {opt noautolegend} is specified, compute smart bottom legend columns using visual character widths (weighting ASCII at 0.65 and wide/CJK glyphs at 2.0, calibrated to active {cmd:c(scheme)} width): 1 item -> 1 col; 2 items -> 1x2 (or 1 col if long); 3 items -> 1x3 (or 2 cols if long); 4 items -> 2x2; 5-12 items -> adaptive 2-5 cols. Detect {cmd:style(wide)} ({cmd:c(scheme)} prefix {cmd:_ap5_w}) to boost {cmd:key_xsize} by 1.60x and widen column/key gaps (and {cmd:style(slides)} by 1.12x). Call {cmd:.legend.repositionkeys}, {bf:then} calculate compact per-label widths and write {cmd:specified_textwidth16} onto labels containing non-ASCII glyphs so Stata stops reserving excess UTF-8 byte padding and keeps Chinese/mixed legends strictly centered on the plot region.{p_end}
 {p 8 12 2}Step 3 {hline 1} Inspect category axes ({cmd:grpaxis}, {cmd:supaxis}, {cmd:varaxis}) and any {cmd:twoway} axes drawn with {cmd:noticks} or tick length {cmd:0}; enforce {cmd:tickstyle(textgap(1.65))} so labels never sit flush against the axis line.{p_end}
 {p 8 12 2}Step 4 {hline 1} {it:After} legend geometry is locked, if mixed-font mode is requested (via current options or sticky session state), split single-line {cmd:title}, {cmd:subtitle}, axis titles, and legend labels into {cmd:{c -(}fontface ...{c )-}} runs via Mata without touching axis ticks or data encodings.{p_end}
 {p 8 12 2}Step 5 {hline 1} Export files via {opt export()} at {it:round(declared_xsize * dpi)} pixels (and generate {it:<stem>_bw.png} if {opt bwcheck} is requested alongside PNG).{p_end}
@@ -208,7 +208,7 @@ For {cmd:by(...)} faceted graphs, simply draw {cmd:twoway ..., by(...)} and run 
 {pstd}
 All 8 themes provide 12 audited base series (repeating cleanly across 13-15) achieving WCAG sRGB graphical contrast >= 3.17:1 against pure white ({cmd:#FFFFFF}), distinct line dash patterns + filled/hollow symbols, and paired confidence-band fills:
 
-{p 8 12 2}{bf:classic} {hline 1} (Default) Balanced Economics Journal Deep Navy ({cmd:#163E6C}) x Warm Terracotta ({cmd:#A83E2B}) x Steel Sky ({cmd:#3676AC}) x Cool Slate ({cmd:#7E8A98}); minCR 3.51, min dL* (1-4) 6.8.{p_end}
+{p 8 12 2}{bf:classic} {hline 1} (Default) Balanced Academic Journal Deep Navy ({cmd:#163E6C}) x Warm Terracotta ({cmd:#A83E2B}) x Steel Sky ({cmd:#3676AC}) x Cool Slate ({cmd:#7E8A98}); minCR 3.51, min dL* (1-4) 6.8.{p_end}
 {p 8 12 2}{bf:cblind} {hline 1} High-distinction Okabe-Ito multi-hue Cobalt Blue ({cmd:#0068B0}) x Vermilion Orange ({cmd:#D55E00}) x Sea-Teal Green ({cmd:#009E73}) x Charcoal Slate ({cmd:#303A46}); zero red-green confusion (min CVD dE >= 19.8 across D/P/T), minCR 3.42.{p_end}
 {p 8 12 2}{bf:forest} {hline 1} Forest Pine Green ({cmd:#106A3E}) x Antique Copper Gold ({cmd:#AE6014}) x Royal Slate Blue ({cmd:#245C98}) x Cool Stone Slate ({cmd:#7C8690}) (alias {bf:oxford}); minCR 3.70.{p_end}
 {p 8 12 2}{bf:arctic} {hline 1} Polar Glacier Cyan ({cmd:#1286A8}) x Dark Granite Slate ({cmd:#424E62}) x Polar Crimson Focal ({cmd:#C62A46}) x Silver Frost; minCR 3.17, min dL* 7.5.{p_end}
@@ -260,7 +260,7 @@ All 8 themes provide 12 audited base series (repeating cleanly across 13-15) ach
 2. {it:PDF Greek glyph fallback}: Under {opt font(simsun_times)}, Stata maps Times New Roman to PDF Type-1 {it:Times}, which lacks some non-Latin-1 Greek glyphs (such as {it:τ}). TrueType PNG/SVG exports always render all Unicode math/Greek characters natively; Windows PDF viewers substitute a system fallback font when needed.
 
 {pstd}
-3. {it:Replication-package bundling}: For coauthor-safe reproducibility without altering global {cmd:PLUS}, copy {cmd:e/}, {cmd:f/}, and {cmd:s/} into e.g. {cmd:code/stata-econpub/} and call {cmd:adopath ++ "code/stata-econpub"} before {cmd:figset}.
+3. {it:Replication-package bundling}: For coauthor-safe reproducibility without altering global {cmd:PLUS}, copy {cmd:a/}, {cmd:f/}, and {cmd:s/} into e.g. {cmd:code/stata-acadpub/} and call {cmd:adopath ++ "code/stata-acadpub"} before {cmd:figset}.
 
 
 {marker author}{...}
@@ -270,7 +270,7 @@ All 8 themes provide 12 audited base series (repeating cleanly across 13-15) ach
 Inspired by Asjad Naqvi's {browse "https://github.com/asjadnaqvi/stata-schemepack":stata-schemepack}, Trenton Mize's {bf:cleanplots}, Daniel Bischof's {bf:blindschemes}, Ben Jann's {bf:grstyle}/{bf:palettes}/{bf:colrspace}, Masataka Okabe & Kei Ito's CUD, and Paul Tol's scientific color schemes.
 
 {pstd}
-Package {bf:econpub} ({cmd:figset} and scheme {bf:econpub}) v2.2.0, MIT License.{break}
+Package {bf:acadpub} ({cmd:figset} and scheme {bf:acadpub}) v2.3.0, MIT License.{break}
 Maintainer: {browse "https://github.com/probmetrics":probmetrics}{break}
-Repository: {browse "https://github.com/probmetrics/stata-econpub":https://github.com/probmetrics/stata-econpub}
+Repository: {browse "https://github.com/probmetrics/stata-acadpub":https://github.com/probmetrics/stata-acadpub}
 {smcl}

@@ -1,13 +1,13 @@
-# econpub · Publication-Grade Stata Graphics Scheme & `figset` Toolkit
+# acadpub · Publication-Grade Stata Graphics Scheme & `figset` Toolkit
 
 **中文说明 / Language**: **[中文文档 (README.md)](README.md)** | **English Documentation (`README_EN.md`)**
 
 [![Stata](https://img.shields.io/badge/Stata-%3E%3D%2016.0%20(18%20rec.)-163E6C.svg)](#2-installation)
-[![Version](https://img.shields.io/badge/Version-2.2.0-3676AC.svg)](#1-key-features)
+[![Version](https://img.shields.io/badge/Version-2.3.0-3676AC.svg)](#1-key-features)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-3E7CB1.svg)](#1-key-features)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A83E2B.svg)](LICENSE)
 
-`econpub` (`v2.2.0`) delivers a pure-white, open-spine publication Stata graphics scheme ([scheme-econpub.scheme](s/scheme-econpub.scheme)) paired with the interactive [figset.ado](f/figset.ado) configuration, legend-layout, typography, and exact-DPI export utility. It has **zero third-party package dependencies** and runs out of the box in empirical economics manuscripts, replication packages, and academic presentations on Stata 16.0+ (Stata 18 recommended).
+`acadpub` (`v2.3.0`) delivers a pure-white, open-spine publication Stata graphics scheme ([scheme-acadpub.scheme](s/scheme-acadpub.scheme)) paired with the interactive [figset.ado](f/figset.ado) configuration, legend-layout, typography, and exact-DPI export utility. It has **zero third-party package dependencies** and runs out of the box across empirical social sciences (economics, political science, sociology, public policy, management, and quantitative research), replication packages, and academic presentations on Stata 16.0+ (Stata 18 recommended).
 
 ---
 
@@ -18,7 +18,7 @@
 3. **WCAG Graphical Contrast & Multi-Way Print Distinction**: All 8 palettes pass `minCR >= 3.17:1` against `#FFFFFF` across all 12 series (`classic`, `arctic`, `sienna`, `scarlet`, `burgundy`, and `mono` also preserve core grayscale luminance spacing `min ΔL* >= 6.7`, while `cblind` achieves CVD `min ΔE >= 19.8`), combined with distinct dash patterns, line weights, filled/hollow symbols, and Windows `bwcheck` grayscale proofing.
 4. **Plot-Centered Bottom Legends & `graph combine` Preservation**: Legends align strictly to the plot region (`legend_span no`) without frames. `figset, polish` computes visual CJK/ASCII column counts, scales key lengths automatically under `style(wide)` (`1.60x`) and `style(slides)` (`1.12x`), locks compact `specified_textwidth16` widths after `.legend.repositionkeys` to eliminate excessive UTF-8 byte right-padding on CJK labels, protects `noticks`/category axis clearance (`textgap(1.65)`), and preserves subplot centering seamlessly when subplots are pre-polished before `graph combine`.
 5. **Non-Destructive Bilingual Typography**: Leaves Stata's native device fonts untouched by default; when needed, `font(simsun_times) mathitalic` (or `arial_times` / custom `cnfont()` & `enfont()`) splits titles, axis titles, and legend labels cleanly into **SimSun + Times New Roman** with italics on isolated single-letter variables and Greek symbols while preserving bold `(a)–(f)` tags and uppercase acronyms (`ATE`, `DID`).
-6. **20-Panel 3-Part Showcase across All 8 Themes (Self-Contained Simulation)**: Combines the 12 [`stata-schemepack`](https://github.com/asjadnaqvi/stata-schemepack) benchmark graphs (`Part 1` & `Part 2`) with an 8-panel applied-economics gallery (`Part 3`, 100% pure-Stata + vectorized Mata simulation in [examples/render_showcase_boards.do](examples/render_showcase_boards.do) with zero private external data dependencies).
+6. **20-Panel 3-Part Showcase across All 8 Themes (Self-Contained Simulation)**: Combines the 12 [`stata-schemepack`](https://github.com/asjadnaqvi/stata-schemepack) benchmark graphs (`Part 1` & `Part 2`) with an 8-panel empirical research & policy-evaluation gallery (`Part 3`, 100% pure-Stata + vectorized Mata simulation in [examples/render_showcase_boards.do](examples/render_showcase_boards.do) with zero private external data dependencies).
 
 ---
 
@@ -29,7 +29,7 @@
 Run in Stata:
 
 ```stata
-net install econpub, from("https://raw.githubusercontent.com/probmetrics/stata-econpub/main") replace
+net install acadpub, from("https://raw.githubusercontent.com/probmetrics/stata-acadpub/main") replace
 ```
 
 Re-run the same command with `replace` anytime to upgrade to the latest version.
@@ -42,21 +42,21 @@ Download the release zip archive (or clone the repository), unzip, and run eithe
 
 ```stata
 * Method A: run the bundled offline installer
-cd "path/to/stata-econpub"
+cd "path/to/stata-acadpub"
 do install_local.do
 
 * Method B: install directly from local directory
-net install econpub, from("path/to/stata-econpub") replace
+net install acadpub, from("path/to/stata-acadpub") replace
 ```
 
 ---
 
 ### Option 3: Embed Inside a Replication Package (Zero Global `PLUS` Edits)
 
-Copy `e/`, `f/`, and `s/` into a subfolder of your replication package (e.g. `code/stata-econpub/`) and add two lines at the top of your master `.do` file:
+Copy `a/`, `f/`, and `s/` into a subfolder of your replication package (e.g. `code/stata-acadpub/`) and add two lines at the top of your master `.do` file:
 
 ```stata
-adopath ++ "code/stata-econpub"
+adopath ++ "code/stata-acadpub"
 figset
 ```
 
@@ -64,7 +64,7 @@ Verify installation anytime with:
 
 ```stata
 help figset
-help econpub
+help acadpub
 figset, query
 ```
 
@@ -72,17 +72,17 @@ figset, query
 
 ## 3. Benchmarks & Visual Gallery (8 Curated Palettes × 3-Part Showcase)
 
-### 1. Native Stata (`stcolor`) vs. `econpub` (`classic`) & Exact-Centered Bilingual Export
+### 1. Native Stata (`stcolor`) vs. `acadpub` (`classic`) & Exact-Centered Bilingual Export
 
-| Stata Native (`stcolor`) vs. `econpub` (`classic`) | Bilingual Typography (`SimSun` + `Times New Roman` + `mathitalic`) |
+| Stata Native (`stcolor`) vs. `acadpub` (`classic`) | Bilingual Typography (`SimSun` + `Times New Roman` + `mathitalic`) |
 | :---: | :---: |
-| ![Stata native vs econpub](figures/preview_before_after.png) | ![Mixed typography export](figures/preview_mixed_polish.png) |
+| ![Stata native vs acadpub](figures/preview_before_after.png) | ![Mixed typography export](figures/preview_mixed_polish.png) |
 
 ---
 
 ### 2. All 8 Themes across 20 Chart Types (3-Part High-Resolution Showcase)
 
-Each theme is independently rendered across three readable boards (Parts 1–2 follow the 12-graph `stata-schemepack` benchmark; Part 3 demonstrates 8 empirical economics graph types simulated purely in Mata):
+Each theme is independently rendered across three readable boards (Parts 1–2 follow the 12-graph `stata-schemepack` benchmark; Part 3 demonstrates 8 empirical social-science & policy graph types simulated purely in Mata):
 - **Part 1/3 (`2800×1687 px`)**: `1. Scatter (jewel default)` / `2. Line (12 groups)` / `3. Scatter + Labels` / `4. By Graphs (2x2)` / `5. Confidence Bands` / `6. Range Plot`
 - **Part 2/3 (`2800×1687 px`)**: `7. Histogram` / `8. Density Area` / `9. Box` / `10. Bar` / `11. Hbar Stacked (%)` / `12. Pie`
 - **Part 3/3 (`3200×1812 px`)**: `13. Bunching Histogram + Fit` / `14. Overlaid Histograms + Medians` / `15. Signed Bar + CI` / `16. Specification Bars + CI` / `17. Event Study` / `18. Paired Coefficient Error Bars` / `19. Sensitivity Bounds` / `20. Grouped Line + CI`
@@ -143,7 +143,7 @@ Each theme is independently rendered across three readable boards (Parts 1–2 f
 
 ---
 
-### 3. Quantitative Palette Audit (Computed Directly from `v2.2.0` RGBs)
+### 3. Quantitative Palette Audit (Computed Directly from `v2.3.0` RGBs)
 
 | Theme | Role | Core Signature (Series 1–4) | Min CR (1–12)<br>(vs. White) | `min ΔL*`<br>(Series 1–4) | CVD `min ΔE`<br>(D / P / T) |
 | :--- | :--- | :--- | :---: | :---: | :---: |
@@ -166,7 +166,7 @@ Each theme is independently rendered across three readable boards (Parts 1–2 f
 
 `figset` strictly separates **pre-plot scheme configuration** from **post-plot `polish` & export editing**:
 
-1. **Pre-plot**: `figset [, pre_plot_options]` selects the scheme (`econpub` or cached `_ep5_*` child scheme in `c(tmpdir)`), device font, and sticky session globals `$FIGSET_*`. It governs graphs drawn **after** the call (never alters colors of already-drawn graphs in memory).
+1. **Pre-plot**: `figset [, pre_plot_options]` selects the scheme (`acadpub` or cached `_ap5_*` child scheme in `c(tmpdir)`), device font, and sticky session globals `$FIGSET_*`. It governs graphs drawn **after** the call (never alters colors of already-drawn graphs in memory).
 2. **Plot**: Run `twoway`, `histogram`, `graph bar/hbar/box/pie`, `coefplot`, `binscatter`, etc.
 3. **Post-plot**: `figset, polish [...]` executes five ordered steps on the active graph (or `name()`):
    - Applies optional `xsize()`/`ysize()` and `title()`/`xtitle()`/`ytitle()` overrides;
@@ -249,30 +249,30 @@ figset, polish font(simsun_times) mathitalic name(comb) ///
 | `bwcheck` | Off by default (toggle, requires `png`) | **Export**: On Windows alongside PNG export, writes grayscale proof `<stem>_bw.png` (`0.299R + 0.587G + 0.114B`). |
 | `query` / `reset` | No arguments (session commands) | **Session**: `query` inspects active scheme and `$FIGSET_*` globals; `reset` restores Stata's `stcolor` scheme and native device fonts. |
 
-> Pure Stata scheme syntax (`set scheme econpub` or `twoway ..., scheme(econpub)`) works directly without calling `figset`.
+> Pure Stata scheme syntax (`set scheme acadpub` or `twoway ..., scheme(acadpub)`) works directly without calling `figset`.
 
 ---
 
 ## 5. Repository Structure
 
 ```text
-stata-econpub/
+stata-acadpub/
 ├── stata.toc                        # Stata net install table of contents
-├── econpub.pkg                      # Stata net install package manifest (v2.2.0)
+├── acadpub.pkg                      # Stata net install package manifest (v2.3.0)
 ├── install_local.do                 # Offline installer for unzipped collaboration bundles
 ├── README.md                        # Chinese guide (中文使用与设计指南)
 ├── README_EN.md                     # English guide (this document)
 ├── LICENSE                          # MIT License (Copyright (c) 2026 probmetrics)
 ├── .gitignore
-├── e/
-│   └── econpub.sthlp                # help econpub interactive quick switcher
+├── a/
+│   └── acadpub.sthlp                # help acadpub interactive quick switcher
 ├── f/
-│   ├── figset.ado                   # Main figset command (v2.2.0)
+│   ├── figset.ado                   # Main figset command (v2.3.0)
 │   └── figset.sthlp                 # Full help figset reference manual
 ├── s/
-│   └── scheme-econpub.scheme        # Base publication scheme file (v2.2.0)
+│   └── scheme-acadpub.scheme        # Base publication scheme file (v2.3.0)
 ├── examples/
-│   ├── demo_econpub.do              # Quick starter & graph combine workflow script
+│   ├── demo_acadpub.do              # Quick starter & graph combine workflow script
 │   └── render_showcase_boards.do    # Pure-Mata deterministic generator for all 24 showcase boards
 └── figures/                         # Native contrast preview & all 8 themes (3-part showcase boards)
 ```
@@ -284,7 +284,7 @@ stata-econpub/
 This project builds on and owes generous credit to:
 
 1. **Asjad Naqvi & [`stata-schemepack`](https://github.com/asjadnaqvi/stata-schemepack)**: Direct inspiration for the white open-spine aesthetic, GitHub `net install` packaging, accessible `cblind1` design philosophy, and the 12-graph benchmark suite & test dataset.
-2. **Stata Community Visualization Pioneers**: **Trenton Mize** ([`cleanplots`](https://www.trentonmize.com/software/cleanplots)), **Daniel Bischof** (`blindschemes` / `plotplain`), and **Ben Jann** (`grstyle`, `palettes`, `colrspace`) for advancing publication-grade graphics ergonomics in Stata (`scheme-econpub.scheme` extends Stata's built-in `stcolor` via `#include stcolor`).
+2. **Stata Community Visualization Pioneers**: **Trenton Mize** ([`cleanplots`](https://www.trentonmize.com/software/cleanplots)), **Daniel Bischof** (`blindschemes` / `plotplain`), and **Ben Jann** (`grstyle`, `palettes`, `colrspace`) for advancing publication-grade graphics ergonomics in Stata (`scheme-acadpub.scheme` extends Stata's built-in `stcolor` via `#include stcolor`).
 3. **Color Science & Accessibility Frameworks**: **Masataka Okabe & Kei Ito** (*Color Universal Design*), **Paul Tol** (*Colour Schemes*), **W3C WCAG** non-text contrast criteria, **CIE $L^*a^*b^*$** perceptual uniformity metrics, and **Machado, Oliveira & Fernandes (2009)** CVD simulation matrices.
 4. **Data Visualization Craft**: **Edward Tufte**'s data-ink principles and scientific palette curation notes (including Burgundy × Slate Rock × Warm Sand harmonies inspiring `burgundy`).
 
@@ -293,5 +293,5 @@ This project builds on and owes generous credit to:
 ## 7. Citation & License
 
 - **License**: [MIT License](LICENSE)
-- **Maintainer**: `probmetrics` ([https://github.com/probmetrics/stata-econpub](https://github.com/probmetrics/stata-econpub))
-- If you use `econpub` / `figset` in published research or replication packages, please cite `econpub / figset (https://github.com/probmetrics/stata-econpub)`.
+- **Maintainer**: `probmetrics` ([https://github.com/probmetrics/stata-acadpub](https://github.com/probmetrics/stata-acadpub))
+- If you use `acadpub` / `figset` in published research or replication packages, please cite `acadpub / figset (https://github.com/probmetrics/stata-acadpub)`.

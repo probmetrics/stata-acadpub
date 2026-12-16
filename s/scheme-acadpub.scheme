@@ -1,15 +1,15 @@
-*! version 2.2.0  econpub: Economics Publication Graphics Scheme (Default Classic Style)
+*! version 2.3.0  acadpub: Academic & Social Science Publication Graphics Scheme (Default Classic Style)
 * Warm-Cool Duality + 4-Way B&W Orthogonal Encoding + Translucent Jewel Scatters & Bars
 * Full 12-series cycle; calibrated heading & axis spacing; zero runtime dependencies.
 * Usage:
-*   set scheme econpub
+*   set scheme acadpub
 *   // Or manage palettes, mixed fonts, auto-legend & dual export via:
 *   figset [, palette(...) style(...) barstyle(...) font(...) polish export(...)]
 
 #include stcolor
 
 sequence 1300
-label "Economics Publication Standard (econpub)"
+label "Academic Publication Standard (acadpub)"
 
 system naturally_white 1
 
@@ -628,4 +628,4 @@ color clegend_inner         none
 color clegend_line          none
 linestyle clegend           none
 
-* end: scheme-econpub.scheme
+* end: scheme-acadpub.scheme

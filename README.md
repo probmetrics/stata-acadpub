@@ -1,26 +1,26 @@
-# econpub · 经济学学术绘图主题与智能排版工具包 (`figset`)
+# acadpub · 学术出版与社会科学实证绘图主题工具包 (`figset`)
 
 **Language / 语言**: **中文文档 (`README.md`)** | **[English Documentation (README_EN.md)](README_EN.md)**
 
 [![Stata](https://img.shields.io/badge/Stata-%3E%3D%2016.0%20(18%20rec.)-163E6C.svg)](#二安装方式--installation)
-[![Version](https://img.shields.io/badge/Version-2.2.0-3676AC.svg)](#一核心特性--key-features)
+[![Version](https://img.shields.io/badge/Version-2.3.0-3676AC.svg)](#一核心特性--key-features)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-3E7CB1.svg)](#一核心特性--key-features)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A83E2B.svg)](LICENSE)
 
-`econpub` 是面向经济学实证研究、数值模拟复制包（Replication Package）与学术汇报的 Stata 绘图主题与增强命令集，包含基础主题 [scheme-econpub.scheme](s/scheme-econpub.scheme) 与交互式控制命令 [figset.ado](f/figset.ado)。**零第三方依赖**，安装后即可在 Stata 16.0+（推荐 Stata 18）中直接启用。
+`acadpub` 是面向社会科学量化研究、经济学与多学科实证论文、数值模拟复现包（Replication Package）与学术汇报的 Stata 绘图主题与增强命令集，包含基础主题 [scheme-acadpub.scheme](s/scheme-acadpub.scheme) 与交互式控制命令 [figset.ado](f/figset.ado)。**零第三方依赖**，安装后即可在 Stata 16.0+（推荐 Stata 18）中直接启用。
 
-*Summary in English*: `econpub` (`v2.2.0`) delivers a pure-white, open-spine publication Stata scheme alongside the `figset` command. All 8 audited 12-color palettes pass WCAG sRGB graphical contrast (`minCR >= 3.17:1`) on `#FFFFFF`, paired with default 3D translucent `jewel` scatters (`%74` fill + `%96` rim) or `clean` rings, `default`/`crisp` bar & histogram edges, `categorical`/`ladder` bars, plot-centered bottom legends with automatic `wide`/`slides` symbol scaling and CJK width compaction (`graph combine`-safe), non-destructive mixed CJK/Times typography, and exact-DPI dual export.
+*Summary in English*: `acadpub` (`v2.3.0`) delivers a pure-white, open-spine publication Stata scheme for economics and quantitative social sciences alongside the `figset` command. All 8 audited 12-color palettes pass WCAG sRGB graphical contrast (`minCR >= 3.17:1`) on `#FFFFFF`, paired with default 3D translucent `jewel` scatters (`%74` fill + `%96` rim) or `clean` rings, `default`/`crisp` bar & histogram edges, `categorical`/`ladder` bars, plot-centered bottom legends with automatic `wide`/`slides` symbol scaling and CJK width compaction (`graph combine`-safe), non-destructive mixed CJK/Times typography, and exact-DPI dual export.
 
 ---
 
 ## 一、核心特性 / Key Features
 
-1. **学术期刊冷暖对偶基线（默认 `classic`）**：采用实证经济学期刊经典的 **深海藏蓝 `#163E6C` × 暖陶红 `#A83E2B` × 钢天蓝 `#3676AC` × 哑光石板灰 `#7E8A98`** 冷暖对偶主色，自然区分基准估计与对照/稳健性序列，并扩展至 12–15 组高对比序列。
+1. **学术期刊冷暖对偶基线（默认 `classic`）**：采用定量社会科学与实证研究期刊经典的 **深海藏蓝 `#163E6C` × 暖陶红 `#A83E2B` × 钢天蓝 `#3676AC` × 哑光石板灰 `#7E8A98`** 冷暖对偶主色，自然区分基准估计与对照/稳健性序列，并扩展至 12–15 组高对比序列。
 2. **立体宝石散点 (`jewel`) 与细腻边框控制 (`histstyle`)**：全部 8 套主题默认采用 **宝石立体散点 (`markstyle(jewel)`)**（`%74` 浅透内芯 + `%96` 深化外框、`0.35` 线宽），同时保留白底空心 (`clean`) 切换；直方图支持常规 `default` 边框与细线 `crisp` 模式（适配高密度分箱聚束图）；饼图配备纯白无外晕分割线（`alignstroke center` + `pieline white`）；柱图支持 `categorical`（彩色方案默认，全图型组色一致）与 `ladder`（`mono` 默认 12 级连续灰阶，彩色方案亦可显式指定 1–4 渐变）。
 3. **黑白打印与色觉友好四重正交区分**：每条曲线同步绑定独立 **色相 + 线型 + 线宽 + 空/实心几何标记**，8 套配色全量白底对比度均满足 `minCR >= 3.17`；`classic`/`arctic`/`sienna`/`scarlet`/`burgundy`/`mono` 同时保持核心灰度阶差 `min ΔL* >= 6.7`，`cblind` 专为色觉障碍读者提供 `min ΔE >= 19.8` 的全色域强区分；Windows 下支持 `bwcheck` 一键输出灰度打印核验图。
 4. **底端居中智能图例与 `graph combine` 居中保持**：图例相对绘图区居中对齐（`legend_span no`）且去边框。`figset, polish` 自动完成多项排版优化：按项数与中英文视觉长度智能选择列数；识别 `style(wide)` / `style(slides)` 并按比例自动拉长图例线型符号与列距；计算精准标签宽写入 `specified_textwidth16`，彻底消除 Stata 按 UTF-8 字节估算汉字导致的右侧隐形留白与左偏现象——先对各子图执行 `figset, polish` 再 `graph combine`，各分图图例居中可在拼图中自动完整保留。
 5. **非侵入式字体与混排策略**：默认**保留 Stata 原生字体**；需要投稿中文或双语期刊时，可开启 `font(simsun_times) mathitalic`（亦提供 `font(arial_times)` 及任意 `cnfont()` / `enfont()` 组合），通过 `gr_edit` 将标题、坐标轴标题与图例拆分为 **宋体（中文）+ Times New Roman（英文/数字/希腊字母）+ 孤立变量斜体**，同时保留 `(a)–(f)` 加粗分图号与 `ATE`/`DID` 等全大写缩写正体。
-6. **20 类图型三段式基准验证（零私有数据依赖）**：基于 [stata-schemepack](https://github.com/asjadnaqvi/stata-schemepack) 12 类基准图型（Part 1 & Part 2）扩展纳入 8 类常见实证经济学高级图型（Part 3：聚束图、双组中位直方图、正负误差柱、设定对照柱、事件研究、多维系数误差棒、敏感性阶梯界、分组折线 CI）。配套全模拟数据脚本 [examples/render_showcase_boards.do](examples/render_showcase_boards.do) 全程由 Mata 向量化生成确定性模拟数据，不依赖任何私有论文数据。
+6. **20 类图型三段式基准验证（零私有数据依赖）**：基于 [stata-schemepack](https://github.com/asjadnaqvi/stata-schemepack) 12 类基准图型（Part 1 & Part 2）扩展纳入 8 类常见定量实证与政策评估高级图型（Part 3：分布聚束图、双组中位直方图、正负误差柱、设定对照柱、事件研究、多维系数误差棒、敏感性阶梯界、分组折线 CI）。配套全模拟数据脚本 [examples/render_showcase_boards.do](examples/render_showcase_boards.do) 全程由 Mata 向量化生成确定性模拟数据，不依赖任何私有论文数据。
 
 ---
 
@@ -31,7 +31,7 @@
 在 Stata 命令窗口执行：
 
 ```stata
-net install econpub, from("https://raw.githubusercontent.com/probmetrics/stata-econpub/main") replace
+net install acadpub, from("https://raw.githubusercontent.com/probmetrics/stata-acadpub/main") replace
 ```
 
 如需更新至最新版本，再次执行上述命令并保留 `replace` 即可。
@@ -44,21 +44,21 @@ net install econpub, from("https://raw.githubusercontent.com/probmetrics/stata-e
 
 ```stata
 * 方法 A：切换至解压目录运行一键安装脚本
-cd "D:/解压路径/stata-econpub"
+cd "D:/解压路径/stata-acadpub"
 do install_local.do
 
 * 方法 B：直接指定本地路径安装到 PLUS 目录
-net install econpub, from("D:/解压路径/stata-econpub") replace
+net install acadpub, from("D:/解压路径/stata-acadpub") replace
 ```
 
 ---
 
-### 方式 3：嵌入 Replication Package 随包运行（Coauthor-Safe）
+### 方式 3：嵌入复现包随包运行（Coauthor-Safe）
 
-若不希望修改合作者或审稿人机器上的全局 `PLUS` 目录，可将仓库下的 `e/`、`f/`、`s/` 目录放入复现包子目录（如 `code/stata-econpub/`），在主 `do` 文件开头加入：
+若不希望修改合作者或审稿人机器上的全局 `PLUS` 目录，可将仓库下的 `a/`、`f/`、`s/` 目录放入复现包子目录（如 `code/stata-acadpub/`），在主 `do` 文件开头加入：
 
 ```stata
-adopath ++ "code/stata-econpub"
+adopath ++ "code/stata-acadpub"
 figset
 ```
 
@@ -66,7 +66,7 @@ figset
 
 ```stata
 help figset
-help econpub
+help acadpub
 figset, query
 ```
 
@@ -74,17 +74,17 @@ figset, query
 
 ## 三、对比预览与全量 8 套主题三段式展示 / Visual Gallery
 
-### 1. 原生主题对比与中英混排居中效果（`stcolor` vs. `econpub v2.2`）
+### 1. 原生主题对比与中英混排居中效果（`stcolor` vs. `acadpub v2.3`）
 
-| Stata 原生 `stcolor` vs. `econpub`（散点 / 柱图 / 箱图 / 置信带） | 宋体 + Times New Roman + `mathitalic` @ 450 DPI（图例精确居中） |
+| Stata 原生 `stcolor` vs. `acadpub`（散点 / 柱图 / 箱图 / 置信带） | 宋体 + Times New Roman + `mathitalic` @ 450 DPI（图例精确居中） |
 | :---: | :---: |
-| ![Stata原生stcolor与econpub对比](figures/preview_before_after.png) | ![中英混排导出示例](figures/preview_mixed_polish.png) |
+| ![Stata原生stcolor与acadpub对比](figures/preview_before_after.png) | ![中英混排导出示例](figures/preview_mixed_polish.png) |
 
 ---
 
 ### 2. 全量 8 套主题 × 20 类代表图型（三段式独立高清展板）
 
-每套主题均拆分为三幅独立清晰展板（Part 1–2 来自 `stata-schemepack` 12 类基准测试；Part 3 来自 `examples/render_showcase_boards.do` 纯 Mata 模拟的 8 类实证代表图与中英混排）：
+每套主题均拆分为三幅独立清晰展板（Part 1–2 来自 `stata-schemepack` 12 类基准测试；Part 3 来自 `examples/render_showcase_boards.do` 纯 Mata 模拟的 8 类实证量化代表图与中英混排）：
 - **Part 1/3（6 图，`2800×1687 px`）**：`1. Scatter (jewel default)` / `2. Line (12 groups)` / `3. Scatter + Labels` / `4. By Graphs (2x2)` / `5. Confidence Bands` / `6. Range Plot`
 - **Part 2/3（6 图，`2800×1687 px`）**：`7. Histogram` / `8. Density Area` / `9. Box` / `10. Bar` / `11. Hbar Stacked (%)` / `12. Pie`
 - **Part 3/3（8 图，`3200×1812 px`）**：`13. Bunching Histogram + Fit` / `14. Overlaid Histograms + Medians` / `15. Signed Bar + CI` / `16. Specification Bars + CI` / `17. Event Study` / `18. Paired Coefficient Error Bars` / `19. Sensitivity Bounds` / `20. Grouped Line + CI`
@@ -168,7 +168,7 @@ figset, query
 
 `figset` 严格区分 **“绘前配置”** 与 **“绘后润色导出（`polish`）”** 两个阶段：
 
-1. **绘前设置阶段**：`figset [, pre_plot_options]` 修改当前 Stata 图形主题（`econpub` 或在 `c(tmpdir)` 自动生成的缓存子主题 `_ep5_*`）及全局会话变量 `$FIGSET_*`，**只作用于之后新绘制的图形**（不会改变内存里已画好的旧图配色）。
+1. **绘前设置阶段**：`figset [, pre_plot_options]` 修改当前 Stata 图形主题（`acadpub` 或在 `c(tmpdir)` 自动生成的缓存子主题 `_ap5_*`）及全局会话变量 `$FIGSET_*`，**只作用于之后新绘制的图形**（不会改变内存里已画好的旧图配色）。
 2. **标准 Stata 绘图**：正常执行 `twoway`、`histogram`、`graph bar/hbar/box/pie`、`coefplot`、`binscatter` 等命令。
 3. **绘后润色与导出阶段**：执行 `figset, polish [...]` 对内存中的当前图（或 `name()` 指定图）依次完成五个步骤：
    - ① 若传入 `xsize()`/`ysize()` 或 `title()`/`xtitle()`/`ytitle()`，先就地更新尺寸与标题文本；
@@ -266,30 +266,30 @@ figset, polish font(simsun_times) mathitalic name(comb) ///
 | `bwcheck` | 默认关闭（开关选项，需含 `png`） | **导出**：Windows 下随 PNG 导出同步生成 `<stem>_bw.png` 感知亮度灰度图（`0.299R + 0.587G + 0.114B`），便于核验黑白打印表现。 |
 | `query` / `reset` | 无附加参数（会话命令） | **会话**：`query` 查看当前激活方案与所有 `$FIGSET_*` 状态；`reset` 恢复 Stata 原生 `stcolor` 主题与默认字体设置。 |
 
-> **也可不经过 `figset` 直接使用标准主题语法**：`set scheme econpub` 或 `twoway ..., scheme(econpub)`（即刻享有 `classic` 配色、`jewel` 立体散点、`notickgap 1.65` 与底端居中图例）。
+> **也可不经过 `figset` 直接使用标准主题语法**：`set scheme acadpub` 或 `twoway ..., scheme(acadpub)`（即刻享有 `classic` 配色、`jewel` 立体散点、`notickgap 1.65` 与底端居中图例）。
 
 ---
 
 ## 五、仓库目录结构 / Repository Structure
 
 ```text
-stata-econpub/
+stata-acadpub/
 ├── stata.toc                        # Stata net install 包目录索引
-├── econpub.pkg                      # Stata net install 文件清单（v2.2.0）
+├── acadpub.pkg                      # Stata net install 文件清单（v2.3.0）
 ├── install_local.do                 # 合作者解压后离线一键安装脚本
 ├── README.md                        # 中文使用、对比与设计指南（本文件）
 ├── README_EN.md                     # 面向国际用户的完整英文指南
 ├── LICENSE                          # MIT License (Copyright (c) 2026 probmetrics)
 ├── .gitignore
-├── e/
-│   └── econpub.sthlp                # help econpub 主包交互式帮助卡片
+├── a/
+│   └── acadpub.sthlp                # help acadpub 主包交互式帮助卡片
 ├── f/
-│   ├── figset.ado                   # figset 主程序（v2.2.0）
+│   ├── figset.ado                   # figset 主程序（v2.3.0）
 │   └── figset.sthlp                 # help figset 完整帮助手册
 ├── s/
-│   └── scheme-econpub.scheme        # 默认出版级图形主题文件（v2.2.0）
+│   └── scheme-acadpub.scheme        # 默认出版级图形主题文件（v2.3.0）
 ├── examples/
-│   ├── demo_econpub.do              # 开箱入门与拼图工作流演示脚本
+│   ├── demo_acadpub.do              # 开箱入门与拼图工作流演示脚本
 │   └── render_showcase_boards.do    # 全 8 套配色三段式 20 图纯模拟看板生成脚本（Mata）
 └── figures/                         # README 基准对比与全 8 主题三段式高清看板
 ```
@@ -310,5 +310,5 @@ stata-econpub/
 ## 七、引用与许可 / Citation & License
 
 - **License**: [MIT License](LICENSE)
-- **Maintainer**: `probmetrics` ([https://github.com/probmetrics/stata-econpub](https://github.com/probmetrics/stata-econpub))
-- 若本主题或配色规范在您的论文与复制包中使用，可在致谢或复制包说明中注明 `econpub / figset (https://github.com/probmetrics/stata-econpub)`。
+- **Maintainer**: `probmetrics` ([https://github.com/probmetrics/stata-acadpub](https://github.com/probmetrics/stata-acadpub))
+- 若本主题或配色规范在您的论文与复现包中使用，可在致谢或复现包说明中注明 `acadpub / figset (https://github.com/probmetrics/stata-acadpub)`。

@@ -1,14 +1,14 @@
 {smcl}
-{* *! version 2.2.0  15dec2026}{...}
+{* *! version 2.3.0  16dec2026}{...}
 {vieweralsosee "figset" "help figset"}{...}
 {vieweralsosee "[G-2] set scheme" "help set_scheme"}{...}
 {vieweralsosee "[G-2] graph combine" "help graph_combine"}{...}
-{right:{browse "https://github.com/probmetrics/stata-econpub":econpub v2.2.0 (GitHub)}}
+{right:{browse "https://github.com/probmetrics/stata-acadpub":acadpub v2.3.0 (GitHub)}}
 {hline}
 {title:Title}
 
 {phang}
-{bf:econpub} {hline 2} Economics publication graphics scheme ({bf:scheme-econpub.scheme}) and interactive {help figset} toolkit
+{bf:acadpub} {hline 2} Publication-grade Stata graphics scheme ({bf:scheme-acadpub.scheme}) and interactive {help figset} toolkit for social sciences and empirical research
 
 
 {title:Overview}
@@ -17,10 +17,10 @@
 {it:Requirements: Stata 16.0 or higher (Stata 18 recommended). Zero third-party dependencies.}
 
 {pstd}
-{bf:econpub} provides a publication-ready default Stata graphics scheme paired with the {help figset} control command. Designed for empirical economics manuscripts, replication packages, and academic slides, it establishes pure-white open-spine canvases, plot-centered borderless bottom legends, four-way B&W orthogonal line/marker differentiation across 12+ series, translucent {cmd:jewel} scatter markers and bars with darker crisp rims, white-separated pie slices, and calibrated title/axis spacing.
+{bf:acadpub} provides a publication-ready default Stata graphics scheme paired with the {help figset} control command. Designed across quantitative social sciences and empirical research (including economics, political science, sociology, management, public policy, education, and demography), it establishes pure-white open-spine canvases, plot-centered borderless bottom legends, four-way B&W orthogonal line/marker differentiation across 12+ series, translucent {cmd:jewel} scatter markers and bars with darker crisp rims, white-separated pie slices, and calibrated title/axis spacing.
 
 {pstd}
-You can use the baseline theme directly via native Stata syntax ({stata set scheme econpub}) or access all 8 audited palettes, 5 layout ratios, {cmd:markstyle(jewel|clean)}, {cmd:histstyle(default|crisp)}, post-plot {cmd:polish} bottom-legend compaction & CJK centering, bilingual {bf:SimSun} + {bf:Times New Roman} font splitting, and exact-DPI export via {help figset}.
+You can use the baseline theme directly via native Stata syntax ({stata set scheme acadpub}) or access all 8 audited palettes, 5 layout ratios, {cmd:markstyle(jewel|clean)}, {cmd:histstyle(default|crisp)}, post-plot {cmd:polish} bottom-legend compaction & CJK centering, bilingual {bf:SimSun} + {bf:Times New Roman} font splitting, and exact-DPI export via {help figset}.
 
 
 {title:Quick Interactive Switcher}
@@ -50,9 +50,9 @@ You can use the baseline theme directly via native Stata syntax ({stata set sche
 Inspired by Asjad Naqvi's {browse "https://github.com/asjadnaqvi/stata-schemepack":stata-schemepack}, Trenton Mize's {bf:cleanplots}, Daniel Bischof's {bf:blindschemes}, Ben Jann's {bf:grstyle}/{bf:palettes}/{bf:colrspace}, Masataka Okabe & Kei Ito's Color Universal Design (CUD), and Paul Tol's scientific color schemes.
 
 {p 4 4 2}
-Version       : {bf:econpub} v2.2.0{break}
-Release Date  : 15 Dec 2026{break}
-Components    : {cmd:figset.ado}, {cmd:figset.sthlp}, {cmd:scheme-econpub.scheme}, {cmd:econpub.sthlp}{break}
-Repository    : {browse "https://github.com/probmetrics/stata-econpub":https://github.com/probmetrics/stata-econpub}{break}
+Version       : {bf:acadpub} v2.3.0{break}
+Release Date  : 16 Dec 2026{break}
+Components    : {cmd:figset.ado}, {cmd:figset.sthlp}, {cmd:scheme-acadpub.scheme}, {cmd:acadpub.sthlp}{break}
+Repository    : {browse "https://github.com/probmetrics/stata-acadpub":https://github.com/probmetrics/stata-acadpub}{break}
 License       : MIT
 {smcl}

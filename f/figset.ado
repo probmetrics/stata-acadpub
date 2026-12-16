@@ -1,6 +1,6 @@
-*! version 2.2.0  figset: Economics Publication Graphics Setup, Palettes, Polish & Dual Export
-* Works seamlessly with scheme-econpub.scheme (default) with zero external packages.
-* Author: Generated for Stata 18 economics publication workflow
+*! version 2.3.0  figset: Academic & Social Science Publication Graphics Setup, Palettes, Polish & Dual Export
+* Works seamlessly with scheme-acadpub.scheme (default) with zero external packages.
+* Author: Generated for Stata 18 academic & social science publication workflow
 
 program define figset
     version 16.0
@@ -214,9 +214,9 @@ program define figset
         }
 
         if "`style'" == "default" & "`palette'" == "classic" & "`barstyle'" == "categorical" & "`spines'" == "open" & "`markstyle'" == "jewel" & "`histstyle'" == "default" {
-            capture set scheme econpub
+            capture set scheme acadpub
             if _rc != 0 {
-                di as error "figset error: 未找到 scheme-econpub.scheme，请确认已放入 PERSONAL/s/ 目录。"
+                di as error "figset error: 未找到 scheme-acadpub.scheme，请确认已正确安装 acadpub 包（或放入 PLUS/s/ 目录）。"
                 exit 601
             }
         }
@@ -397,8 +397,8 @@ program define _figset_polish_legend
         if `w' > `maxlen' local maxlen = `w'
     }
 
-    local is_compact = (strpos("`c(scheme)'", "_ep5_c") == 1)
-    local is_wide    = (strpos("`c(scheme)'", "_ep5_w") == 1 | strpos("`c(scheme)'", "_ep5_s") == 1)
+    local is_compact = (strpos("`c(scheme)'", "_ap5_c") == 1)
+    local is_wide    = (strpos("`c(scheme)'", "_ap5_w") == 1 | strpos("`c(scheme)'", "_ap5_s") == 1)
     local lim2 = cond(`is_compact', 36, cond(`is_wide', 60, 44))
     local lim3 = cond(`is_compact', 34, cond(`is_wide', 56, 46))
 
@@ -496,8 +496,8 @@ program define _figset_polish_legend
         }
     }
 
-    local _ep_w = (strpos("`c(scheme)'", "_ep5_w") == 1)
-    local _ep_s = (strpos("`c(scheme)'", "_ep5_s") == 1)
+    local _ep_w = (strpos("`c(scheme)'", "_ap5_w") == 1)
+    local _ep_s = (strpos("`c(scheme)'", "_ap5_s") == 1)
     if `_ep_w' {
         local ksize = round(`ksize' * 1.60, 0.1)
         local kysize = round(`kysize' + 0.25, 0.05)
@@ -574,7 +574,7 @@ program define _figset_build_apply_scheme
     local sp1 = substr("`spines'", 1, 1)
     local m1  = substr("`markstyle'", 1, 1)
     local h1  = substr("`histstyle'", 1, 1)
-    local sname "_ep5_`st1'`b1'`sp1'`m1'`h1'_`palette'"
+    local sname "_ap5_`st1'`b1'`sp1'`m1'`h1'_`palette'"
 
     local tmpdir "`c(tmpdir)'"
     local tmpdir : subinstr local tmpdir "\" "/" , all
@@ -589,7 +589,7 @@ program define _figset_build_apply_scheme
         tempname fh
         file open `fh' using "`spath'", write replace
         file write `fh' "* Auto-generated figset preset: `style' / `palette' / `barstyle' / `spines' / `markstyle' / `histstyle'" _n
-        file write `fh' "#include econpub" _n _n
+        file write `fh' "#include acadpub" _n _n
 
         * --- Layout style overrides ---
         if "`style'" == "compact" {
