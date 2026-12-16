@@ -2,12 +2,12 @@
 
 **中文说明 / Language**: **[中文文档 (README.md)](README.md)** | **English Documentation (`README_EN.md`)**
 
-[![Stata](https://img.shields.io/badge/Stata-%3E%3D%2018.0-163E6C.svg)](#2-installation)
+[![Stata](https://img.shields.io/badge/Stata-%3E%3D%2016.0-163E6C.svg)](#2-installation)
 [![Version](https://img.shields.io/badge/Version-2.3.0-3676AC.svg)](#1-key-features)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-3E7CB1.svg)](#1-key-features)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A83E2B.svg)](LICENSE)
 
-`acadpub` (`v2.3.0`) delivers a pure-white, open-spine publication Stata graphics scheme ([scheme-acadpub.scheme](s/scheme-acadpub.scheme)) paired with the interactive [figset.ado](f/figset.ado) configuration, legend-layout, typography, and exact-DPI export utility. It has **zero third-party package dependencies** and runs out of the box across empirical social sciences (economics, political science, sociology, public policy, management, and quantitative research), replication packages, and academic presentations on Stata 18.0+.
+`acadpub` (`v2.3.0`) delivers a pure-white, open-spine publication Stata graphics scheme ([scheme-acadpub.scheme](s/scheme-acadpub.scheme)) paired with the interactive [figset.ado](f/figset.ado) configuration, legend-layout, typography, and exact-DPI export utility. It has **zero third-party package dependencies** and runs out of the box across empirical social sciences (economics, political science, sociology, public policy, management, and quantitative research), replication packages, and academic presentations on Stata 16.0+ (`s2color`-compatible base; tested on Stata 18).
 
 ---
 
@@ -247,7 +247,7 @@ figset, polish font(simsun_times) mathitalic name(comb) ///
 | `xsize(#)` \| `ysize(#)`<br>`name(gname)` | Inherits active figure dimensions<br>Inches / graph name in memory | **Post-plot**: Overrides figure size before export or targets a named graph stored in memory. |
 | `export(stem)`<br>`formats()` \| `dpi(#)` | Default: `"png pdf"` @ `450` DPI<br>Formats: `png` \| `pdf` \| `svg` \| `eps` | **Export**: Strips accidental extensions and exports exact-DPI PNG (`round(xsize * dpi)`) alongside selected vector formats. |
 | `bwcheck` | Off by default (toggle, requires `png`) | **Export**: On Windows alongside PNG export, writes grayscale proof `<stem>_bw.png` (`0.299R + 0.587G + 0.114B`). |
-| `query` / `reset` | No arguments (session commands) | **Session**: `query` inspects active scheme and `$FIGSET_*` globals; `reset` restores Stata's `stcolor` scheme and native device fonts. |
+| `query` / `reset` | No arguments (session commands) | **Session**: `query` inspects active scheme and `$FIGSET_*` globals; `reset` restores Stata's `stcolor` (18+) / `s2color` (16–17) scheme and native device fonts. |
 
 > Pure Stata scheme syntax (`set scheme acadpub` or `twoway ..., scheme(acadpub)`) works directly without calling `figset`.
 
@@ -284,7 +284,7 @@ stata-acadpub/
 This project builds on and owes generous credit to:
 
 1. **Asjad Naqvi & [`stata-schemepack`](https://github.com/asjadnaqvi/stata-schemepack)**: Direct inspiration for the white open-spine aesthetic, GitHub `net install` packaging, accessible `cblind1` design philosophy, and the 12-graph benchmark suite & test dataset.
-2. **Stata Community Visualization Pioneers**: **Trenton Mize** ([`cleanplots`](https://www.trentonmize.com/software/cleanplots)), **Daniel Bischof** (`blindschemes` / `plotplain`), and **Ben Jann** (`grstyle`, `palettes`, `colrspace`) for advancing publication-grade graphics ergonomics in Stata (`scheme-acadpub.scheme` extends Stata's built-in `stcolor` via `#include stcolor`).
+2. **Stata Community Visualization Pioneers**: **Trenton Mize** ([`cleanplots`](https://www.trentonmize.com/software/cleanplots)), **Daniel Bischof** (`blindschemes` / `plotplain`), and **Ben Jann** (`grstyle`, `palettes`, `colrspace`) for advancing publication-grade graphics ergonomics in Stata (`scheme-acadpub.scheme` extends Stata's built-in `s2color` via `#include s2color` with Stata 16.0+ zero-dependency support).
 3. **Color Science & Accessibility Frameworks**: **Masataka Okabe & Kei Ito** (*Color Universal Design*), **Paul Tol** (*Colour Schemes*), **W3C WCAG** non-text contrast criteria, **CIE $L^*a^*b^*$** perceptual uniformity metrics, and **Machado, Oliveira & Fernandes (2009)** CVD simulation matrices.
 4. **Data Visualization Craft**: **Edward Tufte**'s data-ink principles and scientific palette curation notes (including Burgundy × Slate Rock × Warm Sand harmonies inspiring `burgundy`).
 

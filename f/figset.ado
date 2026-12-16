@@ -3,7 +3,7 @@
 * Author: Generated for Stata 18 academic & social science publication workflow
 
 program define figset
-    version 18.0
+    version 16.0
 
     syntax [, ///
         STYLE(string) PALETTE(string) BARSTYLE(string) SPINES(string) ///
@@ -20,7 +20,19 @@ program define figset
     * 1. QUERY / RESET quick modes
     * -------------------------------------------------------------------------
     if "`reset'" != "" {
-        set scheme stcolor
+        local _rst_scm "s2color"
+        if c(stata_version) >= 18 {
+            capture set scheme stcolor
+            if _rc == 0 {
+                local _rst_scm "stcolor"
+            }
+            else {
+                set scheme s2color
+            }
+        }
+        else {
+            set scheme s2color
+        }
         _figset_apply_device_font "default"
         global FIGSET_STYLE     "default"
         global FIGSET_PALETTE   "classic"
@@ -33,7 +45,7 @@ program define figset
         global FIGSET_ENFONT    "Times New Roman"
         global FIGSET_MIXED     "0"
         global FIGSET_MATHIT    "0"
-        di as result "figset: restored Stata stcolor scheme and default device fonts."
+        di as result "figset: restored Stata `_rst_scm' scheme and default device fonts."
         exit
     }
 

@@ -2,12 +2,12 @@
 
 **Language / 语言**: **中文文档 (`README.md`)** | **[English Documentation (README_EN.md)](README_EN.md)**
 
-[![Stata](https://img.shields.io/badge/Stata-%3E%3D%2018.0-163E6C.svg)](#二安装方式--installation)
+[![Stata](https://img.shields.io/badge/Stata-%3E%3D%2016.0-163E6C.svg)](#二安装方式--installation)
 [![Version](https://img.shields.io/badge/Version-2.3.0-3676AC.svg)](#一核心特性--key-features)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-3E7CB1.svg)](#一核心特性--key-features)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A83E2B.svg)](LICENSE)
 
-`acadpub` 是面向社会科学量化研究、经济学与多学科实证论文、数值模拟复现包（Replication Package）与学术汇报的 Stata 绘图主题与增强命令集，包含基础主题 [scheme-acadpub.scheme](s/scheme-acadpub.scheme) 与交互式控制命令 [figset.ado](f/figset.ado)。**零第三方依赖**，安装后即可在 Stata 18.0+ 中直接启用。
+`acadpub` 是面向社会科学量化研究、经济学与多学科实证论文、数值模拟复现包（Replication Package）与学术汇报的 Stata 绘图主题与增强命令集，包含基础主题 [scheme-acadpub.scheme](s/scheme-acadpub.scheme) 与交互式控制命令 [figset.ado](f/figset.ado)。**零第三方依赖**，安装后即可在 Stata 16.0+（内置 `s2color` 兼容基线，已在 Stata 18 完成全量测试）中直接启用。
 
 *Summary in English*: `acadpub` (`v2.3.0`) delivers a pure-white, open-spine publication Stata scheme for economics and quantitative social sciences alongside the `figset` command. All 8 audited 12-color palettes pass WCAG sRGB graphical contrast (`minCR >= 3.17:1`) on `#FFFFFF`, paired with default 3D translucent `jewel` scatters (`%74` fill + `%96` rim) or `clean` rings, `default`/`crisp` bar & histogram edges, `categorical`/`ladder` bars, plot-centered bottom legends with automatic `wide`/`slides` symbol scaling and CJK width compaction (`graph combine`-safe), non-destructive mixed CJK/Times typography, and exact-DPI dual export.
 
@@ -264,7 +264,7 @@ figset, polish font(simsun_times) mathitalic name(comb) ///
 | `xsize(#)` \| `ysize(#)`<br>`name(gname)` | 默认沿用当前尺寸与当前激活图<br>可传英寸数值或内存中图名 | **绘后**：临时微调输出宽高（英寸），或指定对内存中非当前活跃图形执行排版与导出。 |
 | `export(stem)`<br>`formats()` \| `dpi(#)` | 默认：`"png pdf"` @ `450` DPI<br>格式：`png` \| `pdf` \| `svg` \| `eps` | **导出**：自动剔除后缀，按精确图宽换算 PNG 像素（如 `5.55 × 450 = 2498 px`、`6.80 × 450 = 3060 px`、`4.45 × 450 = 2003 px`）并同源输出矢量图。 |
 | `bwcheck` | 默认关闭（开关选项，需含 `png`） | **导出**：Windows 下随 PNG 导出同步生成 `<stem>_bw.png` 感知亮度灰度图（`0.299R + 0.587G + 0.114B`），便于核验黑白打印表现。 |
-| `query` / `reset` | 无附加参数（会话命令） | **会话**：`query` 查看当前激活方案与所有 `$FIGSET_*` 状态；`reset` 恢复 Stata 原生 `stcolor` 主题与默认字体设置。 |
+| `query` / `reset` | 无附加参数（会话命令） | **会话**：`query` 查看当前激活方案与所有 `$FIGSET_*` 状态；`reset` 恢复 Stata 原生 `stcolor`（18+）/ `s2color`（16–17）主题与默认字体设置。 |
 
 > **也可不经过 `figset` 直接使用标准主题语法**：`set scheme acadpub` 或 `twoway ..., scheme(acadpub)`（即刻享有 `classic` 配色、`jewel` 立体散点、`notickgap 1.65` 与底端居中图例）。
 
@@ -301,7 +301,7 @@ stata-acadpub/
 本项目在设计、实现与验证过程中深受以下开源工作与可视化标准体系的启发，特此致谢：
 
 1. **Asjad Naqvi 与 [`stata-schemepack`](https://github.com/asjadnaqvi/stata-schemepack)**：直接启发了本项目的无框白底美学定位、`net install` 仓库分发规范、`cblind1` 无障碍色板思路，以及用于 12 类基准测试的验证矩阵与公开测试数据集。
-2. **Stata 社区绘图与主题生态先驱**：感谢 **Trenton Mize**（[`cleanplots`](https://www.trentonmize.com/software/cleanplots)）、**Daniel Bischof**（`blindschemes` / `plotplain`）以及 **Ben Jann**（`grstyle`、`palettes`、`colrspace`）在 Stata 出版级配色与样式定制上的开创性工作（底层基于 Stata 原生 `stcolor` 主题体系通过 `#include stcolor` 扩展实现）。
+2. **Stata 社区绘图与主题生态先驱**：感谢 **Trenton Mize**（[`cleanplots`](https://www.trentonmize.com/software/cleanplots)）、**Daniel Bischof**（`blindschemes` / `plotplain`）以及 **Ben Jann**（`grstyle`、`palettes`、`colrspace`）在 Stata 出版级配色与样式定制上的开创性工作（底层基于 Stata 内置 `s2color` 主题体系通过 `#include s2color` 扩展实现，兼顾 `stcolor` 极简设计并支持 Stata 16.0+）。
 3. **色彩科学与无障碍评价体系**：`cblind` 与全系 8 套方案的量化校核立足 **Masataka Okabe & Kei Ito** *Color Universal Design (CUD)* 原则、**Paul Tol** 科学配色指南、**W3C WCAG** 非文本图形对比度准则、**CIE $L^*a^*b^*$** 均匀色彩空间与灰度阶梯度量，以及 **Machado, Oliveira & Fernandes (2009)** 色觉缺陷仿真矩阵。
 4. **科学配色与版式灵感**：感谢学术绘图美学与期刊数据可视化实践（含 *Edward Tufte* 高数据-墨水比理念及《勃艮第岩灰》等科学图表配色分享对 `burgundy` 方案的灵感启发）。
 

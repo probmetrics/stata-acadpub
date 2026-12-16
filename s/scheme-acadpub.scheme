@@ -6,7 +6,7 @@
 *   // Or manage palettes, mixed fonts, auto-legend & dual export via:
 *   figset [, palette(...) style(...) barstyle(...) font(...) polish export(...)]
 
-#include stcolor
+#include s2color
 
 sequence 1300
 label "Academic Publication Standard (acadpub)"
@@ -175,6 +175,8 @@ linewidth legend            none
 margin legend               "0 0 0 1.2"
 margin legend_boxmargin     zero
 margin legend_key_region    tiny
+margin leg_title            medsmall
+gsize zyx2rowgap            tiny
 
 gsize legend_key_xsize      7.6
 gsize legend_key_ysize      3.05
@@ -627,5 +629,29 @@ color clegend_outer         none
 color clegend_inner         none
 color clegend_line          none
 linestyle clegend           none
+
+* -----------------------------------------------------------------------------
+* 11. Matrix & Forest-Plot Defaults (s2color-compatible without stc* aliases)
+* -----------------------------------------------------------------------------
+color matrix                "22 62 108"
+color matrixmarkline        "22 62 108"
+areastyle fpciarea          fpciarea
+areastyle fpgrparea         fpgrp
+areastyle fpallarea         fpall
+color fp                    "22 62 108"
+color fp_line               "22 62 108"
+color fp_symbol             "22 62 108"
+color fpgrp                 "168 62 43"
+color fpgrp_arealine        "168 62 43"
+color fpgrp_area            "168 62 43"
+color fpgrp_line            "168 62 43"
+color fpgrp_symbol          "168 62 43"
+color fpall                 "54 118 172"
+color fpall_arealine        "54 118 172"
+color fpall_area            "54 118 172"
+color fpall_line            "54 118 172"
+color fpall_symbol          "54 118 172"
+color fpesinside_symbol     "126 138 152"
+color fpesinside_line       "126 138 152"
 
 * end: scheme-acadpub.scheme

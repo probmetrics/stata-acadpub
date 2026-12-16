@@ -104,14 +104,15 @@ grayscale proof {it:<stem>_bw.png}{p_end}
 {synoptline}
 {synopt:{opt query}}display active Stata scheme and all sticky
 {cmd:$FIGSET_*} session defaults{p_end}
-{synopt:{opt reset}}restore Stata's built-in {bf:stcolor} scheme, native
-device fonts, and factory globals{p_end}
+{synopt:{opt reset}}restore Stata's built-in {bf:stcolor} (18+) / {bf:s2color}
+(16-17) scheme, native device fonts, and factory globals{p_end}
 {synoptline}
 {p2colreset}{...}
 {p 4 6 2}
 {it:Important syntax note:} All {cmd:figset} option names must be spelled
 in full (e.g., {cmd:palette()}, not {cmd:pal()}; {cmd:polish}, not
-{cmd:pol}). Requirements: Stata 18.0 or higher; zero third-party packages.
+{cmd:pol}). Requirements: Stata 16.0 or higher (tested on Stata 18); zero
+third-party packages.
 
 
 {marker description}{...}

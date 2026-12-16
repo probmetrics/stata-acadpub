@@ -21,7 +21,7 @@ for social sciences and empirical research{p_end}
 {title:Overview}
 
 {pstd}
-{it:Requirements: Stata 18.0 or higher. Zero third-party dependencies.}
+{it:Requirements: Stata 16.0 or higher (s2color-compatible; tested on Stata 18). Zero third-party dependencies.}
 
 {pstd}
 {bf:acadpub} provides a publication-ready default Stata graphics scheme paired
