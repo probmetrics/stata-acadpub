@@ -168,6 +168,7 @@ Formal syntax (aligned identically with `help figset`):
 
 ```stata
 figset [, pre_plot_options font_options post_plot_options session_options]
+figset colors [, palette(name) barstyle(mode)]
 ```
 
 `figset` strictly separates **pre-plot scheme configuration** from **post-plot `polish` & export editing**:
@@ -185,7 +186,9 @@ figset [, pre_plot_options font_options post_plot_options session_options]
 > - **Full option spelling**: All option names in `figset` must be spelled out in full (e.g., `palette(cblind)`, `polish` — not abbreviated forms like `pal()` or `pol`).
 > - **Bare `figset` vs partial calls**: Calling `figset` with **no arguments** resets all pre-plot options and clears `FIGSET_MIXED`/`FIGSET_MATHIT`; calling partial options such as `figset, palette(cblind)` preserves your active `style`, `spines`, `markstyle`, `histstyle`, and sticky fonts (note: switching `palette(mono)` without `barstyle()` selects `barstyle(ladder)`, while any chromatic `palette()` defaults back to `barstyle(categorical)`).
 > - **Sticky fonts**: Setting `figset, font(arial_times) mathitalic` (or `font(simsun_times) mathitalic`) once before plotting allows subsequent `figset, polish` calls to apply font formatting and math italics automatically until cleared by bare `figset`, `figset, font(default)`, or `figset, reset`.
-> - **Safe for estimation results**: `figset` never calls `discard`; `e()` and other named graphs in memory stay intact. `figset` is `rclass` and returns structured execution metadata in `r()`.
+> - **Read-only palette query (`figset colors`)**: Reuse canonical colors in custom `rarea` CI bands, `rcap` error bars, or reference lines via `figset colors, palette(classic)` (`r(c1)` opaque base RGB, `r(bar1)` `%86`/`%88` translucent bar fill, `r(ci1)` `%35` CI band fill, `r(ci_area)` scheme default) without modifying `c(scheme)`, globals, device fonts, `e()`, or graphs.
+> - **Session export defaults & native `gph`**: Set explicit batch defaults with `figset, exportformats("png pdf gph") exportdpi(320)`; subsequent `export()` calls inherit them atomically (`gph` via `graph save`), while per-call `formats()`/`dpi()` override once without writing back (orphan `formats()`/`dpi()` without `export()` still raises `r(198)`).
+> - **Safe for estimation results**: `figset` never calls `discard`; `e()` and other named graphs in memory stay intact. Active-graph polish/export skips redundant `graph display`; `figset` is `rclass` and returns structured execution metadata in `r()`.
 
 ---
 
@@ -324,7 +327,9 @@ Bitmap rendering cannot establish vector PDF font embedding. Measured directly f
 | `legendcols(#)`<br>`legendpos(pos)` | Column integer / clock pos (`bottom`, `top`, `right`, `left`, or `1–12`) | **Post-plot**: Locks column count or legend position explicitly while preserving CJK legend width compaction and centering. |
 | `title()`<br>`xtitle()` \| `ytitle()` | Keeps existing text<br>Single- or multi-line string | **Post-plot**: Overrides title or axis titles directly in memory without re-running the plot command (rolls back and halts export on write failure). |
 | `xsize(#)` \| `ysize(#)`<br>`name(gname)` | Inherits active figure dimensions<br>Inches / graph name in memory | **Post-plot**: Overrides figure size before export or targets a named graph stored in memory (orphan `name()` raises `r(198)`). |
-| `export(stem)`<br>`formats()` \| `dpi(#)` | Default: `"png pdf"` @ `450` DPI<br>Formats: `png` \| `pdf` \| `svg` \| `eps` | **Export**: Strips extensions, deduplicates formats, and writes atomically via same-directory temp files with rollback. PNG width is `round(declared_xsize * dpi)` (pre-checked against `8..16,000` px), giving the effective DPI at declared width while Stata keeps PNG `pHYs` metadata at ~96 DPI; vector PDF preserves declared physical inches. |
+| `exportformats()`<br>`exportdpi(#)` | Default: `"png pdf"` @ `450` DPI<br>Formats: `png` \| `pdf` \| `svg` \| `eps` \| `gph` | **Pre-plot/Session**: Sets explicit defaults inherited by subsequent `export()` calls; per-call `formats()`/`dpi()` override without write-back; cleared by bare `figset`, `reset`, or `restore`. |
+| `export(stem)`<br>`formats()` \| `dpi(#)` | Inherits session defaults (`"png pdf"` @ `450`)<br>Formats: `png` \| `pdf` \| `svg` \| `eps` \| `gph` | **Export**: Strips extensions (incl. `.gph`), deduplicates formats, and writes atomically via same-directory temp files with rollback (`gph` via `graph save`, raster/vector via `graph export`). PNG width is `round(declared_xsize * dpi)` (pre-checked against `8..16,000` px), giving effective DPI at declared width while Stata keeps PNG `pHYs` metadata at ~96 DPI; vector PDF preserves declared physical inches. |
+| `figset colors` | Optional `palette()` / `barstyle()` | **Read-only query**: Returns canonical 1–12 base RGBs `r(c#)`, translucent bar fills `r(bar#)`, CI fills `r(ci#)`/`r(ci_area)`, jewel markers `r(mfill#)`/`r(mrim#)`, and histogram specs without mutating state or graphs. |
 | `replace` / `noreplace`<br>`strict` | Overwrite & strict-failure toggles | **Export/Validation**: `replace` explicitly permits overwriting; `noreplace` aborts with `r(602)` if any target exists (omitting both keeps backward compatibility with a transitional notice). `strict` upgrades automatic `polish`/`bwcheck` failures to non-zero errors blocking export. |
 | `bwcheck` | Off by default (toggle, requires `png`) | **Export**: On Windows alongside PNG export, renders grayscale proof `<stem>_bw.png` (`0.299R + 0.587G + 0.114B`) via an isolated per-call temp script; reports skipped when PNG is absent or on non-Windows, and never mistakes stale files for success. |
 | `query` / `reset`<br>`restore` / `clearcache` | No arguments (mutually exclusive) | **Session**: `query` inspects state read-only; `reset` restores Stata's built-in scheme and globals without altering untouched device fonts; `restore` reverts saved pre-`figset` scheme, cache `adopath`, and modified device fonts; `clearcache` removes verified files from the versioned cache directory. |
@@ -355,7 +360,7 @@ stata-acadpub/
 │   ├── demo_acadpub.do              # Quick starter & graph combine workflow script
 │   ├── demo_stage2_quality.do       # Diverging bars, tiny-segment labeling & print-width combine recipes
 │   └── render_showcase_boards.do    # Pure-Mata deterministic generator for all 24 showcase boards
-├── tests/                           # Zero-dependency isolated regression suites (audit_palettes / T1–T3 / verifier)
+├── tests/                           # Zero-dependency isolated regression suites (audit_palettes / T1–T4 / AP-14–16 / verifier)
 └── figures/                         # Native contrast preview & all 8 themes (3-part showcase boards)
 ```
 

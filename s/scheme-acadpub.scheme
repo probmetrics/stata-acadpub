@@ -556,7 +556,7 @@ linepattern ci              solid
 linepattern ci_area         solid
 
 color ci2_area              "194 146 138%30"
-color ci2_arealine          "183 124 114%60"
+color ci2_arealine          "184 131 122%60"
 color ci2_line              "168 62 43"
 color ci2_symbol            "168 62 43"
 linewidth ci2               0.32
@@ -636,7 +636,7 @@ linewidth refline           0.33
 * 10. Contours & Color Ramps
 * -----------------------------------------------------------------------------
 numstyle contours           8
-color contour_begin         "220 234 247"
+color contour_begin         "218 224 231"
 color contour_end           "22 62 108"
 zyx2rule contour            linear
 yesno contours_outline      no

@@ -123,66 +123,22 @@ real rowvector ap_over_white(real rowvector rgb255, real scalar alpha)
     return(round(alpha * rgb255 + (1.0 - alpha) * J(1, 3, 255)))
 }
 
-void ap_parse_palettes(string scalar ado_path)
+void ap_audit_base_palettes(real matrix rgbs)
 {
-    real scalar fh, pidx, idx, i, j, k, cr, min_cr, min_cr_idx, dl, min_dl, dl_i, dl_j
+    real scalar pidx, i, j, k, cr, min_cr, min_cr_idx, dl, min_dl, dl_i, dl_j
     real scalar de, min_de, pi, pj
-    string scalar line, cur_pal, tok, rgb_str
-    string rowvector pals, parts, kinds, pr12
-    real matrix rgbs, labs, sim_labs, M
+    string rowvector pals, kinds, pr12
+    real matrix labs, sim_labs, M
     real rowvector rgb, sim_rgb, de4, de12
 
     pals = ("classic", "cblind", "forest", "arctic", "sienna", "scarlet", "burgundy", "mono")
-    rgbs = J(96, 3, .)
-
-    fh = fopen(ado_path, "r")
-    cur_pal = ""
-    while ((line = fget(fh)) != J(0, 0, "")) {
-        line = strtrim(subinstr(line, char(13), "", .))
-        if ((strpos(line, "if ") == 1 | strpos(line, "else if ") == 1) & strpos(line, "palette") > 0 & strpos(line, "==") > 0) {
-            for (k = 1; k <= cols(pals); k++) {
-                if (strpos(line, char(34) + pals[k] + char(34)) > 0) {
-                    cur_pal = pals[k]
-                }
-            }
-            continue
-        }
-        if (cur_pal != "" & strpos(line, "local c") == 1) {
-            parts = tokens(line)
-            if (cols(parts) >= 3) {
-                tok = parts[2]
-                if (substr(tok, 1, 1) == "c") {
-                    idx = strtoreal(substr(tok, 2, .))
-                    if (idx >= 1 & idx <= 12 & idx == floor(idx)) {
-                        rgb_str = subinstr(parts[3], char(34), "", .)
-                        if (cols(parts) >= 5) {
-                            rgb_str = subinstr(parts[3] + " " + parts[4] + " " + parts[5], char(34), "", .)
-                        }
-                        pidx = 0
-                        for (k = 1; k <= cols(pals); k++) {
-                            if (pals[k] == cur_pal) pidx = k
-                        }
-                        if (pidx > 0) {
-                            rgb = strtoreal(tokens(rgb_str))
-                            if (cols(rgb) == 3) {
-                                rgbs[(pidx - 1)*12 + idx, .] = rgb
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        if (strpos(line, "local lp1") == 1) cur_pal = ""
-    }
-    fclose(fh)
-
-    if (missing(rgbs) > 0) {
-        errprintf("audit_palettes error: missing parsed RGB entries (%g)\n", missing(rgbs))
+    if (rows(rgbs) != 96 | cols(rgbs) != 3 | missing(rgbs) > 0) {
+        errprintf("audit_palettes error: missing RGB entries from figset colors (%g)\n", missing(rgbs))
         exit(198)
     }
 
     printf("\n========================================================================================================\n")
-    printf("AP-09 BASE PALETTE AUDIT (source: f/figset.ado; WCAG 2.2 + IEC sRGB->D65 CIELAB + Machado sev=100)\n")
+    printf("AP-09/15 BASE PALETTE AUDIT (source: figset colors; WCAG 2.2 + IEC sRGB->D65 CIELAB + Machado sev=100)\n")
     printf("Pipeline: linear RGB -> Machado M -> clamp [0,1] -> sRGB -> round 8-bit -> D65 CIELAB -> Euclidean dE76\n")
     printf("========================================================================================================\n")
     printf("%-10s | %11s | %11s | %19s | %28s\n", ///
@@ -354,8 +310,27 @@ void ap_audit_bar_triad_cvd(string scalar label, real matrix rendered_rgb3)
            label, g[1], g[2], g[3], ming, des[1], des[2], des[3])
 }
 
-ap_parse_palettes("f/figset.ado")
+void ap_store_rgb(real scalar row, string scalar rgb_str)
+{
+    external real matrix AP_RGBS
+    AP_RGBS[row, .] = strtoreal(tokens(rgb_str))
+}
+
+AP_RGBS = J(96, 3, .)
 end
+
+* Query all 8 x 12 canonical base colors via read-only `figset colors` (AP-15 single source)
+local _pidx = 0
+foreach pal in classic cblind forest arctic sienna scarlet burgundy mono {
+    local ++_pidx
+    quietly figset colors, palette(`pal')
+    forvalues ci = 1/12 {
+        local _row = (`_pidx' - 1) * 12 + `ci'
+        local _rgb `"`r(c`ci')'"'
+        mata: ap_store_rgb(`_row', st_local("_rgb"))
+    }
+}
+mata: ap_audit_base_palettes(AP_RGBS)
 
 di _n "========================================================================================================"
 di "AP-09 RENDERED FILL AUDIT (read directly from generated schemes; bars @ %86/%88 & CI @ %35 over #FFFFFF)"

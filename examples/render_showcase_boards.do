@@ -267,77 +267,20 @@ capture program drop _render_showcase_theme
 program define _render_showcase_theme
     args num pal desc ddir outdir req_parts
 
-    if "`pal'" == "classic" {
-        local c1 "22 62 108"
-        local c2 "168 62 43"
-        local c3 "54 118 172"
-        local acc "`c2'"
-        local accp "p2"
-        local hfill "74 138 192"
-        local hrim "48 94 134"
-    }
-    else if "`pal'" == "cblind" {
-        local c1 "0 104 176"
-        local c2 "213 94 0"
-        local c3 "0 158 115"
-        local acc "`c2'"
-        local accp "p2"
-        local hfill "136 114 178"
-        local hrim "90 72 126"
-    }
-    else if "`pal'" == "forest" {
-        local c1 "16 106 62"
-        local c2 "174 96 20"
-        local c3 "36 92 152"
-        local acc "`c2'"
-        local accp "p2"
-        local hfill "92 142 112"
-        local hrim "58 96 74"
-    }
-    else if "`pal'" == "arctic" {
-        local c1 "18 134 168"
-        local c2 "66 78 98"
-        local c3 "198 42 70"
-        local acc "`c3'"
+    * AP-15: Read canonical palette RGBs directly from `figset colors` (single source of truth)
+    quietly figset colors, palette(`pal')
+    local c1    "`r(c1)'"
+    local c2    "`r(c2)'"
+    local c3    "`r(c3)'"
+    local hfill "`r(hist_fill_rgb)'"
+    local hrim  "`r(hist_rim_rgb)'"
+    if inlist("`pal'", "arctic", "sienna", "burgundy") {
+        local acc  "`c3'"
         local accp "p3"
-        local hfill "64 162 192"
-        local hrim "40 110 134"
     }
-    else if "`pal'" == "sienna" {
-        local c1 "176 70 20"
-        local c2 "132 124 116"
-        local c3 "18 92 104"
-        local acc "`c3'"
-        local accp "p3"
-        local hfill "62 134 144"
-        local hrim "38 90 98"
-    }
-    else if "`pal'" == "scarlet" {
-        local c1 "204 24 48"
-        local c2 "74 124 172"
-        local c3 "26 32 42"
-        local acc "`c2'"
+    else {
+        local acc  "`c2'"
         local accp "p2"
-        local hfill "98 110 126"
-        local hrim "62 72 86"
-    }
-    else if "`pal'" == "burgundy" {
-        local c1 "122 42 68"
-        local c2 "104 114 126"
-        local c3 "114 80 142"
-        local acc "`c3'"
-        local accp "p3"
-        local hfill "182 130 146"
-        local hrim "126 84 98"
-    }
-    else if "`pal'" == "mono" {
-        local c1 "17 24 39"
-        local c2 "94 104 116"
-        local c3 "122 132 144"
-        local acc "`c2'"
-        local accp "p2"
-        local hfill "152 160 170"
-        local hrim "100 108 118"
     }
 
     graph drop _all

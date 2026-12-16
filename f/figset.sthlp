@@ -31,6 +31,9 @@ multi-format export{p_end}
 {cmd:figset} [{cmd:,} {it:pre_plot_options} {it:font_options}
 {it:post_plot_options} {it:session_options}]
 
+{p 8 15 2}
+{cmd:figset colors} [{cmd:,} {opt palette(string)} {opt barstyle(string)}]
+
 {synoptset 30 tabbed}{...}
 {synopthdr:pre_plot_options}
 {synoptline}
@@ -55,6 +58,13 @@ major grids off){p_end}
 {synopt:{opt histstyle(string)}}histogram/bar edge thickness:
 {bf:default} (0.40 hist / 0.28 bar) or {bf:crisp} (0.12 hist / 0.14 bar
 hairline edges for dense multi-bin histograms){p_end}
+{synopt:{opt exportformats(string)}}explicit session default formats for
+subsequent {opt export()} calls: subset of {bf:png pdf svg eps gph}
+(default {bf:"png pdf"}); overridden per call by {opt formats()} without
+write-back{p_end}
+{synopt:{opt exportdpi(integer)}}explicit session default PNG target DPI for
+subsequent {opt export()} calls (default {bf:450}); overridden per call by
+{opt dpi()} without write-back{p_end}
 {synoptline}
 
 {synopthdr:font_options}
@@ -93,14 +103,15 @@ re-plotting{p_end}
 {synopt:{opt name(grname)}}target a specific named graph in memory
 (defaults to currently active graph){p_end}
 {synopt:{opt export(stem)}}export path prefix without extension (trailing
-.png/.pdf/.svg/.eps automatically stripped); exports atomically via temp
+.png/.pdf/.svg/.eps/.gph automatically stripped); exports atomically via temp
 files with rollback{p_end}
 {synopt:{opt formats(string)}}space- or comma-separated formats from
-{bf:png pdf svg eps} (deduplicated); default {bf:"png pdf"}{p_end}
+{bf:png pdf svg eps gph} (deduplicated; {bf:gph} uses {cmd:graph save});
+defaults to {opt exportformats()} or {bf:"png pdf"}{p_end}
 {synopt:{opt dpi(integer)}}target DPI at declared width used to compute PNG
 pixel width {it:round(xsize*dpi)} (validated within Stata's 8..16,000 px
-range); default {bf:450}. PNG {cmd:pHYs} metadata stays at Stata's default
-(~96 DPI){p_end}
+range); defaults to {opt exportdpi()} or {bf:450}. PNG {cmd:pHYs} metadata
+stays at Stata's default (~96 DPI){p_end}
 {synopt:{opt replace} | {opt noreplace}}control overwriting existing export
 targets; {opt noreplace} aborts before writing if any target exists. In this
 transitional release, omitting both permits backward-compatible overwrites
@@ -123,6 +134,11 @@ change (original scheme, package-added cache {cmd:adopath}, and any
 session-modified readable device fonts){p_end}
 {synopt:{opt clearcache}}remove verified generated scheme files inside this
 package's versioned cache directory{p_end}
+{synopt:{cmd:figset colors}}read-only subcommand returning canonical palette
+base colors ({cmd:r(c1)}-{cmd:r(c12)}), translucent bar fills
+({cmd:r(bar1)}-{cmd:r(bar12)}), CI fills ({cmd:r(ci1)}-{cmd:r(ci12)},
+{cmd:r(ci_area)}), and jewel marker/area/histogram specs without modifying
+active scheme, globals, device fonts, {cmd:e()}, or graphs{p_end}
 {synoptline}
 {p2colreset}{...}
 {p 4 6 2}
@@ -433,16 +449,20 @@ prior to font splitting and export.
 (default: active graph).
 
 {phang}
-{opt export(stem)} writes all unique formats in {opt formats(string)} (default
-{bf:"png pdf"}; accepts any space- or comma-separated subset of
-{bf:png pdf svg eps}). Trailing extensions in {it:stem} are automatically
+{opt export(stem)} writes all unique formats in {opt formats(string)} (inherits
+explicit session {opt exportformats()} or defaults to {bf:"png pdf"}; accepts
+any space- or comma-separated subset of {bf:png pdf svg eps gph}, where
+{bf:gph} runs {cmd:graph save} and raster/vector formats run
+{cmd:graph export}). Trailing extensions in {it:stem} are automatically
 stripped. Formats are staged to unique temporary files in the target
-directory, verified, and committed with rollback on failure. PNG pixel width
-equals {it:round(declared_xsize * dpi)} (validated against Stata's
-8..16,000 px limit; default {cmd:dpi(450)} yields 2498 px for {cmd:default},
-3060 px for {cmd:wide}, 2003 px for {cmd:compact}, giving effective 450 DPI
-at declared width; Stata leaves PNG {cmd:pHYs} metadata at ~96 DPI while
-vector PDF preserves declared physical inches).
+directory, verified (magic header & size), and committed with rollback on
+failure. PNG pixel width equals {it:round(declared_xsize * dpi)} (inherits
+{opt exportdpi()} or defaults to {cmd:450}; validated against Stata's
+8..16,000 px limit; Stata leaves PNG {cmd:pHYs} metadata at ~96 DPI while
+vector PDF preserves declared physical inches). Per-call {opt formats()} and
+{opt dpi()} never overwrite session defaults set via {opt exportformats()} /
+{opt exportdpi()}; supplying {opt formats()} or {opt dpi()} without
+{opt export()} remains an error ({cmd:r(198)}).
 
 {phang}
 {opt replace} and {opt noreplace} explicitly permit or forbid overwriting
@@ -566,7 +586,10 @@ BEFORE combining):{p_end}
 {pin2}{it:({stata `"graph combine p1 p2, cols(2) xsize(7.2) ysize(3.2) iscale(1.05) title("Subsample Comparison (N=74)") name(comb, replace)"':click to run})}{p_end}
 {phang2}{stata figset, polish font(arial_times) mathitalic name(comb)}{p_end}
 
-{pstd}5. Query state or reset Stata native defaults:{p_end}
+{pstd}5. Query canonical palette colors (read-only) and configure batch export
+defaults:{p_end}
+{phang2}{stata figset colors, palette(classic)}{p_end}
+{phang2}{cmd:. figset, style(wide) exportformats("png pdf gph") exportdpi(320)}{p_end}
 {phang2}{stata figset, query}{p_end}
 {phang2}{stata figset, reset}{p_end}
 
@@ -593,8 +616,16 @@ back the original text array and halts export.
 applicable) {cmd:r(dpi)}, {cmd:r(effective_dpi)}, {cmd:r(png_width)},
 {cmd:r(xsize)}, {cmd:r(ysize)}, {cmd:r(restored)}, {cmd:r(n_cleared)};
 macros {cmd:r(mode)}, {cmd:r(graph)}, {cmd:r(scheme)}, {cmd:r(style)},
-{cmd:r(palette)}, {cmd:r(processed_objs)}, {cmd:r(skipped_objs)},
-{cmd:r(failed_objs)}, {cmd:r(exported_files)}, and {cmd:r(bwcheck_status)}.
+{cmd:r(palette)}, {cmd:r(export_formats)}, {cmd:r(processed_objs)},
+{cmd:r(skipped_objs)}, {cmd:r(failed_objs)}, {cmd:r(exported_files)}, and
+{cmd:r(bwcheck_status)}, plus scalar {cmd:r(export_dpi)}. Under
+{cmd:figset colors}, {cmd:r()} additionally returns {cmd:r(n_colors)},
+{cmd:r(c1)}-{cmd:r(c12)} (opaque base RGB), {cmd:r(bar1)}-{cmd:r(bar12)},
+{cmd:r(barline1)}-{cmd:r(barline12)}, {cmd:r(ci1)}-{cmd:r(ci12)},
+{cmd:r(mfill1)}-{cmd:r(mfill12)}, {cmd:r(mrim1)}-{cmd:r(mrim12)},
+{cmd:r(area1)}-{cmd:r(area12)}, {cmd:r(ci_area)}, {cmd:r(ci_arealine)},
+{cmd:r(ci2_area)}, {cmd:r(hist_fill)}, {cmd:r(hist_rim)},
+{cmd:r(contour_begin)}, and {cmd:r(contour_end)}.
 
 {pstd}
 3. {it:Object x Output Format font support & PDF embedding (measured on

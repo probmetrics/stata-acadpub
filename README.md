@@ -170,6 +170,7 @@ figset, query
 
 ```stata
 figset [, pre_plot_options font_options post_plot_options session_options]
+figset colors [, palette(name) barstyle(mode)]
 ```
 
 `figset` 严格区分 **“绘前配置”** 与 **“绘后润色导出（`polish`）”** 两个阶段：
@@ -187,7 +188,9 @@ figset [, pre_plot_options font_options post_plot_options session_options]
 > - **完整拼写选项**：`figset` 全部选项在主程序中使用完整名称定义，调用时须写出全称（例如 `figset, palette(cblind)` 和 `figset, polish`，不可简写为 `pal()` 或 `pol`）。
 > - **空参数调用 vs 局部更新**：不带任何选项运行 `figset` 会**全面还原默认出厂基线**（关闭混排与 `mathitalic`）；若仅传入部分绘前选项（如 `figset, palette(cblind)`），则会**保留**此前已设定的字体、`style`、`spines`、`markstyle`、`histstyle`。例外规则：未显式指定 `barstyle()` 时，切换到 `palette(mono)` 会自动将 `barstyle` 切为 `ladder`，切回其他彩色方案时自动恢复 `categorical`。
 > - **混排字体粘滞**：若在绘前先执行了 `figset, font(simsun_times) mathitalic`（或 `font(arial_times) mathitalic`），后续每画完一张图直接运行 `figset, polish` 即可自动应用对应混排与数学斜体，无需重复写字体参数；退出混排模式可调用无参 `figset`、`figset, font(default)` 或 `figset, reset`。
-> - **不会破坏估计结果**：`figset` 全程不调用 `discard`，已跑出的回归估计 `e()` 与内存中其他命名图形均不受影响；命令为 `rclass`，执行结果与对象统计通过 `r()` 结构化返回。
+> - **单源调色板只读查询 (`figset colors`)**：需要手写 `rarea` 置信带、`rcap` 误差棒或自定义参考线时，直接执行 `figset colors, palette(classic)` 读取 `r(c1)`（不透明主色）、`r(bar1)`（半透明柱体 `%86`/`%88`）、`r(ci1)`（置信带 `%35`）与 `r(ci_area)`，全程只读，不改动当前主题、全局变量、设备字体、`e()` 或内存图形。
+> - **批量导出默认配置与原生 `gph`**：可在绘前显式设定 `figset, exportformats("png pdf gph") exportdpi(320)`，后续调用 `figset, polish export("out/fig1") replace` 即同步原子保存 PNG、PDF 与可再编辑 `.gph`；单次传入 `formats()` / `dpi()` 仅覆盖当次导出且不反写会话默认值（无 `export()` 时孤立传入 `formats()`/`dpi()` 仍报 `r(198)`）。
+> - **不会破坏估计结果**：`figset` 全程不调用 `discard`，已跑出的回归估计 `e()` 与内存中其他命名图形均不受影响；活动图润色与导出跳过冗余 `graph display`，命令为 `rclass`，执行结果与对象统计通过 `r()` 结构化返回。
 
 ---
 
@@ -331,7 +334,9 @@ figset, polish font(arial_times) mathitalic name(comb) ///
 | `legendcols(#)`<br>`legendpos(pos)` | 整型列数 / 方位名（`bottom`/`top`/`right`/`left` 或 `1–12` 钟点数字） | **绘后**：强行指定图例列数或图例位置（`cols >= 4` 时自动紧凑排列），并继续保留宽度修正与中文居中。 |
 | `title()`<br>`xtitle()` \| `ytitle()` | 默认沿用原图标题<br>支持单行或多引号多行字符串 | **绘后**：无需重跑绘图命令，直接在内存中替换主标题或坐标轴标题（写回失败自动回滚原文并中止导出）。 |
 | `xsize(#)` \| `ysize(#)`<br>`name(gname)` | 默认沿用当前尺寸与当前激活图<br>可传英寸数值或内存中图名 | **绘后**：临时微调输出宽高（英寸），或指定对内存中非当前活跃图形执行排版与导出（孤立传入 `name()` 将报 `r(198)`）。 |
-| `export(stem)`<br>`formats()` \| `dpi(#)` | 默认：`"png pdf"` @ `450` DPI<br>格式：`png` \| `pdf` \| `svg` \| `eps` | **导出**：自动剔除后缀并去重格式，通过同目录临时文件原子导出（失败回滚）。PNG 像素宽按 `round(声明图宽 × DPI)` 计算并在写入前校验 `8..16000` 像素范围（反映声明宽度下的**有效 DPI**；PNG 文件内 `pHYs` 元数据保持 Stata 默认约 96 DPI，矢量 PDF 保持声明物理尺寸）。 |
+| `exportformats()`<br>`exportdpi(#)` | 默认：`"png pdf"` @ `450` DPI<br>格式：`png` \| `pdf` \| `svg` \| `eps` \| `gph` | **绘前/会话**：显式设置后续 `export()` 的默认格式与 DPI（如 `exportformats("png pdf gph") exportdpi(320)`）；单次 `formats()`/`dpi()` 优先且不反写默认值；无参 `figset` / `reset` / `restore` 还原出厂默认。 |
+| `export(stem)`<br>`formats()` \| `dpi(#)` | 继承会话默认（出厂 `"png pdf"` @ `450`）<br>格式：`png` \| `pdf` \| `svg` \| `eps` \| `gph` | **导出**：自动剔除后缀（含 `.gph`）并去重格式，通过同目录临时文件原子导出与校验（失败回滚；`gph` 走 `graph save`，位图/矢量走 `graph export`）。PNG 像素宽按 `round(声明图宽 × DPI)` 计算并在写入前校验 `8..16000` 像素范围（反映声明宽度下的**有效 DPI**；PNG 文件内 `pHYs` 元数据保持 Stata 默认约 96 DPI，矢量 PDF 保持声明物理尺寸）。 |
+| `figset colors` | 可选 `palette()` / `barstyle()` | **只读查询**：统一数据源查询任意主题的 1–12 基础色 `r(c#)`、柱体 `r(bar#)`、置信带 `r(ci#)`/`r(ci_area)`、标记 `r(mfill#)`/`r(mrim#)` 与直方图配色，不修改任何会话状态或图形。 |
 | `replace` / `noreplace`<br>`strict` | 覆盖与严格失败开关 | **导出/校验**：`replace` 显式允许覆盖，`noreplace` 遇已存在目标直接报错保护旧文件（过渡期省略二者保持兼容并提示）；`strict` 将自动优化或灰度预览失败提升为非零错误并阻断导出。 |
 | `bwcheck` | 默认关闭（开关选项，需含 `png`） | **导出**：Windows 下随 PNG 导出用每次调用独立的临时脚本生成 `<stem>_bw.png` 感知亮度灰度图（`0.299R + 0.587G + 0.114B`）；缺 PNG 或非 Windows 明确报告跳过，失败绝不冒用旧文件。 |
 | `query` / `reset`<br>`restore` / `clearcache` | 无附加参数（互斥会话命令） | **会话**：`query` 只读查看状态；`reset` 恢复 Stata 内置主题与出厂全局变量（不覆写未修改的设备字体）；`restore` 还原调用 `figset` 前保存的原主题、缓存路径与已改设备字体；`clearcache` 清理本包版本化缓存目录内的方案文件。 |
@@ -362,7 +367,7 @@ stata-acadpub/
 │   ├── demo_acadpub.do              # 开箱入门与拼图工作流演示脚本
 │   ├── demo_stage2_quality.do       # 分歧柱图、极小占比外置标注与版心合图校准示例
 │   └── render_showcase_boards.do    # 全 8 套配色三段式 20 图纯模拟看板生成脚本（Mata）
-├── tests/                           # 零外部依赖隔离回归套件（audit_palettes / T1–T3 / PDF 与像素核验）
+├── tests/                           # 零外部依赖隔离回归套件（audit_palettes / T1–T4 / AP-14–16 / PDF 与像素核验）
 └── figures/                         # README 基准对比与全 8 主题三段式高清看板
 ```
 
