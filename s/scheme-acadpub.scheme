@@ -297,6 +297,22 @@ linepattern p15lineplot     "2.2 1.25"
 
 linewidth p                 0.48
 linewidth pline             0.48
+linewidth p1                0.56
+linewidth p2                0.50
+linewidth p3                0.52
+linewidth p4                0.50
+linewidth p5                0.68
+linewidth p6                0.46
+linewidth p7                0.46
+linewidth p8                0.48
+linewidth p9                0.46
+linewidth p10               0.46
+linewidth p11               0.46
+linewidth p12               0.46
+linewidth p13               0.50
+linewidth p14               0.50
+linewidth p15               0.52
+
 linewidth p1line            0.56
 linewidth p2line            0.50
 linewidth p3line            0.52

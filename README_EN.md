@@ -7,7 +7,7 @@
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-3E7CB1.svg)](#1-key-features)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A83E2B.svg)](LICENSE)
 
-`acadpub` (`v2.3.0`) delivers a pure-white, open-spine publication Stata graphics scheme ([scheme-acadpub.scheme](s/scheme-acadpub.scheme)) paired with the interactive [figset.ado](f/figset.ado) configuration, legend-layout, typography, and exact-DPI export utility. It has **zero third-party package dependencies** and runs out of the box across empirical social sciences (economics, political science, sociology, public policy, management, and quantitative research), replication packages, and academic presentations on Stata 16.0+ (`s2color`-compatible base; tested on Stata 18).
+`acadpub` (`v2.3.0`) delivers a pure-white, open-spine publication Stata graphics scheme ([scheme-acadpub.scheme](s/scheme-acadpub.scheme)) paired with the interactive [figset.ado](f/figset.ado) configuration, legend-layout, multi-line typography, and atomic multi-format export utility. It has **zero third-party package dependencies** and runs out of the box across empirical social sciences (economics, political science, sociology, public policy, management, and quantitative research), replication packages, and academic presentations on Stata 16.0+ (`s2color`-compatible base; tested on Stata 18).
 
 ---
 
@@ -15,9 +15,9 @@
 
 1. **Journal Warm/Cool Baseline (`classic` default)**: Anchored on deep navy (`#163E6C`) × warm terracotta (`#A83E2B`) × steel sky blue (`#3676AC`) × cool slate (`#7E8A98`), extending cleanly across 12–15 distinct series.
 2. **3D Translucent `jewel` Scatters, `crisp` Edges & White-Separated Pies**: All 8 curated themes default to `markstyle(jewel)` (`%74` translucent mineral fill + `%96` crisp darker rim, width `0.35`), with an optional hollow white-centered `markstyle(clean)` ring mode; histograms support balanced `default` (`0.40`) or hairline `histstyle(crisp)` (`0.12` borders for 50–200+ narrow-bin bunching histograms); pie charts render crisp white centered dividers; bar charts support both `categorical` (default on all chromatic palettes) and `ladder` (`mono` 9-step continuous gray ramp / 1–4 chromatic ramp).
-3. **WCAG Graphical Contrast & Multi-Way Print Distinction**: All 8 palettes pass `minCR >= 3.17:1` against `#FFFFFF` across all 12 series (`classic`, `arctic`, `sienna`, `scarlet`, `burgundy`, and `mono` also preserve core grayscale luminance spacing `min ΔL* >= 6.7`, while `cblind` achieves CVD `min ΔE >= 19.8`), combined with distinct dash patterns, line weights, filled/hollow symbols, and Windows `bwcheck` grayscale proofing.
+3. **WCAG Graphical Contrast & Multi-Way Print Distinction**: All 8 base palettes exceed the WCAG `3.0:1` non-text contrast threshold against `#FFFFFF` across all 12 series (lowest across all 8 palettes is ~`3.17`, unrounded `3.168` on `arctic`; `classic`, `arctic`, `sienna`, `scarlet`, `burgundy`, and `mono` also preserve core 1–4 grayscale luminance spacing `min ΔL* >= 6.71`, while `cblind` achieves Machado severity-100 CVD `min ΔE76` of `19.79`–`37.35` on series 1–4 and `1.65`–`5.31` on 1–12; reproducible audit in [tests/audit_palettes.do](tests/audit_palettes.do)), combined with distinct dash patterns, line weights, filled/hollow symbols, and Windows `bwcheck` grayscale proofing.
 4. **Plot-Centered Bottom Legends & `graph combine` Preservation**: Legends align strictly to the plot region (`legend_span no`) without frames. `figset, polish` computes visual CJK/ASCII column counts, scales key lengths automatically under `style(wide)` (`1.60x`) and `style(slides)` (`1.12x`), locks compact `specified_textwidth16` widths after `.legend.repositionkeys` to eliminate excessive UTF-8 byte right-padding on CJK labels, protects `noticks`/category axis clearance (`textgap(1.65)`), and preserves subplot centering seamlessly when subplots are pre-polished before `graph combine`.
-5. **Non-Destructive Bilingual Typography**: Leaves Stata's native device fonts untouched by default; when needed, `font(simsun_times) mathitalic` (or `arial_times` / custom `cnfont()` & `enfont()`) splits titles, axis titles, and legend labels cleanly into **SimSun + Times New Roman** with italics on isolated single-letter variables and Greek symbols while preserving bold `(a)–(f)` tags and uppercase acronyms (`ATE`, `DID`).
+5. **Non-Destructive Multi-Line Bilingual Typography**: Leaves persistent `graph set` device fonts untouched under bare `figset`, mixed-font modes, and `install_local.do`; when needed, `font(simsun_times) mathitalic` (or `arial_times` / custom `cnfont()` & `enfont()`) splits single- and multi-line titles, notes, axis titles, and legend labels via in-graph SMCL into **SimSun + Times New Roman** with italics on isolated single-letter variables and Greek symbols while preserving blank lines, subscripts/superscripts, author emphasis (`{bf:}`, `{it:}`, `{ul:}`), bold `(a)–(h)` tags, and uppercase acronyms (`ATE`, `DID`), with automatic rollback on write-back failure.
 6. **20-Panel 3-Part Showcase across All 8 Themes (Self-Contained Simulation)**: Combines the 12 [`stata-schemepack`](https://github.com/asjadnaqvi/stata-schemepack) benchmark graphs (`Part 1` & `Part 2`) with an 8-panel empirical research & policy-evaluation gallery (`Part 3`, 100% pure-Stata + vectorized Mata simulation in [examples/render_showcase_boards.do](examples/render_showcase_boards.do) with zero private external data dependencies).
 
 ---
@@ -143,20 +143,20 @@ Each theme is independently rendered across three readable boards (Parts 1–2 f
 
 ---
 
-### 3. Quantitative Palette Audit (Computed Directly from `v2.3.0` RGBs)
+### 3. Quantitative Palette Audit (Reproducible Script: [tests/audit_palettes.do](tests/audit_palettes.do))
 
-| Theme | Role | Core Signature (Series 1–4) | Min CR (1–12)<br>(vs. White) | `min ΔL*`<br>(Series 1–4) | CVD `min ΔE`<br>(D / P / T) |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| **`classic`** (default) | Academic Baseline | **Deep Navy × Terracotta × Steel Sky × Slate** | `3.51` | `6.8` | `22.1 / 22.7 / 23.2` |
-| **`cblind`** | Multi-Hue CVD-Safe | **Cobalt Blue × Vermilion × Sea-Teal × Charcoal** | `3.42` | `3.5` | `37.3 / 37.3 / 19.8` |
-| **`forest`** | Botanical Pine | **Pine Green × Antique Copper × Royal Blue × Slate** | `3.70` | `0.8` | `28.0 / 28.3 / 11.7` |
-| **`arctic`** | Crisp Cold Contrast | **Glacier Cyan × Deep Slate × Crimson Focal × Frost** | `3.17` | `7.5` | `20.1 / 13.3 / 24.0` |
-| **`sienna`** | Warm Earthy Finance | **Burnt Sienna × Limestone × Petrol-Teal × Umber** | `3.31` | `8.2` | `28.2 / 21.2 / 32.3` |
-| **`scarlet`** | Minimalist Editorial | **Lacquer Crimson × Steel Blue × Charcoal × Pewter** | `3.31` | `6.7` | `27.5 / 22.9 / 26.3` |
-| **`burgundy`** | Editorial Wine | **Burgundy Wine × Fog Pewter × Dusty Plum × Ink** | `3.24` | `7.6` | `20.6 / 11.3 / 18.8` |
-| **`mono`** | Monochrome Print | **Obsidian-to-Silver Grayscale** | `3.59` | `11.1` | `11.2 / 11.1 / 11.2` |
+| Theme | Role | Core Signature (Series 1–4) | Min CR (1–12 base)<br>(vs. `#FFFFFF`) | `min ΔL*`<br>(Series 1–4) | CVD `min ΔE76` (1–4)<br>(D / P / T) | CVD `min ΔE76` (1–12)<br>(D / P / T) |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| **`classic`** (default) | Academic Baseline | **Deep Navy × Terracotta × Steel Sky × Slate** | `3.514` | `6.78` | `22.13 / 22.71 / 23.19` | `3.19 / 6.17 / 8.05` |
+| **`cblind`** | Multi-Hue CVD-Friendly | **Cobalt Blue × Vermilion × Sea-Teal × Charcoal** | `3.421` | `3.56` | `37.30 / 37.35 / 19.79` | `1.65 / 5.31 / 5.10` |
+| **`forest`** | Botanical Pine | **Pine Green × Antique Copper × Royal Blue × Slate** | `3.704` | `0.81` | `28.00 / 28.33 / 11.73` | `3.29 / 1.83 / 5.33` |
+| **`arctic`** | Crisp Cold Contrast | **Glacier Cyan × Deep Slate × Crimson Focal × Frost** | `3.168` (~`3.17`) | `7.46` | `20.15 / 13.31 / 23.96` | `4.35 / 3.38 / 6.42` |
+| **`sienna`** | Warm Earthy Finance | **Burnt Sienna × Limestone × Petrol-Teal × Umber** | `3.311` | `8.18` | `28.21 / 21.24 / 32.32` | `3.20 / 3.05 / 6.42` |
+| **`scarlet`** | Minimalist Editorial | **Lacquer Crimson × Steel Blue × Charcoal × Pewter** | `3.314` | `6.71` | `27.52 / 22.91 / 26.33` | `4.04 / 3.82 / 4.03` |
+| **`burgundy`** | Editorial Wine | **Burgundy Wine × Fog Pewter × Dusty Plum × Ink** | `3.236` | `7.58` | `20.55 / 11.30 / 18.79` | `3.57 / 2.12 / 3.85` |
+| **`mono`** | Monochrome Print | **Obsidian-to-Silver Grayscale** | `3.587` | `11.15` | `11.17 / 11.14 / 11.21` | `2.15 / 1.99 / 2.09` |
 
-> Note: `minCR` reports the lowest WCAG sRGB graphical contrast against `#FFFFFF` across all 12 series (`>= 3.0:1` non-text threshold passed everywhere). `cblind` and `forest` distinguish core series 1–3 cleanly in hue/CVD space paired with orthogonal dash patterns and symbols for monochrome legibility.
+> Note: Metrics above apply to **opaque base series colors** (W3C WCAG 2.2 relative luminance, IEC sRGB-to-D65 CIELAB, and Machado 2009 severity=100 simulation quantized to 8-bit sRGB prior to Euclidean `ΔE76`; nearest 1–12 pairs for `cblind` are `5-10` [D], `2-6` [P], and `1-11` [T]). **Rendering-stage caveat**: translucent bar fills (`%86`) and CI bands (`%35`) composited over white have lower contrast and distinct grayscale values (audited separately by `tests/audit_palettes.do`); prefer core series 1–4 for 2–4 groups and pair additional series with dash patterns, markers, or direct labels. CVD simulations do not replace testing with real readers.
 
 ---
 
@@ -185,7 +185,7 @@ figset [, pre_plot_options font_options post_plot_options session_options]
 > - **Full option spelling**: All option names in `figset` must be spelled out in full (e.g., `palette(cblind)`, `polish` — not abbreviated forms like `pal()` or `pol`).
 > - **Bare `figset` vs partial calls**: Calling `figset` with **no arguments** resets all pre-plot options and clears `FIGSET_MIXED`/`FIGSET_MATHIT`; calling partial options such as `figset, palette(cblind)` preserves your active `style`, `spines`, `markstyle`, `histstyle`, and sticky fonts (note: switching `palette(mono)` without `barstyle()` selects `barstyle(ladder)`, while any chromatic `palette()` defaults back to `barstyle(categorical)`).
 > - **Sticky fonts**: Setting `figset, font(arial_times) mathitalic` (or `font(simsun_times) mathitalic`) once before plotting allows subsequent `figset, polish` calls to apply font formatting and math italics automatically until cleared by bare `figset`, `figset, font(default)`, or `figset, reset`.
-> - **Safe for estimation results**: `figset` never calls `discard`; `e()`, `r()`, and other named graphs in memory stay intact.
+> - **Safe for estimation results**: `figset` never calls `discard`; `e()` and other named graphs in memory stay intact. `figset` is `rclass` and returns structured execution metadata in `r()`.
 
 ---
 
@@ -300,11 +300,12 @@ figset, polish font(arial_times) mathitalic name(comb) ///
 | `polish` | Post-plot master pass | **Post-plot**: Runs smart bottom legend layout & CJK centering, wide key boost, `noticks`/category gap protection, active mixed-font splitting, and optional export. |
 | `autolegend`<br>`noautolegend` | On automatically under `polish` | **Post-plot**: `noautolegend` preserves manual `legend(cols(...))` during mixed-font polishing/export; `autolegend` alone updates legend columns/centering without touching fonts. |
 | `legendcols(#)`<br>`legendpos(pos)` | Column integer / clock pos (`bottom`, `top`, `right`, `left`, or `1–12`) | **Post-plot**: Locks column count or legend position explicitly while preserving CJK legend width compaction and centering. |
-| `title()`<br>`xtitle()` \| `ytitle()` | Keeps existing text<br>Any replacement string | **Post-plot**: Overrides title or axis titles directly in memory without re-running the plot command (keep each string single-line under mixed mode). |
-| `xsize(#)` \| `ysize(#)`<br>`name(gname)` | Inherits active figure dimensions<br>Inches / graph name in memory | **Post-plot**: Overrides figure size before export or targets a named graph stored in memory. |
-| `export(stem)`<br>`formats()` \| `dpi(#)` | Default: `"png pdf"` @ `450` DPI<br>Formats: `png` \| `pdf` \| `svg` \| `eps` | **Export**: Strips accidental extensions and exports exact-DPI PNG (`round(xsize * dpi)`) alongside selected vector formats. |
-| `bwcheck` | Off by default (toggle, requires `png`) | **Export**: On Windows alongside PNG export, writes grayscale proof `<stem>_bw.png` (`0.299R + 0.587G + 0.114B`). |
-| `query` / `reset` | No arguments (session commands) | **Session**: `query` inspects active scheme and `$FIGSET_*` globals; `reset` restores Stata's `stcolor` (18+) / `s2color` (16–17) scheme and native device fonts. |
+| `title()`<br>`xtitle()` \| `ytitle()` | Keeps existing text<br>Single- or multi-line string | **Post-plot**: Overrides title or axis titles directly in memory without re-running the plot command (rolls back and halts export on write failure). |
+| `xsize(#)` \| `ysize(#)`<br>`name(gname)` | Inherits active figure dimensions<br>Inches / graph name in memory | **Post-plot**: Overrides figure size before export or targets a named graph stored in memory (orphan `name()` raises `r(198)`). |
+| `export(stem)`<br>`formats()` \| `dpi(#)` | Default: `"png pdf"` @ `450` DPI<br>Formats: `png` \| `pdf` \| `svg` \| `eps` | **Export**: Strips extensions, deduplicates formats, and writes atomically via same-directory temp files with rollback. PNG width is `round(declared_xsize * dpi)` (pre-checked against `8..16,000` px), giving the effective DPI at declared width while Stata keeps PNG `pHYs` metadata at ~96 DPI; vector PDF preserves declared physical inches. |
+| `replace` / `noreplace`<br>`strict` | Overwrite & strict-failure toggles | **Export/Validation**: `replace` explicitly permits overwriting; `noreplace` aborts with `r(602)` if any target exists (omitting both keeps backward compatibility with a transitional notice). `strict` upgrades automatic `polish`/`bwcheck` failures to non-zero errors blocking export. |
+| `bwcheck` | Off by default (toggle, requires `png`) | **Export**: On Windows alongside PNG export, renders grayscale proof `<stem>_bw.png` (`0.299R + 0.587G + 0.114B`) via an isolated per-call temp script; reports skipped when PNG is absent or on non-Windows, and never mistakes stale files for success. |
+| `query` / `reset`<br>`restore` / `clearcache` | No arguments (mutually exclusive) | **Session**: `query` inspects state read-only; `reset` restores Stata's built-in scheme and globals without altering untouched device fonts; `restore` reverts saved pre-`figset` scheme, cache `adopath`, and modified device fonts; `clearcache` removes verified files from the versioned cache directory. |
 
 > Pure Stata scheme syntax (`set scheme acadpub` or `twoway ..., scheme(acadpub)`) works directly without calling `figset`.
 

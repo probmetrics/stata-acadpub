@@ -20,8 +20,8 @@
 {phang}
 {bf:figset} {hline 2} Publication-grade Stata graphics configuration,
 8 curated high-contrast palettes, 3D translucent jewel/crisp styles, smart
-bottom legend centering, mixed CJK/Latin typography, and exact-DPI dual
-export{p_end}
+bottom legend centering, multi-line mixed CJK/Latin typography, and atomic
+multi-format export{p_end}
 
 
 {marker syntax}{...}
@@ -91,21 +91,36 @@ re-plotting{p_end}
 {synopt:{opt name(grname)}}target a specific named graph in memory
 (defaults to currently active graph){p_end}
 {synopt:{opt export(stem)}}export path prefix without extension (trailing
-.png/.pdf/.svg/.eps automatically stripped){p_end}
-{synopt:{opt formats(string)}}space-separated formats from
-{bf:png pdf svg eps}; default {bf:"png pdf"}{p_end}
-{synopt:{opt dpi(integer)}}PNG target DPI used to compute pixel width
-{it:round(xsize*dpi)}; default {bf:450}{p_end}
+.png/.pdf/.svg/.eps automatically stripped); exports atomically via temp
+files with rollback{p_end}
+{synopt:{opt formats(string)}}space- or comma-separated formats from
+{bf:png pdf svg eps} (deduplicated); default {bf:"png pdf"}{p_end}
+{synopt:{opt dpi(integer)}}target DPI at declared width used to compute PNG
+pixel width {it:round(xsize*dpi)} (validated within Stata's 8..16,000 px
+range); default {bf:450}. PNG {cmd:pHYs} metadata stays at Stata's default
+(~96 DPI){p_end}
+{synopt:{opt replace} | {opt noreplace}}control overwriting existing export
+targets; {opt noreplace} aborts before writing if any target exists. In this
+transitional release, omitting both permits backward-compatible overwrites
+with a notice{p_end}
 {synopt:{opt bwcheck}}Windows only: when {bf:png} is exported, also render
-grayscale proof {it:<stem>_bw.png}{p_end}
+grayscale proof {it:<stem>_bw.png} using an isolated per-call temp script{p_end}
+{synopt:{opt strict}}promote non-fatal automatic {cmd:polish} or
+{cmd:bwcheck} failures to non-zero errors and block export{p_end}
 {synoptline}
 
 {synopthdr:session_options}
 {synoptline}
-{synopt:{opt query}}display active Stata scheme and all sticky
-{cmd:$FIGSET_*} session defaults{p_end}
+{synopt:{opt query}}display active Stata scheme, sticky {cmd:$FIGSET_*}
+defaults, and restore snapshot availability (read-only){p_end}
 {synopt:{opt reset}}restore Stata's built-in {bf:stcolor} (18+) / {bf:s2color}
-(16-17) scheme, native device fonts, and factory globals{p_end}
+(16-17) scheme and factory globals; leaves unmodified user device fonts
+untouched{p_end}
+{synopt:{opt restore}}revert only settings saved before the first {cmd:figset}
+change (original scheme, package-added cache {cmd:adopath}, and any
+session-modified readable device fonts){p_end}
+{synopt:{opt clearcache}}remove verified generated scheme files inside this
+package's versioned cache directory{p_end}
 {synoptline}
 {p2colreset}{...}
 {p 4 6 2}
@@ -126,18 +141,22 @@ plot-area centered borderless bottom legends, four-way B&W orthogonal
 line/marker distinction (hue + grayscale luminance + dash pattern +
 filled/hollow symbol), translucent jewel scatters and bars with darker crisp
 rims, white-divided pie wedges, calibrated title/axis gaps, non-destructive
-bilingual text splitting, and exact-DPI export.
+multi-line bilingual text splitting, and atomic multi-format export.
 
 {pstd}
-Calling bare {cmd:figset} (no options) restores the factory baseline
+Calling bare {cmd:figset} (no options) restores the package baseline
 ({cmd:scheme=acadpub}, {cmd:style=default}, {cmd:palette=classic},
 {cmd:barstyle=categorical}, {cmd:spines=open}, {cmd:markstyle=jewel},
 {cmd:histstyle=default}, {cmd:font=default}, and resets mixed/math-italic
-toggles to off). Whenever non-baseline combinations are chosen, {cmd:figset}
-deterministically synthesizes and caches a child scheme named
-{cmd:_ap5_<codes>_<palette>.scheme} in {cmd:c(tmpdir)} inheriting from
-{bf:acadpub}, without calling {cmd:discard} -- so stored estimation results
-({cmd:e()}, {cmd:r()}) and in-memory graphs remain untouched.
+toggles to off) without altering persistent {cmd:graph set} device fonts.
+Whenever non-baseline combinations are chosen, {cmd:figset} deterministically
+synthesizes, validates, and caches a versioned child scheme named
+{cmd:_ap6_<codes>_<palette>.scheme} in {cmd:c(tmpdir)/acadpub_cache_v231}
+inheriting from {bf:acadpub}, appends that dedicated directory via
+{cmd:adopath +}, and never calls {cmd:discard} -- so stored estimation
+results ({cmd:e()}) and other in-memory graphs remain untouched. {cmd:figset}
+is {cmd:rclass} and returns structured execution counts and paths in
+{cmd:r()}.
 
 
 {marker workflow}{...}
@@ -330,15 +349,17 @@ interiors.{p_end}
 {dlgtab:Fonts & mixed-script typesetting}
 
 {phang}
-{opt font(string)} leaves Stata's built-in font settings untouched at
-{bf:default}. Passing {bf:dengxian}, {bf:yahei}, {bf:simsun}, or any
-installed font family name binds Stata's device-level
-{cmd:window}/{cmd:pdf}/{cmd:svg} font directly (taking effect on graphs
-drawn or exported afterward). Passing {bf:simsun_times} (aliases {bf:mixed},
-{bf:cn_en}) sets {bf:CN=SimSun}, {bf:EN=Times New Roman} and enables
-mixed-font splitting; passing {bf:arial_times} (alias {bf:sans_serif}) sets
-{bf:CN=Arial}, {bf:EN=Times New Roman} and enables mixed-font splitting
-(combinable with {opt cnfont()}).
+{opt font(string)} leaves persistent {cmd:graph set} device fonts untouched
+under bare {cmd:figset}, {bf:default}, and mixed-font modes
+({bf:simsun_times}/{bf:mixed}/{bf:cn_en}, {bf:arial_times}/{bf:sans_serif},
+{opt cnfont()}, {opt enfont()}). Mixed-font modes rely strictly on in-graph
+SMCL {cmd:{c -(}fontface ...{c )-}} tags. Passing an explicit device font
+({bf:dengxian}, {bf:yahei}, {bf:simsun}, or another installed OS font face)
+snapshots readable device settings ({cmd:pdf}, {cmd:svg}, and {cmd:window}
+only when reliably readable) before writing persistent {cmd:graph set} values
+and prints a notice; devices whose prior settings cannot be read back reliably
+(such as {cmd:graph set window} in console/batch Stata) are left unchanged by
+default. Use {cmd:figset, restore} to revert saved device changes.
 
 {phang}
 {opt cnfont(string)} and {opt enfont(string)} customize the CJK and
@@ -392,54 +413,84 @@ prior to font splitting and export.
 (default: active graph).
 
 {phang}
-{opt export(stem)} writes all formats in {opt formats(string)} (default
-{bf:"png pdf"}; accepts any space-separated subset of
+{opt export(stem)} writes all unique formats in {opt formats(string)} (default
+{bf:"png pdf"}; accepts any space- or comma-separated subset of
 {bf:png pdf svg eps}). Trailing extensions in {it:stem} are automatically
-stripped. PNG pixel width equals {it:round(declared_xsize * dpi)} (default
-{cmd:dpi(450)} yields 2498 px for {cmd:default}, 3060 px for {cmd:wide},
-2003 px for {cmd:compact}).
+stripped. Formats are staged to unique temporary files in the target
+directory, verified, and committed with rollback on failure. PNG pixel width
+equals {it:round(declared_xsize * dpi)} (validated against Stata's
+8..16,000 px limit; default {cmd:dpi(450)} yields 2498 px for {cmd:default},
+3060 px for {cmd:wide}, 2003 px for {cmd:compact}, giving effective 450 DPI
+at declared width; Stata leaves PNG {cmd:pHYs} metadata at ~96 DPI while
+vector PDF preserves declared physical inches).
+
+{phang}
+{opt replace} and {opt noreplace} explicitly permit or forbid overwriting
+existing target files (including {it:<stem>_bw.png} when {opt bwcheck} is
+active). {opt noreplace} aborts with {cmd:r(602)} before modifying the graph
+or disk if any target exists. Omitting both currently preserves backward
+compatibility with a transitional notice.
 
 {phang}
 {opt bwcheck} (Windows only, active when {bf:png} is included in
-{opt formats()}) calls .NET {cmd:System.Drawing} via PowerShell to output
-perceptual grayscale verification image {it:<stem>_bw.png}
-({cmd:0.299R + 0.587G + 0.114B}).
+{opt formats()}) uses an isolated per-call temporary PowerShell script calling
+.NET {cmd:System.Drawing} to render perceptual grayscale verification image
+{it:<stem>_bw.png} ({cmd:0.299R + 0.587G + 0.114B}). If PNG is absent or the
+platform is non-Windows, {opt bwcheck} explicitly reports that it was skipped;
+failed runs never report stale pre-existing grayscale files as success.
+
+{phang}
+{opt strict} promotes automatic {cmd:polish} or {cmd:bwcheck} failures to
+non-zero errors and prevents partial export. Explicit requests (missing
+target graph, {opt xsize()}/{opt ysize()}, {opt title()}/{opt xtitle()}/
+{opt ytitle()}, {opt legendcols()}/{opt legendpos()}, or explicit mixed-font
+write-back errors) always return a non-zero code and halt export.
 
 
 {marker palettes}{...}
 {title:Built-in 8 Curated Palettes}
 
 {pstd}
-All 8 themes provide 12 audited base series (repeating cleanly across 13-15)
-achieving WCAG sRGB graphical contrast >= 3.17:1 against pure white
-({cmd:#FFFFFF}), distinct line dash patterns + filled/hollow symbols, and
-paired confidence-band fills:
+All 8 themes define 12 audited base series (repeating across 13-15) verified
+by {cmd:tests/audit_palettes.do} (W3C WCAG 2.2 sRGB contrast against
+{cmd:#FFFFFF}, IEC sRGB-to-D65 CIELAB {it:dL*}, and Machado 2009 severity=100
+CVD simulation with 8-bit quantization prior to {it:dE76}). Base-color
+1-12 contrast ratios exceed the WCAG 3.0 non-text threshold (lowest across all
+8 palettes is ~3.17, unrounded 3.168 on {bf:arctic} #4). For 2-4 series,
+prefer the core 1-4 colors; for 5+ series, combine colors with the built-in
+distinct dash patterns, filled/hollow symbols, or direct labels. Note that
+base-color metrics apply to opaque strokes/markers and do not replace checks
+on translucent bar fills or confidence bands, nor do CVD simulations replace
+testing with readers:
 
 {p 8 12 2}{bf:classic} {hline 1} (Default) Balanced Academic Journal Deep
 Navy ({cmd:#163E6C}) x Warm Terracotta ({cmd:#A83E2B}) x Steel Sky
-({cmd:#3676AC}) x Cool Slate ({cmd:#7E8A98}); minCR 3.51, min dL* (1-4)
-6.8.{p_end}
-{p 8 12 2}{bf:cblind} {hline 1} High-distinction Okabe-Ito multi-hue Cobalt
-Blue ({cmd:#0068B0}) x Vermilion Orange ({cmd:#D55E00}) x Sea-Teal Green
-({cmd:#009E73}) x Charcoal Slate ({cmd:#303A46}); zero red-green confusion
-(min CVD dE >= 19.8 across D/P/T), minCR 3.42.{p_end}
+({cmd:#3676AC}) x Cool Slate ({cmd:#7E8A98}); minCR(1-12) 3.514, min dL*(1-4)
+6.78, CVD dE(1-4) 22.13/22.71/23.19, CVD dE(1-12) 3.19/6.17/8.05.{p_end}
+{p 8 12 2}{bf:cblind} {hline 1} Extended Okabe-Ito multi-hue Cobalt Blue
+({cmd:#0068B0}) x Vermilion Orange ({cmd:#D55E00}) x Sea-Teal Green
+({cmd:#009E73}) x Charcoal Slate ({cmd:#303A46}); minCR(1-12) 3.421, min
+dL*(1-4) 3.56, CVD dE(1-4) 37.30/37.35/19.79, CVD dE(1-12)
+1.65/5.31/5.10 (nearest pairs 5-10, 2-6, 1-11).{p_end}
 {p 8 12 2}{bf:forest} {hline 1} Forest Pine Green ({cmd:#106A3E}) x Antique
 Copper Gold ({cmd:#AE6014}) x Royal Slate Blue ({cmd:#245C98}) x Cool Stone
-Slate ({cmd:#7C8690}) (alias {bf:oxford}); minCR 3.70.{p_end}
+Slate ({cmd:#7C8690}) (alias {bf:oxford}); minCR(1-12) 3.704, min dL*(1-4)
+0.81, CVD dE(1-4) 28.00/28.33/11.73.{p_end}
 {p 8 12 2}{bf:arctic} {hline 1} Polar Glacier Cyan ({cmd:#1286A8}) x Dark
 Granite Slate ({cmd:#424E62}) x Polar Crimson Focal ({cmd:#C62A46}) x Silver
-Frost; minCR 3.17, min dL* 7.5.{p_end}
+Frost; minCR(1-12) 3.168 (~3.17), min dL*(1-4) 7.46, CVD dE(1-4)
+20.15/13.31/23.96.{p_end}
 {p 8 12 2}{bf:sienna} {hline 1} Burnt Copper-Sienna ({cmd:#B04614}) x Warm
 Limestone ({cmd:#847C74}) x Deep Petrol-Teal ({cmd:#125C68}) x Espresso Umber;
-minCR 3.31, min dL* 8.2.{p_end}
+minCR(1-12) 3.311, min dL*(1-4) 8.18, CVD dE(1-4) 28.21/21.24/32.32.{p_end}
 {p 8 12 2}{bf:scarlet} {hline 1} Lacquer Crimson ({cmd:#CC1830}) x Steel Blue
-({cmd:#4A7CAC}) x Jet Charcoal Ink ({cmd:#1A202A}) x Pewter Slate; minCR 3.31,
-min dL* 6.7.{p_end}
+({cmd:#4A7CAC}) x Jet Charcoal Ink ({cmd:#1A202A}) x Pewter Slate; minCR(1-12)
+3.314, min dL*(1-4) 6.71, CVD dE(1-4) 27.52/22.91/26.33.{p_end}
 {p 8 12 2}{bf:burgundy} {hline 1} Burgundy Wine ({cmd:#7A2A44}) x Fog Pewter
 ({cmd:#68727E}) x Dusty Plum ({cmd:#72508E}) x Deep Plum Ink ({cmd:#2E2A40});
-minCR 3.24, min dL* 7.6.{p_end}
+minCR(1-12) 3.236, min dL*(1-4) 7.58, CVD dE(1-4) 20.55/11.30/18.79.{p_end}
 {p 8 12 2}{bf:mono} {hline 1} 12-step Obsidian-to-Silver grayscale (defaults
-to {cmd:barstyle(ladder)}); minCR 3.59, min dL* 11.1.{p_end}
+to {cmd:barstyle(ladder)}); minCR(1-12) 3.587, min dL*(1-4) 11.15.{p_end}
 
 
 {marker examples}{...}
@@ -498,24 +549,41 @@ BEFORE combining):{p_end}
 
 
 {marker remarks}{...}
-{title:Technical Remarks}
+{title:Technical Remarks & Stored Results}
 
 {pstd}
-1. {it:Single-line textbox expectation in mixed mode}: Mixed-font splitting
-formats {cmd:text[1]} of title, subtitle, axis titles, and legend labels.
-Keep each title/label as a single logical string (rather than multi-quote
-multi-line arrays) when using {opt font(simsun_times)} or
-{opt font(arial_times)}.
+1. {it:Multi-line textboxes and author formatting in mixed mode}: Mixed-font
+splitting reads all lines of each textbox (titles, subtitles, notes, axis
+titles, and legend labels), preserves line order, blank lines, nested
+subscripts/superscripts ({cmd:{c -(}sup:...{c )-}}, {cmd:{c -(}sub:...{c )-}}),
+and manual author emphasis ({cmd:{c -(}bf:...{c )-}}, {cmd:{c -(}it:...{c )-}},
+{cmd:{c -(}ul:...{c )-}}, custom {cmd:{c -(}fontface ...{c )-}}), and is
+idempotent across repeated {cmd:polish} calls. Textboxes containing unbalanced
+braces or unsupported SMCL directives are skipped intact with a notice. All
+lines are prepared in memory before write-back; any write-back failure rolls
+back the original text array and halts export.
 
 {pstd}
-2. {it:PDF Greek glyph fallback}: Under {opt font(simsun_times)}, Stata maps
-Times New Roman to PDF Type-1 {it:Times}, which lacks some non-Latin-1 Greek
-glyphs (such as {it:tau}). TrueType PNG/SVG exports always render all
-Unicode math/Greek characters natively; Windows PDF viewers substitute a
-system fallback font when needed.
+2. {it:Stored results (rclass)}: {cmd:figset} preserves estimation results
+{cmd:e()} and stores structured metadata in {cmd:r()}: scalars
+{cmd:r(n_processed)}, {cmd:r(n_skipped)}, {cmd:r(n_failed)}, and (when
+applicable) {cmd:r(dpi)}, {cmd:r(effective_dpi)}, {cmd:r(png_width)},
+{cmd:r(xsize)}, {cmd:r(ysize)}, {cmd:r(restored)}, {cmd:r(n_cleared)};
+macros {cmd:r(mode)}, {cmd:r(graph)}, {cmd:r(scheme)}, {cmd:r(style)},
+{cmd:r(palette)}, {cmd:r(processed_objs)}, {cmd:r(skipped_objs)},
+{cmd:r(failed_objs)}, {cmd:r(exported_files)}, and {cmd:r(bwcheck_status)}.
 
 {pstd}
-3. {it:Replication-package bundling}: For coauthor-safe reproducibility
+3. {it:PDF Greek glyph fallback & device-font scope}: Under
+{opt font(simsun_times)}, Stata maps Times New Roman to PDF Type-1
+{it:Times}, which lacks some non-Latin-1 Greek glyphs (such as {it:tau}).
+TrueType PNG/SVG exports render Unicode math/Greek characters natively.
+{cmd:graph set window} does not expose programmatic {cmd:r()} readback in
+Stata; in console/batch Stata it is left untouched even on explicit device
+font requests.
+
+{pstd}
+4. {it:Replication-package bundling}: For coauthor-safe reproducibility
 without altering global {cmd:PLUS}, copy {cmd:a/}, {cmd:f/}, and {cmd:s/}
 into e.g. {cmd:code/stata-acadpub/} and call
 {cmd:adopath ++ "code/stata-acadpub"} before {cmd:figset}.

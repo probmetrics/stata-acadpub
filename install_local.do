@@ -25,13 +25,14 @@ di as text "Installing acadpub package from local directory..."
 di as result `"  Source path: `pkgdir'"'
 net install acadpub, from(`"`pkgdir'"') replace
 
+* Non-intrusive verification (does NOT modify user scheme, adopath, or device fonts)
 which figset
 findfile scheme-acadpub.scheme
-figset
 figset, query
 
 di as result _n "================================================================"
 di as result "acadpub / figset offline installation complete!"
+di as text   "  - Enable    : figset   (or: set scheme acadpub)"
 di as text   "  - View help : help figset  or  help acadpub"
 di as text   "  - Run demo  : do examples/demo_acadpub.do"
 di as result "================================================================"

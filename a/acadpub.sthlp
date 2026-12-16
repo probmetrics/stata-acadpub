@@ -37,8 +37,9 @@ rims, white-separated pie slices, and calibrated title/axis spacing.
 You can use the baseline theme directly via native Stata syntax
 ({stata set scheme acadpub}) or access all 8 audited palettes, 5 layout
 ratios, {cmd:markstyle(jewel|clean)}, {cmd:histstyle(default|crisp)},
-post-plot {cmd:polish} bottom-legend compaction & CJK centering, bilingual
-{bf:SimSun} + {bf:Times New Roman} font splitting, and exact-DPI export via
+post-plot {cmd:polish} bottom-legend compaction & CJK centering, multi-line
+bilingual {bf:SimSun} + {bf:Times New Roman} font splitting, and atomic
+multi-format export (effective-DPI PNG pixel sizing + vector PDF/SVG/EPS) via
 {help figset}.
 
 

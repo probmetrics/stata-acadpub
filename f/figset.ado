@@ -1,25 +1,207 @@
-*! version 2.3.0  figset: Academic & Social Science Publication Graphics Setup, Palettes, Polish & Dual Export
+*! version 2.3.1  figset: Academic & Social Science Publication Graphics Setup, Palettes, Polish & Dual Export
 * Works seamlessly with scheme-acadpub.scheme (default) with zero external packages.
-* Author: Generated for Stata 18 academic & social science publication workflow
+* Author: probmetrics (Stata 16.0+ pure Stata + Mata)
 
-program define figset
+program define figset, rclass
     version 16.0
 
     syntax [, ///
-        STYLE(string) PALETTE(string) BARSTYLE(string) SPINES(string) ///
-        MARKSTYLE(string) HISTSTYLE(string) ///
-        FONT(string) CNFONT(string) ENFONT(string) MATHITALIC NOMATHITALIC ///
-        POLISH AUTOLEGEND NOAUTOLEGEND LEGENDCOLS(integer 0) LEGENDPOS(string) ///
-        XSIZE(real 0) YSIZE(real 0) ///
+        STYLE(string asis) PALETTE(string asis) BARSTYLE(string asis) SPINES(string asis) ///
+        MARKSTYLE(string asis) HISTSTYLE(string asis) ///
+        FONT(string asis) CNFONT(string asis) ENFONT(string asis) ///
+        POLISH LEGENDCOLS(string asis) LEGENDPOS(string asis) ///
+        XSIZE(string asis) YSIZE(string asis) ///
         TITLE(string asis) XTITLE(string asis) YTITLE(string asis) ///
-        NAME(string) EXPORT(string) FORMATS(string) DPI(integer 450) ///
-        BWCHECK RESET QUERY ///
+        NAME(string asis) EXPORT(string asis) FORMATS(string asis) DPI(string asis) ///
+        BWCHECK STRICT ///
+        RESET RESTORE QUERY CLEARCACHE ///
+        * ///
     ]
 
-    * -------------------------------------------------------------------------
-    * 1. QUERY / RESET quick modes
-    * -------------------------------------------------------------------------
-    if "`reset'" != "" {
+    * Parse paired on/off toggles explicitly from `options' so Stata's syntax
+    * does not silently swallow no* forms into empty locals!
+    local mathitalic   ""
+    local nomathitalic ""
+    local autolegend   ""
+    local noautolegend ""
+    local replace      ""
+    local noreplace    ""
+    if `"`options'"' != "" {
+        local _rest `"`options'"'
+        while strtrim(`"`_rest'"') != "" {
+            gettoken _tok _rest : _rest
+            if `"`_tok'"' == "mathitalic"        local mathitalic   "mathitalic"
+            else if `"`_tok'"' == "nomathitalic" local nomathitalic "nomathitalic"
+            else if `"`_tok'"' == "autolegend"   local autolegend   "autolegend"
+            else if `"`_tok'"' == "noautolegend" local noautolegend "noautolegend"
+            else if `"`_tok'"' == "replace"      local replace      "replace"
+            else if `"`_tok'"' == "noreplace"    local noreplace    "noreplace"
+            else {
+                di as error `"option `_tok' not allowed"'
+                exit 198
+            }
+        }
+    }
+
+    * =========================================================================
+    * 1. Detect explicit option presence (distinguish omitted vs empty "")
+    * =========================================================================
+    local sup_style      = (strlen(`"`style'"') > 0)
+    local sup_palette    = (strlen(`"`palette'"') > 0)
+    local sup_barstyle   = (strlen(`"`barstyle'"') > 0)
+    local sup_spines     = (strlen(`"`spines'"') > 0)
+    local sup_markstyle  = (strlen(`"`markstyle'"') > 0)
+    local sup_histstyle  = (strlen(`"`histstyle'"') > 0)
+    local sup_font       = (strlen(`"`font'"') > 0)
+    local sup_cnfont     = (strlen(`"`cnfont'"') > 0)
+    local sup_enfont     = (strlen(`"`enfont'"') > 0)
+    local sup_legendcols = (strlen(`"`legendcols'"') > 0)
+    local sup_legendpos  = (strlen(`"`legendpos'"') > 0)
+    local sup_xsize      = (strlen(`"`xsize'"') > 0)
+    local sup_ysize      = (strlen(`"`ysize'"') > 0)
+    local sup_title      = (strlen(`"`title'"') > 0)
+    local sup_xtitle     = (strlen(`"`xtitle'"') > 0)
+    local sup_ytitle     = (strlen(`"`ytitle'"') > 0)
+    local sup_name       = (strlen(`"`name'"') > 0)
+    local sup_export     = (strlen(`"`export'"') > 0)
+    local sup_formats    = (strlen(`"`formats'"') > 0)
+    local sup_dpi        = (strlen(`"`dpi'"') > 0)
+
+    * Strip single outer quotes cleanly for scalar string options (NOT title/xtitle/ytitle)
+    foreach opt in style palette barstyle spines markstyle histstyle ///
+                   font cnfont enfont legendcols legendpos xsize ysize ///
+                   name export formats dpi {
+        if `sup_`opt'' {
+            _figset_strip_outer `opt' `"`opt'"' `"``opt''"'
+        }
+    }
+
+    * Reject explicitly supplied empty/blank scalar options before any mutation
+    foreach opt in style palette barstyle spines markstyle histstyle ///
+                   font cnfont enfont legendcols legendpos xsize ysize ///
+                   name export formats dpi {
+        if `sup_`opt'' & strtrim(`"``opt''"') == "" {
+            di as error "figset error: `opt'() cannot be empty."
+            exit 198
+        }
+    }
+
+    local has_query      = ("`query'" != "")
+    local has_reset      = ("`reset'" != "")
+    local has_restore    = ("`restore'" != "")
+    local has_clearcache = ("`clearcache'" != "")
+    local n_session      = `has_query' + `has_reset' + `has_restore' + `has_clearcache'
+
+    local has_pre = (`sup_style' | `sup_palette' | `sup_barstyle' | `sup_spines' | `sup_markstyle' | `sup_histstyle')
+    local has_font_opt = (`sup_font' | `sup_cnfont' | `sup_enfont' | "`mathitalic'" != "" | "`nomathitalic'" != "")
+    local has_post_primary = ("`polish'" != "" | "`autolegend'" != "" | "`noautolegend'" != "" ///
+        | `sup_legendcols' | `sup_legendpos' | `sup_xsize' | `sup_ysize' ///
+        | `sup_title' | `sup_xtitle' | `sup_ytitle' | `sup_export')
+    local has_post_mod = (`sup_name' | `sup_formats' | `sup_dpi' | "`replace'" != "" | "`noreplace'" != "" | "`bwcheck'" != "" | "`strict'" != "")
+
+    * =========================================================================
+    * 2. Upfront option exclusivity & value validation (ZERO state mutation!)
+    * =========================================================================
+    if `n_session' > 1 {
+        di as error "figset error: query, reset, restore, and clearcache are mutually exclusive."
+        exit 198
+    }
+    if `n_session' == 1 {
+        if `has_pre' | `has_font_opt' | `has_post_primary' | `has_post_mod' {
+            di as error "figset error: query, reset, restore, and clearcache cannot be combined with other options."
+            exit 198
+        }
+    }
+
+    if "`mathitalic'" != "" & "`nomathitalic'" != "" {
+        di as error "figset error: mathitalic and nomathitalic cannot be specified together."
+        exit 198
+    }
+    if "`autolegend'" != "" & "`noautolegend'" != "" {
+        di as error "figset error: autolegend and noautolegend cannot be specified together."
+        exit 198
+    }
+    if "`replace'" != "" & "`noreplace'" != "" {
+        di as error "figset error: replace and noreplace cannot be specified together."
+        exit 198
+    }
+    if "`noautolegend'" != "" & (`sup_legendcols' | `sup_legendpos') {
+        di as error "figset error: noautolegend conflicts with legendcols()/legendpos(); choose either to preserve manual layout or re-layout."
+        exit 198
+    }
+
+    * Reject orphan post-plot modifiers without their governing action
+    if !`sup_export' {
+        if `sup_dpi' {
+            di as error "figset error: dpi() requires export()."
+            exit 198
+        }
+        if `sup_formats' {
+            di as error "figset error: formats() requires export()."
+            exit 198
+        }
+        if "`replace'" != "" | "`noreplace'" != "" {
+            di as error "figset error: replace/noreplace requires export()."
+            exit 198
+        }
+    }
+    if `sup_name' & !`has_post_primary' {
+        di as error "figset error: name() requires a post-plot action (e.g., polish, export(), title(), legendcols(), xsize())."
+        exit 198
+    }
+    if "`strict'" != "" & !`has_post_primary' {
+        di as error "figset error: strict requires a post-plot action."
+        exit 198
+    }
+    if "`bwcheck'" != "" & !`sup_export' & !`has_post_primary' {
+        di as error "figset error: bwcheck requires export() (with png in formats())."
+        exit 198
+    }
+
+    * =========================================================================
+    * 3. Session / utility modes (query, reset, restore, clearcache)
+    * =========================================================================
+    if `has_query' {
+        local s_st  = cond("$FIGSET_STYLE"     != "", "$FIGSET_STYLE",     "default")
+        local s_pa  = cond("$FIGSET_PALETTE"   != "", "$FIGSET_PALETTE",   "classic")
+        local s_ba  = cond("$FIGSET_BARSTYLE"  != "", "$FIGSET_BARSTYLE",  "categorical")
+        local s_sp  = cond("$FIGSET_SPINES"    != "", "$FIGSET_SPINES",    "open")
+        local s_mk  = cond("$FIGSET_MARKSTYLE" != "", "$FIGSET_MARKSTYLE", "jewel")
+        local s_hi  = cond("$FIGSET_HISTSTYLE" != "", "$FIGSET_HISTSTYLE", "default")
+        local s_fn  = cond("$FIGSET_FONT"      != "", "$FIGSET_FONT",      "default")
+        local s_cn  = cond("$FIGSET_CNFONT"    != "", "$FIGSET_CNFONT",    "SimSun")
+        local s_en  = cond("$FIGSET_ENFONT"    != "", "$FIGSET_ENFONT",    "Times New Roman")
+        local s_mx  = cond("$FIGSET_MIXED"     != "", "$FIGSET_MIXED",     "0")
+        local s_mi  = cond("$FIGSET_MATHIT"    != "", "$FIGSET_MATHIT",    "0")
+        local s_sv  = cond("$FIGSET_ORIG_SAVED" == "1", "yes (orig scheme=$FIGSET_ORIG_SCHEME)", "no")
+        di as text "{hline 66}"
+        di as result "figset current configuration"
+        di as text "  Active scheme : " as result "`c(scheme)'"
+        di as text "  Style         : " as result "`s_st'" as text "  (default | compact | wide | square | slides)"
+        di as text "  Palette       : " as result "`s_pa'" as text "  (classic | cblind | forest | arctic | sienna | scarlet | burgundy | mono)"
+        di as text "  Barstyle      : " as result "`s_ba'" as text "  (ladder | categorical)"
+        di as text "  Spines        : " as result "`s_sp'" as text "  (open | box)"
+        di as text "  Markstyle     : " as result "`s_mk'" as text "  (jewel | clean)"
+        di as text "  Histstyle     : " as result "`s_hi'" as text "  (default | crisp)"
+        di as text "  Font          : " as result "`s_fn'" as text "  (CN=`s_cn', EN=`s_en', mixed=`s_mx', mathitalic=`s_mi')"
+        di as text "  Restore state : " as result "`s_sv'"
+        di as text "{hline 66}"
+        return local mode      "query"
+        return local scheme    "`c(scheme)'"
+        return local style     "`s_st'"
+        return local palette   "`s_pa'"
+        return local barstyle  "`s_ba'"
+        return local spines    "`s_sp'"
+        return local markstyle "`s_mk'"
+        return local histstyle "`s_hi'"
+        return local font      "`s_fn'"
+        return scalar n_processed = 0
+        return scalar n_skipped   = 0
+        return scalar n_failed    = 0
+        exit
+    }
+
+    if `has_reset' {
         local _rst_scm "s2color"
         if c(stata_version) >= 18 {
             capture set scheme stcolor
@@ -33,7 +215,11 @@ program define figset
         else {
             set scheme s2color
         }
-        _figset_apply_device_font "default"
+        local dev_note "user device fonts untouched"
+        if "$FIGSET_DEVFONT_TOUCHED" == "1" {
+            _figset_restore_device_fonts
+            local dev_note "session-modified device fonts restored"
+        }
         global FIGSET_STYLE     "default"
         global FIGSET_PALETTE   "classic"
         global FIGSET_BARSTYLE  "categorical"
@@ -45,61 +231,127 @@ program define figset
         global FIGSET_ENFONT    "Times New Roman"
         global FIGSET_MIXED     "0"
         global FIGSET_MATHIT    "0"
-        di as result "figset: restored Stata `_rst_scm' scheme and default device fonts."
+        di as result "figset: reset to built-in Stata `_rst_scm' scheme and factory globals (`dev_note')."
+        return local mode    "reset"
+        return local scheme  "`c(scheme)'"
+        return local style   "default"
+        return local palette "classic"
+        return scalar n_processed = 0
+        return scalar n_skipped   = 0
+        return scalar n_failed    = 0
         exit
     }
 
-    if "`query'" != "" {
-        local s_st  = cond("$FIGSET_STYLE"     != "", "$FIGSET_STYLE",     "default")
-        local s_pa  = cond("$FIGSET_PALETTE"   != "", "$FIGSET_PALETTE",   "classic")
-        local s_ba  = cond("$FIGSET_BARSTYLE"  != "", "$FIGSET_BARSTYLE",  "categorical")
-        local s_sp  = cond("$FIGSET_SPINES"    != "", "$FIGSET_SPINES",    "open")
-        local s_mk  = cond("$FIGSET_MARKSTYLE" != "", "$FIGSET_MARKSTYLE", "jewel")
-        local s_hi  = cond("$FIGSET_HISTSTYLE" != "", "$FIGSET_HISTSTYLE", "default")
-        local s_fn  = cond("$FIGSET_FONT"      != "", "$FIGSET_FONT",      "default")
-        local s_cn  = cond("$FIGSET_CNFONT"    != "", "$FIGSET_CNFONT",    "SimSun")
-        local s_en  = cond("$FIGSET_ENFONT"    != "", "$FIGSET_ENFONT",    "Times New Roman")
-        local s_mx  = cond("$FIGSET_MIXED"     != "", "$FIGSET_MIXED",     "0")
-        local s_mi  = cond("$FIGSET_MATHIT"    != "", "$FIGSET_MATHIT",    "0")
-        di as text "{hline 64}"
-        di as result "figset current configuration"
-        di as text "  Active scheme : " as result "`c(scheme)'"
-        di as text "  Style         : " as result "`s_st'" as text "  (default | compact | wide | square | slides)"
-        di as text "  Palette       : " as result "`s_pa'" as text "  (classic | cblind | forest | arctic | sienna | scarlet | burgundy | mono)"
-        di as text "  Barstyle      : " as result "`s_ba'" as text "  (ladder | categorical)"
-        di as text "  Spines        : " as result "`s_sp'" as text "  (open | box)"
-        di as text "  Markstyle     : " as result "`s_mk'" as text "  (jewel | clean)"
-        di as text "  Histstyle     : " as result "`s_hi'" as text "  (default | crisp)"
-        di as text "  Font          : " as result "`s_fn'" as text "  (CN=`s_cn', EN=`s_en', mixed=`s_mx', mathitalic=`s_mi')"
-        di as text "{hline 64}"
+    if `has_restore' {
+        if "$FIGSET_ORIG_SAVED" != "1" {
+            di as text "figset note: no saved pre-figset state found; nothing was changed."
+            return local mode    "restore"
+            return local scheme  "`c(scheme)'"
+            return scalar restored    = 0
+            return scalar n_processed = 0
+            return scalar n_skipped   = 0
+            return scalar n_failed    = 0
+            exit
+        }
+        local orig_scm "$FIGSET_ORIG_SCHEME"
+        local scm_restored = 0
+        if "`orig_scm'" != "" {
+            capture set scheme `orig_scm'
+            if _rc == 0 {
+                local scm_restored = 1
+            }
+            else {
+                di as text "figset warning: could not restore original scheme `orig_scm' (rc=" _rc "); keeping `c(scheme)'."
+            }
+        }
+        local dev_restored = 0
+        if "$FIGSET_DEVFONT_TOUCHED" == "1" {
+            _figset_restore_device_fonts
+            local dev_restored = 1
+        }
+        local ado_removed = 0
+        if "$FIGSET_CACHE_ADOPATH" != "" {
+            capture quietly adopath - "$FIGSET_CACHE_ADOPATH"
+            if _rc == 0 local ado_removed = 1
+        }
+        _figset_clear_globals
+        di as result "figset: restored pre-figset session state (scheme=`c(scheme)', device_fonts_restored=`dev_restored', cache_adopath_removed=`ado_removed')."
+        return local mode    "restore"
+        return local scheme  "`c(scheme)'"
+        return scalar restored              = 1
+        return scalar scheme_restored       = `scm_restored'
+        return scalar device_fonts_restored = `dev_restored'
+        return scalar adopath_removed       = `ado_removed'
+        return scalar n_processed           = 0
+        return scalar n_skipped             = 0
+        return scalar n_failed              = 0
         exit
     }
 
-    * -------------------------------------------------------------------------
-    * 2. Determine pre-plot configuration vs pure post-plot call
-    * -------------------------------------------------------------------------
-    local user_pal = (`"`palette'"' != "")
-    local has_pre = (`"`style'`palette'`barstyle'`spines'`markstyle'`histstyle'"' != "")
-    local has_post = (`"`polish'`autolegend'`noautolegend'`legendpos'`title'`xtitle'`ytitle'`export'`bwcheck'"' != "" ///
-        | `legendcols' > 0 | `xsize' > 0 | `ysize' > 0)
-    local pure_bare = (!`has_pre' & !`has_post' & `"`font'`cnfont'`enfont'`mathitalic'`nomathitalic'"' == "")
+    if `has_clearcache' {
+        _figset_clear_cache
+        local nclr = r(n_cleared)
+        local cdir `"`r(cache_dir)'"'
+        di as result `"figset: cleared `nclr' verified cache file(s) in `cdir'."'
+        return local mode      "clearcache"
+        return local cache_dir `"`cdir'"'
+        return local scheme    "`c(scheme)'"
+        return scalar n_cleared   = `nclr'
+        return scalar n_processed = `nclr'
+        return scalar n_skipped   = 0
+        return scalar n_failed    = 0
+        exit
+    }
 
-    if `legendcols' < 0 {
-        di as error "figset error: legendcols() must be a positive integer"
-        exit 198
+    * =========================================================================
+    * 4. Parse & validate numeric, enum, format, export & target options
+    * =========================================================================
+    local pure_bare = (!`has_pre' & !`has_post_primary' & !`has_font_opt' & !`has_post_mod')
+
+    * Numeric post-plot options (parsed strictly from explicit string)
+    local lcols_val = 0
+    if `sup_legendcols' {
+        local _lc = real(`"`legendcols'"')
+        if `_lc' == . | `_lc' != floor(`_lc') | `_lc' <= 0 {
+            di as error "figset error: legendcols() must be a positive integer."
+            exit 198
+        }
+        local lcols_val = `_lc'
     }
-    if `xsize' < 0 | `ysize' < 0 {
-        di as error "figset error: xsize() and ysize() must be positive numbers"
-        exit 198
+
+    local xsz_val = 0
+    if `sup_xsize' {
+        local _xs = real(`"`xsize'"')
+        if `_xs' == . | `_xs' <= 0 {
+            di as error "figset error: xsize() must be a positive number."
+            exit 198
+        }
+        local xsz_val = `_xs'
     }
-    if `dpi' <= 0 {
-        di as error "figset error: dpi() must be a positive integer"
-        exit 198
+
+    local ysz_val = 0
+    if `sup_ysize' {
+        local _ys = real(`"`ysize'"')
+        if `_ys' == . | `_ys' <= 0 {
+            di as error "figset error: ysize() must be a positive number."
+            exit 198
+        }
+        local ysz_val = `_ys'
+    }
+
+    local dpi_val = 450
+    if `sup_dpi' {
+        local _dp = real(`"`dpi'"')
+        if `_dp' == . | `_dp' != floor(`_dp') | `_dp' <= 0 {
+            di as error "figset error: dpi() must be a positive integer."
+            exit 198
+        }
+        local dpi_val = `_dp'
     }
 
     local posnum = 0
-    if `"`legendpos'"' != "" {
-        local lp = lower(trim(`"`legendpos'"'))
+    if `sup_legendpos' {
+        local lp = lower(strtrim(`"`legendpos'"'))
         if "`lp'" == "bottom"      local posnum = 6
         else if "`lp'" == "top"    local posnum = 12
         else if "`lp'" == "right"  local posnum = 3
@@ -107,213 +359,119 @@ program define figset
         else {
             local pr = real("`lp'")
             if `pr' == . | `pr' != floor(`pr') | `pr' < 1 | `pr' > 12 {
-                di as error "figset error: legendpos() must be bottom, top, right, left, or integer 1-12"
+                di as error "figset error: legendpos() must be bottom, top, right, left, or integer 1-12."
                 exit 198
             }
             local posnum = `pr'
         }
     }
 
+    * Validate & deduplicate formats() when export() is given
     local fmt_clean ""
-    if `"`export'"' != "" {
-        local fmt_raw = cond(`"`formats'"' == "", "png pdf", `"`formats'"')
+    if `sup_export' {
+        local fmt_raw = cond(!`sup_formats', "png pdf", `"`formats'"')
         local fmt_raw : subinstr local fmt_raw "," " ", all
         foreach fmt of local fmt_raw {
-            local fmtl = lower(trim("`fmt'"))
+            local fmtl = lower(strtrim("`fmt'"))
             if "`fmtl'" == "" continue
             if !inlist("`fmtl'", "png", "pdf", "svg", "eps") {
-                di as error "figset error: formats() may only include png, pdf, svg, eps"
+                di as error "figset error: formats() may only include png, pdf, svg, eps."
                 exit 198
             }
-            local fmt_clean "`fmt_clean' `fmtl'"
+            local already : list fmtl in fmt_clean
+            if !`already' {
+                local fmt_clean "`fmt_clean' `fmtl'"
+            }
         }
         local fmt_clean = strtrim("`fmt_clean'")
         if "`fmt_clean'" == "" {
-            di as error "figset error: formats() resolved to empty format list"
+            di as error "figset error: formats() resolved to empty format list."
             exit 198
         }
     }
 
+    * Resolve pre-plot effective values in locals ONLY (no global write yet!)
     if `pure_bare' {
-        local style     "default"
-        local palette   "classic"
-        local barstyle  "categorical"
-        local spines    "open"
-        local markstyle "jewel"
-        local histstyle "default"
-        local font      "default"
+        local eff_style     "default"
+        local eff_palette   "classic"
+        local eff_barstyle  "categorical"
+        local eff_spines    "open"
+        local eff_markstyle "jewel"
+        local eff_histstyle "default"
         local has_pre = 1
     }
-
-    * Resolve globals cleanly
-    if "`style'" == "" {
-        local style = cond("$FIGSET_STYLE" != "", "$FIGSET_STYLE", "default")
-    }
-    if "`palette'" == "" {
-        local palette = cond("$FIGSET_PALETTE" != "", "$FIGSET_PALETTE", "classic")
-    }
-    if "`barstyle'" == "" {
-        if `user_pal' {
-            local pl = lower(trim("`palette'"))
-            if "`pl'" == "mono" local barstyle "ladder"
-            else                local barstyle "categorical"
+    else {
+        local eff_style = cond(`sup_style', `"`style'"', cond("$FIGSET_STYLE" != "", "$FIGSET_STYLE", "default"))
+        local eff_palette = cond(`sup_palette', `"`palette'"', cond("$FIGSET_PALETTE" != "", "$FIGSET_PALETTE", "classic"))
+        if `sup_barstyle' {
+            local eff_barstyle `"`barstyle'"'
+        }
+        else if `sup_palette' {
+            local _pl_tmp = lower(strtrim(`"`eff_palette'"'))
+            if "`_pl_tmp'" == "mono" local eff_barstyle "ladder"
+            else                     local eff_barstyle "categorical"
         }
         else {
-            local barstyle = cond("$FIGSET_BARSTYLE" != "", "$FIGSET_BARSTYLE", "categorical")
+            local eff_barstyle = cond("$FIGSET_BARSTYLE" != "", "$FIGSET_BARSTYLE", "categorical")
         }
-    }
-    if "`spines'" == "" {
-        local spines = cond("$FIGSET_SPINES" != "", "$FIGSET_SPINES", "open")
-    }
-    if "`markstyle'" == "" {
-        local markstyle = cond("$FIGSET_MARKSTYLE" != "", "$FIGSET_MARKSTYLE", "jewel")
-    }
-    if "`histstyle'" == "" {
-        local histstyle = cond("$FIGSET_HISTSTYLE" != "", "$FIGSET_HISTSTYLE", "default")
+        local eff_spines    = cond(`sup_spines', `"`spines'"', cond("$FIGSET_SPINES" != "", "$FIGSET_SPINES", "open"))
+        local eff_markstyle = cond(`sup_markstyle', `"`markstyle'"', cond("$FIGSET_MARKSTYLE" != "", "$FIGSET_MARKSTYLE", "jewel"))
+        local eff_histstyle = cond(`sup_histstyle', `"`histstyle'"', cond("$FIGSET_HISTSTYLE" != "", "$FIGSET_HISTSTYLE", "default"))
     }
 
-    local style     = lower(trim("`style'"))
-    local palette   = lower(trim("`palette'"))
-    if "`palette'" == "oxford" local palette "forest"
-    local barstyle  = lower(trim("`barstyle'"))
-    local spines    = lower(trim("`spines'"))
-    local markstyle = lower(trim("`markstyle'"))
-    local histstyle = lower(trim("`histstyle'"))
+    local eff_style     = lower(strtrim(`"`eff_style'"'))
+    local eff_palette   = lower(strtrim(`"`eff_palette'"'))
+    if "`eff_palette'" == "oxford" local eff_palette "forest"
+    local eff_barstyle  = lower(strtrim(`"`eff_barstyle'"'))
+    local eff_spines    = lower(strtrim(`"`eff_spines'"'))
+    local eff_markstyle = lower(strtrim(`"`eff_markstyle'"'))
+    local eff_histstyle = lower(strtrim(`"`eff_histstyle'"'))
 
-    * Validate enums
-    if !inlist("`style'", "default", "compact", "wide", "square", "slides") {
-        di as error "figset error: style() must be one of: default, compact, wide, square, slides"
+    * Validate enums BEFORE any mutation
+    if !inlist("`eff_style'", "default", "compact", "wide", "square", "slides") {
+        di as error "figset error: style() must be one of: default, compact, wide, square, slides."
         exit 198
     }
     local valid_pals "classic cblind forest arctic sienna scarlet burgundy mono"
-    local nw : word count `"`palette'"'
-    local pal_ok : list palette in valid_pals
+    local nw : word count `"`eff_palette'"'
+    local pal_ok : list eff_palette in valid_pals
     if `nw' != 1 | !`pal_ok' {
-        di as error "figset error: palette() must be one of: classic, cblind, forest, arctic, sienna, scarlet, burgundy, mono"
+        di as error "figset error: palette() must be one of: classic, cblind, forest, arctic, sienna, scarlet, burgundy, mono."
         exit 198
     }
-    if !inlist("`barstyle'", "ladder", "categorical") {
-        di as error "figset error: barstyle() must be one of: ladder, categorical"
+    if !inlist("`eff_barstyle'", "ladder", "categorical") {
+        di as error "figset error: barstyle() must be one of: ladder, categorical."
         exit 198
     }
-    if !inlist("`spines'", "open", "box") {
-        di as error "figset error: spines() must be one of: open, box"
+    if !inlist("`eff_spines'", "open", "box") {
+        di as error "figset error: spines() must be one of: open, box."
         exit 198
     }
-    if !inlist("`markstyle'", "jewel", "clean") {
-        di as error "figset error: markstyle() must be one of: jewel, clean"
+    if !inlist("`eff_markstyle'", "jewel", "clean") {
+        di as error "figset error: markstyle() must be one of: jewel, clean."
         exit 198
     }
-    if !inlist("`histstyle'", "default", "crisp") {
-        di as error "figset error: histstyle() must be one of: default, crisp"
+    if !inlist("`eff_histstyle'", "default", "crisp") {
+        di as error "figset error: histstyle() must be one of: default, crisp."
         exit 198
     }
 
-    * Handle font arguments
-    local req_mixed = 0
-    local pre_fl ""
-    if `"`font'"' != "" {
-        local fl = lower(trim(`"`font'"'))
-        local pre_fl "`fl'"
-        if inlist("`fl'", "default", "stata") {
-            global FIGSET_FONT   "default"
-            global FIGSET_MIXED  "0"
-            global FIGSET_MATHIT "0"
-            _figset_apply_device_font "default"
-        }
-        else if inlist("`fl'", "dengxian", "yahei", "simsun") {
-            global FIGSET_FONT  "`fl'"
-            global FIGSET_MIXED "0"
-            _figset_apply_device_font "`fl'"
-        }
-        else if inlist("`fl'", "simsun_times", "mixed", "cn_en") {
-            global FIGSET_FONT   "simsun_times"
-            global FIGSET_CNFONT = cond(`"`cnfont'"' != "", `"`cnfont'"', "SimSun")
-            global FIGSET_ENFONT = cond(`"`enfont'"' != "", `"`enfont'"', "Times New Roman")
-            global FIGSET_MIXED  "1"
-            _figset_apply_device_font "default"
-            local req_mixed = 1
-        }
-        else if inlist("`fl'", "arial_times", "sans_serif") {
-            global FIGSET_FONT   "arial_times"
-            global FIGSET_CNFONT = cond(`"`cnfont'"' != "", `"`cnfont'"', "Arial")
-            global FIGSET_ENFONT = cond(`"`enfont'"' != "", `"`enfont'"', "Times New Roman")
-            global FIGSET_MIXED  "1"
-            _figset_apply_device_font "default"
-            local req_mixed = 1
-        }
-        else {
-            global FIGSET_FONT  `"`font'"'
-            global FIGSET_MIXED "0"
-            _figset_apply_device_font `"`font'"'
-        }
-    }
-    if `"`cnfont'"' != "" | `"`enfont'"' != "" {
-        if inlist("`pre_fl'", "dengxian", "yahei", "simsun") {
-            di as text "figset note: cnfont()/enfont() switches from device font `pre_fl' to mixed-font splitting mode."
-        }
-        global FIGSET_CNFONT = cond(`"`cnfont'"' != "", `"`cnfont'"', cond("$FIGSET_CNFONT" != "", "$FIGSET_CNFONT", "SimSun"))
-        global FIGSET_ENFONT = cond(`"`enfont'"' != "", `"`enfont'"', cond("$FIGSET_ENFONT" != "", "$FIGSET_ENFONT", "Times New Roman"))
-        global FIGSET_MIXED  "1"
-        if !inlist("`pre_fl'", "simsun_times", "mixed", "cn_en", "arial_times", "sans_serif") {
-            global FIGSET_FONT "custom_mixed"
-        }
-        _figset_apply_device_font "default"
-        local req_mixed = 1
-    }
-    if "`nomathitalic'" != "" {
-        global FIGSET_MATHIT "0"
-    }
-    if "`mathitalic'" != "" {
-        global FIGSET_MATHIT "1"
-    }
-    if "$FIGSET_FONT"   == "" global FIGSET_FONT   "default"
-    if "$FIGSET_CNFONT" == "" global FIGSET_CNFONT "SimSun"
-    if "$FIGSET_ENFONT" == "" global FIGSET_ENFONT "Times New Roman"
-    if "$FIGSET_MIXED"  == "" global FIGSET_MIXED  "0"
-    if "$FIGSET_MATHIT" == "" global FIGSET_MATHIT "0"
+    * Pre-validate target graph & export preconditions BEFORE mutating globals/scheme!
+    local grname ""
+    local exp_stemclean ""
+    local exp_pdir ""
+    local exp_bname ""
+    local exp_replace_mode "compat"
+    if "`replace'" != ""   local exp_replace_mode "replace"
+    if "`noreplace'" != "" local exp_replace_mode "noreplace"
+    local exp_xinch = 0
+    local exp_yinch = 0
+    local exp_px    = 0
+    local exp_do_bw = 0
+    local bw_status "off"
 
-    if !`has_pre' & !`has_post' & "$FIGSET_STYLE" == "" {
-        local has_pre = 1
-    }
-
-    * Apply scheme when pre-plot / bare / scheme-change option requested
-    if `has_pre' {
-        global FIGSET_STYLE     "`style'"
-        global FIGSET_PALETTE   "`palette'"
-        global FIGSET_BARSTYLE  "`barstyle'"
-        global FIGSET_SPINES    "`spines'"
-        global FIGSET_MARKSTYLE "`markstyle'"
-        global FIGSET_HISTSTYLE "`histstyle'"
-
-        if `pure_bare' {
-            _figset_apply_device_font "default"
-            global FIGSET_FONT   "default"
-            global FIGSET_MIXED  "0"
-            global FIGSET_MATHIT "0"
-        }
-
-        if "`style'" == "default" & "`palette'" == "classic" & "`barstyle'" == "categorical" & "`spines'" == "open" & "`markstyle'" == "jewel" & "`histstyle'" == "default" {
-            capture set scheme acadpub
-            if _rc != 0 {
-                di as error "figset error: scheme-acadpub.scheme not found. Verify acadpub is installed (or placed in PLUS/s/)."
-                exit 601
-            }
-        }
-        else {
-            _figset_build_apply_scheme "`style'" "`palette'" "`barstyle'" "`spines'" "`markstyle'" "`histstyle'"
-        }
-
-        if !`has_post' {
-            di as result "figset: active scheme=`c(scheme)' [style=`style', palette=`palette', barstyle=`barstyle', spines=`spines', mark=`markstyle', hist=`histstyle', font=$FIGSET_FONT]"
-        }
-    }
-
-    * -------------------------------------------------------------------------
-    * 3. Post-plot Polish / Mixed Font / Smart Auto-Legend / Export
-    * -------------------------------------------------------------------------
-    if `has_post' {
-        local grname "`name'"
+    if `has_post_primary' {
+        local grname `"`name'"'
         if "`grname'" == "" {
             capture local grname "`._Gr_Global.current_graph'"
         }
@@ -327,185 +485,723 @@ program define figset
             exit 198
         }
 
+        if `sup_export' {
+            _figset_prepare_export_plan "`grname'" `"`export'"' `"`fmt_clean'"' `dpi_val' `xsz_val' `ysz_val' "`bwcheck'" "`exp_replace_mode'"
+            local exp_stemclean `"`r(stemclean)'"'
+            local exp_pdir      `"`r(pdir)'"'
+            local exp_bname     `"`r(bname)'"'
+            local exp_xinch     = r(xinch)
+            local exp_yinch     = r(yinch)
+            local exp_px        = r(px)
+            local exp_do_bw     = r(do_bw)
+            local bw_status     `"`r(bw_status)'"'
+        }
+        else if "`bwcheck'" != "" {
+            local bw_status "skipped"
+        }
+    }
+
+    * =========================================================================
+    * 5. Validation passed -> snapshot session, update font & pre-plot scheme
+    * =========================================================================
+    local prev_cn "$FIGSET_CNFONT"
+    local prev_en "$FIGSET_ENFONT"
+
+    local need_scheme_init = (!`has_pre' & !`has_post_primary' & "$FIGSET_STYLE" == "")
+    if `need_scheme_init' local has_pre = 1
+
+    if `has_pre' | `has_font_opt' {
+        _figset_snapshot_session
+    }
+
+    * Process font options (AP-02: NO device font writes for bare / mixed / default!)
+    local req_mixed = 0
+    local pre_fl ""
+    if `pure_bare' {
+        if "$FIGSET_DEVFONT_TOUCHED" == "1" {
+            _figset_restore_device_fonts
+        }
+        global FIGSET_FONT   "default"
+        global FIGSET_CNFONT "SimSun"
+        global FIGSET_ENFONT "Times New Roman"
+        global FIGSET_MIXED  "0"
+        global FIGSET_MATHIT "0"
+    }
+    else {
+        if `sup_font' {
+            local fl = lower(strtrim(`"`font'"'))
+            local pre_fl "`fl'"
+            if inlist("`fl'", "default", "stata") {
+                if "$FIGSET_DEVFONT_TOUCHED" == "1" {
+                    _figset_restore_device_fonts
+                }
+                global FIGSET_FONT   "default"
+                global FIGSET_MIXED  "0"
+                global FIGSET_MATHIT "0"
+            }
+            else if inlist("`fl'", "simsun_times", "mixed", "cn_en") {
+                global FIGSET_FONT   "simsun_times"
+                global FIGSET_CNFONT = cond(`sup_cnfont', `"`cnfont'"', "SimSun")
+                global FIGSET_ENFONT = cond(`sup_enfont', `"`enfont'"', "Times New Roman")
+                global FIGSET_MIXED  "1"
+                local req_mixed = 1
+            }
+            else if inlist("`fl'", "arial_times", "sans_serif") {
+                global FIGSET_FONT   "arial_times"
+                global FIGSET_CNFONT = cond(`sup_cnfont', `"`cnfont'"', "Arial")
+                global FIGSET_ENFONT = cond(`sup_enfont', `"`enfont'"', "Times New Roman")
+                global FIGSET_MIXED  "1"
+                local req_mixed = 1
+            }
+            else {
+                * Explicit device font request (dengxian / yahei / simsun / custom OS font)
+                global FIGSET_FONT  `"`font'"'
+                global FIGSET_MIXED "0"
+                _figset_apply_device_font `"`font'"'
+            }
+        }
+        if `sup_cnfont' | `sup_enfont' {
+            if `sup_font' & !inlist("`pre_fl'", "default", "stata", "simsun_times", "mixed", "cn_en", "arial_times", "sans_serif") {
+                di as text "figset note: cnfont()/enfont() switches from device font `pre_fl' to mixed-font splitting mode."
+            }
+            global FIGSET_CNFONT = cond(`sup_cnfont', `"`cnfont'"', cond("$FIGSET_CNFONT" != "", "$FIGSET_CNFONT", "SimSun"))
+            global FIGSET_ENFONT = cond(`sup_enfont', `"`enfont'"', cond("$FIGSET_ENFONT" != "", "$FIGSET_ENFONT", "Times New Roman"))
+            global FIGSET_MIXED  "1"
+            if !inlist("`pre_fl'", "simsun_times", "mixed", "cn_en", "arial_times", "sans_serif") {
+                global FIGSET_FONT "custom_mixed"
+            }
+            local req_mixed = 1
+        }
+        if "`nomathitalic'" != "" global FIGSET_MATHIT "0"
+        if "`mathitalic'"   != "" global FIGSET_MATHIT "1"
+    }
+
+    if "$FIGSET_FONT"   == "" global FIGSET_FONT   "default"
+    if "$FIGSET_CNFONT" == "" global FIGSET_CNFONT "SimSun"
+    if "$FIGSET_ENFONT" == "" global FIGSET_ENFONT "Times New Roman"
+    if "$FIGSET_MIXED"  == "" global FIGSET_MIXED  "0"
+    if "$FIGSET_MATHIT" == "" global FIGSET_MATHIT "0"
+
+    * Apply scheme for pre-plot / bare call
+    if `has_pre' {
+        if "`eff_style'" == "default" & "`eff_palette'" == "classic" & "`eff_barstyle'" == "categorical" ///
+            & "`eff_spines'" == "open" & "`eff_markstyle'" == "jewel" & "`eff_histstyle'" == "default" {
+            capture set scheme acadpub
+            if _rc != 0 {
+                di as error "figset error: scheme-acadpub.scheme not found. Verify acadpub is installed (or placed in PLUS/s/)."
+                exit 601
+            }
+        }
+        else {
+            _figset_build_apply_scheme "`eff_style'" "`eff_palette'" "`eff_barstyle'" "`eff_spines'" "`eff_markstyle'" "`eff_histstyle'"
+        }
+
+        global FIGSET_STYLE     "`eff_style'"
+        global FIGSET_PALETTE   "`eff_palette'"
+        global FIGSET_BARSTYLE  "`eff_barstyle'"
+        global FIGSET_SPINES    "`eff_spines'"
+        global FIGSET_MARKSTYLE "`eff_markstyle'"
+        global FIGSET_HISTSTYLE "`eff_histstyle'"
+
+        if !`has_post_primary' {
+            di as result "figset: active scheme=`c(scheme)' [style=`eff_style', palette=`eff_palette', barstyle=`eff_barstyle', spines=`eff_spines', mark=`eff_markstyle', hist=`eff_histstyle', font=$FIGSET_FONT]"
+        }
+    }
+    else if `has_font_opt' & !`has_post_primary' {
+        di as result "figset: updated font settings [font=$FIGSET_FONT, CN=$FIGSET_CNFONT, EN=$FIGSET_ENFONT, mixed=$FIGSET_MIXED, mathitalic=$FIGSET_MATHIT]"
+    }
+
+    * =========================================================================
+    * 6. Post-plot Polish / Titles / Legend / Mixed Font / Atomic Export
+    * =========================================================================
+    local n_processed    = 0
+    local n_skipped      = 0
+    local n_failed       = 0
+    local processed_objs ""
+    local skipped_objs   ""
+    local failed_objs    ""
+    local exported_files ""
+    local final_xsize    = .
+    local final_ysize    = .
+    local final_png_w    = .
+    local final_dpi      = .
+    local final_eff_dpi  = .
+
+    if `has_post_primary' {
         * Ensure target graph is current for gr_edit
-        quietly graph display `grname'
-
-        * Resize if requested
-        if `xsize' > 0 {
-            capture gr_edit .style.editstyle declared_xsize(`xsize') editcopy
-        }
-        if `ysize' > 0 {
-            capture gr_edit .style.editstyle declared_ysize(`ysize') editcopy
+        capture quietly graph display `grname'
+        if _rc != 0 {
+            di as error "figset error: failed to activate graph `grname' for editing (rc=" _rc ")."
+            exit _rc
         }
 
-        * Apply optional title overrides first (stripping outer string-asis quotes cleanly)
-        if `"`title'"' != "" {
-            _figset_set_title title `"`title'"'
+        * 6a. Explicit resize (must succeed; failure stops export)
+        if `sup_xsize' {
+            if "$FIGSET_TEST_FAIL_OP" == "xsize" {
+                local _erc = 998
+            }
+            else {
+                capture gr_edit .style.editstyle declared_xsize(`xsz_val') editcopy
+                local _erc = _rc
+            }
+            if `_erc' != 0 {
+                di as error "figset error: failed to set xsize(`xsz_val') on graph `grname' (rc=`_erc'); export aborted."
+                exit `_erc'
+            }
+            local ++n_processed
+            local processed_objs "`processed_objs' xsize"
         }
-        if `"`xtitle'"' != "" {
-            _figset_set_title xaxis1.title `"`xtitle'"'
-        }
-        if `"`ytitle'"' != "" {
-            _figset_set_title yaxis1.title `"`ytitle'"'
+        if `sup_ysize' {
+            if "$FIGSET_TEST_FAIL_OP" == "ysize" {
+                local _erc = 998
+            }
+            else {
+                capture gr_edit .style.editstyle declared_ysize(`ysz_val') editcopy
+                local _erc = _rc
+            }
+            if `_erc' != 0 {
+                di as error "figset error: failed to set ysize(`ysz_val') on graph `grname' (rc=`_erc'); export aborted."
+                exit `_erc'
+            }
+            local ++n_processed
+            local processed_objs "`processed_objs' ysize"
         }
 
-        * Smart legend positioning & column adaptation (strictly BEFORE mixed-font text edit!)
-        local do_autoleg = ("`polish'" != "" | "`autolegend'" != "" | `legendcols' > 0 | "`legendpos'" != "")
+        * 6b. Explicit title/axis-title overrides (supports multi-line + rollback; failure stops export)
+        if `sup_title' {
+            _figset_set_title "`grname'" title `"`title'"'
+            local _erc = r(rc)
+            if `_erc' != 0 {
+                di as error "figset error: failed to set title on graph `grname' (rc=`_erc'); original text restored and export aborted."
+                exit `_erc'
+            }
+            local ++n_processed
+            local processed_objs "`processed_objs' title"
+        }
+        if `sup_xtitle' {
+            _figset_set_title "`grname'" xaxis1.title `"`xtitle'"'
+            local _erc = r(rc)
+            if `_erc' != 0 {
+                di as error "figset error: failed to set xaxis1.title on graph `grname' (rc=`_erc'); original text restored and export aborted."
+                exit `_erc'
+            }
+            local ++n_processed
+            local processed_objs "`processed_objs' xaxis1.title"
+        }
+        if `sup_ytitle' {
+            _figset_set_title "`grname'" yaxis1.title `"`ytitle'"'
+            local _erc = r(rc)
+            if `_erc' != 0 {
+                di as error "figset error: failed to set yaxis1.title on graph `grname' (rc=`_erc'); original text restored and export aborted."
+                exit `_erc'
+            }
+            local ++n_processed
+            local processed_objs "`processed_objs' yaxis1.title"
+        }
+
+        * 6c. Legend layout & CJK centering (strictly BEFORE mixed-font text edit)
+        local exp_leg_req = (`sup_legendcols' | `sup_legendpos' | "`autolegend'" != "")
+        local do_autoleg  = ("`polish'" != "" | `exp_leg_req')
         if "`noautolegend'" != "" local do_autoleg = 0
 
         if `do_autoleg' {
-            _figset_polish_legend "`grname'" `legendcols' `posnum'
-        }
-        if "`polish'" != "" {
-            * Guarantee clean label-to-spine clearance on bar category axes AND twoway noticks axes
-            foreach ax in grpaxis supaxis varaxis {
-                capture {
-                    if "`.`grname'.`ax'.classname'" == "axis" {
-                        gr_edit .`ax'.style.editstyle majorstyle(tickstyle(textgap(1.65))) editcopy
-                    }
-                }
+            _figset_polish_legend "`grname'" `lcols_val' `posnum' `exp_leg_req'
+            local _lrc   = r(rc)
+            local _lstat `"`r(status)'"'
+            if "`_lstat'" == "processed" {
+                local ++n_processed
+                local processed_objs "`processed_objs' legend"
             }
-            foreach ax in xaxis1 xaxis2 yaxis1 yaxis2 {
-                capture {
-                    if "`.`grname'.`ax'.classname'" == "axis" {
-                        local stks "`.`grname'.`ax'.style.majorstyle.tickstyle.show_ticks.stylename'"
-                        local tlen = `.`grname'.`ax'.style.majorstyle.tickstyle.length.val'
-                        if "`stks'" == "no" | (`tlen' == 0) {
-                            gr_edit .`ax'.style.editstyle majorstyle(tickstyle(textgap(1.65))) editcopy
-                        }
-                    }
+            else if "`_lstat'" == "skipped" {
+                local ++n_skipped
+                local skipped_objs "`skipped_objs' legend"
+            }
+            else {
+                local ++n_failed
+                local failed_objs "`failed_objs' legend"
+                if `exp_leg_req' | "`strict'" != "" | `sup_export' {
+                    di as error `"figset error: legend edit failed on `grname' (`r(reason)', rc=`_lrc'); export aborted."'
+                    exit `=cond(`_lrc'!=0, `_lrc', 198)'
+                }
+                else {
+                    di as text `"figset warning: legend optimization failed on `grname' (`r(reason)', rc=`_lrc')."'
                 }
             }
         }
 
-        * Apply mixed-font formatting if enabled
+        * 6d. Category / noticks axis gap protection under polish
+        if "`polish'" != "" {
+            foreach ax in grpaxis supaxis varaxis {
+                local axcls ""
+                capture local axcls "`.`grname'.`ax'.classname'"
+                if "`axcls'" == "axis" {
+                    capture gr_edit .`ax'.style.editstyle majorstyle(tickstyle(textgap(1.65))) editcopy
+                    local _arc = _rc
+                    if `_arc' == 0 {
+                        local ++n_processed
+                        local processed_objs "`processed_objs' `ax'"
+                    }
+                    else {
+                        local ++n_failed
+                        local failed_objs "`failed_objs' `ax'"
+                        if "`strict'" != "" {
+                            di as error "figset error: failed to set textgap on `grname'.`ax' (rc=`_arc')."
+                            exit `_arc'
+                        }
+                        di as text "figset warning: failed to set textgap on `grname'.`ax' (rc=`_arc')."
+                    }
+                }
+                else {
+                    local ++n_skipped
+                    local skipped_objs "`skipped_objs' `ax'"
+                }
+            }
+            foreach ax in xaxis1 xaxis2 yaxis1 yaxis2 {
+                local axcls ""
+                capture local axcls "`.`grname'.`ax'.classname'"
+                if "`axcls'" == "axis" {
+                    local stks ""
+                    local tlen = .
+                    capture local stks "`.`grname'.`ax'.style.majorstyle.tickstyle.show_ticks.stylename'"
+                    capture local tlen = `.`grname'.`ax'.style.majorstyle.tickstyle.length.val'
+                    if "`stks'" == "no" | (`tlen' == 0) {
+                        capture gr_edit .`ax'.style.editstyle majorstyle(tickstyle(textgap(1.65))) editcopy
+                        local _arc = _rc
+                        if `_arc' == 0 {
+                            local ++n_processed
+                            local processed_objs "`processed_objs' `ax'"
+                        }
+                        else {
+                            local ++n_failed
+                            local failed_objs "`failed_objs' `ax'"
+                            if "`strict'" != "" {
+                                di as error "figset error: failed to set textgap on `grname'.`ax' (rc=`_arc')."
+                                exit `_arc'
+                            }
+                            di as text "figset warning: failed to set textgap on `grname'.`ax' (rc=`_arc')."
+                        }
+                    }
+                    else {
+                        local ++n_skipped
+                        local skipped_objs "`skipped_objs' `ax'"
+                    }
+                }
+                else {
+                    local ++n_skipped
+                    local skipped_objs "`skipped_objs' `ax'"
+                }
+            }
+        }
+
+        * 6e. Multi-line safe mixed-font splitting with rollback (AP-01)
         local do_mixed = (`req_mixed' == 1 | ("`polish'" != "" & "$FIGSET_MIXED" == "1"))
         if `do_mixed' {
             local mathit = ("`mathitalic'" != "" | "$FIGSET_MATHIT" == "1")
             if "`nomathitalic'" != "" local mathit = 0
-            _figset_apply_mixed "`grname'" "$FIGSET_CNFONT" "$FIGSET_ENFONT" `mathit'
+            _figset_apply_mixed "`grname'" "$FIGSET_CNFONT" "$FIGSET_ENFONT" `mathit' `"`prev_cn'"' `"`prev_en'"'
+            local _mp = r(n_processed)
+            local _ms = r(n_skipped)
+            local _mf = r(n_failed)
+            local n_processed = `n_processed' + `_mp'
+            local n_skipped   = `n_skipped'   + `_ms'
+            local n_failed    = `n_failed'    + `_mf'
+            if `"`r(processed_objs)'"' != "" local processed_objs "`processed_objs' `r(processed_objs)'"
+            if `"`r(skipped_objs)'"'   != "" local skipped_objs   "`skipped_objs' `r(skipped_objs)'"
+            if `"`r(failed_objs)'"'    != "" local failed_objs    "`failed_objs' `r(failed_objs)'"
+            if `_mf' > 0 {
+                if `req_mixed' == 1 | "`strict'" != "" | `sup_export' {
+                    di as error `"figset error: mixed-font write-back failed on `grname' (`r(failed_objs)'); original text restored and export aborted."'
+                    exit 198
+                }
+                else {
+                    di as text `"figset warning: mixed-font write-back failed on `grname' (`r(failed_objs)'); original text restored."'
+                }
+            }
         }
         else if "`polish'" != "" & "`mathitalic'" != "" {
             di as text "figset note: mathitalic applies with font(simsun_times), font(arial_times), cnfont(), or enfont()."
         }
 
-        * Export unified formats + optional grayscale check
-        if `"`export'"' != "" {
-            _figset_export_graph "`grname'" `"`export'"' `"`fmt_clean'"' `dpi' "`bwcheck'"
+        * Capture post-edit dimensions
+        capture local final_xsize = `.`grname'.style.declared_xsize.val'
+        capture local final_ysize = `.`grname'.style.declared_ysize.val'
+
+        * 6f. Atomic multi-format export + isolated bwcheck (AP-07 & AP-08)
+        if `sup_export' {
+            _figset_export_graph "`grname'" `"`exp_stemclean'"' `"`exp_pdir'"' `"`exp_bname'"' ///
+                `"`fmt_clean'"' `dpi_val' `exp_xinch' `exp_yinch' `exp_px' `exp_do_bw' "`bw_status'" "`exp_replace_mode'" "`strict'"
+            local exported_files `"`r(exported_files)'"'
+            local bw_status      `"`r(bwcheck_status)'"'
+            local final_png_w    = r(png_width)
+            local final_dpi      = r(dpi)
+            local final_eff_dpi  = r(effective_dpi)
+            local final_xsize    = r(xsize)
+            local final_ysize    = r(ysize)
+            local _ep = r(n_processed)
+            local _ef = r(n_failed)
+            local n_processed = `n_processed' + `_ep'
+            local n_failed    = `n_failed'    + `_ef'
+            if `"`r(processed_objs)'"' != "" local processed_objs "`processed_objs' `r(processed_objs)'"
+            if `"`r(failed_objs)'"'    != "" local failed_objs    "`failed_objs' `r(failed_objs)'"
         }
         else if "`bwcheck'" != "" {
-            di as text "  (Note: bwcheck requires export() and png in formats())"
+            di as text "  (Note: bwcheck skipped because export() was not specified.)"
         }
     }
-end
 
-program define _figset_set_title
-    args tpath rawstr
-    local txt `"`rawstr'"'
-    local len = strlen(`"`txt'"')
-    if `len' >= 4 & substr(`"`txt'"', 1, 2) == char(96) + char(34) & substr(`"`txt'"', -2, 2) == char(34) + char(39) {
-        local txt = substr(`"`txt'"', 3, `len' - 4)
-    }
-    else if `len' >= 2 & substr(`"`txt'"', 1, 1) == char(34) & substr(`"`txt'"', -1, 1) == char(34) {
-        local txt = substr(`"`txt'"', 2, `len' - 2)
-    }
-    capture gr_edit .`tpath'.text = {}
-    capture gr_edit .`tpath'.text.Arrpush `"`txt'"'
-    capture gr_edit .`tpath'.draw_view.setstyle, style(yes)
+    * =========================================================================
+    * 7. Populate structured r() results (AP-03)
+    * =========================================================================
+    local mode_str "pre"
+    if `has_pre' & `has_post_primary'       local mode_str "mixed"
+    else if !`has_pre' & `has_post_primary' local mode_str "post"
+
+    local processed_objs = strtrim(stritrim(`"`processed_objs'"'))
+    local skipped_objs   = strtrim(stritrim(`"`skipped_objs'"'))
+    local failed_objs    = strtrim(stritrim(`"`failed_objs'"'))
+    local exported_files = strtrim(stritrim(`"`exported_files'"'))
+
+    return local mode           "`mode_str'"
+    return local graph          "`grname'"
+    return local scheme         "`c(scheme)'"
+    return local style          "`eff_style'"
+    return local palette        "`eff_palette'"
+    return local processed_objs `"`processed_objs'"'
+    return local skipped_objs   `"`skipped_objs'"'
+    return local failed_objs    `"`failed_objs'"'
+    return local exported_files `"`exported_files'"'
+    return local bwcheck_status "`bw_status'"
+
+    return scalar n_processed = `n_processed'
+    return scalar n_skipped   = `n_skipped'
+    return scalar n_failed    = `n_failed'
+    if `final_dpi'     < . return scalar dpi           = `final_dpi'
+    if `final_eff_dpi' < . return scalar effective_dpi = `final_eff_dpi'
+    if `final_png_w'   < . return scalar png_width     = `final_png_w'
+    if `final_xsize'   < . return scalar xsize         = `final_xsize'
+    if `final_ysize'   < . return scalar ysize         = `final_ysize'
 end
 
 * =============================================================================
-* Helper 1: Configure Stata graphic device fonts cleanly
+* Utility: Strip single pair of outer quotes from string-asis option
 * =============================================================================
-program define _figset_apply_device_font
-    args fmode
-    local fl = lower(trim(`"`fmode'"'))
-    if "`fl'" == "default" | "`fl'" == "" {
-        capture graph set window fontface default
-        capture graph set window fontfacesans Helvetica
-        capture graph set window fontfaceserif Times
-        capture graph set pdf fontface default
-        capture graph set pdf fontfacesans Helvetica
-        capture graph set pdf fontfaceserif Times
-        capture graph set svg fontface Helvetica
-        capture graph set svg fontfacesans Helvetica
-        capture graph set svg fontfaceserif Times
+program define _figset_strip_outer
+    args outmac optname raw
+    local val `"`raw'"'
+    local len = strlen(`"`val'"')
+    if `len' >= 4 & substr(`"`val'"', 1, 2) == char(96) + char(34) & substr(`"`val'"', -2, 2) == char(34) + char(39) {
+        local val = substr(`"`val'"', 3, `len' - 4)
     }
-    else if "`fl'" == "dengxian" {
-        capture graph set window fontface "DengXian"
-        capture graph set window fontfacesans "DengXian"
-        capture graph set pdf fontface "DengXian"
-        capture graph set pdf fontfacesans "DengXian"
-        capture graph set svg fontface "DengXian"
-        capture graph set svg fontfacesans "DengXian"
+    else if `len' >= 2 & substr(`"`val'"', 1, 1) == char(34) & substr(`"`val'"', -1, 1) == char(34) {
+        local val = substr(`"`val'"', 2, `len' - 2)
     }
-    else if "`fl'" == "yahei" {
-        capture graph set window fontface "Microsoft YaHei"
-        capture graph set window fontfacesans "Microsoft YaHei"
-        capture graph set pdf fontface "Microsoft YaHei"
-        capture graph set pdf fontfacesans "Microsoft YaHei"
-        capture graph set svg fontface "Microsoft YaHei"
-        capture graph set svg fontfacesans "Microsoft YaHei"
+    c_local `outmac' `"`val'"'
+end
+
+* =============================================================================
+* Session Snapshot & Safe Restore Helpers (AP-02)
+* =============================================================================
+program define _figset_snapshot_session
+    if "$FIGSET_ORIG_SAVED" != "1" {
+        global FIGSET_ORIG_SAVED  "1"
+        global FIGSET_ORIG_SCHEME "`c(scheme)'"
     }
-    else if "`fl'" == "simsun" {
-        capture graph set window fontface "SimSun"
-        capture graph set window fontfacesans Helvetica
-        capture graph set pdf fontface "SimSun"
-        capture graph set pdf fontfacesans Helvetica
-        capture graph set svg fontface "SimSun"
-        capture graph set svg fontfacesans Helvetica
+end
+
+program define _figset_clear_globals
+    foreach g in STYLE PALETTE BARSTYLE SPINES MARKSTYLE HISTSTYLE ///
+                 FONT CNFONT ENFONT MIXED MATHIT ///
+                 ORIG_SAVED ORIG_SCHEME CACHE_ADOPATH DEVFONT_TOUCHED ///
+                 ORIG_PDF_SAVED ORIG_PDF_FF ORIG_PDF_SANS ORIG_PDF_SERIF ///
+                 ORIG_SVG_SAVED ORIG_SVG_FF ORIG_SVG_SANS ORIG_SVG_SERIF ///
+                 ORIG_WIN_SAVED ORIG_WIN_FF ORIG_WIN_SANS ORIG_WIN_SERIF {
+        global FIGSET_`g' ""
+    }
+end
+
+program define _figset_snapshot_device_fonts
+    if "$FIGSET_DEVFONT_TOUCHED" == "1" exit
+
+    * Query PDF device settings via r()
+    capture quietly graph set pdf
+    if _rc == 0 & `"`r(fontface)'"' != "" {
+        global FIGSET_ORIG_PDF_SAVED "1"
+        global FIGSET_ORIG_PDF_FF    `"`r(fontface)'"'
+        global FIGSET_ORIG_PDF_SANS  `"`r(fontfacesans)'"'
+        global FIGSET_ORIG_PDF_SERIF `"`r(fontfaceserif)'"'
     }
     else {
-        capture graph set window fontface `"`fmode'"'
-        capture graph set window fontfacesans Helvetica
-        capture graph set pdf fontface `"`fmode'"'
-        capture graph set pdf fontfacesans Helvetica
-        capture graph set svg fontface `"`fmode'"'
-        capture graph set svg fontfacesans Helvetica
+        global FIGSET_ORIG_PDF_SAVED "0"
+    }
+
+    * Query SVG device settings via r()
+    capture quietly graph set svg
+    if _rc == 0 & `"`r(fontface)'"' != "" {
+        global FIGSET_ORIG_SVG_SAVED "1"
+        global FIGSET_ORIG_SVG_FF    `"`r(fontface)'"'
+        global FIGSET_ORIG_SVG_SANS  `"`r(fontfacesans)'"'
+        global FIGSET_ORIG_SVG_SERIF `"`r(fontfaceserif)'"'
+    }
+    else {
+        global FIGSET_ORIG_SVG_SAVED "0"
+    }
+
+    * Graph window has no r() readback in Stata; only attempt log capture in non-console GUI mode
+    global FIGSET_ORIG_WIN_SAVED "0"
+    if "`c(console)'" != "console" {
+        tempfile wlog
+        local _log_ok = 0
+        capture quietly log using "`wlog'", text name(_figset_wprobe) replace
+        if _rc == 0 {
+            capture noisily graph set window
+            capture quietly log close _figset_wprobe
+            local _wff ""
+            local _wsans ""
+            local _wserif ""
+            mata: _figset_parse_win_log(st_local("wlog"))
+            if `"`_wff'"' != "" & `"`_wsans'"' != "" & `"`_wserif'"' != "" {
+                global FIGSET_ORIG_WIN_SAVED "1"
+                global FIGSET_ORIG_WIN_FF    `"`_wff'"'
+                global FIGSET_ORIG_WIN_SANS  `"`_wsans'"'
+                global FIGSET_ORIG_WIN_SERIF `"`_wserif'"'
+            }
+        }
+        capture erase "`wlog'"
+    }
+
+    global FIGSET_DEVFONT_TOUCHED "1"
+end
+
+program define _figset_apply_device_font
+    args fmode
+    _figset_snapshot_device_fonts
+
+    local fl = lower(strtrim(`"`fmode'"'))
+    local target_ff ""
+    local target_sans "Helvetica"
+    if "`fl'" == "dengxian" {
+        local target_ff   "DengXian"
+        local target_sans "DengXian"
+    }
+    else if "`fl'" == "yahei" {
+        local target_ff   "Microsoft YaHei"
+        local target_sans "Microsoft YaHei"
+    }
+    else if "`fl'" == "simsun" {
+        local target_ff   "SimSun"
+        local target_sans "Helvetica"
+    }
+    else {
+        local target_ff   `"`fmode'"'
+        local target_sans "Helvetica"
+    }
+
+    local applied ""
+    if "$FIGSET_ORIG_PDF_SAVED" == "1" {
+        capture graph set pdf fontface `"`target_ff'"'
+        capture graph set pdf fontfacesans `"`target_sans'"'
+        local applied "`applied' pdf"
+    }
+    if "$FIGSET_ORIG_SVG_SAVED" == "1" {
+        capture graph set svg fontface `"`target_ff'"'
+        capture graph set svg fontfacesans `"`target_sans'"'
+        local applied "`applied' svg"
+    }
+    if "$FIGSET_ORIG_WIN_SAVED" == "1" {
+        capture graph set window fontface `"`target_ff'"'
+        capture graph set window fontfacesans `"`target_sans'"'
+        local applied "`applied' window"
+    }
+
+    local applied = strtrim("`applied'")
+    di as text `"figset note: explicit device font "`target_ff'" applied to [`applied']. Stata graph set changes persist across sessions; run {cmd:figset, restore} to revert saved devices."'
+    if "$FIGSET_ORIG_WIN_SAVED" != "1" {
+        di as text "figset note: graph set window was left unchanged because Stata cannot reliably read back its original setting in this environment."
     }
 end
 
+program define _figset_restore_device_fonts
+    if "$FIGSET_ORIG_PDF_SAVED" == "1" {
+        if `"$FIGSET_ORIG_PDF_FF"'    != "" capture graph set pdf fontface `"$FIGSET_ORIG_PDF_FF"'
+        if `"$FIGSET_ORIG_PDF_SANS"'  != "" capture graph set pdf fontfacesans `"$FIGSET_ORIG_PDF_SANS"'
+        if `"$FIGSET_ORIG_PDF_SERIF"' != "" capture graph set pdf fontfaceserif `"$FIGSET_ORIG_PDF_SERIF"'
+    }
+    if "$FIGSET_ORIG_SVG_SAVED" == "1" {
+        if `"$FIGSET_ORIG_SVG_FF"'    != "" capture graph set svg fontface `"$FIGSET_ORIG_SVG_FF"'
+        if `"$FIGSET_ORIG_SVG_SANS"'  != "" capture graph set svg fontfacesans `"$FIGSET_ORIG_SVG_SANS"'
+        if `"$FIGSET_ORIG_SVG_SERIF"' != "" capture graph set svg fontfaceserif `"$FIGSET_ORIG_SVG_SERIF"'
+    }
+    if "$FIGSET_ORIG_WIN_SAVED" == "1" {
+        if `"$FIGSET_ORIG_WIN_FF"'    != "" capture graph set window fontface `"$FIGSET_ORIG_WIN_FF"'
+        if `"$FIGSET_ORIG_WIN_SANS"'  != "" capture graph set window fontfacesans `"$FIGSET_ORIG_WIN_SANS"'
+        if `"$FIGSET_ORIG_WIN_SERIF"' != "" capture graph set window fontfaceserif `"$FIGSET_ORIG_WIN_SERIF"'
+    }
+    global FIGSET_DEVFONT_TOUCHED ""
+    global FIGSET_ORIG_PDF_SAVED  ""
+    global FIGSET_ORIG_SVG_SAVED  ""
+    global FIGSET_ORIG_WIN_SAVED  ""
+end
+
 * =============================================================================
-* Helper 2: Smart bottom legend sizing & non-clipping adaptation
+* Explicit Title / Axis-Title Override with Multi-Line & Rollback (AP-01/AP-03)
 * =============================================================================
-program define _figset_polish_legend
-    args grname forcecols posnum
+program define _figset_set_title, rclass
+    args grname tpath rawstr
+
+    * Verify textbox exists on target graph
+    local cls ""
+    capture local cls "`.`grname'.`tpath'.classname'"
+    if "`cls'" == "" {
+        return scalar rc = 111
+        exit
+    }
+
+    * Snapshot existing lines and draw_view for rollback
+    local orig_n = 0
+    capture local orig_n = 0`.`grname'.`tpath'.text.arrnels'
+    forvalues i = 1/`orig_n' {
+        capture local orig_`i' `"`.`grname'.`tpath'.text[`i']'"'
+    }
+    local orig_dv ""
+    capture local orig_dv "`.`grname'.`tpath'.draw_view.stylename'"
+
+    * Parse single-line or multi-quote multi-line input via gettoken
+    local rest `"`rawstr'"'
+    local new_n = 0
+    local first_ch = substr(strltrim(`"`rest'"'), 1, 1)
+    local first_2  = substr(strltrim(`"`rest'"'), 1, 2)
+    if `"`first_ch'"' == char(34) | `"`first_2'"' == char(96) + char(34) {
+        while strtrim(`"`rest'"') != "" {
+            gettoken tok rest : rest
+            local ++new_n
+            local new_`new_n' `"`tok'"'
+        }
+    }
+    else {
+        local new_n = 1
+        local new_1 `"`rawstr'"'
+    }
+
+    * Atomic write with rollback on failure
+    local wrc = 0
+    if "$FIGSET_TEST_FAIL_OP" == "title_`tpath'" {
+        local wrc = 997
+    }
+    else {
+        capture quietly gr_edit .`tpath'.text = {}
+        local wrc = _rc
+    }
+    if `wrc' == 0 {
+        forvalues i = 1/`new_n' {
+            if "$FIGSET_TEST_FAIL_PATH" == "`tpath'" & "$FIGSET_TEST_FAIL_LINE" == "`i'" {
+                local wrc = 999
+            }
+            else {
+                capture quietly gr_edit .`tpath'.text.Arrpush `"`new_`i''"'
+                local wrc = _rc
+            }
+            if `wrc' != 0 continue, break
+        }
+    }
+    if `wrc' == 0 {
+        capture quietly gr_edit .`tpath'.draw_view.setstyle, style(yes)
+        local wrc = _rc
+    }
+
+    if `wrc' != 0 {
+        capture quietly gr_edit .`tpath'.text = {}
+        forvalues i = 1/`orig_n' {
+            capture quietly gr_edit .`tpath'.text.Arrpush `"`orig_`i''"'
+        }
+        if "`orig_dv'" != "" {
+            capture quietly gr_edit .`tpath'.draw_view.setstyle, style(`orig_dv')
+        }
+        return scalar rc = `wrc'
+        exit
+    }
+
+    return scalar rc = 0
+end
+
+* =============================================================================
+* Helper 2: Smart Legend Sizing & CJK Centering (AP-03 status tracking)
+* =============================================================================
+program define _figset_polish_legend, rclass
+    args grname forcecols posnum is_explicit
 
     local ldraw ""
     capture local ldraw "`.`grname'.legend.draw_view.istrue'"
-    if "`ldraw'" != "1" exit
+    if "`ldraw'" != "1" {
+        if `is_explicit' & (`forcecols' > 0 | `posnum' > 0) {
+            return local status "failed"
+            return local reason "legend is hidden or absent on target graph"
+            return scalar rc = 198
+            exit
+        }
+        return local status "skipped"
+        return local reason "no visible legend"
+        return scalar rc = 0
+        exit
+    }
 
     local nkeys = 0
     capture local nkeys = 0`.`grname'.legend.plotregion1.label.arrnels'
-    if `nkeys' <= 0 exit
+    if `nkeys' <= 0 {
+        if `is_explicit' & (`forcecols' > 0 | `posnum' > 0) {
+            return local status "failed"
+            return local reason "legend has zero keys"
+            return scalar rc = 198
+            exit
+        }
+        return local status "skipped"
+        return local reason "legend has zero keys"
+        return scalar rc = 0
+        exit
+    }
 
     local cur_pos = 6
     if `posnum' >= 1 & `posnum' <= 12 {
         capture gr_edit ._setstyle_xyz_position legend `posnum'
+        local _prc = _rc
+        if `_prc' != 0 {
+            return local status "failed"
+            return local reason "could not move legend position to `posnum'"
+            return scalar rc = `_prc'
+            exit
+        }
         local cur_pos = `posnum'
     }
     local is_side_pos = inlist(`cur_pos', 2, 3, 4, 8, 9, 10)
 
+    * Compute visual widths across ALL lines of each legend label (longest line per key)
     local maxlen = 0
     local totlen = 0
     forvalues i = 1/`nkeys' {
-        local raw ""
-        capture local raw `"`.`grname'.legend.plotregion1.label[`i'].text[1]'"'
-        local _fs_asc ""
-        local _fs_nwide = 0
-        mata: _figset_split_asc_wide(st_local("raw"))
-        local n_asc = cond(`"`_fs_asc'"' == "", 0, ustrlen(`"`_fs_asc'"'))
-        local w = ceil(0.65 * `n_asc') + 2 * `_fs_nwide'
-        local totlen = `totlen' + `w'
-        if `w' > `maxlen' local maxlen = `w'
+        local nl = 1
+        capture local nl = `.`grname'.legend.plotregion1.label[`i'].text.arrnels'
+        if `nl' < 1 | `nl' >= . local nl = 1
+        local key_maxw = 0
+        forvalues ln = 1/`nl' {
+            local raw ""
+            capture local raw `"`.`grname'.legend.plotregion1.label[`i'].text[`ln']'"'
+            local _fs_asc ""
+            local _fs_nwide = 0
+            mata: _figset_split_asc_wide(st_local("raw"))
+            local n_asc = cond(`"`_fs_asc'"' == "", 0, ustrlen(`"`_fs_asc'"'))
+            local w = ceil(0.65 * `n_asc') + 2 * `_fs_nwide'
+            if `w' > `key_maxw' local key_maxw = `w'
+        }
+        local totlen = `totlen' + `key_maxw'
+        if `key_maxw' > `maxlen' local maxlen = `key_maxw'
     }
 
+    * Determine layout strictly from target graph's own declared width (immune to current c(scheme) drift)
     local dxsz = 5.55
     capture local dxsz = `.`grname'.style.declared_xsize.val'
     if `dxsz' == . | `dxsz' <= 0 local dxsz = 5.55
-    local is_compact = (`dxsz' < 4.9 | strpos("`c(scheme)'", "_ap5_c") == 1)
-    local is_wide    = (`dxsz' >= 6.4 | strpos("`c(scheme)'", "_ap5_w") == 1 | strpos("`c(scheme)'", "_ap5_s") == 1)
-    local is_slides  = (`dxsz' >= 7.0 | strpos("`c(scheme)'", "_ap5_s") == 1)
+    local is_compact = (`dxsz' < 4.9)
+    local is_wide    = (`dxsz' >= 6.4)
+    local is_slides  = (`dxsz' >= 7.0)
     local lim2 = cond(`is_compact', 36, cond(`is_wide', 60, 44))
     local lim3 = cond(`is_compact', 34, cond(`is_wide', 56, 46))
 
@@ -629,11 +1325,33 @@ program define _figset_polish_legend
     else {
         capture gr_edit .legend.style.editstyle rows(0) cols(`cols') editcopy
     }
+    local _rc1 = _rc
+    if `_rc1' != 0 {
+        return local status "failed"
+        return local reason "failed to set legend rows/cols"
+        return scalar rc = `_rc1'
+        exit
+    }
+
     capture gr_edit .legend.style.editstyle col_gap(`cgap') key_xsize(`ksize') key_ysize(`kysize') key_gap(`kgap') editcopy
+    local _rc2 = _rc
+    if `_rc2' != 0 {
+        return local status "failed"
+        return local reason "failed to set legend spacing/key sizes"
+        return scalar rc = `_rc2'
+        exit
+    }
+
     capture gr_edit .legend.repositionkeys
+    local _rc3 = _rc
+    if `_rc3' != 0 {
+        return local status "failed"
+        return local reason "failed to reposition legend keys"
+        return scalar rc = `_rc3'
+        exit
+    }
 
     * Compensate Stata's UTF-8 byte-based CJK textwidth over-allocation per label
-    * so CJK/mixed legends stay tightly spaced and centered on plotregion
     local nlbl = 0
     capture local nlbl = 0`.`grname'.legend.plotregion1.label.arrnels'
     local tsz = 0
@@ -670,11 +1388,70 @@ program define _figset_polish_legend
             }
         }
     }
+
+    return local status "processed"
+    return local reason ""
+    return scalar rc = 0
 end
 
 * =============================================================================
-* Helper 3: Generate deterministic unique child scheme on demand (cache-safe)
+* Helper 3: Versioned Cache Directory, Atomic Scheme Write & Safe adopath (AP-04/AP-06)
 * =============================================================================
+program define _figset_get_cache_dir, rclass
+    local root `"`c(tmpdir)'"'
+    if `"$FIGSET_CACHE_ROOT"' != "" {
+        local root `"$FIGSET_CACHE_ROOT"'
+    }
+    local root : subinstr local root "\" "/" , all
+    while strlen(`"`root'"') > 1 & substr(`"`root'"', -1, 1) == "/" {
+        if strlen(`"`root'"') == 3 & substr(`"`root'"', 2, 1) == ":" continue, break
+        local root = substr(`"`root'"', 1, strlen(`"`root'"') - 1)
+    }
+    local cache_ver "v231"
+    local cdir `"`root'/acadpub_cache_`cache_ver'"'
+    return local cache_dir `"`cdir'"'
+    return local cache_ver "`cache_ver'"
+end
+
+program define _figset_clear_cache, rclass
+    _figset_get_cache_dir
+    local cdir `"`r(cache_dir)'"'
+    local cache_ver "`r(cache_ver)'"
+    local nclr = 0
+
+    * Verify directory name belongs strictly to this package before touching files
+    if substr(`"`cdir'"', -strlen("/acadpub_cache_`cache_ver'"), .) != "/acadpub_cache_`cache_ver'" {
+        di as error "figset error: cache directory safety check failed."
+        exit 198
+    }
+
+    local cdir_exists = 0
+    mata: st_local("cdir_exists", strofreal(direxists(st_local("cdir"))))
+    if `cdir_exists' != 1 {
+        return scalar n_cleared = 0
+        return local cache_dir `"`cdir'"'
+        exit
+    }
+
+    local flist : dir `"`cdir'"' files "scheme-_ap6_*.scheme", respectcase
+    foreach f of local flist {
+        local fpath `"`cdir'/`f'"'
+        local is_ours = 0
+        mata: st_local("is_ours", strofreal(_figset_is_acadpub_scheme(st_local("fpath"))))
+        if `is_ours' == 1 {
+            capture erase `"`fpath'"'
+            if _rc == 0 local ++nclr
+        }
+    }
+    local tlist : dir `"`cdir'"' files "_tmp__ap6_*.tmp", respectcase
+    foreach f of local tlist {
+        capture erase `"`cdir'/`f'"'
+        if _rc == 0 local ++nclr
+    }
+    return scalar n_cleared = `nclr'
+    return local cache_dir `"`cdir'"'
+end
+
 program define _figset_build_apply_scheme
     args style palette barstyle spines markstyle histstyle
 
@@ -687,24 +1464,42 @@ program define _figset_build_apply_scheme
     local sp1 = substr("`spines'", 1, 1)
     local m1  = substr("`markstyle'", 1, 1)
     local h1  = substr("`histstyle'", 1, 1)
-    local sname "_ap5_`st1'`b1'`sp1'`m1'`h1'_`palette'"
+    local sname "_ap6_`st1'`b1'`sp1'`m1'`h1'_`palette'"
 
-    local tmpdir "`c(tmpdir)'"
-    local tmpdir : subinstr local tmpdir "\" "/" , all
-    if substr("`tmpdir'", -1, 1) == "/" {
-        local tmpdir = substr("`tmpdir'", 1, strlen("`tmpdir'") - 1)
-    }
-    local spath "`tmpdir'/scheme-`sname'.scheme"
+    _figset_get_cache_dir
+    local cachedir  `"`r(cache_dir)'"'
+    local cache_ver "`r(cache_ver)'"
+    local cfg_sig   "`style'|`palette'|`barstyle'|`spines'|`markstyle'|`histstyle'"
+    local hdr_line  "* ACADPUB_SCHEME_HEADER ver=`cache_ver' name=`sname' cfg=`cfg_sig'"
+    local end_line  "* ACADPUB_SCHEME_END ver=`cache_ver' name=`sname'"
+    local spath     `"`cachedir'/scheme-`sname'.scheme"'
 
-    * Always write scheme file if missing (unique name guarantees zero stale memory cache!)
-    capture confirm file "`spath'"
-    if _rc != 0 {
+    * Ensure dedicated cache directory exists
+    capture mkdir `"`cachedir'"'
+
+    * Validate existing cached scheme (rejects old versions, truncated, or corrupted files)
+    local cache_ok = 0
+    mata: st_local("cache_ok", strofreal(_figset_verify_scheme_file(st_local("spath"), st_local("hdr_line"), st_local("end_line"))))
+
+    if `cache_ok' != 1 {
+        * Generate unique temp path inside dedicated cache directory
+        local uid ""
+        mata: st_local("uid", _figset_uid())
+        local tmp_spath `"`cachedir'/_tmp_`sname'_`uid'.tmp"'
+
         tempname fh
-        quietly file open `fh' using "`spath'", write replace
+        capture quietly file open `fh' using `"`tmp_spath'"', write replace
+        if _rc != 0 {
+            di as error `"figset error: cannot write generated scheme cache to `cachedir' (rc="' _rc `")."'
+            di as text  "  Fallback: check directory permissions, set a writable TMPDIR, or use the static baseline directly via {cmd:set scheme acadpub}."
+            exit 603
+        }
+
+        file write `fh' `"`hdr_line'"' _n
         file write `fh' "* Auto-generated figset preset: `style' / `palette' / `barstyle' / `spines' / `markstyle' / `histstyle'" _n
         file write `fh' "#include acadpub" _n _n
 
-        * --- Layout style overrides ---
+        * --- Layout style overrides (AP-04: NO duplicate linewidth writes here!) ---
         if "`style'" == "compact" {
             file write `fh' "graphsize x 4.45" _n
             file write `fh' "graphsize y 3.35" _n
@@ -743,10 +1538,6 @@ program define _figset_build_apply_scheme
             file write `fh' "gsize key_label 3.72" _n
             file write `fh' "gsize legend_key_xsize 8.2" _n
             file write `fh' "gsize legend_key_ysize 3.20" _n
-            file write `fh' "linewidth p1line 0.65" _n
-            file write `fh' "linewidth p2line 0.52" _n
-            file write `fh' "linewidth p3line 0.52" _n
-            file write `fh' "linewidth p4line 0.54" _n
             file write `fh' `"margin twoway "1.0 4.2 1.2 1.2""' _n
         }
 
@@ -759,7 +1550,7 @@ program define _figset_build_apply_scheme
             file write `fh' "yesno draw_major_hgrid no" _n
         }
 
-        * --- Palette definitions (8 audited distinct palettes; minCR >= 3.17) ---
+        * --- Palette definitions (8 audited distinct palettes) ---
         local hist_idx = 3
         local hist_fill ""
         local hist_rim  ""
@@ -921,6 +1712,7 @@ program define _figset_build_apply_scheme
         local lp14 "2.8 0.95 .65 0.95"
         local lp15 "2.2 1.25"
 
+        * AP-04: Build default linewidth table, apply style overrides once, then emit once
         local lw1  "0.56"
         local lw2  "0.50"
         local lw3  "0.52"
@@ -936,6 +1728,12 @@ program define _figset_build_apply_scheme
         local lw13 "0.50"
         local lw14 "0.50"
         local lw15 "0.52"
+        if "`style'" == "slides" {
+            local lw1 "0.65"
+            local lw2 "0.52"
+            local lw3 "0.52"
+            local lw4 "0.54"
+        }
 
         * Write all 15 series colors with crisp 3D translucent jewels & white pie dividers
         file write `fh' "linewidth pie 0.90" _n
@@ -963,6 +1761,7 @@ program define _figset_build_apply_scheme
                 file write `fh' `"linepattern p`j'line "`lp`j''""' _n
                 file write `fh' `"linepattern p`j'lineplot "`lp`j''""' _n
             }
+            file write `fh' "linewidth p`j' `lw`j''" _n
             file write `fh' "linewidth p`j'line `lw`j''" _n
             file write `fh' "linewidth p`j'lineplot `lw`j''" _n
             if "`markstyle'" == "clean" {
@@ -1090,13 +1889,54 @@ program define _figset_build_apply_scheme
         file write `fh' `"color ci2_symbol "`c2'""' _n
         file write `fh' `"color contour_begin "`cbeg'""' _n
         file write `fh' `"color contour_end "`c1'""' _n
+        file write `fh' `"`end_line'"' _n
         file close `fh'
+
+        * Verify temp file integrity before publishing
+        local tmp_ok = 0
+        mata: st_local("tmp_ok", strofreal(_figset_verify_scheme_file(st_local("tmp_spath"), st_local("hdr_line"), st_local("end_line"))))
+        if `tmp_ok' != 1 {
+            capture erase `"`tmp_spath'"'
+            di as error `"figset error: generated scheme file failed integrity verification (`tmp_spath')."'
+            exit 603
+        }
+
+        * Publish to final cache filename (concurrency-safe: verify target after copy)
+        capture copy `"`tmp_spath'"' `"`spath'"', replace
+        local _crc = _rc
+        capture erase `"`tmp_spath'"'
+        local pub_ok = 0
+        mata: st_local("pub_ok", strofreal(_figset_verify_scheme_file(st_local("spath"), st_local("hdr_line"), st_local("end_line"))))
+        if `pub_ok' != 1 {
+            di as error `"figset error: failed to publish verified scheme cache to `spath' (rc=`_crc')."'
+            di as text  "  Fallback: check write permissions or use {cmd:set scheme acadpub}."
+            exit 603
+        }
     }
 
-    * Ensure Stata actually resolves this generated scheme on adopath (immune to prefix substrings)
+    * Safely append dedicated cache directory to end of adopath (NEVER prepend c(tmpdir)!)
+    local in_ado = 0
+    mata: st_local("in_ado", strofreal(_figset_path_in_adopath(st_local("cachedir"), c("adopath"), c("os"))))
+    if `in_ado' != 1 {
+        quietly adopath + `"`cachedir'"'
+        if `"$FIGSET_CACHE_ADOPATH"' == "" {
+            global FIGSET_CACHE_ADOPATH `"`cachedir'"'
+        }
+    }
+
+    * Verify findfile resolves to our exact expected cache file
     capture findfile "scheme-`sname'.scheme"
     if _rc != 0 {
-        quietly adopath ++ "`tmpdir'"
+        di as error `"figset error: scheme-`sname'.scheme could not be located via findfile after caching in `cachedir'."'
+        exit 601
+    }
+    local resolved `"`r(fn)'"'
+    local same_path = 0
+    mata: st_local("same_path", strofreal(_figset_same_path(st_local("resolved"), st_local("spath"), c("os"))))
+    if `same_path' != 1 {
+        di as error `"figset error: scheme-`sname'.scheme resolved to unexpected shadowing path `resolved' instead of `spath'."'
+        di as text  "  Remove or rename the conflicting file on your adopath, then re-run figset."
+        exit 602
     }
 
     set scheme `sname'
@@ -1373,79 +2213,407 @@ program define _figset_hsl2rgb
 end
 
 * =============================================================================
-* Helper 4: Same-source multi-format export + DPI math + Windows B&W print check
+* Helper 4: Pre-validate Export Plan & Atomic Multi-Format Export (AP-07/AP-08)
 * =============================================================================
-program define _figset_export_graph
-    args grname stem formats dpi bwcheck
+program define _figset_prepare_export_plan, rclass
+    args grname stem formats dpi xsz_ovr ysz_ovr bwcheck replace_mode
 
     local xinch = 5.55
+    local yinch = 3.60
     capture local xinch = `.`grname'.style.declared_xsize.val'
+    capture local yinch = `.`grname'.style.declared_ysize.val'
     if `xinch' == . | `xinch' <= 0 local xinch = 5.55
+    if `yinch' == . | `yinch' <= 0 local yinch = 3.60
+    if `xsz_ovr' > 0 local xinch = `xsz_ovr'
+    if `ysz_ovr' > 0 local yinch = `ysz_ovr'
+
     local px = round(`xinch' * `dpi')
-
-    local stemclean : subinstr local stem "\" "/" , all
-    local stemclean = ustrregexra(`"`stemclean'"', "(?i)\.(png|pdf|svg|eps)$", "", 1)
-
-    local has_png = 0
-    foreach fmt of local formats {
-        local fmtl = lower(trim("`fmt'"))
-        if "`fmtl'" == "png" {
-            quietly graph export "`stemclean'.png", name(`grname') width(`px') replace
-            local has_png = 1
-            di as text "  -> Exported PNG (`px'px @ `dpi' DPI): " as result "`stemclean'.png"
-        }
-        else if inlist("`fmtl'", "pdf", "svg", "eps") {
-            quietly graph export "`stemclean'.`fmtl'", name(`grname') replace
-            di as text "  -> Exported " upper("`fmtl'") ": " as result "`stemclean'.`fmtl'"
+    local has_png : list posof "png" in formats
+    if `has_png' > 0 {
+        if `px' < 8 | `px' > 16000 {
+            di as error "figset error: computed PNG pixel width `px'px (from xsize=`xinch' in * dpi=`dpi') is outside Stata's supported 8..16000 px range."
+            di as text  "  Adjust dpi() or xsize() so round(xsize * dpi) falls between 8 and 16000."
+            exit 198
         }
     }
 
-    if "`bwcheck'" != "" {
-        if `has_png' != 1 {
-            di as text "  (Note: bwcheck skipped because png is not in formats())"
+    local stemclean : subinstr local stem "\" "/" , all
+    local stemclean = ustrregexra(`"`stemclean'"', "(?i)\.(png|pdf|svg|eps)$", "", 1)
+    if strtrim(`"`stemclean'"') == "" {
+        di as error "figset error: export() path stem is empty after stripping extension."
+        exit 198
+    }
+
+    * Split parent dir and basename
+    local pdir ""
+    local bname ""
+    mata: _figset_split_path(st_local("stemclean"))
+    if `"`bname'"' == "" {
+        di as error `"figset error: export() must specify a filename stem, not only a directory (`stemclean')."'
+        exit 198
+    }
+    if `"`pdir'"' == "" local pdir "."
+
+    * Verify parent directory exists (only when explicit directory given)
+    if `"`pdir'"' != "." {
+        local dir_ok = 0
+        mata: st_local("dir_ok", strofreal(direxists(st_local("pdir"))))
+        if `dir_ok' != 1 {
+            di as error `"figset error: export target directory does not exist: `pdir'."'
+            exit 601
         }
-        else if "`c(os)'" == "Windows" {
-            local tmpd "`c(tmpdir)'"
-            local tmpd : subinstr local tmpd "\" "/" , all
-            if substr("`tmpd'", -1, 1) == "/" {
-                local tmpd = substr("`tmpd'", 1, strlen("`tmpd'") - 1)
-            }
-            local ps1 "`tmpd'/_figset_bw.ps1"
-            capture erase "`ps1'"
-            capture erase "`stemclean'_bw.png"
-            mata: _figset_write_bw_ps1(st_local("ps1"))
-            capture quietly shell powershell -NonInteractive -InputFormat None -NoProfile -ExecutionPolicy Bypass -File "`ps1'" "`stemclean'.png" "`stemclean'_bw.png"
-            capture confirm file "`stemclean'_bw.png"
-            if _rc == 0 {
-                di as text "  -> Exported B&W print check: " as result "`stemclean'_bw.png"
-            }
-            else {
-                di as text "  (Note: bwcheck skipped or blocked by shell permissions)"
-            }
+    }
+
+    * Determine bwcheck status
+    local do_bw = 0
+    local bw_status "off"
+    if "`bwcheck'" != "" {
+        if `has_png' == 0 {
+            local bw_status "skipped"
+        }
+        else if "`c(os)'" != "Windows" {
+            local bw_status "skipped"
         }
         else {
-            di as text "  (Note: bwcheck grayscale helper requires Windows System.Drawing)"
+            local do_bw = 1
+            local bw_status "pending"
         }
+    }
+
+    * In noreplace mode, reject before touching graph or disk if ANY target already exists
+    if "`replace_mode'" == "noreplace" {
+        local collisions ""
+        foreach fmt of local formats {
+            local tgt `"`stemclean'.`fmt'"'
+            capture confirm file `"`tgt'"'
+            if _rc == 0 local collisions `"`collisions' `tgt'"'
+        }
+        if `do_bw' == 1 {
+            local tgt_bw `"`stemclean'_bw.png"'
+            capture confirm file `"`tgt_bw'"'
+            if _rc == 0 local collisions `"`collisions' `tgt_bw'"'
+        }
+        local collisions = strtrim(`"`collisions'"')
+        if `"`collisions'"' != "" {
+            di as error `"figset error: noreplace specified and target file(s) already exist: `collisions'."'
+            exit 602
+        }
+    }
+
+    return local stemclean `"`stemclean'"'
+    return local pdir      `"`pdir'"'
+    return local bname     `"`bname'"'
+    return local bw_status "`bw_status'"
+    return scalar xinch = `xinch'
+    return scalar yinch = `yinch'
+    return scalar px    = `px'
+    return scalar do_bw = `do_bw'
+end
+
+program define _figset_export_graph, rclass
+    args grname stemclean pdir bname formats dpi xinch yinch px do_bw bw_status replace_mode strict
+
+    local uid ""
+    mata: st_local("uid", _figset_uid())
+
+    * Transitional compatibility notice if existing files will be overwritten without explicit replace
+    if "`replace_mode'" == "compat" {
+        local any_exist = 0
+        foreach fmt of local formats {
+            capture confirm file `"`stemclean'.`fmt'"'
+            if _rc == 0 local any_exist = 1
+        }
+        if `do_bw' == 1 {
+            capture confirm file `"`stemclean'_bw.png"'
+            if _rc == 0 local any_exist = 1
+        }
+        if `any_exist' == 1 {
+            di as text "figset note: overwriting existing export file(s) for backward compatibility; pass replace explicitly (or noreplace to protect existing files)."
+        }
+    }
+
+    * Stage 1: Render every requested format into unique temp file in SAME parent directory
+    local nfmt = 0
+    local stage1_err = 0
+    local err_rc = 0
+    local err_fmt ""
+    local tmp_png_path ""
+
+    foreach fmt of local formats {
+        local ++nfmt
+        local f_`nfmt' "`fmt'"
+        local tgt_`nfmt' `"`stemclean'.`fmt'"'
+        local tmp_`nfmt' `"`pdir'/_ap_tmp_`uid'_`nfmt'.`fmt'"'
+        local bak_`nfmt' `"`pdir'/_ap_bak_`uid'_`nfmt'.bak"'
+        local hasbak_`nfmt' = 0
+        local committed_`nfmt' = 0
+
+        if "$FIGSET_TEST_FAIL_EXPORT_FMT" == "`fmt'" {
+            local _rc_exp = 699
+        }
+        else if "`fmt'" == "png" {
+            capture quietly graph export `"`tmp_`nfmt''"', name(`grname') width(`px') as(png) replace
+            local _rc_exp = _rc
+        }
+        else {
+            capture quietly graph export `"`tmp_`nfmt''"', name(`grname') as(`fmt') replace
+            local _rc_exp = _rc
+        }
+
+        local magic_ok = 0
+        if `_rc_exp' == 0 {
+            mata: st_local("magic_ok", strofreal(_figset_check_export_file(st_local("tmp_`nfmt'"), "`fmt'")))
+        }
+        if `_rc_exp' != 0 | `magic_ok' != 1 {
+            local stage1_err = 1
+            local err_rc = cond(`_rc_exp' != 0, `_rc_exp', 699)
+            local err_fmt "`fmt'"
+            continue, break
+        }
+        if "`fmt'" == "png" local tmp_png_path `"`tmp_`nfmt''"'
+    }
+
+    if `stage1_err' == 1 {
+        * Clean up all staging temp files; ZERO existing targets touched!
+        forvalues k = 1/`nfmt' {
+            capture erase `"`tmp_`k''"'
+        }
+        di as error "figset error: export failed on format `err_fmt' (rc=`err_rc'); all staged temporary files cleaned and existing target files left untouched."
+        forvalues k = 1/`nfmt' {
+            local st_k = cond("`f_`k''" == "`err_fmt'", "failed", "aborted (target unchanged)")
+            di as text `"  [`f_`k''] `st_k': `tgt_`k''"'
+        }
+        exit `err_rc'
+    }
+
+    * Stage 1b: Optional isolated Windows grayscale proof (never uses fixed script or pre-erases old output!)
+    local bw_ready = 0
+    local tmp_bw `"`pdir'/_ap_tmp_`uid'_bw.png"'
+    local tgt_bw `"`stemclean'_bw.png"'
+    local bak_bw `"`pdir'/_ap_bak_`uid'_bw.bak"'
+    local hasbak_bw = 0
+
+    if "`bw_status'" == "skipped" {
+        local has_png : list posof "png" in formats
+        if `has_png' == 0 {
+            di as text "  (Note: bwcheck skipped because png is not in formats().)"
+        }
+        else {
+            di as text "  (Note: bwcheck skipped because Windows System.Drawing is required; current OS is `c(os)'.)"
+        }
+    }
+    else if `do_bw' == 1 {
+        local tmpd "`c(tmpdir)'"
+        local tmpd : subinstr local tmpd "\" "/" , all
+        if substr("`tmpd'", -1, 1) == "/" {
+            local tmpd = substr("`tmpd'", 1, strlen("`tmpd'") - 1)
+        }
+        local ps1 `"`tmpd'/_ap_bw_`uid'.ps1"'
+        if "$FIGSET_TEST_FAIL_BW" == "1" {
+            local bw_ok = 0
+        }
+        else {
+            mata: _figset_write_bw_ps1(st_local("ps1"))
+            capture quietly shell powershell -NonInteractive -InputFormat None -NoProfile -ExecutionPolicy Bypass -File "`ps1'" "`tmp_png_path'" "`tmp_bw'"
+            capture erase `"`ps1'"'
+            local bw_ok = 0
+            mata: st_local("bw_ok", strofreal(_figset_check_export_file(st_local("tmp_bw"), "png")))
+        }
+        if `bw_ok' == 1 {
+            local bw_ready = 1
+            local bw_status "done"
+        }
+        else {
+            capture erase `"`tmp_bw'"'
+            local bw_status "failed"
+            di as text "  (Warning: bwcheck grayscale generation failed; no grayscale file was updated.)"
+            if "`strict'" != "" {
+                forvalues k = 1/`nfmt' {
+                    capture erase `"`tmp_`k''"'
+                }
+                di as error "figset error: strict mode aborted export because bwcheck failed."
+                exit 699
+            }
+        }
+    }
+
+    * Stage 2: Backup existing targets & commit staged files atomically (rollback on commit failure)
+    forvalues k = 1/`nfmt' {
+        capture confirm file `"`tgt_`k''"'
+        if _rc == 0 {
+            capture copy `"`tgt_`k''"' `"`bak_`k''"', replace
+            if _rc == 0 local hasbak_`k' = 1
+        }
+    }
+    if `bw_ready' == 1 {
+        capture confirm file `"`tgt_bw'"'
+        if _rc == 0 {
+            capture copy `"`tgt_bw'"' `"`bak_bw'"', replace
+            if _rc == 0 local hasbak_bw = 1
+        }
+    }
+
+    local commit_err = 0
+    local commit_rc  = 0
+    local commit_fmt ""
+    forvalues k = 1/`nfmt' {
+        if "$FIGSET_TEST_FAIL_COMMIT_FMT" == "`f_`k''" {
+            local _crc = 603
+        }
+        else {
+            capture copy `"`tmp_`k''"' `"`tgt_`k''"', replace
+            local _crc = _rc
+        }
+        if `_crc' != 0 {
+            local commit_err = 1
+            local commit_rc  = `_crc'
+            local commit_fmt "`f_`k''"
+            continue, break
+        }
+        local committed_`k' = 1
+    }
+
+    if `commit_err' == 0 & `bw_ready' == 1 {
+        capture copy `"`tmp_bw'"' `"`tgt_bw'"', replace
+        if _rc != 0 {
+            local bw_status "failed"
+            local bw_ready = 0
+            di as text `"  (Warning: could not commit grayscale check file `tgt_bw'.)"'
+        }
+    }
+
+    if `commit_err' == 1 {
+        * Roll back all already-committed formats from backups
+        local unrecovered ""
+        forvalues k = 1/`nfmt' {
+            capture erase `"`tmp_`k''"'
+            if `committed_`k'' == 1 {
+                if `hasbak_`k'' == 1 {
+                    capture copy `"`bak_`k''"' `"`tgt_`k''"', replace
+                    if _rc != 0 local unrecovered `"`unrecovered' `tgt_`k''"'
+                }
+                else {
+                    capture erase `"`tgt_`k''"'
+                    if _rc != 0 local unrecovered `"`unrecovered' `tgt_`k''"'
+                }
+            }
+            if `hasbak_`k'' == 1 capture erase `"`bak_`k''"'
+        }
+        capture erase `"`tmp_bw'"'
+        if `hasbak_bw' == 1 capture erase `"`bak_bw'"'
+        di as error "figset error: commit failed for format `commit_fmt' (rc=`commit_rc'); rolled back previous formats."
+        if strtrim(`"`unrecovered'"') != "" {
+            di as error `"  WARNING - could not restore path(s): `unrecovered'"'
+        }
+        exit `commit_rc'
+    }
+
+    * Commit succeeded -> clean up all temporary & backup files
+    local exported_files ""
+    local processed_objs ""
+    local failed_objs ""
+    local n_proc = 0
+    local n_fail = 0
+    local eff_dpi = round(`px' / `xinch', 0.1)
+    local png_w_ret = .
+
+    forvalues k = 1/`nfmt' {
+        capture erase `"`tmp_`k''"'
+        if `hasbak_`k'' == 1 capture erase `"`bak_`k''"'
+        local exported_files `"`exported_files' `tgt_`k''"'
+        local processed_objs "`processed_objs' export:`f_`k''"
+        local ++n_proc
+        if "`f_`k''" == "png" {
+            local png_w_ret = `px'
+            local xfmt : display %4.2f `xinch'
+            local dfmt : display %5.1f `eff_dpi'
+            local xfmt = strtrim("`xfmt'")
+            local dfmt = strtrim("`dfmt'")
+            di as text "  -> Exported PNG (`px'px; declared width=`xfmt'in, effective DPI=`dfmt'; PNG pHYs metadata unchanged): " as result `"`tgt_`k''"'
+        }
+        else {
+            di as text "  -> Exported " upper("`f_`k''") ": " as result `"`tgt_`k''"'
+        }
+    }
+    if `bw_ready' == 1 {
+        capture erase `"`tmp_bw'"'
+        if `hasbak_bw' == 1 capture erase `"`bak_bw'"'
+        local exported_files `"`exported_files' `tgt_bw'"'
+        local processed_objs "`processed_objs' export:bwcheck"
+        local ++n_proc
+        di as text "  -> Exported B&W print check: " as result `"`tgt_bw'"'
+    }
+    else if "`bw_status'" == "failed" {
+        local failed_objs "export:bwcheck"
+        local ++n_fail
+    }
+
+    return local exported_files `"`exported_files'"'
+    return local processed_objs "`processed_objs'"
+    return local failed_objs    "`failed_objs'"
+    return local bwcheck_status "`bw_status'"
+    return scalar n_processed   = `n_proc'
+    return scalar n_failed      = `n_fail'
+    return scalar xsize         = `xinch'
+    return scalar ysize         = `yinch'
+    if `png_w_ret' < . {
+        return scalar dpi           = `dpi'
+        return scalar effective_dpi = `eff_dpi'
+        return scalar png_width     = `png_w_ret'
     }
 end
 
 * =============================================================================
-* Helper 5: Pure Stata textbox enumerator calling Mata mixed-font splitter
+* Helper 5: Multi-Line Textbox Enumerator & Rollback-Safe Rewriter (AP-01)
 * =============================================================================
-program define _figset_apply_mixed
-    args grname cnfont enfont mathit
+program define _figset_apply_mixed, rclass
+    args grname cnfont enfont mathit prev_cn prev_en
+
+    local n_proc = 0
+    local n_skip = 0
+    local n_fail = 0
+    local p_objs ""
+    local s_objs ""
+    local f_objs ""
 
     foreach p in title subtitle yaxis1.title yaxis2.title xaxis1.title xaxis2.title ///
         b1title l1title r1title t1title note caption plotregion1.title plotregion1.subtitle {
         local isbold = inlist("`p'", "title", "subtitle", "plotregion1.title", "plotregion1.subtitle")
-        _figset_rewrite_tb "`grname'" "`p'" `"`cnfont'"' `"`enfont'"' `isbold' `mathit'
+        _figset_rewrite_tb "`grname'" "`p'" `"`cnfont'"' `"`enfont'"' `isbold' `mathit' `"`prev_cn'"' `"`prev_en'"'
+        local st `"`r(status)'"'
+        if "`st'" == "processed" {
+            local ++n_proc
+            local p_objs "`p_objs' `p'"
+        }
+        else if "`st'" == "skipped" {
+            local ++n_skip
+            local s_objs "`s_objs' `p'"
+        }
+        else {
+            local ++n_fail
+            local f_objs "`f_objs' `p'"
+        }
     }
 
     foreach byax in plotregion1.xaxis1 plotregion1.yaxis1 {
         local nby = 0
         capture local nby = 0`.`grname'.`byax'.arrnels'
         forvalues k = 1/`nby' {
-            _figset_rewrite_tb "`grname'" "`byax'[`k'].title" `"`cnfont'"' `"`enfont'"' 0 `mathit'
+            local bp "`byax'[`k'].title"
+            _figset_rewrite_tb "`grname'" "`bp'" `"`cnfont'"' `"`enfont'"' 0 `mathit' `"`prev_cn'"' `"`prev_en'"'
+            local st `"`r(status)'"'
+            if "`st'" == "processed" {
+                local ++n_proc
+                local p_objs "`p_objs' `bp'"
+            }
+            else if "`st'" == "skipped" {
+                local ++n_skip
+                local s_objs "`s_objs' `bp'"
+            }
+            else {
+                local ++n_fail
+                local f_objs "`f_objs' `bp'"
+            }
         }
     }
 
@@ -1456,35 +2624,303 @@ program define _figset_apply_mixed
         capture local nkeys = 0`.`grname'.legend.plotregion1.label.arrnels'
         if `nkeys' >= 1 {
             forvalues i = 1/`nkeys' {
-                _figset_rewrite_tb "`grname'" "legend.plotregion1.label[`i']" `"`cnfont'"' `"`enfont'"' 0 `mathit'
+                local lp "legend.plotregion1.label[`i']"
+                _figset_rewrite_tb "`grname'" "`lp'" `"`cnfont'"' `"`enfont'"' 0 `mathit' `"`prev_cn'"' `"`prev_en'"'
+                local st `"`r(status)'"'
+                if "`st'" == "processed" {
+                    local ++n_proc
+                    local p_objs "`p_objs' `lp'"
+                }
+                else if "`st'" == "skipped" {
+                    local ++n_skip
+                    local s_objs "`s_objs' `lp'"
+                }
+                else {
+                    local ++n_fail
+                    local f_objs "`f_objs' `lp'"
+                }
             }
         }
     }
+
+    return scalar n_processed   = `n_proc'
+    return scalar n_skipped     = `n_skip'
+    return scalar n_failed      = `n_fail'
+    return local processed_objs `"`p_objs'"'
+    return local skipped_objs   `"`s_objs'"'
+    return local failed_objs    `"`f_objs'"'
 end
 
-program define _figset_rewrite_tb
-    args grname gpath cnfont enfont isbold mathit
+program define _figset_rewrite_tb, rclass
+    args grname gpath cnfont enfont isbold mathit prev_cn prev_en
+
     local drawn ""
     capture local drawn "`.`grname'.`gpath'.draw_view.istrue'"
-    if "`drawn'" != "1" exit
+    if "`drawn'" != "1" {
+        return local status "skipped"
+        return local reason "not_drawn"
+        exit
+    }
+
     local nlines = 0
     capture local nlines = 0`.`grname'.`gpath'.text.arrnels'
-    if `nlines' < 1 exit
-    local raw ""
-    capture local raw `"`.`grname'.`gpath'.text[1]'"'
-    if strtrim(`"`raw'"') == "" exit
-    local rep ""
-    mata: st_local("rep", _figset_split_mixed(st_local("raw"), st_local("cnfont"), st_local("enfont"), `isbold', `mathit'))
-    if `"`rep'"' != "" {
-        capture quietly gr_edit .`gpath'.text = {}
-        capture quietly gr_edit .`gpath'.text.Arrpush `"`rep'"'
+    if _rc != 0 | `nlines' < 1 {
+        return local status "skipped"
+        return local reason "empty_array"
+        exit
     }
+
+    * Read ALL lines into memory first (preserves blank lines & ordering)
+    local any_nonblank = 0
+    local read_err = 0
+    local read_err_ln = 0
+    forvalues ln = 1/`nlines' {
+        capture local orig_`ln' `"`.`grname'.`gpath'.text[`ln']'"'
+        if _rc != 0 {
+            local read_err = 1
+            local read_err_ln = `ln'
+            continue, break
+        }
+        if strtrim(`"`orig_`ln''"') != "" local any_nonblank = 1
+    }
+    if `read_err' == 1 {
+        return local status "failed"
+        return local reason "read_error_line_`read_err_ln'"
+        exit
+    }
+    if `any_nonblank' == 0 {
+        return local status "skipped"
+        return local reason "all_blank"
+        exit
+    }
+
+    * Validate and prepare EVERY line in memory BEFORE touching the graph
+    local any_changed = 0
+    local skip_unsafe = 0
+    local skip_reason ""
+    local skip_ln = 0
+    forvalues ln = 1/`nlines' {
+        local _cur_in `"`orig_`ln''"'
+        local _val_err ""
+        mata: st_local("_val_err", _figset_smcl_validate(st_local("_cur_in")))
+        if `"`_val_err'"' != "" {
+            local skip_unsafe = 1
+            local skip_reason `"`_val_err'"'
+            local skip_ln = `ln'
+            continue, break
+        }
+        local _rep ""
+        mata: st_local("_rep", _figset_format_line(st_local("_cur_in"), st_local("cnfont"), st_local("enfont"), `isbold', `mathit', st_local("prev_cn"), st_local("prev_en")))
+        local new_`ln' `"`_rep'"'
+        if `"`new_`ln''"' != `"`orig_`ln''"' {
+            local any_changed = 1
+        }
+    }
+    if `skip_unsafe' == 1 {
+        di as text `"figset note: skipped `grname'.`gpath' (line `skip_ln': `skip_reason'); original text preserved intact."'
+        return local status "skipped"
+        return local reason `"`skip_reason'"'
+        exit
+    }
+
+    if `any_changed' == 0 {
+        return local status "processed"
+        return local reason "unchanged_idempotent"
+        exit
+    }
+
+    * Write back all prepared lines; roll back completely if ANY step fails
+    capture quietly gr_edit .`gpath'.text = {}
+    local wrc = _rc
+    if `wrc' == 0 {
+        forvalues ln = 1/`nlines' {
+            if "$FIGSET_TEST_FAIL_PATH" == "`gpath'" & "$FIGSET_TEST_FAIL_LINE" == "`ln'" {
+                local wrc = 999
+            }
+            else {
+                capture quietly gr_edit .`gpath'.text.Arrpush `"`new_`ln''"'
+                local wrc = _rc
+            }
+            if `wrc' != 0 continue, break
+        }
+    }
+
+    if `wrc' != 0 {
+        * Rollback to exact original line array
+        capture quietly gr_edit .`gpath'.text = {}
+        forvalues ln = 1/`nlines' {
+            capture quietly gr_edit .`gpath'.text.Arrpush `"`orig_`ln''"'
+        }
+        return local status "failed"
+        return local reason "writeback_error_rc_`wrc'"
+        exit
+    }
+
+    return local status "processed"
+    return local reason "ok"
 end
 
 * =============================================================================
-* Mata Helpers: Mixed CJK + ASCII/Greek/Math Font Splitter
+* Mata Helpers: SMCL Validator, Format-Preserving Mixed Splitter, Cache & File Checks
 * =============================================================================
 mata:
+
+string scalar _figset_uid()
+{
+    real scalar r1, r2
+    r1 = floor(runiform(1, 1) * 900000 + 100000)
+    r2 = floor(runiform(1, 1) * 900000 + 100000)
+    return(strofreal(r1, "%6.0f") + strofreal(r2, "%6.0f"))
+}
+
+string scalar _figset_norm_path(string scalar p, string scalar osname)
+{
+    string scalar s
+    s = subinstr(p, "\", "/", .)
+    while (strlen(s) > 1 & substr(s, strlen(s), 1) == "/") {
+        if (strlen(s) == 3 & substr(s, 2, 1) == ":") break
+        s = substr(s, 1, strlen(s) - 1)
+    }
+    if (osname == "Windows") s = strlower(s)
+    return(s)
+}
+
+real scalar _figset_same_path(string scalar p1, string scalar p2, string scalar osname)
+{
+    return(_figset_norm_path(p1, osname) == _figset_norm_path(p2, osname))
+}
+
+real scalar _figset_path_in_adopath(string scalar target, string scalar adopath_str, string scalar osname)
+{
+    string scalar tnorm, entry
+    string rowvector parts
+    real scalar i
+    tnorm = _figset_norm_path(target, osname)
+    parts = tokens(adopath_str, ";")
+    for (i = 1; i <= cols(parts); i++) {
+        entry = strtrim(parts[i])
+        if (entry == "" | entry == ";") continue
+        if (_figset_norm_path(entry, osname) == tnorm) return(1)
+    }
+    return(0)
+}
+
+void _figset_split_path(string scalar fullp)
+{
+    real scalar i, lastslash
+    string scalar pdir, bname
+    lastslash = 0
+    for (i = 1; i <= strlen(fullp); i++) {
+        if (substr(fullp, i, 1) == "/") lastslash = i
+    }
+    if (lastslash > 0) {
+        pdir  = substr(fullp, 1, lastslash - 1)
+        bname = substr(fullp, lastslash + 1, .)
+    }
+    else {
+        pdir  = ""
+        bname = fullp
+    }
+    st_local("pdir", pdir)
+    st_local("bname", bname)
+}
+
+real scalar _figset_verify_scheme_file(string scalar fpath, string scalar hdr, string scalar footer)
+{
+    real scalar fh, nbytes, nlines
+    string scalar line, first_line, last_nonempty
+    if (!fileexists(fpath)) return(0)
+    fh = _fopen(fpath, "r")
+    if (fh < 0) return(0)
+    first_line = ""
+    last_nonempty = ""
+    nbytes = 0
+    nlines = 0
+    while ((line = fget(fh)) != J(0, 0, "")) {
+        nlines = nlines + 1
+        nbytes = nbytes + strlen(line)
+        line = subinstr(line, char(13), "", .)
+        if (nlines == 1) first_line = line
+        if (strtrim(line) != "") last_nonempty = line
+    }
+    fclose(fh)
+    if (nbytes < 200) return(0)
+    if (first_line != hdr) return(0)
+    if (last_nonempty != footer) return(0)
+    return(1)
+}
+
+real scalar _figset_is_acadpub_scheme(string scalar fpath)
+{
+    real scalar fh
+    string scalar line
+    if (!fileexists(fpath)) return(0)
+    fh = _fopen(fpath, "r")
+    if (fh < 0) return(0)
+    line = fget(fh)
+    fclose(fh)
+    if (line == J(0, 0, "")) return(0)
+    line = subinstr(line, char(13), "", .)
+    return(strpos(line, "* ACADPUB_SCHEME_HEADER ") == 1)
+}
+
+real scalar _figset_check_export_file(string scalar fpath, string scalar fmt)
+{
+    real scalar fh
+    string scalar head, png_sig
+    if (!fileexists(fpath)) return(0)
+    fh = _fopen(fpath, "r")
+    if (fh < 0) return(0)
+    head = fread(fh, 256)
+    fclose(fh)
+    if (head == J(0, 0, "")) return(0)
+    if (strlen(head) < 8) return(0)
+    if (fmt == "png") {
+        png_sig = char(137) + "PNG" + char(13) + char(10) + char(26) + char(10)
+        return(substr(head, 1, 8) == png_sig)
+    }
+    if (fmt == "pdf") {
+        return(substr(head, 1, 5) == "%PDF-")
+    }
+    if (fmt == "eps") {
+        return(substr(head, 1, 4) == "%!PS")
+    }
+    if (fmt == "svg") {
+        return(strpos(strlower(head), "<svg") > 0 | strpos(strlower(head), "<?xml") > 0)
+    }
+    return(1)
+}
+
+void _figset_parse_win_log(string scalar logpath)
+{
+    real scalar fh, pos
+    string scalar line, trimmed, rest, key, val
+    string scalar wff, wsans, wserif
+    wff = ""; wsans = ""; wserif = ""
+    if (!fileexists(logpath)) return
+    fh = _fopen(logpath, "r")
+    if (fh < 0) return
+    while ((line = fget(fh)) != J(0, 0, "")) {
+        line = subinstr(line, char(13), "", .)
+        trimmed = strtrim(line)
+        if (strpos(trimmed, "fontface ") == 1 | strpos(trimmed, "fontfacesans ") == 1 | strpos(trimmed, "fontfaceserif ") == 1) {
+            pos = strpos(trimmed, " ")
+            key = substr(trimmed, 1, pos - 1)
+            rest = strltrim(substr(trimmed, pos + 1, .))
+            pos = strpos(rest, "font name")
+            if (pos > 1) {
+                val = strtrim(substr(rest, 1, pos - 1))
+                if (key == "fontface")      wff    = val
+                if (key == "fontfacesans")  wsans  = val
+                if (key == "fontfaceserif") wserif = val
+            }
+        }
+    }
+    fclose(fh)
+    st_local("_wff", wff)
+    st_local("_wsans", wsans)
+    st_local("_wserif", wserif)
+}
 
 string scalar _figset_strip_smcl(string scalar s)
 {
@@ -1535,62 +2971,6 @@ string scalar _figset_strip_smcl(string scalar s)
     return(out)
 }
 
-string scalar _figset_prep_mixed(string scalar s)
-{
-    string scalar out, ch, rest, tag, mapped
-    real scalar n, i, col_pos, close_pos, top
-    real rowvector keep_stack
-
-    out = ""
-    n = strlen(s)
-    keep_stack = J(1, 0, 0)
-    i = 1
-    while (i <= n) {
-        ch = substr(s, i, 1)
-        if (ch == "{") {
-            rest = substr(s, i + 1, .)
-            if (substr(rest, 1, 1) == "&") {
-                close_pos = strpos(rest, "}")
-                if (close_pos > 1) {
-                    out = out + substr(s, i, close_pos + 1)
-                    i = i + 1 + close_pos
-                    continue
-                }
-            }
-            col_pos = strpos(rest, ":")
-            if (col_pos > 1) {
-                tag = substr(rest, 1, col_pos - 1)
-                if (tag == "sup" | tag == "superscript" | tag == "sub" | tag == "subscript") {
-                    mapped = (tag == "superscript" ? "sup" : (tag == "subscript" ? "sub" : tag))
-                    out = out + "{" + mapped + ":"
-                    keep_stack = (keep_stack, 1)
-                    i = i + 1 + col_pos
-                    continue
-                }
-                if (strpos(tag, "fontface") == 1 | tag == "bf" | tag == "it" | tag == "sf" | tag == "rm" | tag == "ul" | tag == "hline" | tag == "stSans" | tag == "stSerif" | tag == "stMono" | tag == "stSymbol") {
-                    keep_stack = (keep_stack, 0)
-                    i = i + 1 + col_pos
-                    continue
-                }
-            }
-            out = out + ch
-            keep_stack = (keep_stack, 1)
-            i = i + 1
-        }
-        else if (ch == "}" & cols(keep_stack) > 0) {
-            top = keep_stack[cols(keep_stack)]
-            keep_stack = (cols(keep_stack) > 1 ? keep_stack[1..(cols(keep_stack)-1)] : J(1, 0, 0))
-            if (top == 1) out = out + "}"
-            i = i + 1
-        }
-        else {
-            out = out + ch
-            i = i + 1
-        }
-    }
-    return(out)
-}
-
 void _figset_split_asc_wide(string scalar raw)
 {
     string scalar clean, asc
@@ -1602,6 +2982,152 @@ void _figset_split_asc_wide(string scalar raw)
     st_local("_fs_nwide", strofreal(nwide))
 }
 
+real scalar _figset_is_allowed_tag(string scalar tag)
+{
+    string scalar t, ff
+    t = strtrim(tag)
+    if (t == "bf" | t == "it" | t == "ul" | t == "rm" | t == "sf") return(1)
+    if (t == "sup" | t == "superscript" | t == "sub" | t == "subscript") return(1)
+    if (t == "stSans" | t == "stSerif" | t == "stMono" | t == "stSymbol") return(1)
+    if (strpos(t, "fontface ") == 1) {
+        ff = strtrim(substr(t, 10, .))
+        if (strlen(ff) > 0) return(1)
+    }
+    return(0)
+}
+
+string scalar _figset_smcl_validate(string scalar s)
+{
+    real scalar n, i, depth, cp, colp, openp, closep
+    string scalar ch, rest, tag
+
+    if (strpos(s, char(96) + char(34)) > 0 | strpos(s, char(34) + char(39)) > 0) {
+        return("embedded_compound_quotes")
+    }
+    n = strlen(s)
+    depth = 0
+    i = 1
+    while (i <= n) {
+        ch = substr(s, i, 1)
+        if (ch == "{") {
+            rest = substr(s, i + 1, .)
+            if (substr(rest, 1, 1) == "&") {
+                cp = strpos(rest, "}")
+                openp = strpos(rest, "{")
+                if (cp > 2 & (openp == 0 | openp > cp)) {
+                    i = i + 1 + cp
+                    continue
+                }
+                return("unsupported_smcl_directive")
+            }
+            colp   = strpos(rest, ":")
+            openp  = strpos(rest, "{")
+            closep = strpos(rest, "}")
+            if (colp <= 1 | (closep > 0 & closep < colp) | (openp > 0 & openp < colp)) {
+                return("unsupported_smcl_directive")
+            }
+            tag = substr(rest, 1, colp - 1)
+            if (!_figset_is_allowed_tag(tag)) {
+                return("unsupported_smcl_directive")
+            }
+            depth = depth + 1
+            i = i + 1 + colp
+            continue
+        }
+        else if (ch == "}") {
+            depth = depth - 1
+            if (depth < 0) return("unbalanced_braces")
+            i = i + 1
+        }
+        else {
+            i = i + 1
+        }
+    }
+    if (depth != 0) return("unbalanced_braces")
+    return("")
+}
+
+string scalar _figset_unquote_ff(string scalar ff)
+{
+    string scalar s
+    s = strtrim(ff)
+    if (strlen(s) >= 2 & substr(s, 1, 1) == char(34) & substr(s, strlen(s), 1) == char(34)) {
+        s = substr(s, 2, strlen(s) - 2)
+    }
+    return(s)
+}
+
+real scalar _figset_find_matching_brace(string scalar s, real scalar open_idx)
+{
+    real scalar n, i, depth
+    string scalar ch
+    n = strlen(s)
+    depth = 1
+    i = open_idx + 1
+    while (i <= n & depth > 0) {
+        ch = substr(s, i, 1)
+        if (ch == "{") depth = depth + 1
+        else if (ch == "}") depth = depth - 1
+        i = i + 1
+    }
+    return(i - 1)
+}
+
+string scalar _figset_unwrap_own(string scalar s, string scalar cnfont, string scalar enfont, real scalar is_bold, string scalar prev_cn, string scalar prev_en)
+{
+    real scalar n, i, endp, colp, is_own_ff, inner_end
+    string scalar out, ch, inner, tag, body, ff, b_tag, b_body
+
+    out = ""
+    n = strlen(s)
+    i = 1
+    while (i <= n) {
+        ch = substr(s, i, 1)
+        if (ch == "{") {
+            endp = _figset_find_matching_brace(s, i)
+            inner = substr(s, i + 1, endp - i - 1)
+            if (substr(inner, 1, 1) == "&") {
+                out = out + substr(s, i, endp - i + 1)
+                i = endp + 1
+                continue
+            }
+            colp = strpos(inner, ":")
+            tag  = strtrim(substr(inner, 1, colp - 1))
+            body = substr(inner, colp + 1, .)
+            if (strpos(tag, "fontface ") == 1) {
+                ff = _figset_unquote_ff(substr(tag, 10, .))
+                is_own_ff = (ff == cnfont | ff == enfont | (prev_cn != "" & ff == prev_cn) | (prev_en != "" & ff == prev_en))
+                if (is_own_ff) {
+                    // If is_bold == 1 and entire body is a single {bf:...} wrapper, unwrap that default bold wrapper
+                    if (is_bold == 1 & substr(body, 1, 4) == "{bf:") {
+                        inner_end = _figset_find_matching_brace(body, 1)
+                        if (inner_end == strlen(body)) {
+                            body = substr(body, 5, strlen(body) - 5)
+                        }
+                    }
+                    out = out + _figset_unwrap_own(body, cnfont, enfont, is_bold, prev_cn, prev_en)
+                }
+                else {
+                    // Author custom fontface: preserve verbatim
+                    out = out + substr(s, i, endp - i + 1)
+                }
+            }
+            else if (tag == "bf" & is_bold == 1) {
+                out = out + _figset_unwrap_own(body, cnfont, enfont, is_bold, prev_cn, prev_en)
+            }
+            else {
+                // Preserve author tags ({bf:} when !is_bold, {it:}, {ul:}, {sup:}, {sub:}, {stMono:}, etc.)
+                out = out + "{" + tag + ":" + _figset_unwrap_own(body, cnfont, enfont, 0, prev_cn, prev_en) + "}"
+            }
+            i = endp + 1
+            continue
+        }
+        out = out + ch
+        i = i + 1
+    }
+    return(out)
+}
+
 real scalar _figset_is_en_char(string scalar ch)
 {
     real scalar blen, b1, b2, b3, cp
@@ -1609,7 +3135,6 @@ real scalar _figset_is_en_char(string scalar ch)
     if (blen == 1) return(1)
     if (blen == 2) {
         b1 = ascii(substr(ch, 1, 1))
-        // Greek & Latin-1 math symbols (e.g. tau, alpha, beta, +-x)
         if (b1 >= 194 & b1 <= 207) return(1)
         return(0)
     }
@@ -1618,9 +3143,21 @@ real scalar _figset_is_en_char(string scalar ch)
         b2 = ascii(substr(ch, 2, 1))
         b3 = ascii(substr(ch, 3, 1))
         cp = (b1 - 224)*4096 + (b2 - 128)*64 + (b3 - 128)
-        // Minus, arrows, math operators (U+2190..U+22FF)
         if (cp >= 8592 & cp <= 9215) return(1)
         return(0)
+    }
+    return(0)
+}
+
+real scalar _figset_has_non_en(string scalar s)
+{
+    string scalar clean, ch
+    real scalar i, n
+    clean = _figset_strip_smcl(s)
+    n = ustrlen(clean)
+    for (i = 1; i <= n; i++) {
+        ch = usubstr(clean, i, 1)
+        if (!_figset_is_en_char(ch)) return(1)
     }
     return(0)
 }
@@ -1684,13 +3221,13 @@ string scalar _figset_apply_mathit(string scalar chunk, real scalar is_bold)
     return(res)
 }
 
-string scalar _figset_wrap_run(string scalar cur, real scalar cur_en, string scalar cnf_q, string scalar enf_q, real scalar is_bold, real scalar mathit)
+string scalar _figset_wrap_run_ex(string scalar cur, real scalar cur_en, string scalar cnf_q, string scalar enf_q, real scalar is_bold, real scalar mathit, real scalar in_it, real scalar in_ul)
 {
     string scalar inner, ch
     real scalar j, m, depth, start, closep
 
     if (cur_en == 1) {
-        if (mathit) {
+        if (mathit & !in_it) {
             inner = ""
             m = ustrlen(cur)
             j = 1
@@ -1722,23 +3259,22 @@ string scalar _figset_wrap_run(string scalar cur, real scalar cur_en, string sca
         else {
             inner = cur
         }
+        if (in_it)   inner = "{it:" + inner + "}"
+        if (in_ul)   inner = "{ul:" + inner + "}"
         if (is_bold) inner = "{bf:" + inner + "}"
         return("{fontface " + enf_q + ":" + inner + "}")
     }
-    inner = (is_bold ? "{bf:" + cur + "}" : cur)
+    inner = cur
+    if (in_it)   inner = "{it:" + inner + "}"
+    if (in_ul)   inner = "{ul:" + inner + "}"
+    if (is_bold) inner = "{bf:" + inner + "}"
     return("{fontface " + cnf_q + ":" + inner + "}")
 }
 
-string scalar _figset_split_mixed(string scalar raw, string scalar cnfont, string scalar enfont, real scalar is_bold, real scalar mathit)
+string scalar _figset_split_ctx(string scalar clean, string scalar cnf_q, string scalar enf_q, real scalar is_bold, real scalar mathit, real scalar in_it, real scalar in_ul)
 {
-    string scalar clean, out, cur, ch, cnf_q, enf_q, tok
-    real scalar i, n, cur_en, ch_en, depth, endp
-
-    clean = _figset_prep_mixed(raw)
-    if (strtrim(clean) == "") return(raw)
-
-    cnf_q = (strpos(cnfont, " ") > 0 ? `"""' + cnfont + `"""' : cnfont)
-    enf_q = (strpos(enfont, " ") > 0 ? `"""' + enfont + `"""' : enfont)
+    string scalar out, cur, ch, tok, inner, tag, body, subfmt
+    real scalar i, n, cur_en, ch_en, depth, endp, colp, has_cjk
 
     out = ""
     cur = ""
@@ -1756,22 +3292,114 @@ string scalar _figset_split_mixed(string scalar raw, string scalar cnfont, strin
                 endp = endp + 1
             }
             tok = usubstr(clean, i, endp - i)
-            ch_en = 1
-            if (cur_en == -1) {
-                cur_en = ch_en
-                cur = tok
+            inner = usubstr(tok, 2, ustrlen(tok) - 2)
+            if (substr(inner, 1, 1) == "&") {
+                ch_en = 1
+                if (cur_en == -1) {
+                    cur_en = ch_en
+                    cur = tok
+                }
+                else if (ch_en == cur_en) {
+                    cur = cur + tok
+                }
+                else {
+                    out = out + _figset_wrap_run_ex(cur, cur_en, cnf_q, enf_q, is_bold, mathit, in_it, in_ul)
+                    cur_en = ch_en
+                    cur = tok
+                }
+                i = endp
+                continue
             }
-            else if (ch_en == cur_en) {
-                cur = cur + tok
+            colp = strpos(inner, ":")
+            tag  = strtrim(substr(inner, 1, colp - 1))
+            body = substr(inner, colp + 1, .)
+
+            // Custom fontface or explicit Stata logical font -> flush and keep verbatim
+            if (strpos(tag, "fontface ") == 1 | tag == "stSans" | tag == "stSerif" | tag == "stMono" | tag == "stSymbol" | tag == "rm" | tag == "sf") {
+                if (cur != "") {
+                    out = out + _figset_wrap_run_ex(cur, cur_en, cnf_q, enf_q, is_bold, mathit, in_it, in_ul)
+                    cur = ""
+                    cur_en = -1
+                }
+                out = out + tok
+                i = endp
+                continue
             }
-            else {
-                out = out + _figset_wrap_run(cur, cur_en, cnf_q, enf_q, is_bold, mathit)
-                cur_en = ch_en
-                cur = tok
+
+            has_cjk = _figset_has_non_en(body)
+
+            // Sup/Sub: if pure EN, stay inside EN run; if contains CJK, format inner recursively
+            if (tag == "sup" | tag == "superscript" | tag == "sub" | tag == "subscript") {
+                if (!has_cjk) {
+                    ch_en = 1
+                    if (cur_en == -1) {
+                        cur_en = ch_en
+                        cur = tok
+                    }
+                    else if (ch_en == cur_en) {
+                        cur = cur + tok
+                    }
+                    else {
+                        out = out + _figset_wrap_run_ex(cur, cur_en, cnf_q, enf_q, is_bold, mathit, in_it, in_ul)
+                        cur_en = ch_en
+                        cur = tok
+                    }
+                }
+                else {
+                    if (cur != "") {
+                        out = out + _figset_wrap_run_ex(cur, cur_en, cnf_q, enf_q, is_bold, mathit, in_it, in_ul)
+                        cur = ""
+                        cur_en = -1
+                    }
+                    subfmt = _figset_split_ctx(body, cnf_q, enf_q, is_bold, mathit, in_it, in_ul)
+                    out = out + "{" + tag + ":" + subfmt + "}"
+                }
+                i = endp
+                continue
             }
+
+            // Author manual {bf:}, {it:}, {ul:}
+            if (tag == "bf" | tag == "it" | tag == "ul") {
+                if (!has_cjk & ((tag == "it" & !in_it) | (tag == "bf" & !is_bold) | (tag == "ul" & !in_ul))) {
+                    // Pure EN author emphasis: keep directly inside EN run (preserving exact tag)
+                    ch_en = 1
+                    if (cur_en == -1) {
+                        cur_en = ch_en
+                        cur = tok
+                    }
+                    else if (ch_en == cur_en) {
+                        cur = cur + tok
+                    }
+                    else {
+                        out = out + _figset_wrap_run_ex(cur, cur_en, cnf_q, enf_q, is_bold, mathit, in_it, in_ul)
+                        cur_en = ch_en
+                        cur = tok
+                    }
+                }
+                else {
+                    // Contains CJK (or nested emphasis): flush open run and propagate style flags inside
+                    if (cur != "") {
+                        out = out + _figset_wrap_run_ex(cur, cur_en, cnf_q, enf_q, is_bold, mathit, in_it, in_ul)
+                        cur = ""
+                        cur_en = -1
+                    }
+                    out = out + _figset_split_ctx(body, cnf_q, enf_q, (is_bold | tag == "bf"), mathit, (in_it | tag == "it"), (in_ul | tag == "ul"))
+                }
+                i = endp
+                continue
+            }
+
+            // Fallback: keep verbatim
+            if (cur != "") {
+                out = out + _figset_wrap_run_ex(cur, cur_en, cnf_q, enf_q, is_bold, mathit, in_it, in_ul)
+                cur = ""
+                cur_en = -1
+            }
+            out = out + tok
             i = endp
             continue
         }
+
         if (ch == " " & cur_en >= 0) {
             ch_en = cur_en
         }
@@ -1786,16 +3414,27 @@ string scalar _figset_split_mixed(string scalar raw, string scalar cnfont, strin
             cur = cur + ch
         }
         else {
-            out = out + _figset_wrap_run(cur, cur_en, cnf_q, enf_q, is_bold, mathit)
+            out = out + _figset_wrap_run_ex(cur, cur_en, cnf_q, enf_q, is_bold, mathit, in_it, in_ul)
             cur_en = ch_en
             cur = ch
         }
         i = i + 1
     }
     if (cur != "") {
-        out = out + _figset_wrap_run(cur, cur_en, cnf_q, enf_q, is_bold, mathit)
+        out = out + _figset_wrap_run_ex(cur, cur_en, cnf_q, enf_q, is_bold, mathit, in_it, in_ul)
     }
     return(out)
+}
+
+string scalar _figset_format_line(string scalar raw, string scalar cnfont, string scalar enfont, real scalar is_bold, real scalar mathit, string scalar prev_cn, string scalar prev_en)
+{
+    string scalar clean, cnf_q, enf_q
+    if (strtrim(raw) == "") return(raw)
+    clean = _figset_unwrap_own(raw, cnfont, enfont, is_bold, prev_cn, prev_en)
+    if (strtrim(clean) == "") return(raw)
+    cnf_q = (strpos(cnfont, " ") > 0 ? `"""' + cnfont + `"""' : cnfont)
+    enf_q = (strpos(enfont, " ") > 0 ? `"""' + enfont + `"""' : enfont)
+    return(_figset_split_ctx(clean, cnf_q, enf_q, is_bold, mathit, 0, 0))
 }
 
 void _figset_write_bw_ps1(string scalar ps1)

@@ -8,7 +8,10 @@ scheme-_ep_*.scheme
 scheme-_ep2_*.scheme
 scheme-_ep5_*.scheme
 scheme-_ap5_*.scheme
+scheme-_ap6_*.scheme
 demo_out/
+tests/out/
+tests/tmp/
 
 # OS / Editor junk
 .DS_Store
