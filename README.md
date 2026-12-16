@@ -162,15 +162,21 @@ figset, query
 
 ---
 
-## 四、主程序与 `polish` 配合工作流、快速上手与完整选项说明
+## 四、语法总览、主程序与 `polish` 配合工作流及完整选项说明
 
-### 1. 两阶段主流程与状态记忆规则
+### 1. 命令语法与两阶段状态规则
+
+完整命令语法（与 Stata 内置 `help figset` 完全一致）：
+
+```stata
+figset [, pre_plot_options font_options post_plot_options session_options]
+```
 
 `figset` 严格区分 **“绘前配置”** 与 **“绘后润色导出（`polish`）”** 两个阶段：
 
 1. **绘前设置阶段**：`figset [, pre_plot_options]` 修改当前 Stata 图形主题（`acadpub` 或在 `c(tmpdir)` 自动生成的缓存子主题 `_ap5_*`）及全局会话变量 `$FIGSET_*`，**只作用于之后新绘制的图形**（不会改变内存里已画好的旧图配色）。
 2. **标准 Stata 绘图**：正常执行 `twoway`、`histogram`、`graph bar/hbar/box/pie`、`coefplot`、`binscatter` 等命令。
-3. **绘后润色与导出阶段**：执行 `figset, polish [...]` 对内存中的当前图（或 `name()` 指定图）依次完成五个步骤：
+3. **绘后润色与导出阶段**：执行 `figset, polish [font_options export(...)]` 对内存中的当前图（或 `name()` 指定图）依次完成五个步骤：
    - ① 若传入 `xsize()`/`ysize()` 或 `title()`/`xtitle()`/`ytitle()`，先就地更新尺寸与标题文本；
    - ② 除非显式传入 `noautolegend`，按字符视觉宽与当前方案自适应底端图例列数（`wide` 自动按 `1.60x` 拉长符号线，`slides` 按 `1.12x`），调用 `.legend.repositionkeys` 后再将精确 `specified_textwidth16` 写回含中文标签，消除中文图例右侧虚高留白并严格居中；
    - ③ 为条形/箱线分类轴以及 `twoway ..., xlabel(..., noticks)` 轴补全 `textgap(1.65)` 防贴边保护；
@@ -180,67 +186,106 @@ figset, query
 > **语法与状态持久化注意点**：
 > - **完整拼写选项**：`figset` 全部选项在主程序中使用完整名称定义，调用时须写出全称（例如 `figset, palette(cblind)` 和 `figset, polish`，不可简写为 `pal()` 或 `pol`）。
 > - **空参数调用 vs 局部更新**：不带任何选项运行 `figset` 会**全面还原默认出厂基线**（关闭混排与 `mathitalic`）；若仅传入部分绘前选项（如 `figset, palette(cblind)`），则会**保留**此前已设定的字体、`style`、`spines`、`markstyle`、`histstyle`。例外规则：未显式指定 `barstyle()` 时，切换到 `palette(mono)` 会自动将 `barstyle` 切为 `ladder`，切回其他彩色方案时自动恢复 `categorical`。
-> - **混排字体粘滞**：若在绘前先执行了 `figset, font(simsun_times) mathitalic`，后续每画完一张图直接运行 `figset, polish` 即可自动应用宋体 + Times + 数学斜体，无需重复写字体参数；退出混排模式可调用无参 `figset`、`figset, font(default)` 或 `figset, reset`。
+> - **混排字体粘滞**：若在绘前先执行了 `figset, font(simsun_times) mathitalic`（或 `font(arial_times) mathitalic`），后续每画完一张图直接运行 `figset, polish` 即可自动应用对应混排与数学斜体，无需重复写字体参数；退出混排模式可调用无参 `figset`、`figset, font(default)` 或 `figset, reset`。
 > - **不会破坏内存结果**：`figset` 全程不调用 `discard`，已跑出的回归估计 `e()`/`r()` 与内存中其他命名图形均不受影响。
 
 ---
 
-### 2. 单图、`style(wide)`、`by()` 分面与 `graph combine` 搭配示例
+### 2. 中英文双示例与 `graph combine` 搭配（与 `help figset` 对齐）
 
-#### A. 单图标准写法与 `wide` 宽幅事件研究（自动拉长图例线段）
+为方便国际期刊与中文期刊用户对照复用，以下先给出与 `help figset` 语法完全一致的**英文基准示例**与**中文混排示例**（均基于 Stata 内置 `sysuse auto` 直接可运行，开头先调用 `figset` 重置粘滞状态），再附高频组合配方：
+
+#### A. 英文示例：英文 `title` / `xtitle` / `ytitle` / `legend`（与 `help figset` 一致）
 
 ```stata
 sysuse auto, clear
 
-* 1. 宽幅事件研究 / 多序列长时序（符号宽度与列距自动放大）
+* Reset sticky defaults, then apply wide layout & classic palette
+figset
 figset, style(wide) palette(classic)
+
 twoway ///
-    (scatter price weight if foreign==0) ///
-    (scatter price weight if foreign==1) ///
-    (lfit price weight if foreign==0) ///
-    (lfit price weight if foreign==1), ///
+    (scatter price weight if !foreign) ///
+    (scatter price weight if foreign) ///
+    (lfit price weight if !foreign) ///
+    (lfit price weight if foreign), ///
+    title("(a) Price vs. Weight Distribution (N=74)") ///
+    xtitle("Vehicle weight x") ///
+    ytitle("Price y (USD)") ///
+    legend(order(1 "Domestic" 2 "Foreign" 3 "Domestic fit" 4 "Foreign fit"))
+
+* Polish legend centering, apply Times New Roman math italics & export at 450 DPI
+figset, polish font(arial_times) mathitalic ///
+    export("fig_wide_en") formats("png pdf") dpi(450) bwcheck
+```
+
+#### B. 中文示例：中文 `title` / `xtitle` / `ytitle` / `legend`（宋体 + Times + 图例居中）
+
+```stata
+sysuse auto, clear
+
+* 恢复默认基线，再设定宽幅版式与 classic 配色
+figset
+figset, style(wide) palette(classic)
+
+twoway ///
+    (scatter price weight if !foreign) ///
+    (scatter price weight if foreign) ///
+    (lfit price weight if !foreign) ///
+    (lfit price weight if foreign), ///
     title("(a) 汽车价格与整车自重关系 (N=74)") ///
-    xtitle("整车重量 w") ytitle("售价 p（美元）") ///
+    xtitle("整车重量 w") ///
+    ytitle("售价 p（美元）") ///
     legend(order(1 "国产车" 2 "进口车" 3 "国产拟合" 4 "进口拟合"))
+
+* 自动居中压缩中文图例 + 宋体/Times New Roman 混排斜体 + 450 DPI 导出
 figset, polish font(simsun_times) mathitalic ///
-    export("output/fig1_wide") formats("png pdf") dpi(450) bwcheck
+    export("fig_wide_cn") formats("png pdf") dpi(450) bwcheck
 ```
 
-#### B. 高密度分箱直方图 (`histstyle(crisp)`) 与白芯空心散点 (`markstyle(clean)`)
+| 示例 A 英文输出（`font(arial_times) mathitalic`） | 示例 B 中文输出（`font(simsun_times) mathitalic`） |
+| :---: | :---: |
+| ![English example output](figures/preview_example_en.png) | ![Chinese example output](figures/preview_example_cn.png) |
+
+#### C. 高密度分箱直方图 (`histstyle(crisp)`) 与白芯空心散点 (`markstyle(clean)`)
 
 ```stata
+sysuse auto, clear
+figset
 figset, palette(cblind) histstyle(crisp) markstyle(clean)
-histogram mpg, bin(20) percent title("细线边界直方图示例")
-figset, polish font(simsun_times)
+histogram mpg, bin(20) percent ///
+    title("Fuel Economy Distribution (crisp histogram)") ///
+    xtitle("Mileage (mpg)") ytitle("Percent")
+figset, polish
 ```
 
-#### C. 多子图拼接 `graph combine`（核心规则：**每个子图须在拼接前先 `polish`**）
+#### D. 多子图拼接 `graph combine`（核心规则：**每个子图须在拼接前先 `polish`**）
 
-`graph combine` 合并子图时会自动**原样保留各子图在拼接前已锁定的图例居中宽度（`specified_textwidth16`）、`noticks` 间距和混排字体**；反之，若未经润色就直接拼图，在合并后的主图上调用 `figset, polish` 仅作用于外层总标题和总图例，无法穿透修正已嵌入的子图。推荐配方如下：
+`graph combine` 合并子图时会自动**原样保留各子图在拼接前已锁定的图例居中宽度（`specified_textwidth16`）、`noticks` 间距和混排字体**；反之，若未经润色就直接拼图，在合并后的主图上调用 `figset, polish` 仅作用于外层总标题，无法穿透修正已嵌入的子图。推荐写法（与 `help figset` 一致）：
 
 ```stata
-* 1. 拼接子图推荐使用 compact 画幅以保证字号饱满清晰
+sysuse auto, clear
+figset
 figset, style(compact) palette(classic)
 
-* 2. 逐张绘制子图，并在拼接前分别执行 figset, polish
-twoway (scatter mpg weight if foreign==0) (lfit mpg weight if foreign==0), ///
-    title("(a) 国产样本") xtitle("整车重量 x") ytitle("油耗 y") ///
-    legend(order(1 "观测散点" 2 "线性拟合")) name(p1, replace)
-figset, polish font(simsun_times) mathitalic name(p1)
+* Polish each subplot BEFORE graph combine
+twoway (scatter mpg weight if !foreign) (lfit mpg weight if !foreign), ///
+    title("(a) Domestic") xtitle("Vehicle weight x") ytitle("Mileage y") ///
+    legend(order(1 "Observed" 2 "Linear fit")) name(p1, replace)
+figset, polish font(arial_times) mathitalic name(p1)
 
-twoway (scatter mpg weight if foreign==1) (lfit mpg weight if foreign==1), ///
-    title("(b) 进口样本") xtitle("整车重量 x") ytitle("油耗 y") ///
-    legend(order(1 "观测散点" 2 "线性拟合")) name(p2, replace)
-figset, polish font(simsun_times) mathitalic name(p2)
+twoway (scatter mpg weight if foreign) (lfit mpg weight if foreign), ///
+    title("(b) Foreign") xtitle("Vehicle weight x") ytitle("Mileage y") ///
+    legend(order(1 "Observed" 2 "Linear fit")) name(p2, replace)
+figset, polish font(arial_times) mathitalic name(p2)
 
-* 3. 拼合并按需对总图外框执行混排与导出
 graph combine p1 p2, cols(2) xsize(9.6) ysize(4.0) iscale(0.68) ///
-    title("分样本拟合对照 (N=74)") name(comb, replace)
-figset, polish font(simsun_times) mathitalic name(comb) ///
-    export("output/fig_combine") formats("png pdf") dpi(450)
+    title("Subsample Comparison (N=74)") name(comb, replace)
+figset, polish font(arial_times) mathitalic name(comb) ///
+    export("fig_combine_en") formats("png pdf") dpi(450)
 ```
 
-> 对于 `twoway ..., by(...)` 分面图，直接绘图后运行一次 `figset, polish` 即可。
+> 中文期刊拼图只需将上述 `title` / `xtitle` / `ytitle` / `legend` 替换为中文并改用 `font(simsun_times) mathitalic`（完整事件研究、双轴直方图与拼图中文示例脚本见 [examples/demo_acadpub.do](examples/demo_acadpub.do)）。对于 `twoway ..., by(...)` 分面图，直接绘图后运行一次 `figset, polish` 即可；随时可用 `figset, query` 查看状态或 `figset, reset` 恢复 Stata 默认主题。
 
 ---
 

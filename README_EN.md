@@ -160,15 +160,21 @@ Each theme is independently rendered across three readable boards (Parts 1–2 f
 
 ---
 
-## 4. Workflow, Pairing with `polish` & Full Options Reference
+## 4. Syntax, Workflow, Pairing with `polish` & Full Options Reference
 
-### 1. Two-Step Lifecycle & State Rules
+### 1. Command Syntax & Two-Step Lifecycle Rules
+
+Formal syntax (aligned identically with `help figset`):
+
+```stata
+figset [, pre_plot_options font_options post_plot_options session_options]
+```
 
 `figset` strictly separates **pre-plot scheme configuration** from **post-plot `polish` & export editing**:
 
 1. **Pre-plot**: `figset [, pre_plot_options]` selects the scheme (`acadpub` or cached `_ap5_*` child scheme in `c(tmpdir)`), device font, and sticky session globals `$FIGSET_*`. It governs graphs drawn **after** the call (never alters colors of already-drawn graphs in memory).
 2. **Plot**: Run `twoway`, `histogram`, `graph bar/hbar/box/pie`, `coefplot`, `binscatter`, etc.
-3. **Post-plot**: `figset, polish [...]` executes five ordered steps on the active graph (or `name()`):
+3. **Post-plot**: `figset, polish [font_options export(...)]` executes five ordered steps on the active graph (or `name()`):
    - Applies optional `xsize()`/`ysize()` and `title()`/`xtitle()`/`ytitle()` overrides;
    - Computes responsive bottom legend columns (`autolegend` unless `noautolegend`), scales `key_xsize`/`col_gap` under `style(wide)` (`1.60x`) and `style(slides)` (`1.12x`), runs `.legend.repositionkeys`, and **then** writes calibrated `specified_textwidth16` onto CJK/wide labels so Chinese/mixed legends center strictly on the plot region;
    - Enforces `textgap(1.65)` clearance on category axes (`grpaxis`, `supaxis`, `varaxis`) and `twoway ..., xlabel(..., noticks)` axes;
@@ -178,52 +184,103 @@ Each theme is independently rendered across three readable boards (Parts 1–2 f
 > **Key usage notes**:
 > - **Full option spelling**: All option names in `figset` must be spelled out in full (e.g., `palette(cblind)`, `polish` — not abbreviated forms like `pal()` or `pol`).
 > - **Bare `figset` vs partial calls**: Calling `figset` with **no arguments** resets all pre-plot options and clears `FIGSET_MIXED`/`FIGSET_MATHIT`; calling partial options such as `figset, palette(cblind)` preserves your active `style`, `spines`, `markstyle`, `histstyle`, and sticky fonts (note: switching `palette(mono)` without `barstyle()` selects `barstyle(ladder)`, while any chromatic `palette()` defaults back to `barstyle(categorical)`).
-> - **Sticky fonts**: Setting `figset, font(simsun_times) mathitalic` once before plotting allows subsequent `figset, polish` calls to apply bilingual splitting automatically until cleared by bare `figset`, `figset, font(default)`, or `figset, reset`.
+> - **Sticky fonts**: Setting `figset, font(arial_times) mathitalic` (or `font(simsun_times) mathitalic`) once before plotting allows subsequent `figset, polish` calls to apply font formatting and math italics automatically until cleared by bare `figset`, `figset, font(default)`, or `figset, reset`.
 > - **Safe for estimation results**: `figset` never calls `discard`; `e()`, `r()`, and other named graphs in memory stay intact.
 
 ---
 
-### 2. Practical Recipes (Single Plots, `style(wide)`, and `graph combine`)
+### 2. Practical Recipes (English Baseline, Chinese Bilingual & `graph combine`, Aligned with `help figset`)
 
-#### A. Wide Event Study (`style(wide)` automatic symbol scaling)
+#### A. English Example (`title` / `xtitle` / `ytitle` / `legend`, matching `help figset`)
 
 ```stata
+sysuse auto, clear
+
+* Reset sticky defaults, then apply wide layout & classic palette
+figset
 figset, style(wide) palette(classic)
+
 twoway ///
-    (scatter price weight if foreign==0) ///
-    (scatter price weight if foreign==1) ///
-    (lfit price weight if foreign==0) ///
-    (lfit price weight if foreign==1), ///
-    title("(a) 汽车价格与整车自重关系 (N=74)") ///
-    xtitle("整车重量 w") ytitle("售价 p（美元）") ///
-    legend(order(1 "国产车" 2 "进口车" 3 "国产拟合" 4 "进口拟合"))
-figset, polish font(simsun_times) mathitalic ///
-    export("output/fig1_wide") formats("png pdf") dpi(450) bwcheck
+    (scatter price weight if !foreign) ///
+    (scatter price weight if foreign) ///
+    (lfit price weight if !foreign) ///
+    (lfit price weight if foreign), ///
+    title("(a) Price vs. Weight Distribution (N=74)") ///
+    xtitle("Vehicle weight x") ///
+    ytitle("Price y (USD)") ///
+    legend(order(1 "Domestic" 2 "Foreign" 3 "Domestic fit" 4 "Foreign fit"))
+
+* Polish legend centering, apply Times New Roman math italics & export at 450 DPI
+figset, polish font(arial_times) mathitalic ///
+    export("fig_wide_en") formats("png pdf") dpi(450) bwcheck
 ```
 
-#### B. Multi-Panel `graph combine` (Crucial Rule: **Polish Each Subplot BEFORE Combining**)
+#### B. Chinese / Bilingual Example (CJK `title` / `xtitle` / `ytitle` / `legend` with `SimSun` + `Times New Roman`)
 
 ```stata
-* 1. Use compact preset for crisp subplot readability
+sysuse auto, clear
+
+* Reset sticky defaults, then apply wide layout & classic palette
+figset
+figset, style(wide) palette(classic)
+
+twoway ///
+    (scatter price weight if !foreign) ///
+    (scatter price weight if foreign) ///
+    (lfit price weight if !foreign) ///
+    (lfit price weight if foreign), ///
+    title("(a) 汽车价格与整车自重关系 (N=74)") ///
+    xtitle("整车重量 w") ///
+    ytitle("售价 p（美元）") ///
+    legend(order(1 "国产车" 2 "进口车" 3 "国产拟合" 4 "进口拟合"))
+
+* Auto-compact & center CJK legend + SimSun/Times math italics + 450 DPI export
+figset, polish font(simsun_times) mathitalic ///
+    export("fig_wide_cn") formats("png pdf") dpi(450) bwcheck
+```
+
+| Example A: English Output (`font(arial_times) mathitalic`) | Example B: Chinese / Bilingual Output (`font(simsun_times) mathitalic`) |
+| :---: | :---: |
+| ![English example output](figures/preview_example_en.png) | ![Chinese example output](figures/preview_example_cn.png) |
+
+#### C. Dense Histogram (`histstyle(crisp)`) & Hollow Clean Scatter (`markstyle(clean)`)
+
+```stata
+sysuse auto, clear
+figset
+figset, palette(cblind) histstyle(crisp) markstyle(clean)
+histogram mpg, bin(20) percent ///
+    title("Fuel Economy Distribution (crisp histogram)") ///
+    xtitle("Mileage (mpg)") ytitle("Percent")
+figset, polish
+```
+
+#### D. Multi-Panel `graph combine` (Crucial Rule: **Polish Each Subplot BEFORE Combining**)
+
+```stata
+sysuse auto, clear
+figset
 figset, style(compact) palette(classic)
 
-* 2. Draw and polish EACH subplot individually before combining
-twoway (scatter mpg weight if foreign==0) (lfit mpg weight if foreign==0), ///
-    title("(a) 国产样本") xtitle("整车重量 x") ytitle("油耗 y") ///
-    legend(order(1 "观测散点" 2 "线性拟合")) name(p1, replace)
-figset, polish font(simsun_times) mathitalic name(p1)
+* Draw and polish EACH subplot individually before combining
+twoway (scatter mpg weight if !foreign) (lfit mpg weight if !foreign), ///
+    title("(a) Domestic") xtitle("Vehicle weight x") ytitle("Mileage y") ///
+    legend(order(1 "Observed" 2 "Linear fit")) name(p1, replace)
+figset, polish font(arial_times) mathitalic name(p1)
 
-twoway (scatter mpg weight if foreign==1) (lfit mpg weight if foreign==1), ///
-    title("(b) 进口样本") xtitle("整车重量 x") ytitle("油耗 y") ///
-    legend(order(1 "观测散点" 2 "线性拟合")) name(p2, replace)
-figset, polish font(simsun_times) mathitalic name(p2)
+twoway (scatter mpg weight if foreign) (lfit mpg weight if foreign), ///
+    title("(b) Foreign") xtitle("Vehicle weight x") ytitle("Mileage y") ///
+    legend(order(1 "Observed" 2 "Linear fit")) name(p2, replace)
+figset, polish font(arial_times) mathitalic name(p2)
 
-* 3. Combine (preserves centered legends & fonts) and export outer figure
+* Combine (preserves centered legends & fonts) and export outer figure
 graph combine p1 p2, cols(2) xsize(9.6) ysize(4.0) iscale(0.68) ///
-    title("分样本拟合对照 (N=74)") name(comb, replace)
-figset, polish font(simsun_times) mathitalic name(comb) ///
-    export("output/fig_combine") formats("png pdf") dpi(450)
+    title("Subsample Comparison (N=74)") name(comb, replace)
+figset, polish font(arial_times) mathitalic name(comb) ///
+    export("fig_combine_en") formats("png pdf") dpi(450)
 ```
+
+> For Chinese/bilingual panels, swap the labels to Chinese and use `font(simsun_times) mathitalic` (see [examples/demo_acadpub.do](examples/demo_acadpub.do) for a complete bilingual event-study, dual-axis histogram, and `graph combine` script). Use `figset, query` anytime to inspect active globals or `figset, reset` to restore native Stata defaults.
 
 ---
 
