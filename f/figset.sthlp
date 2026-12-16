@@ -1,9 +1,10 @@
 {smcl}
 {* *! version 2.3.0  16dec2026}{...}
+{vieweralsosee "acadpub" "help acadpub"}{...}
+{vieweralsosee "" "--"}{...}
 {vieweralsosee "[G-2] graph set" "help graph_set"}{...}
 {vieweralsosee "[G-2] graph combine" "help graph_combine"}{...}
 {vieweralsosee "[G-2] set scheme" "help set_scheme"}{...}
-{vieweralsosee "acadpub" "help acadpub"}{...}
 {viewerjumpto "Syntax" "figset##syntax"}{...}
 {viewerjumpto "Description" "figset##description"}{...}
 {viewerjumpto "Workflow & Pairing" "figset##workflow"}{...}
@@ -227,23 +228,32 @@ All 8 themes provide 12 audited base series (repeating cleanly across 13-15) ach
 {phang2}{stata twoway (scatter price weight if foreign==0) (scatter price weight if foreign==1) (lfit price weight if foreign==0) (lfit price weight if foreign==1)}{p_end}
 {phang2}{stata figset, polish}{p_end}
 
-{pstd}2. Wide event study with automatic key scaling, mixed SimSun+Times & 450 DPI dual export:{p_end}
+{pstd}2. Wide layout with automatic key scaling, Times New Roman math italics & 450 DPI dual export:{p_end}
+{phang2}{stata sysuse auto, clear}{p_end}
 {phang2}{stata figset, style(wide) palette(classic)}{p_end}
-{phang2}{stata `"twoway (scatter price weight if foreign==0) (scatter price weight if foreign==1), title("(a) 价格与车重分布关系 (N=74)") xtitle("整车重量 x") ytitle("价格水平 y") legend(order(1 "国产样本 DID" 2 "进口样本 Placebo"))"'}{p_end}
-{phang2}{stata figset, polish font(simsun_times) mathitalic export("fig_wide_demo") formats("png pdf") dpi(450) bwcheck}{p_end}
+{phang2}{cmd:twoway (scatter price weight if foreign==0) (scatter price weight if foreign==1), title("(a) Price vs. Weight Distribution (N=74)") xtitle("Vehicle weight x") ytitle("Price y") legend(order(1 "Domestic DID" 2 "Foreign Placebo"))}{p_end}
+{phang3}{it:({stata `"twoway (scatter price weight if foreign==0) (scatter price weight if foreign==1), title("(a) Price vs. Weight Distribution (N=74)") xtitle("Vehicle weight x") ytitle("Price y") legend(order(1 "Domestic DID" 2 "Foreign Placebo"))"':click to run})}{p_end}
+{phang2}{cmd:figset, polish font(arial_times) mathitalic export("fig_wide_demo") formats("png pdf") dpi(450) bwcheck}{p_end}
+{phang3}{it:({stata `"figset, polish font(arial_times) mathitalic export("fig_wide_demo") formats("png pdf") dpi(450) bwcheck"':click to run})}{p_end}
 
 {pstd}3. Dense histogram ({opt histstyle(crisp)}) or hollow clean scatter ({opt markstyle(clean)}):{p_end}
+{phang2}{stata sysuse auto, clear}{p_end}
 {phang2}{stata figset, palette(cblind) histstyle(crisp) markstyle(clean)}{p_end}
 {phang2}{stata histogram mpg, bin(20) percent}{p_end}
 
 {pstd}4. Multi-panel {cmd:graph combine} pairing workflow (polish each subplot BEFORE combining):{p_end}
+{phang2}{stata sysuse auto, clear}{p_end}
 {phang2}{stata figset, style(compact) palette(classic)}{p_end}
-{phang2}{stata `"twoway (scatter mpg weight if foreign==0) (lfit mpg weight if foreign==0), title("(a) 国产组") legend(order(1 "观测点" 2 "线性拟合")) name(p1, replace)"'}{p_end}
-{phang2}{stata figset, polish font(simsun_times) mathitalic name(p1)}{p_end}
-{phang2}{stata `"twoway (scatter mpg weight if foreign==1) (lfit mpg weight if foreign==1), title("(b) 进口组") legend(order(1 "观测点" 2 "线性拟合")) name(p2, replace)"'}{p_end}
-{phang2}{stata figset, polish font(simsun_times) mathitalic name(p2)}{p_end}
-{phang2}{stata `"graph combine p1 p2, cols(2) xsize(9.6) ysize(4.0) iscale(0.68) title("分组拟合对比 (N=74)") name(comb, replace)"'}{p_end}
-{phang2}{stata figset, polish font(simsun_times) mathitalic name(comb) export("fig_combine_demo") formats("png") dpi(300)}{p_end}
+{phang2}{cmd:twoway (scatter mpg weight if foreign==0) (lfit mpg weight if foreign==0), title("(a) Domestic") legend(order(1 "Observed" 2 "Linear fit")) name(p1, replace)}{p_end}
+{phang3}{it:({stata `"twoway (scatter mpg weight if foreign==0) (lfit mpg weight if foreign==0), title("(a) Domestic") legend(order(1 "Observed" 2 "Linear fit")) name(p1, replace)"':click to run})}{p_end}
+{phang2}{stata figset, polish font(arial_times) mathitalic name(p1)}{p_end}
+{phang2}{cmd:twoway (scatter mpg weight if foreign==1) (lfit mpg weight if foreign==1), title("(b) Foreign") legend(order(1 "Observed" 2 "Linear fit")) name(p2, replace)}{p_end}
+{phang3}{it:({stata `"twoway (scatter mpg weight if foreign==1) (lfit mpg weight if foreign==1), title("(b) Foreign") legend(order(1 "Observed" 2 "Linear fit")) name(p2, replace)"':click to run})}{p_end}
+{phang2}{stata figset, polish font(arial_times) mathitalic name(p2)}{p_end}
+{phang2}{cmd:graph combine p1 p2, cols(2) xsize(9.6) ysize(4.0) iscale(0.68) title("Subsample Comparison (N=74)") name(comb, replace)}{p_end}
+{phang3}{it:({stata `"graph combine p1 p2, cols(2) xsize(9.6) ysize(4.0) iscale(0.68) title("Subsample Comparison (N=74)") name(comb, replace)"':click to run})}{p_end}
+{phang2}{cmd:figset, polish font(arial_times) mathitalic name(comb) export("fig_combine_demo") formats("png") dpi(300)}{p_end}
+{phang3}{it:({stata `"figset, polish font(arial_times) mathitalic name(comb) export("fig_combine_demo") formats("png") dpi(300)"':click to run})}{p_end}
 
 {pstd}5. Query state or reset Stata native defaults:{p_end}
 {phang2}{stata figset, query}{p_end}

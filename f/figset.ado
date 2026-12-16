@@ -33,7 +33,7 @@ program define figset
         global FIGSET_ENFONT    "Times New Roman"
         global FIGSET_MIXED     "0"
         global FIGSET_MATHIT    "0"
-        di as result "figset: 已恢复 Stata 原生 stcolor 主题与默认字体。"
+        di as result "figset: restored Stata stcolor scheme and default device fonts."
         exit
     }
 
@@ -48,7 +48,7 @@ program define figset
         local s_cn  = cond("$FIGSET_CNFONT"    != "", "$FIGSET_CNFONT",    "SimSun")
         local s_en  = cond("$FIGSET_ENFONT"    != "", "$FIGSET_ENFONT",    "Times New Roman")
         di as text "{hline 64}"
-        di as result "figset 当前状态"
+        di as result "figset current configuration"
         di as text "  Active scheme : " as result "`c(scheme)'"
         di as text "  Style         : " as result "`s_st'" as text "  (default | compact | wide | square | slides)"
         di as text "  Palette       : " as result "`s_pa'" as text "  (classic | cblind | forest | arctic | sienna | scarlet | burgundy | mono)"
@@ -216,7 +216,7 @@ program define figset
         if "`style'" == "default" & "`palette'" == "classic" & "`barstyle'" == "categorical" & "`spines'" == "open" & "`markstyle'" == "jewel" & "`histstyle'" == "default" {
             capture set scheme acadpub
             if _rc != 0 {
-                di as error "figset error: 未找到 scheme-acadpub.scheme，请确认已正确安装 acadpub 包（或放入 PLUS/s/ 目录）。"
+                di as error "figset error: scheme-acadpub.scheme not found. Verify acadpub is installed (or placed in PLUS/s/)."
                 exit 601
             }
         }
@@ -225,7 +225,7 @@ program define figset
         }
 
         if !`has_post' {
-            di as result "figset: 已启用 scheme=`c(scheme)' [style=`style', palette=`palette', barstyle=`barstyle', spines=`spines', mark=`markstyle', hist=`histstyle', font=$FIGSET_FONT]"
+            di as result "figset: active scheme=`c(scheme)' [style=`style', palette=`palette', barstyle=`barstyle', spines=`spines', mark=`markstyle', hist=`histstyle', font=$FIGSET_FONT]"
         }
     }
 
@@ -238,12 +238,12 @@ program define figset
             capture local grname "`._Gr_Global.current_graph'"
         }
         if "`grname'" == "" {
-            di as error "figset error: 当前内存中没有激活的图形，请先绘图或用 name() 指定图名。"
+            di as error "figset error: no active graph in memory; draw a graph first or specify name()."
             exit 198
         }
         capture quietly graph describe `grname'
         if _rc != 0 {
-            di as error "figset error: 未找到图形 `grname'。"
+            di as error "figset error: graph `grname' not found in memory."
             exit 198
         }
 

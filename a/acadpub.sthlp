@@ -1,8 +1,12 @@
 {smcl}
 {* *! version 2.3.0  16dec2026}{...}
 {vieweralsosee "figset" "help figset"}{...}
+{vieweralsosee "" "--"}{...}
 {vieweralsosee "[G-2] set scheme" "help set_scheme"}{...}
 {vieweralsosee "[G-2] graph combine" "help graph_combine"}{...}
+{viewerjumpto "Overview" "acadpub##overview"}{...}
+{viewerjumpto "Quick Switcher" "acadpub##switcher"}{...}
+{viewerjumpto "Acknowledgments & License" "acadpub##author"}{...}
 {right:{browse "https://github.com/probmetrics/stata-acadpub":acadpub v2.3.0 (GitHub)}}
 {hline}
 {title:Title}
@@ -11,6 +15,7 @@
 {bf:acadpub} {hline 2} Publication-grade Stata graphics scheme ({bf:scheme-acadpub.scheme}) and interactive {help figset} toolkit for social sciences and empirical research
 
 
+{marker overview}{...}
 {title:Overview}
 
 {pstd}
@@ -23,6 +28,7 @@
 You can use the baseline theme directly via native Stata syntax ({stata set scheme acadpub}) or access all 8 audited palettes, 5 layout ratios, {cmd:markstyle(jewel|clean)}, {cmd:histstyle(default|crisp)}, post-plot {cmd:polish} bottom-legend compaction & CJK centering, bilingual {bf:SimSun} + {bf:Times New Roman} font splitting, and exact-DPI export via {help figset}.
 
 
+{marker switcher}{...}
 {title:Quick Interactive Switcher}
 
 {pstd}1. Load built-in sample data:{p_end}
@@ -44,6 +50,7 @@ You can use the baseline theme directly via native Stata syntax ({stata set sche
 {phang2}Pre-plot options ({cmd:style()}, {cmd:palette()}, {cmd:markstyle()}, {cmd:histstyle()}, etc.) affect subsequent graphs; post-plot {cmd:figset, polish} formats bottom legends, protects {cmd:noticks}/category gaps, splits mixed CJK/Latin fonts, and exports. For {cmd:graph combine}, use {cmd:figset, style(compact)} and run {cmd:figset, polish} on {bf:each subplot before combining} so subpanel legend centering is preserved automatically. Full details & syntax (note options are spelled in full): {help figset}.{p_end}
 
 
+{marker author}{...}
 {title:Acknowledgments & License}
 
 {pstd}

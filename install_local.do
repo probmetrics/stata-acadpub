@@ -15,14 +15,14 @@ if substr(`"`pkgdir'"', -1, 1) == "/" {
 
 capture confirm file `"`pkgdir'/acadpub.pkg"'
 if _rc != 0 {
-    di as error "未在目录 [`pkgdir'] 中找到 acadpub.pkg。"
-    di as text  `"请先在 Stata 中运行: cd "解压后的 stata-acadpub 文件夹路径" 后再 do install_local.do"'
-    di as text  `"或者直接执行: net install acadpub, from("解压后的 stata-acadpub 文件夹路径") replace"'
+    di as error "acadpub.pkg not found in [`pkgdir']."
+    di as text  `"First run in Stata: cd "path/to/unzipped/stata-acadpub" and then do install_local.do"'
+    di as text  `"Or run directly: net install acadpub, from("path/to/unzipped/stata-acadpub") replace"'
     exit 601
 }
 
-di as text "正在从本地目录安装 acadpub 工具包..."
-di as result `"  来源路径: `pkgdir'"'
+di as text "Installing acadpub package from local directory..."
+di as result `"  Source path: `pkgdir'"'
 net install acadpub, from(`"`pkgdir'"') replace
 
 which figset
@@ -31,7 +31,7 @@ figset
 figset, query
 
 di as result _n "================================================================"
-di as result "acadpub / figset 离线安装成功！"
-di as text   "  - 查看帮助: help figset  或  help acadpub"
-di as text   "  - 快速测试: do examples/demo_acadpub.do"
+di as result "acadpub / figset offline installation complete!"
+di as text   "  - View help : help figset  or  help acadpub"
+di as text   "  - Run demo  : do examples/demo_acadpub.do"
 di as result "================================================================"
