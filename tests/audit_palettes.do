@@ -324,6 +324,36 @@ void ap_audit_scheme_fills(string scalar pal, string scalar spath)
            pal, grays[1], grays[2], grays[3], ming, comp[1], comp[2], comp[3], cr)
 }
 
+void ap_audit_bar_triad_cvd(string scalar label, real matrix rendered_rgb3)
+{
+    real scalar k, i, j, de, min_de, ming
+    real rowvector g, des
+    real matrix M, sl
+    string rowvector kinds
+
+    g = J(1, 3, .)
+    for (i = 1; i <= 3; i++) g[i] = ap_gray(rendered_rgb3[i, .])
+    ming = min((abs(g[1]-g[2]), abs(g[1]-g[3]), abs(g[2]-g[3])))
+
+    kinds = ("D", "P", "T")
+    des = J(1, 3, 999)
+    for (k = 1; k <= 3; k++) {
+        M = ap_machado_mat(kinds[k])
+        sl = J(3, 3, .)
+        for (i = 1; i <= 3; i++) sl[i, .] = ap_rgb_to_lab(ap_sim_cvd_quant(rendered_rgb3[i, .], M))
+        min_de = 999
+        for (i = 1; i <= 3; i++) {
+            for (j = i + 1; j <= 3; j++) {
+                de = sqrt(sum((sl[i, .] - sl[j, .]):^2))
+                if (de < min_de) min_de = de
+            }
+        }
+        des[k] = min_de
+    }
+    printf("%-24s | Gray: %6.2f / %6.2f / %6.2f (minGap=%5.2f) | CVD dE76 (D/P/T): %5.2f / %5.2f / %5.2f\n", ///
+           label, g[1], g[2], g[3], ming, des[1], des[2], des[3])
+}
+
 ap_parse_palettes("f/figset.ado")
 end
 
@@ -342,6 +372,21 @@ foreach pal in classic cblind forest arctic sienna scarlet burgundy mono {
     local sf `"`r(fn)'"'
     mata: ap_audit_scheme_fills("`pal'", st_local("sf"))
 }
+* Also audit barstyle(diverging) and barstyle(diverging_rev)
+foreach bs in diverging diverging_rev {
+    quietly figset, style(wide) palette(classic) barstyle(`bs')
+    local cur_scm "`c(scheme)'"
+    quietly findfile "scheme-`cur_scm'.scheme"
+    local sf `"`r(fn)'"'
+    mata: ap_audit_scheme_fills("`bs'", st_local("sf"))
+}
+di "--------------------------------------------------------------------------------------------------------"
+di "AP-10 RENDERED BAR-3 TRIAD CVD & GRAYSCALE COMPARISON (composited @ %86 over #FFFFFF)"
+mata:
+ap_audit_bar_triad_cvd("cblind v2.3.0 (old)",    (92,175,233 \ 236,167,114 \ 81,231,191))
+ap_audit_bar_triad_cvd("cblind Candidate 6A",     (92,175,233 \ 236,167,114 \ 40,133,114))
+ap_audit_bar_triad_cvd("barstyle(diverging)",     (60,106,154 \ 197,204,213 \ 197,99,82))
+end
 di "========================================================================================================"
 
 * Cleanly restore session state

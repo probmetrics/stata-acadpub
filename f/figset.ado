@@ -179,7 +179,7 @@ program define figset, rclass
         di as text "  Active scheme : " as result "`c(scheme)'"
         di as text "  Style         : " as result "`s_st'" as text "  (default | compact | wide | square | slides)"
         di as text "  Palette       : " as result "`s_pa'" as text "  (classic | cblind | forest | arctic | sienna | scarlet | burgundy | mono)"
-        di as text "  Barstyle      : " as result "`s_ba'" as text "  (ladder | categorical)"
+        di as text "  Barstyle      : " as result "`s_ba'" as text "  (categorical | ladder | diverging | diverging_rev)"
         di as text "  Spines        : " as result "`s_sp'" as text "  (open | box)"
         di as text "  Markstyle     : " as result "`s_mk'" as text "  (jewel | clean)"
         di as text "  Histstyle     : " as result "`s_hi'" as text "  (default | crisp)"
@@ -439,8 +439,8 @@ program define figset, rclass
         di as error "figset error: palette() must be one of: classic, cblind, forest, arctic, sienna, scarlet, burgundy, mono."
         exit 198
     }
-    if !inlist("`eff_barstyle'", "ladder", "categorical") {
-        di as error "figset error: barstyle() must be one of: ladder, categorical."
+    if !inlist("`eff_barstyle'", "ladder", "categorical", "diverging", "diverging_rev") {
+        di as error "figset error: barstyle() must be one of: categorical, ladder, diverging, diverging_rev."
         exit 198
     }
     if !inlist("`eff_spines'", "open", "box") {
@@ -1159,7 +1159,8 @@ program define _figset_polish_legend, rclass
         exit
     }
 
-    local cur_pos = 6
+    local is_side_pos   = 0
+    local is_inside_pos = 0
     if `posnum' >= 1 & `posnum' <= 12 {
         capture gr_edit ._setstyle_xyz_position legend `posnum'
         local _prc = _rc
@@ -1169,152 +1170,152 @@ program define _figset_polish_legend, rclass
             return scalar rc = `_prc'
             exit
         }
-        local cur_pos = `posnum'
+        local is_side_pos = inlist(`posnum', 2, 3, 4, 8, 9, 10)
     }
-    local is_side_pos = inlist(`cur_pos', 2, 3, 4, 8, 9, 10)
+    else {
+        * AP-12: Inspect target graph's existing legend grid position relative to plotregion1
+        local pr_c0 = .
+        local pr_c1 = .
+        local pr_r0 = .
+        local pr_r1 = .
+        local lg_c0 = .
+        local lg_c1 = .
+        local lg_r0 = .
+        local lg_r1 = .
+        capture local pr_c0 = `.`grname'.cells.plotregion1.mincol'
+        capture local pr_c1 = `.`grname'.cells.plotregion1.maxcol'
+        capture local pr_r0 = `.`grname'.cells.plotregion1.minrow'
+        capture local pr_r1 = `.`grname'.cells.plotregion1.maxrow'
+        capture local lg_c0 = `.`grname'.cells.legend.mincol'
+        capture local lg_c1 = `.`grname'.cells.legend.maxcol'
+        capture local lg_r0 = `.`grname'.cells.legend.minrow'
+        capture local lg_r1 = `.`grname'.cells.legend.maxrow'
+        if `pr_c0' < . & `pr_c1' < . & `lg_c0' < . & `lg_c1' < . {
+            if `lg_c0' > `pr_c1' | `lg_c1' < `pr_c0' {
+                local is_side_pos = 1
+            }
+            else if `pr_r0' < . & `pr_r1' < . & `lg_r0' < . & `lg_r1' < . {
+                if `lg_r0' >= `pr_r0' & `lg_r1' <= `pr_r1' & `lg_c0' >= `pr_c0' & `lg_c1' <= `pr_c1' {
+                    local is_inside_pos = 1
+                }
+            }
+        }
+    }
 
-    * Compute visual widths across ALL lines of each legend label (longest line per key)
-    local maxlen = 0
-    local totlen = 0
+    * Read target graph's own physical dimensions and legend label text size
+    local dxsz = 5.55
+    local dysz = 3.60
+    capture local dxsz = `.`grname'.style.declared_xsize.val'
+    capture local dysz = `.`grname'.style.declared_ysize.val'
+    if `dxsz' == . | `dxsz' <= 0 local dxsz = 5.55
+    if `dysz' == . | `dysz' <= 0 local dysz = 3.60
+    local gmin = min(`dxsz', `dysz')
+    local avail_gm = 100 * (0.84 * `dxsz' / `gmin')
+
+    local is_wide   = (`dxsz' >= 6.4)
+    local is_slides = (`dxsz' >= 7.0)
+    local _ep_w = (`is_wide' & !`is_slides')
+    local _ep_s = `is_slides'
+
+    local tsz = 3.35
+    capture local tsz = `.`grname'.legend.plotregion1.label[1].style.size.gmval'
+    if `tsz' <= 0 | `tsz' >= . local tsz = 3.35
+
+    * Compute exact longest visible line gm-width for every legend key (1..nkeys)
+    local key_gms ""
     forvalues i = 1/`nkeys' {
         local nl = 1
         capture local nl = `.`grname'.legend.plotregion1.label[`i'].text.arrnels'
         if `nl' < 1 | `nl' >= . local nl = 1
-        local key_maxw = 0
+        local lsz = `tsz'
+        capture local lsz = `.`grname'.legend.plotregion1.label[`i'].style.size.gmval'
+        if `lsz' <= 0 | `lsz' >= . local lsz = `tsz'
+        local key_maxgm = 0
         forvalues ln = 1/`nl' {
             local raw ""
             capture local raw `"`.`grname'.legend.plotregion1.label[`i'].text[`ln']'"'
             local _fs_asc ""
             local _fs_nwide = 0
             mata: _figset_split_asc_wide(st_local("raw"))
-            local n_asc = cond(`"`_fs_asc'"' == "", 0, ustrlen(`"`_fs_asc'"'))
-            local w = ceil(0.65 * `n_asc') + 2 * `_fs_nwide'
-            if `w' > `key_maxw' local key_maxw = `w'
+            local lasc = 0
+            if `"`_fs_asc'"' != `""' {
+                local lasc : _length `"`_fs_asc'"'
+                if `lasc' == . local lasc = 0
+            }
+            local lgm = `lsz' * (0.98 * `lasc' + 1.04 * `_fs_nwide' + 0.30)
+            if `lgm' > `key_maxgm' local key_maxgm = `lgm'
         }
-        local totlen = `totlen' + `key_maxw'
-        if `key_maxw' > `maxlen' local maxlen = `key_maxw'
+        local key_gms "`key_gms' `key_maxgm'"
     }
+    local key_gms = strtrim("`key_gms'")
 
-    * Determine layout strictly from target graph's own declared width (immune to current c(scheme) drift)
-    local dxsz = 5.55
-    capture local dxsz = `.`grname'.style.declared_xsize.val'
-    if `dxsz' == . | `dxsz' <= 0 local dxsz = 5.55
-    local is_compact = (`dxsz' < 4.9)
-    local is_wide    = (`dxsz' >= 6.4)
-    local is_slides  = (`dxsz' >= 7.0)
-    local lim2 = cond(`is_compact', 36, cond(`is_wide', 60, 44))
-    local lim3 = cond(`is_compact', 34, cond(`is_wide', 56, 46))
-
-    local rows = 0
-    local cols = 2
-    local cgap = 2.3
-    local ksize = 7.6
+    * Base key & gap geometry before wide/slides scaling
+    local rows   = 0
+    local cols   = 2
+    local cgap   = 2.3
+    local ksize  = 7.6
     local kysize = 3.05
-    local kgap = 1.3
+    local kgap   = 1.3
 
     if `forcecols' > 0 {
         local cols = `forcecols'
         if `cols' >= 4 {
-            local cgap = 1.8
-            local ksize = 6.6
+            local cgap   = 1.8
+            local ksize  = 6.6
             local kysize = 2.95
-            local kgap = 1.2
+            local kgap   = 1.2
         }
     }
-    else if `is_side_pos' {
-        local cols = 1
-        local cgap = 2.0
-        local ksize = 7.0
+    else if `is_side_pos' | `is_inside_pos' {
+        local cols   = 1
+        local cgap   = 2.0
+        local ksize  = 7.0
         local kysize = 3.00
-        local kgap = 1.25
+        local kgap   = 1.25
     }
     else {
-        if `nkeys' == 1 {
-            local cols = 1
-        }
-        else if `nkeys' == 2 {
-            if `totlen' <= `lim2' & `maxlen' <= 25 {
-                local rows = 1
-                local cols = 2
-            }
-            else {
-                local rows = 0
-                local cols = 1
-            }
-            local cgap = 2.3
-            local ksize = 7.6
-            local kysize = 3.05
-            local kgap = 1.3
-        }
-        else if `nkeys' == 3 {
-            if `totlen' <= `lim3' {
-                local rows = 1
-                local cols = 3
-                local cgap = 2.1
-                local ksize = 7.4
-                local kysize = 3.05
-                local kgap = 1.3
-            }
-            else {
-                local rows = 0
-                local cols = 2
-                local cgap = 2.3
-                local ksize = 7.4
-                local kysize = 3.05
-                local kgap = 1.3
-            }
-        }
-        else if `nkeys' == 4 {
-            local rows = 0
-            local cols = 2
-            local cgap = 2.3
-            local ksize = 7.4
-            local kysize = 3.05
-            local kgap = 1.3
-        }
-        else if `nkeys' == 5 {
-            local rows = 0
-            local cols = cond(`totlen' <= 28 & `maxlen' <= 8, 5, cond(`maxlen' > 16, 2, 3))
-            local cgap = 2.0
-            local ksize = 7.2
-            local kysize = 3.00
-            local kgap = 1.25
-        }
-        else if `nkeys' <= 8 {
-            local rows = 0
-            local cols = cond(`maxlen' <= 9, 4, cond(`maxlen' <= 13, 3, 2))
-            local cgap = cond(`cols' == 2, 2.3, 1.9)
-            local ksize = cond(`cols' == 2, 7.4, 7.0)
-            local kysize = 3.00
-            local kgap = 1.25
-        }
-        else if `nkeys' == 9 {
-            local rows = 0
-            local cols = cond(`maxlen' <= 13, 3, 2)
-            local cgap = 2.0
-            local ksize = 7.0
-            local kysize = 3.00
-            local kgap = 1.25
-        }
-        else {
-            local rows = 0
-            local cols = cond(`maxlen' <= 11, 4, 3)
-            local cgap = 1.8
-            local ksize = 6.6
+        * Choose optimal horizontal column count using actual target-graph available gm-width & key/gap geometry
+        local k_eff_base = cond(`_ep_w', round(7.4 * 1.60, 0.1), cond(`_ep_s', round(7.4 * 1.12, 0.1), 7.4))
+        local kg_eff     = cond(`_ep_w', 1.55, 1.30)
+        local cg_eff     = cond(`_ep_w', 3.00, 2.20)
+        local _auto_cols = 1
+        local _auto_rows = 0
+        mata: _figset_choose_legend_cols(`nkeys', st_local("key_gms"), `avail_gm', `k_eff_base', `kg_eff', `cg_eff')
+        local cols = `_auto_cols'
+        local rows = `_auto_rows'
+        if `cols' >= 4 {
+            local cgap   = 1.8
+            local ksize  = 6.6
             local kysize = 2.95
-            local kgap = 1.2
+            local kgap   = 1.2
+        }
+        else if `nkeys' == 3 & `cols' == 3 {
+            local cgap   = 2.1
+            local ksize  = 7.4
+            local kysize = 3.05
+            local kgap   = 1.3
+        }
+        else if `nkeys' >= 5 {
+            local cgap   = cond(`cols' == 2, 2.3, 2.0)
+            local ksize  = cond(`cols' == 2, 7.4, 7.0)
+            local kysize = 3.00
+            local kgap   = 1.25
+        }
+        else if `nkeys' >= 3 {
+            local cgap   = 2.3
+            local ksize  = 7.4
+            local kysize = 3.05
+            local kgap   = 1.3
         }
     }
 
-    local _ep_w = (`is_wide' & !`is_slides')
-    local _ep_s = `is_slides'
-    if `_ep_w' {
+    if `_ep_w' & !`is_side_pos' & !`is_inside_pos' {
         local ksize = round(`ksize' * 1.60, 0.1)
         local kysize = round(`kysize' + 0.25, 0.05)
         local cgap = round(`cgap' + 0.8, 0.1)
         local kgap = round(`kgap' + 0.25, 0.05)
     }
-    else if `_ep_s' {
+    else if `_ep_s' & !`is_side_pos' & !`is_inside_pos' {
         local ksize = round(`ksize' * 1.12, 0.1)
         local kysize = round(`kysize' + 0.15, 0.05)
     }
@@ -1407,7 +1408,7 @@ program define _figset_get_cache_dir, rclass
         if strlen(`"`root'"') == 3 & substr(`"`root'"', 2, 1) == ":" continue, break
         local root = substr(`"`root'"', 1, strlen(`"`root'"') - 1)
     }
-    local cache_ver "v231"
+    local cache_ver "v232"
     local cdir `"`root'/acadpub_cache_`cache_ver'"'
     return local cache_dir `"`cdir'"'
     return local cache_ver "`cache_ver'"
@@ -1461,6 +1462,7 @@ program define _figset_build_apply_scheme
     local st1 = substr("`style'", 1, 1)
     if "`style'" == "square" local st1 "q"
     local b1  = substr("`barstyle'", 1, 1)
+    if "`barstyle'" == "diverging_rev" local b1 "r"
     local sp1 = substr("`spines'", 1, 1)
     local m1  = substr("`markstyle'", 1, 1)
     local h1  = substr("`histstyle'", 1, 1)
@@ -1792,7 +1794,7 @@ program define _figset_build_apply_scheme
             file write `fh' "linewidth pmark 0.35" _n
         }
 
-        * Bar colors: continuous smooth mono ladder, crisp categorical default, or 1-4 chromatic ladder
+        * Bar colors: categorical (with AP-10 cblind p3 print-gray separation), diverging, mono ladder, or 1-4 chromatic ladder
         if "`barstyle'" == "categorical" {
             _figset_hsl_rgb bf1 "`c1'" "`palette'" "bar"
             _figset_mix_rgb br1 "`bf1'" 0 0.30
@@ -1801,7 +1803,49 @@ program define _figset_build_apply_scheme
             forvalues j = 1/15 {
                 local idx = mod(`j' - 1, 12) + 1
                 local cj `"`c`idx''"'
-                _figset_hsl_rgb bf "`cj'" "`palette'" "bar"
+                if "`palette'" == "cblind" & `idx' == 3 {
+                    * AP-10 Candidate 6A: pre-alpha (5,113,91)%86 -> composited RGB(40,133,114), gray ~103.0
+                    local bf "5 113 91"
+                }
+                else {
+                    _figset_hsl_rgb bf "`cj'" "`palette'" "bar"
+                }
+                _figset_mix_rgb br "`bf'" 0 0.30
+                file write `fh' `"color p`j'bar "`bf'%86""' _n
+                file write `fh' `"color p`j'barline "`br'%94""' _n
+            }
+        }
+        else if inlist("`barstyle'", "diverging", "diverging_rev") {
+            * AP-10 Diverging bar triad: deep navy (improve) / light cool gray (neutral) / terracotta (worsen)
+            if "`barstyle'" == "diverging" {
+                local div1 "28 82 138"
+                local div2 "188 196 206"
+                local div3 "188 74 54"
+            }
+            else {
+                local div1 "188 74 54"
+                local div2 "188 196 206"
+                local div3 "28 82 138"
+            }
+            forvalues j = 1/3 {
+                local dbf `"`div`j''"'
+                _figset_mix_rgb dbr "`dbf'" 0 0.30
+                if `j' == 1 {
+                    file write `fh' `"color pbar "`dbf'%86""' _n
+                    file write `fh' `"color pbarline "`dbr'%94""' _n
+                }
+                file write `fh' `"color p`j'bar "`dbf'%86""' _n
+                file write `fh' `"color p`j'barline "`dbr'%94""' _n
+            }
+            forvalues j = 4/15 {
+                local idx = mod(`j' - 1, 12) + 1
+                local cj `"`c`idx''"'
+                if "`palette'" == "cblind" & `idx' == 3 {
+                    local bf "5 113 91"
+                }
+                else {
+                    _figset_hsl_rgb bf "`cj'" "`palette'" "bar"
+                }
                 _figset_mix_rgb br "`bf'" 0 0.30
                 file write `fh' `"color p`j'bar "`bf'%86""' _n
                 file write `fh' `"color p`j'barline "`br'%94""' _n
@@ -1837,7 +1881,12 @@ program define _figset_build_apply_scheme
             forvalues j = 5/15 {
                 local idx = mod(`j' - 1, 12) + 1
                 local cj `"`c`idx''"'
-                _figset_hsl_rgb bf "`cj'" "`palette'" "bar"
+                if "`palette'" == "cblind" & `idx' == 3 {
+                    local bf "5 113 91"
+                }
+                else {
+                    _figset_hsl_rgb bf "`cj'" "`palette'" "bar"
+                }
                 _figset_mix_rgb br "`bf'" 0 0.30
                 file write `fh' `"color p`j'bar "`bf'%86""' _n
                 file write `fh' `"color p`j'barline "`br'%94""' _n
@@ -2980,6 +3029,65 @@ void _figset_split_asc_wide(string scalar raw)
     nwide = ustrlen(clean) - ustrlen(asc)
     st_local("_fs_asc", asc)
     st_local("_fs_nwide", strofreal(nwide))
+}
+
+real scalar _figset_legend_grid_width(real rowvector gms, real scalar C, real scalar ksize, real scalar kgap, real scalar cgap)
+{
+    real scalar n, i, col_idx, w
+    real rowvector colw
+    n = cols(gms)
+    if (C < 1) C = 1
+    if (C > n) C = n
+    colw = J(1, C, 0)
+    for (i = 1; i <= n; i++) {
+        col_idx = mod(i - 1, C) + 1
+        w = ksize + kgap + gms[i]
+        if (w > colw[col_idx]) colw[col_idx] = w
+    }
+    return(sum(colw) + (C - 1) * cgap)
+}
+
+void _figset_choose_legend_cols(real scalar nkeys, string scalar gm_str, real scalar avail_gm, real scalar ksize, real scalar kgap, real scalar cgap)
+{
+    real rowvector gms, cands
+    real scalar i, C, gw, chosen_c, chosen_r, k_use, cg_use
+
+    gms = strtoreal(tokens(gm_str))
+    if (cols(gms) != nkeys) {
+        st_local("_auto_cols", "2")
+        st_local("_auto_rows", "0")
+        return
+    }
+    if (nkeys <= 1) {
+        st_local("_auto_cols", "1")
+        st_local("_auto_rows", "0")
+        return
+    }
+
+    // Balanced candidate order per item count (prefer clean symmetric rows that fit target avail_gm)
+    if (nkeys == 2)      cands = (2, 1)
+    else if (nkeys == 3) cands = (3, 2, 1)
+    else if (nkeys == 4) cands = (2, 1)
+    else if (nkeys == 5) cands = (5, 3, 2, 1)
+    else if (nkeys == 6) cands = (3, 2, 1)
+    else if (nkeys <= 8) cands = (4, 3, 2, 1)
+    else if (nkeys == 9) cands = (3, 2, 1)
+    else                 cands = (4, 3, 2, 1)
+
+    chosen_c = 1
+    for (i = 1; i <= cols(cands); i++) {
+        C = cands[i]
+        k_use  = (C >= 4 ? ksize * 0.88 : ksize)
+        cg_use = (C >= 4 ? cgap * 0.82  : cgap)
+        gw = _figset_legend_grid_width(gms, C, k_use, kgap, cg_use)
+        if (gw <= avail_gm) {
+            chosen_c = C
+            break
+        }
+    }
+    chosen_r = (chosen_c == nkeys & nkeys <= 3 ? 1 : 0)
+    st_local("_auto_cols", strofreal(chosen_c))
+    st_local("_auto_rows", strofreal(chosen_r))
 }
 
 real scalar _figset_is_allowed_tag(string scalar tag)

@@ -42,8 +42,10 @@ multi-format export{p_end}
 {bf:classic} (default), {bf:cblind}, {bf:forest} (alias {bf:oxford}),
 {bf:arctic}, {bf:sienna}, {bf:scarlet}, {bf:burgundy}, {bf:mono}{p_end}
 {synopt:{opt barstyle(string)}}bar fill logic: {bf:categorical}
-(default for chromatic palettes) or {bf:ladder} (default for {bf:mono}:
-continuous gray ramp 1-15; 1-4 shade ramp on color palettes){p_end}
+(default for chromatic palettes), {bf:ladder} (default for {bf:mono}:
+continuous gray ramp 1-15; 1-4 shade ramp on color palettes),
+{bf:diverging} (3-class semantic deep blue / light gray / terracotta), or
+{bf:diverging_rev} (reversed 3-class order){p_end}
 {synopt:{opt spines(string)}}plot framing: {bf:open} (default: top/right
 hidden + #EAECEF horizontal grid) or {bf:box} (4-sided thin frame,
 major grids off){p_end}
@@ -151,7 +153,7 @@ Calling bare {cmd:figset} (no options) restores the package baseline
 toggles to off) without altering persistent {cmd:graph set} device fonts.
 Whenever non-baseline combinations are chosen, {cmd:figset} deterministically
 synthesizes, validates, and caches a versioned child scheme named
-{cmd:_ap6_<codes>_<palette>.scheme} in {cmd:c(tmpdir)/acadpub_cache_v231}
+{cmd:_ap6_<codes>_<palette>.scheme} in {cmd:c(tmpdir)/acadpub_cache_v232}
 inheriting from {bf:acadpub}, appends that dedicated directory via
 {cmd:adopath +}, and never calls {cmd:discard} -- so stored estimation
 results ({cmd:e()}) and other in-memory graphs remain untouched. {cmd:figset}
@@ -221,25 +223,26 @@ unless {opt name()} is given), it performs five steps in strict sequence:
 
 {p 8 12 2}Step 1 {hline 1} Apply optional {opt xsize()}/{opt ysize()} and
 {opt title()}/{opt xtitle()}/{opt ytitle()} overrides.{p_end}
-{p 8 12 2}Step 2 {hline 1} Unless {opt noautolegend} is specified, compute
-smart bottom legend columns using visual character widths (weighting ASCII
-at 0.65 and wide/CJK glyphs at 2.0, calibrated to active {cmd:c(scheme)}
-width): 1 item -> 1 col; 2 items -> 1x2 (or 1 col if long); 3 items -> 1x3
-(or 2 cols if long); 4 items -> 2x2; 5-12 items -> adaptive 2-5 cols. Detect
-{cmd:style(wide)} ({cmd:c(scheme)} prefix {cmd:_ap5_w}) to boost
-{cmd:key_xsize} by 1.60x and widen column/key gaps (and {cmd:style(slides)}
-by 1.12x). Call {cmd:.legend.repositionkeys}, {bf:then} calculate compact
-per-label widths and write {cmd:specified_textwidth16} onto labels containing
-non-ASCII glyphs so Stata stops reserving excess UTF-8 byte padding and keeps
-Chinese/mixed legends strictly centered on the plot region.{p_end}
+{p 8 12 2}Step 2 {hline 1} Unless {opt noautolegend} is specified, inspect
+the target graph's {bf:own} declared dimensions ({cmd:declared_xsize},
+{cmd:declared_ysize}) and existing legend cell position relative to
+{cmd:plotregion1} (preserving pre-placed side/inside legends without forcing
+bottom layout unless {opt legendpos()} is given). Compute bottom legend
+columns in Stata {cmd:gm} units from each label's longest visible line and
+actual key width -- immune to unrelated {cmd:c(scheme)} switches. Scale
+{cmd:key_xsize} by 1.60x on wide canvases ({cmd:xsize >= 6.4}, aspect
+{cmd:>= 1.85}) and 1.12x on slide canvases. Call {cmd:.legend.repositionkeys},
+{bf:then} write compact {cmd:specified_textwidth16} onto labels containing
+non-ASCII glyphs so Chinese/mixed legends stay centered on the plot region.{p_end}
 {p 8 12 2}Step 3 {hline 1} Inspect category axes ({cmd:grpaxis}, {cmd:supaxis},
 {cmd:varaxis}) and any {cmd:twoway} axes drawn with {cmd:noticks} or tick
 length {cmd:0}; enforce {cmd:tickstyle(textgap(1.65))} so labels never sit
 flush against the axis line.{p_end}
 {p 8 12 2}Step 4 {hline 1} {it:After} legend geometry is locked, if
 mixed-font mode is requested (via current options or sticky session state),
-split single-line {cmd:title}, {cmd:subtitle}, axis titles, and legend labels
-into {cmd:{c -(}fontface ...{c )-}} runs via Mata without touching axis ticks
+split single- and multi-line {cmd:title}, {cmd:subtitle}, {cmd:note},
+axis titles, and legend labels into {cmd:{c -(}fontface ...{c )-}} runs via
+Mata while preserving author SMCL formatting, blank lines, and axis ticks
 or data encodings.{p_end}
 {p 8 12 2}Step 5 {hline 1} Export files via {opt export()} at
 {it:round(declared_xsize * dpi)} pixels (and generate {it:<stem>_bw.png} if
@@ -261,8 +264,18 @@ calibrated for subpanels).{p_end}
 {phang2}2) Draw subplot 1 with {cmd:name(p1, replace)} -> immediately run
 {cmd:figset, polish [font(simsun_times) mathitalic] name(p1)}.{p_end}
 {phang2}3) Repeat for {cmd:p2}, {cmd:p3}, ...{p_end}
-{phang2}4) Combine: {cmd:graph combine p1 p2 ..., cols(2) xsize(10.0)}
-{cmd:ysize(6.6) iscale(0.55) title("...") name(comb, replace)}.{p_end}
+{phang2}4) Combine calibrated to final print width (note: 160 mm / 7 pt below
+is an illustrative example, not a universal journal standard):{p_end}
+{phang3}- Horizontal 2-panel (measured min text 8.10 pt raw -> 7.09 pt at
+160 mm): {cmd:graph combine p1 p2, cols(2) xsize(7.2) ysize(3.2)}
+{cmd:iscale(1.05) title("...") name(comb, replace)}{p_end}
+{phang3}- Vertical 2-panel (measured min text 8.11 pt at 160 mm):
+{cmd:graph combine p1 p2, cols(1) xsize(6.3) ysize(5.6) iscale(0.60)}
+{cmd:title("...") name(comb, replace)}{p_end}
+{phang3}(Caution: an oversized canvas such as {cmd:xsize(9.6) ysize(3.9)}
+{cmd:iscale(0.83)} shrinks minimum PDF text from 7.80 pt down to ~5.12 pt
+when scaled into a 160 mm text column; raising PNG DPI alone adds pixels
+without enlarging text at a fixed print width.){p_end}
 {phang2}5) If the outer combined figure has an overall title or shared legend
 needing mixed-font formatting or DPI export, finish with
 {cmd:figset, polish name(comb) export("out/fig_comb")} (note: running
@@ -310,10 +323,17 @@ cleanly to {bf:forest}.
 {opt barstyle(string)} sets fill assignment across {cmd:graph bar},
 {cmd:graph hbar}, and stacked bars: {bf:categorical} (default on all
 chromatic palettes so bar colors match lines/scatters/boxes consistently
-across figures) vs. {bf:ladder} (default on {bf:mono}: continuous 9-step
-grayscale luminance progression repeated cleanly across 1-15; on chromatic
-palettes, creates a 1-4 dark-to-light shade ramp on series 1-4 while falling
-back to categorical colors on 5-15).
+across figures), {bf:ladder} (default on {bf:mono}: continuous 9-step
+grayscale luminance progression repeated across 1-15; on chromatic palettes,
+a 1-4 dark-to-light shade ramp with categorical fallback on 5-15),
+{bf:diverging} (3-class semantic triad: deep blue / light neutral gray /
+terracotta, composited over white at {cmd:%86} with grayscale values ~98 /
+203 / 127, min gray gap 28.65, and Machado CVD dE76 > 42), or
+{bf:diverging_rev} (reverses the diverging triad to terracotta / light gray /
+deep blue). For grouped bars containing tiny shares (e.g., 0%, 0.54%, 1.4%)
+or negative values, prefer external {cmd:blabel(bar)} values and an explicit
+denominator note rather than dropping small classes silently; see
+{cmd:examples/demo_stage2_quality.do}.
 
 {phang}
 {opt spines(string)} toggles {bf:open} (default: top/right axis spines
@@ -471,7 +491,10 @@ Navy ({cmd:#163E6C}) x Warm Terracotta ({cmd:#A83E2B}) x Steel Sky
 ({cmd:#0068B0}) x Vermilion Orange ({cmd:#D55E00}) x Sea-Teal Green
 ({cmd:#009E73}) x Charcoal Slate ({cmd:#303A46}); minCR(1-12) 3.421, min
 dL*(1-4) 3.56, CVD dE(1-4) 37.30/37.35/19.79, CVD dE(1-12)
-1.65/5.31/5.10 (nearest pairs 5-10, 2-6, 1-11).{p_end}
+1.65/5.31/5.10 (nearest pairs 5-10, 2-6, 1-11). Print-calibrated bar series 3
+uses {cmd:"5 113 91"%86} (rendered {cmd:RGB(40,133,114)}, gray 103.03) so bars
+1-3 achieve grayscale 156.80 / 181.59 / 103.03 (min gap 24.79) and rendered
+bar CVD dE76 43.80 / 33.02 / 21.91 while keeping {cmd:p3line} unchanged.{p_end}
 {p 8 12 2}{bf:forest} {hline 1} Forest Pine Green ({cmd:#106A3E}) x Antique
 Copper Gold ({cmd:#AE6014}) x Royal Slate Blue ({cmd:#245C98}) x Cool Stone
 Slate ({cmd:#7C8690}) (alias {bf:oxford}); minCR(1-12) 3.704, min dL*(1-4)
@@ -538,9 +561,9 @@ BEFORE combining):{p_end}
 {cmd:legend(order(1 "Obs" 2 "Fit")) name(p2, replace)}{p_end}
 {pin2}{it:({stata `"twoway (scatter mpg weight if foreign) (lfit mpg weight if foreign), title("(b) Foreign") legend(order(1 "Obs" 2 "Fit")) name(p2, replace)"':click to run})}{p_end}
 {phang2}{stata figset, polish font(arial_times) mathitalic name(p2)}{p_end}
-{phang2}{cmd:graph combine p1 p2, cols(2) xsize(9.6) ysize(4.0) iscale(0.68)}
+{phang2}{cmd:graph combine p1 p2, cols(2) xsize(7.2) ysize(3.2) iscale(1.05)}
 {cmd:title("Subsample Comparison (N=74)") name(comb, replace)}{p_end}
-{pin2}{it:({stata `"graph combine p1 p2, cols(2) xsize(9.6) ysize(4.0) iscale(0.68) title("Subsample Comparison (N=74)") name(comb, replace)"':click to run})}{p_end}
+{pin2}{it:({stata `"graph combine p1 p2, cols(2) xsize(7.2) ysize(3.2) iscale(1.05) title("Subsample Comparison (N=74)") name(comb, replace)"':click to run})}{p_end}
 {phang2}{stata figset, polish font(arial_times) mathitalic name(comb)}{p_end}
 
 {pstd}5. Query state or reset Stata native defaults:{p_end}
@@ -574,13 +597,32 @@ macros {cmd:r(mode)}, {cmd:r(graph)}, {cmd:r(scheme)}, {cmd:r(style)},
 {cmd:r(failed_objs)}, {cmd:r(exported_files)}, and {cmd:r(bwcheck_status)}.
 
 {pstd}
-3. {it:PDF Greek glyph fallback & device-font scope}: Under
-{opt font(simsun_times)}, Stata maps Times New Roman to PDF Type-1
-{it:Times}, which lacks some non-Latin-1 Greek glyphs (such as {it:tau}).
-TrueType PNG/SVG exports render Unicode math/Greek characters natively.
-{cmd:graph set window} does not expose programmatic {cmd:r()} readback in
-Stata; in console/batch Stata it is left untouched even on explicit device
-font requests.
+3. {it:Object x Output Format font support & PDF embedding (measured on
+Windows Stata 18 under} {opt font(simsun_times) mathitalic}{it:)}:
+
+{p 8 12 2}- {bf:Titles, subtitles, xtitle/ytitle, legend labels, notes}:
+Mixed SMCL splitting applies across PNG, PDF, SVG, and reloaded GPH. In PDF,
+CJK runs embed TrueType subset {cmd:HPDF*+SimSun} ({cmd:/FontFile2}); ASCII
+Latin/digits/parentheses map to PDF Base-14 Type-1 {cmd:Times-Roman} /
+{cmd:Times-Bold} / {cmd:Times-Italic} ({bf:not embedded}); non-WinAnsi
+symbols inside Times runs (such as Greek {it:tau} or Unicode minus U+2212)
+fall back to an installed system TrueType subset (e.g., {cmd:DengXian},
+{cmd:AgencyFB-Reg}, embedded via {cmd:/FontFile2}). In SVG, explicit
+{cmd:'SimSun'} and {cmd:'Times New Roman'} styles are written without
+embedding (viewer fonts required).{p_end}
+{p 8 12 2}- {bf:Numeric axis ticks & blabel(bar)}: Not rewritten by
+{cmd:polish}; exported as unembedded PDF Base-14 {cmd:Helvetica} (SVG
+{cmd:'Helvetica'}).{p_end}
+{p 8 12 2}- {bf:Category axes (over()), text(), mlabel()}: Not rewritten by
+{cmd:polish}; ASCII uses unembedded {cmd:Helvetica}, while CJK characters
+embed system fallback {cmd:HPDF*+DengXian} in PDF (and rely on browser/viewer
+fallback in SVG).{p_end}
+{p 8 12 2}- {bf:Subplots in graph combine}: Preserve whatever SMCL tags were
+locked by {cmd:figset, polish} prior to combining; running {cmd:polish} on
+the outer combined graph updates outer titles/notes only.{p_end}
+{p 8 12 2}- {bf:Device-font scope}: {cmd:graph set window} exposes no
+programmatic {cmd:r()} readback in Stata and is left untouched in
+console/batch mode even when an explicit device font is requested.{p_end}
 
 {pstd}
 4. {it:Replication-package bundling}: For coauthor-safe reproducibility

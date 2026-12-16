@@ -28,7 +28,7 @@ twoway (connected y1 t) (connected y2 t) (connected y3 t) (connected y4 t), ///
     name(g_event, replace)
 
 figset, polish font(simsun_times) mathitalic name(g_event) ///
-    export("demo_out/fig1_event_study") formats("png pdf") dpi(450) bwcheck
+    export("demo_out/fig1_event_study") formats("png pdf") dpi(450) bwcheck replace
 
 * -----------------------------------------------------------------------------
 * 2. Dense Histogram (histstyle(crisp)) + Dual-Y Kernel Fit
@@ -50,7 +50,7 @@ twoway ///
     legend(order(1 "分布直方图" 2 "局部多项式拟合")) ///
     name(g_hist, replace)
 
-figset, polish name(g_hist) export("demo_out/fig2_hist_fit") formats("png") dpi(300)
+figset, polish name(g_hist) export("demo_out/fig2_hist_fit") formats("png") dpi(300) replace
 
 * -----------------------------------------------------------------------------
 * 3. Multi-Panel graph combine Pairing Workflow (Polish subplots BEFORE combining)
@@ -68,10 +68,11 @@ twoway (scatter price weight if foreign==1) (lfit price weight if foreign==1), /
     legend(order(1 "观测散点" 2 "线性拟合")) name(sub_for, replace)
 figset, polish font(simsun_times) mathitalic name(sub_for)
 
-graph combine sub_dom sub_for, cols(2) xsize(9.6) ysize(4.0) iscale(0.68) ///
+* Calibrated to ~160mm print width (measured min PDF text 7.09 pt @ 160mm)
+graph combine sub_dom sub_for, cols(2) xsize(7.2) ysize(3.2) iscale(1.05) ///
     title("分样本散点与线性拟合对比 (N=74)") name(g_combine, replace)
 figset, polish font(simsun_times) mathitalic name(g_combine) ///
-    export("demo_out/fig3_cblind_combine") formats("png") dpi(300)
+    export("demo_out/fig3_cblind_combine") formats("png pdf") dpi(320) replace
 
 * -----------------------------------------------------------------------------
 * 4. Reset back to factory classic baseline and inspect status
