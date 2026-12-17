@@ -28,6 +28,11 @@ program define figset, rclass
             return add
             exit
         }
+        else if `"`_sub'"' == "use" {
+            _figset_cmd_use `_subrest'
+            return add
+            exit
+        }
         else if `"`_sub'"' == "query" {
             _figset_cmd_simple query `_subrest'
             return add
@@ -55,7 +60,7 @@ program define figset, rclass
         }
         else {
             di as error `"figset error: unrecognized or ambiguous subcommand "`_sub'"."'
-            di as text  "  Valid subcommands (full spelling required): set, polish, export, query, restore, reset, clearcache, colors, check."
+            di as text  "  Valid subcommands (full spelling required): set, polish, export, use, query, restore, reset, clearcache, colors, check."
             exit 198
         }
     }
@@ -64,13 +69,13 @@ program define figset, rclass
         PRESET(string asis) ///
         STYLE(string asis) PALETTE(string asis) BARSTYLE(string asis) SPINES(string asis) ///
         MARKSTYLE(string asis) HISTSTYLE(string asis) ///
-        FONT(string asis) CNFONT(string asis) ENFONT(string asis) ///
+        FONT(string asis) CNFONT(string asis) ENFONT(string asis) FONTSCOPE(string asis) ///
         EXPORTFORMATS(string asis) EXPORTDPI(string asis) ///
         POLISH LEGENDCOLS(string asis) LEGENDPOS(string asis) ///
         XSIZE(string asis) YSIZE(string asis) ///
         TITLE(string asis) XTITLE(string asis) YTITLE(string asis) ///
         NAME(string asis) EXPORT(string asis) FORMATS(string asis) DPI(string asis) ///
-        BWCHECK STRICT ///
+        BWCHECK BUNDLESCHEME STRICT ///
         RESET RESTORE QUERY CLEARCACHE ///
         * ///
     ]
@@ -113,6 +118,7 @@ program define figset, rclass
     local sup_font       = (strlen(`"`font'"') > 0)
     local sup_cnfont     = (strlen(`"`cnfont'"') > 0)
     local sup_enfont     = (strlen(`"`enfont'"') > 0)
+    local sup_fontscope  = (strlen(`"`fontscope'"') > 0)
     local sup_legendcols = (strlen(`"`legendcols'"') > 0)
     local sup_legendpos  = (strlen(`"`legendpos'"') > 0)
     local sup_xsize      = (strlen(`"`xsize'"') > 0)
@@ -129,7 +135,7 @@ program define figset, rclass
 
     * Strip single outer quotes cleanly for scalar string options (NOT title/xtitle/ytitle)
     foreach opt in preset style palette barstyle spines markstyle histstyle ///
-                   font cnfont enfont exportformats exportdpi ///
+                   font cnfont enfont fontscope exportformats exportdpi ///
                    legendcols legendpos xsize ysize ///
                    name export formats dpi {
         if `sup_`=cond("`opt'"=="exportformats","expfmts",cond("`opt'"=="exportdpi","expdpi","`opt'"))'' {
@@ -139,7 +145,7 @@ program define figset, rclass
 
     * Reject explicitly supplied empty/blank scalar options before any mutation
     foreach opt in preset style palette barstyle spines markstyle histstyle ///
-                   font cnfont enfont exportformats exportdpi ///
+                   font cnfont enfont fontscope exportformats exportdpi ///
                    legendcols legendpos xsize ysize ///
                    name export formats dpi {
         local _sflag = `sup_`=cond("`opt'"=="exportformats","expfmts",cond("`opt'"=="exportdpi","expdpi","`opt'"))''
@@ -156,12 +162,12 @@ program define figset, rclass
     local n_session      = `has_query' + `has_reset' + `has_restore' + `has_clearcache'
 
     local has_pre = (`sup_preset' | `sup_style' | `sup_palette' | `sup_barstyle' | `sup_spines' | `sup_markstyle' | `sup_histstyle')
-    local has_font_opt = (`sup_font' | `sup_cnfont' | `sup_enfont' | "`mathitalic'" != "" | "`nomathitalic'" != "")
+    local has_font_opt = (`sup_font' | `sup_cnfont' | `sup_enfont' | `sup_fontscope' | "`mathitalic'" != "" | "`nomathitalic'" != "")
     local has_exp_def  = (`sup_expfmts' | `sup_expdpi')
     local has_post_primary = ("`polish'" != "" | "`autolegend'" != "" | "`noautolegend'" != "" ///
         | `sup_legendcols' | `sup_legendpos' | `sup_xsize' | `sup_ysize' ///
         | `sup_title' | `sup_xtitle' | `sup_ytitle' | `sup_export')
-    local has_post_mod = (`sup_name' | `sup_formats' | `sup_dpi' | "`replace'" != "" | "`noreplace'" != "" | "`bwcheck'" != "" | "`strict'" != "")
+    local has_post_mod = (`sup_name' | `sup_formats' | `sup_dpi' | "`replace'" != "" | "`noreplace'" != "" | "`bwcheck'" != "" | "`bundlescheme'" != "" | "`strict'" != "")
 
     * =========================================================================
     * 2. Upfront option exclusivity & value validation (ZERO state mutation!)
@@ -208,6 +214,10 @@ program define figset, rclass
             di as error "figset error: replace/noreplace requires export()."
             exit 198
         }
+        if "`bundlescheme'" != "" {
+            di as error "figset error: bundlescheme requires export() with gph in formats()."
+            exit 198
+        }
     }
     if `sup_name' & !`has_post_primary' {
         di as error "figset error: name() requires a post-plot action (e.g., polish, export(), title(), legendcols(), xsize())."
@@ -237,6 +247,7 @@ program define figset, rclass
         local s_en  = cond("$FIGSET_ENFONT"    != "", "$FIGSET_ENFONT",    "Times New Roman")
         local s_mx  = cond("$FIGSET_MIXED"          != "", "$FIGSET_MIXED",          "0")
         local s_mi  = cond("$FIGSET_MATHIT"         != "", "$FIGSET_MATHIT",         "0")
+        local s_fs  = cond("$FIGSET_FONTSCOPE"      != "", "$FIGSET_FONTSCOPE",      "titles")
         local s_ef  = cond("$FIGSET_EXPORT_FORMATS" != "", "$FIGSET_EXPORT_FORMATS", "png pdf")
         local s_ed  = cond("$FIGSET_EXPORT_DPI"     != "", "$FIGSET_EXPORT_DPI",     "450")
         local s_sv  = cond("$FIGSET_ORIG_SAVED" == "1", "yes (orig scheme=$FIGSET_ORIG_SCHEME)", "no")
@@ -249,7 +260,7 @@ program define figset, rclass
         di as text "  Spines        : " as result "`s_sp'" as text "  (open | box)"
         di as text "  Markstyle     : " as result "`s_mk'" as text "  (jewel | clean)"
         di as text "  Histstyle     : " as result "`s_hi'" as text "  (default | crisp)"
-        di as text "  Font          : " as result "`s_fn'" as text "  (CN=`s_cn', EN=`s_en', mixed=`s_mx', mathitalic=`s_mi')"
+        di as text "  Font          : " as result "`s_fn'" as text "  (CN=`s_cn', EN=`s_en', mixed=`s_mx', mathitalic=`s_mi', fontscope=`s_fs')"
         di as text "  Export default: " as result "formats(`s_ef') dpi(`s_ed')"
         di as text "  Restore state : " as result "`s_sv'"
         di as text "{hline 66}"
@@ -262,6 +273,7 @@ program define figset, rclass
         return local markstyle      "`s_mk'"
         return local histstyle      "`s_hi'"
         return local font           "`s_fn'"
+        return local fontscope      "`s_fs'"
         return local export_formats "`s_ef'"
         return scalar export_dpi    = real("`s_ed'")
         return scalar n_processed   = 0
@@ -300,6 +312,7 @@ program define figset, rclass
         global FIGSET_ENFONT         "Times New Roman"
         global FIGSET_MIXED          "0"
         global FIGSET_MATHIT         "0"
+        global FIGSET_FONTSCOPE      "titles"
         global FIGSET_EXPORT_FORMATS ""
         global FIGSET_EXPORT_DPI     ""
         di as result "figset: reset to built-in Stata `_rst_scm' scheme and factory globals (`dev_note')."
@@ -561,6 +574,13 @@ program define figset, rclass
             di as error "figset error: formats() resolved to empty format list."
             exit 198
         }
+        if "`bundlescheme'" != "" {
+            local _has_gph_opt : list posof "gph" in fmt_clean
+            if `_has_gph_opt' == 0 {
+                di as error "figset error: bundlescheme requires gph in formats()."
+                exit 198
+            }
+        }
     }
 
     * Resolve pre-plot effective values in locals ONLY (no global write yet!)
@@ -632,6 +652,13 @@ program define figset, rclass
         exit 198
     }
 
+    * AP-24: Validate fontscope() upfront (zero state mutation on error)
+    local eff_fontscope = cond(`pure_bare', "titles", cond(`sup_fontscope', lower(strtrim(`"`fontscope'"')), cond("$FIGSET_FONTSCOPE" != "", "$FIGSET_FONTSCOPE", "titles")))
+    if !inlist("`eff_fontscope'", "titles", "labels") {
+        di as error "figset error: fontscope() must be titles or labels."
+        exit 198
+    }
+
     * Pre-validate target graph & export preconditions BEFORE mutating globals/scheme!
     local grname ""
     local exp_stemclean ""
@@ -662,7 +689,7 @@ program define figset, rclass
         }
 
         if `sup_export' {
-            _figset_prepare_export_plan "`grname'" `"`export'"' `"`fmt_clean'"' `dpi_val' `xsz_val' `ysz_val' "`bwcheck'" "`exp_replace_mode'"
+            _figset_prepare_export_plan "`grname'" `"`export'"' `"`fmt_clean'"' `dpi_val' `xsz_val' `ysz_val' "`bwcheck'" "`exp_replace_mode'" "`bundlescheme'"
             local exp_stemclean `"`r(stemclean)'"'
             local exp_pdir      `"`r(pdir)'"'
             local exp_bname     `"`r(bname)'"'
@@ -671,6 +698,9 @@ program define figset, rclass
             local exp_px        = r(px)
             local exp_do_bw     = r(do_bw)
             local bw_status     `"`r(bw_status)'"'
+            local exp_g_scm     `"`r(g_scheme)'"'
+            local exp_bundle_src `"`r(bundle_src)'"'
+            local exp_bundle_tgt `"`r(bundle_tgt)'"'
         }
         else if "`bwcheck'" != "" {
             local bw_status "skipped"
@@ -702,6 +732,7 @@ program define figset, rclass
         global FIGSET_ENFONT         "Times New Roman"
         global FIGSET_MIXED          "0"
         global FIGSET_MATHIT         "0"
+        global FIGSET_FONTSCOPE      "titles"
         global FIGSET_EXPORT_FORMATS ""
         global FIGSET_EXPORT_DPI     ""
     }
@@ -778,13 +809,17 @@ program define figset, rclass
         }
         if "`nomathitalic'" != "" global FIGSET_MATHIT "0"
         if "`mathitalic'"   != "" global FIGSET_MATHIT "1"
+        if `sup_fontscope' & (!`has_post_primary' | `has_pre') {
+            global FIGSET_FONTSCOPE "`eff_fontscope'"
+        }
     }
 
-    if "$FIGSET_FONT"   == "" global FIGSET_FONT   "default"
-    if "$FIGSET_CNFONT" == "" global FIGSET_CNFONT "SimSun"
-    if "$FIGSET_ENFONT" == "" global FIGSET_ENFONT "Times New Roman"
-    if "$FIGSET_MIXED"  == "" global FIGSET_MIXED  "0"
-    if "$FIGSET_MATHIT" == "" global FIGSET_MATHIT "0"
+    if "$FIGSET_FONT"      == "" global FIGSET_FONT      "default"
+    if "$FIGSET_CNFONT"    == "" global FIGSET_CNFONT    "SimSun"
+    if "$FIGSET_ENFONT"    == "" global FIGSET_ENFONT    "Times New Roman"
+    if "$FIGSET_MIXED"     == "" global FIGSET_MIXED     "0"
+    if "$FIGSET_MATHIT"    == "" global FIGSET_MATHIT    "0"
+    if "$FIGSET_FONTSCOPE" == "" global FIGSET_FONTSCOPE "titles"
 
     * AP-16 / AP-19: Persist explicit session export defaults (or preset export defaults unless overridden)
     if `sup_preset' & !`sup_expfmts' global FIGSET_EXPORT_FORMATS "`pr_expfmts'"
@@ -826,7 +861,7 @@ program define figset, rclass
     }
     else if (`has_font_opt' | `has_exp_def') & !`has_post_primary' {
         if `has_font_opt' {
-            di as result "figset: updated font settings [font=$FIGSET_FONT, CN=$FIGSET_CNFONT, EN=$FIGSET_ENFONT, mixed=$FIGSET_MIXED, mathitalic=$FIGSET_MATHIT]"
+            di as result "figset: updated font settings [font=$FIGSET_FONT, CN=$FIGSET_CNFONT, EN=$FIGSET_ENFONT, mixed=$FIGSET_MIXED, mathitalic=$FIGSET_MATHIT, fontscope=$FIGSET_FONTSCOPE]"
         }
         if `has_exp_def' {
             local _ef_show = cond("$FIGSET_EXPORT_FORMATS" != "", "$FIGSET_EXPORT_FORMATS", "png pdf")
@@ -1050,9 +1085,51 @@ program define figset, rclass
                     di as text `"figset warning: mixed-font write-back failed on `grname' (`r(failed_objs)'); original text restored."'
                 }
             }
+
+            * AP-24: Controlled custom axis-label mixed font (opt-in fontscope(labels))
+            if "`eff_fontscope'" == "labels" {
+                _figset_polish_axis_labels "`grname'" "$FIGSET_CNFONT" "$FIGSET_ENFONT" `mathit' `"`prev_cn'"' `"`prev_en'"'
+                local _ap = r(n_processed)
+                local _as = r(n_skipped)
+                local _af = r(n_failed)
+                local n_processed = `n_processed' + `_ap'
+                local n_skipped   = `n_skipped'   + `_as'
+                local n_failed    = `n_failed'    + `_af'
+                if `"`r(processed_objs)'"' != "" local processed_objs "`processed_objs' `r(processed_objs)'"
+                if `"`r(skipped_objs)'"'   != "" local skipped_objs   "`skipped_objs' `r(skipped_objs)'"
+                if `"`r(failed_objs)'"'    != "" local failed_objs    "`failed_objs' `r(failed_objs)'"
+                if `_af' > 0 {
+                    if `req_mixed' == 1 | `sup_fontscope' | "`strict'" != "" | `sup_export' {
+                        di as error `"figset error: axis-label mixed-font write-back failed on `grname' (`r(failed_objs)'); original labels restored and export aborted."'
+                        exit 198
+                    }
+                    else {
+                        di as text `"figset warning: axis-label mixed-font write-back failed on `grname' (`r(failed_objs)'); original labels restored."'
+                    }
+                }
+            }
         }
-        else if "`polish'" != "" & "`mathitalic'" != "" {
-            di as text "figset note: mathitalic applies with font(simsun_times), font(arial_times), cnfont(), or enfont()."
+        else if "`polish'" != "" & ("`mathitalic'" != "" | "`eff_fontscope'" == "labels") {
+            if "`mathitalic'" != "" {
+                di as text "figset note: mathitalic applies with font(simsun_times), font(arial_times), cnfont(), or enfont()."
+            }
+            if "`eff_fontscope'" == "labels" {
+                di as text "figset note: fontscope(labels) applies with font(simsun_times), font(arial_times), cnfont(), or enfont()."
+            }
+        }
+
+        * 6e-bis. Read-only combinegraph_g unpolished subplot check (AP-27; never mutates subplots)
+        local unpol_subs ""
+        if "`polish'" != "" | `do_mixed' {
+            local _gcls_p ""
+            capture local _gcls_p "`.`grname'.classname'"
+            if "`_gcls_p'" == "combinegraph_g" {
+                _figset_scan_combine_unpol "`grname'" `do_mixed'
+                local unpol_subs `"`r(unpolished_subgraphs)'"'
+                if `"`unpol_subs'"' != "" {
+                    di as text "figset note: combined graph `grname' contains unpolished subplot(s) [`unpol_subs'] (unpolished CJK text or uncompacted CJK legend); run {cmd:figset polish} on each subplot BEFORE {cmd:graph combine}."
+                }
+            }
         }
 
         * Capture post-edit dimensions
@@ -1062,7 +1139,8 @@ program define figset, rclass
         * 6f. Atomic multi-format export + isolated bwcheck (AP-07 & AP-08)
         if `sup_export' {
             _figset_export_graph "`grname'" `"`exp_stemclean'"' `"`exp_pdir'"' `"`exp_bname'"' ///
-                `"`fmt_clean'"' `dpi_val' `exp_xinch' `exp_yinch' `exp_px' `exp_do_bw' "`bw_status'" "`exp_replace_mode'" "`strict'"
+                `"`fmt_clean'"' `dpi_val' `exp_xinch' `exp_yinch' `exp_px' `exp_do_bw' "`bw_status'" "`exp_replace_mode'" "`strict'" ///
+                "`bundlescheme'" `"`exp_g_scm'"' `"`exp_bundle_src'"' `"`exp_bundle_tgt'"'
             local exported_files `"`r(exported_files)'"'
             local bw_status      `"`r(bwcheck_status)'"'
             local final_png_w    = r(png_width)
@@ -1106,6 +1184,7 @@ program define figset, rclass
     return local markstyle      "`eff_markstyle'"
     return local histstyle      "`eff_histstyle'"
     return local font           "$FIGSET_FONT"
+    return local fontscope      "`eff_fontscope'"
     if `sup_preset' return local preset "`eff_preset'"
     return local export_formats "`_ret_ef'"
     return local processed_objs `"`processed_objs'"'
@@ -1113,6 +1192,7 @@ program define figset, rclass
     return local failed_objs    `"`failed_objs'"'
     return local exported_files `"`exported_files'"'
     return local bwcheck_status "`bw_status'"
+    if `"`unpol_subs'"' != "" return local unpolished_subgraphs `"`unpol_subs'"'
 
     return scalar export_dpi    = `_ret_ed'
     return scalar n_processed   = `n_processed'
@@ -1153,7 +1233,7 @@ end
 
 program define _figset_clear_globals
     foreach g in STYLE PALETTE BARSTYLE SPINES MARKSTYLE HISTSTYLE ///
-                 FONT CNFONT ENFONT MIXED MATHIT ///
+                 FONT CNFONT ENFONT MIXED MATHIT FONTSCOPE ///
                  EXPORT_FORMATS EXPORT_DPI ///
                  ORIG_SAVED ORIG_SCHEME CACHE_ADOPATH DEVFONT_TOUCHED ///
                  ORIG_PDF_SAVED ORIG_PDF_FF ORIG_PDF_SANS ORIG_PDF_SERIF ///
@@ -1456,9 +1536,25 @@ program define _figset_polish_legend, rclass
     local gmin = min(`dxsz', `dysz')
     local avail_gm = 100 * (0.84 * `dxsz' / `gmin')
 
-    local is_wide   = (`dxsz' >= 6.4)
-    local is_slides = (`dxsz' >= 7.0)
-    local _ep_w = (`is_wide' & !`is_slides')
+    * AP-26: Respect narrow plotregion width when legend_span is off (e.g., horizontal coefplot / hbar)
+    if !`is_side_pos' & !`is_inside_pos' {
+        local _lspan ""
+        capture local _lspan "`.`grname'.legend.style.span.stylename'"
+        if "`_lspan'" != "yes" {
+            local _pr_xren = .
+            capture local _pr_xren = `.`grname'.plotregion1.xsize_ren'
+            if `_pr_xren' < . & `_pr_xren' > 0 & `_pr_xren' < 0.72 * `avail_gm' {
+                local _pr_cap = max(`_pr_xren' * 1.12, `_pr_xren' + 12)
+                if `_pr_cap' < `avail_gm' local avail_gm = `_pr_cap'
+            }
+        }
+    }
+
+    * AP-26: Align aspect-ratio rule with figset.sthlp (wide: xsize>=6.4 & aspect>=1.85; slides: xsize>=7.0 & aspect<1.85)
+    local aspect    = `dxsz' / `dysz'
+    local is_wide   = (`dxsz' >= 6.4 & `aspect' >= 1.85)
+    local is_slides = (`dxsz' >= 7.0 & `aspect' < 1.85)
+    local _ep_w = `is_wide'
     local _ep_s = `is_slides'
 
     local tsz = 3.35
@@ -1675,7 +1771,7 @@ program define _figset_clear_cache, rclass
 end
 
 program define _figset_build_apply_scheme
-    args style palette barstyle spines markstyle histstyle
+    args style palette barstyle spines markstyle histstyle noapply
 
     if "`markstyle'" == "" local markstyle "jewel"
     if "`histstyle'" == "" local histstyle "default"
@@ -1851,7 +1947,11 @@ program define _figset_build_apply_scheme
                 file write `fh' `"color p`j'markline "`mr`idx''%96""' _n
                 file write `fh' "linewidth p`j'mark 0.35" _n
             }
-            file write `fh' `"color p`j'box "`bx`idx''%82""' _n
+            file write `fh' `"color p`j'box "`bx`idx''%76""' _n
+            file write `fh' `"color p`j'boxline "`mr`idx''""' _n
+            file write `fh' `"color p`j'boxmarkfill "`mf`idx''%58""' _n
+            file write `fh' `"color p`j'boxmarkline "`mr`idx''%88""' _n
+            file write `fh' "symbolsize p`j'box 0.88" _n
             file write `fh' `"color p`j'pie "`pf`idx''""' _n
             file write `fh' `"color p`j'area "`af`idx''%25""' _n
             file write `fh' `"color p`j'arealine "`cj'""' _n
@@ -1877,8 +1977,9 @@ program define _figset_build_apply_scheme
         }
 
         file write `fh' `"intensity box full"' _n
-        file write `fh' `"color pboxline "17 24 39""' _n
+        file write `fh' `"color pboxline "`mr1'""' _n
         file write `fh' `"linewidth pbox 0.30"' _n
+        file write `fh' `"linewidth pboxmark 0.24"' _n
         file write `fh' `"color ci_area "`cibg'%35""' _n
         file write `fh' `"color ci_arealine "`cie'%70""' _n
         file write `fh' "linewidth ci_area 0.24" _n
@@ -1954,7 +2055,9 @@ program define _figset_build_apply_scheme
         exit 602
     }
 
-    set scheme `sname'
+    if "`noapply'" != "noapply" {
+        set scheme `sname'
+    }
 end
 
 * =============================================================================
@@ -2031,7 +2134,8 @@ program define _figset_cmd_colors, rclass
         return local c`j'        "`c`j''"
         return local bar`j'      "`bf_spec_`j''"
         return local barline`j'  "`br_spec_`j''"
-        return local box`j'      "`bx`j''%82"
+        return local box`j'      "`bx`j''%76"
+        return local boxline`j'  "`mr`j''"
         return local pie`j'      "`pf`j''"
         return local area`j'     "`af`j''%25"
         return local ci`j'       "`ci`j''%35"
@@ -2076,7 +2180,7 @@ program define _figset_cmd_set, rclass
         PRESET(string asis) ///
         STYLE(string asis) PALETTE(string asis) BARSTYLE(string asis) SPINES(string asis) ///
         MARKSTYLE(string asis) HISTSTYLE(string asis) ///
-        FONT(string asis) CNFONT(string asis) ENFONT(string asis) ///
+        FONT(string asis) CNFONT(string asis) ENFONT(string asis) FONTSCOPE(string asis) ///
         EXPORTFORMATS(string asis) EXPORTDPI(string asis) ///
         * ///
     ]
@@ -2101,7 +2205,7 @@ program define _figset_cmd_polish, rclass
         LEGENDCOLS(string asis) LEGENDPOS(string asis) ///
         XSIZE(string asis) YSIZE(string asis) ///
         TITLE(string asis) XTITLE(string asis) YTITLE(string asis) ///
-        FONT(string asis) CNFONT(string asis) ENFONT(string asis) ///
+        FONT(string asis) CNFONT(string asis) ENFONT(string asis) FONTSCOPE(string asis) ///
         NAME(string asis) STRICT ///
         * ///
     ]
@@ -2154,7 +2258,7 @@ program define _figset_cmd_export, rclass
     syntax [anything(name=grpos id="graph name")] using/ [, ///
         FORMATS(string asis) DPI(string asis) ///
         XSIZE(string asis) YSIZE(string asis) ///
-        NAME(string asis) BWCHECK STRICT ///
+        NAME(string asis) BWCHECK BUNDLESCHEME STRICT ///
         * ///
     ]
     local replace   ""
@@ -2218,13 +2322,207 @@ program define _figset_cmd_export, rclass
             local _fwd `"`_fwd' `opt'(`"``opt''"')"'
         }
     }
-    if "`bwcheck'"   != "" local _fwd `"`_fwd' bwcheck"'
-    if "`strict'"    != "" local _fwd `"`_fwd' strict"'
-    if "`replace'"   != "" local _fwd `"`_fwd' replace"'
-    if "`noreplace'" != "" local _fwd `"`_fwd' noreplace"'
+    if "`bwcheck'"      != "" local _fwd `"`_fwd' bwcheck"'
+    if "`bundlescheme'" != "" local _fwd `"`_fwd' bundlescheme"'
+    if "`strict'"       != "" local _fwd `"`_fwd' strict"'
+    if "`replace'"      != "" local _fwd `"`_fwd' replace"'
+    if "`noreplace'"    != "" local _fwd `"`_fwd' noreplace"'
 
     figset, `_fwd'
     return add
+end
+
+* =============================================================================
+* Helper 3c-bis: Cross-Session Dynamic LiveGPH Opener (AP-23)
+*   figset use "file.gph" [, name(grname) replace nodraw]
+* Reads the LiveGPH header, rebuilds any self-describing _ap6_* scheme in
+* the isolated cache dir without changing active c(scheme), then opens via
+* native `graph use`.
+* =============================================================================
+program define _figset_decode_ap6_scheme, rclass
+    args sname
+    return scalar valid = 0
+    if substr("`sname'", 1, 5) != "_ap6_" exit
+
+    local rest = substr("`sname'", 6, .)
+    local upos = strpos("`rest'", "_")
+    if `upos' != 6 exit
+
+    local code = substr("`rest'", 1, 5)
+    local pal  = substr("`rest'", 7, .)
+
+    local st1 = substr("`code'", 1, 1)
+    local b1  = substr("`code'", 2, 1)
+    local sp1 = substr("`code'", 3, 1)
+    local m1  = substr("`code'", 4, 1)
+    local h1  = substr("`code'", 5, 1)
+
+    local d_st ""
+    if "`st1'" == "d"      local d_st "default"
+    else if "`st1'" == "c" local d_st "compact"
+    else if "`st1'" == "w" local d_st "wide"
+    else if "`st1'" == "q" local d_st "square"
+    else if "`st1'" == "s" local d_st "slides"
+    if "`d_st'" == "" exit
+
+    local d_bs ""
+    if "`b1'" == "c"      local d_bs "categorical"
+    else if "`b1'" == "l" local d_bs "ladder"
+    else if "`b1'" == "d" local d_bs "diverging"
+    else if "`b1'" == "r" local d_bs "diverging_rev"
+    if "`d_bs'" == "" exit
+
+    local d_sp ""
+    if "`sp1'" == "o"      local d_sp "open"
+    else if "`sp1'" == "b" local d_sp "box"
+    if "`d_sp'" == "" exit
+
+    local d_mk ""
+    if "`m1'" == "j"      local d_mk "jewel"
+    else if "`m1'" == "c" local d_mk "clean"
+    if "`d_mk'" == "" exit
+
+    local d_hi ""
+    if "`h1'" == "d"      local d_hi "default"
+    else if "`h1'" == "c" local d_hi "crisp"
+    if "`d_hi'" == "" exit
+
+    local valid_pals "classic cblind forest arctic sienna scarlet burgundy mono"
+    local nw : word count `"`pal'"'
+    local pal_ok : list pal in valid_pals
+    if `nw' != 1 | !`pal_ok' exit
+
+    * Exact round-trip check
+    local check "_ap6_`st1'`b1'`sp1'`m1'`h1'_`pal'"
+    if "`check'" != "`sname'" exit
+
+    return scalar valid     = 1
+    return local style      "`d_st'"
+    return local palette    "`pal'"
+    return local barstyle   "`d_bs'"
+    return local spines     "`d_sp'"
+    return local markstyle  "`d_mk'"
+    return local histstyle  "`d_hi'"
+end
+
+program define _figset_cmd_use, rclass
+    version 16.0
+    syntax anything(name=rawfile id="gph file") [, NAME(string asis) REPLACE NODRAW]
+
+    * 1. Upfront argument validation (ZERO side effects)
+    local fclean `"`rawfile'"'
+    _figset_strip_outer fclean "file" `"`fclean'"'
+    local fclean = strtrim(`"`fclean'"')
+    if `"`fclean'"' == "" {
+        di as error "figset use error: .gph file path cannot be empty."
+        exit 198
+    }
+
+    local eff_name ""
+    if strlen(`"`name'"') > 0 {
+        _figset_strip_outer name "name" `"`name'"'
+        local eff_name = strtrim(`"`name'"')
+        if `"`eff_name'"' == "" {
+            di as error "figset use error: name() cannot be empty."
+            exit 198
+        }
+        capture confirm name `eff_name'
+        if _rc != 0 {
+            di as error `"figset use error: invalid graph name "`eff_name'"."'
+            exit 198
+        }
+    }
+
+    * Resolve file path (auto-append .gph if omitted and file.gph exists)
+    local fpath : subinstr local fclean "\" "/", all
+    capture confirm file `"`fpath'"'
+    if _rc != 0 {
+        if lower(substr(`"`fpath'"', -4, 4)) != ".gph" {
+            capture confirm file `"`fpath'.gph"'
+            if _rc == 0 local fpath `"`fpath'.gph"'
+        }
+    }
+    capture confirm file `"`fpath'"'
+    if _rc != 0 {
+        di as error `"figset use error: file not found: `fpath'."'
+        exit 601
+    }
+
+    * 2. Inspect LiveGPH header in pure Mata
+    local gph_valid = 0
+    local gph_type ""
+    local gph_scm ""
+    mata: _figset_read_gph_scheme(st_local("fpath"))
+    if `gph_valid' != 1 {
+        di as error `"figset use error: `fpath' is not a valid Stata .gph file."'
+        exit 610
+    }
+
+    * 3. Rebuild self-describing _ap6_* scheme if needed WITHOUT changing active c(scheme)
+    local rebuilt = 0
+    if substr("`gph_scm'", 1, 5) == "_ap6_" {
+        _figset_decode_ap6_scheme "`gph_scm'"
+        if r(valid) == 1 {
+            local d_st  "`r(style)'"
+            local d_pal "`r(palette)'"
+            local d_bs  "`r(barstyle)'"
+            local d_sp  "`r(spines)'"
+            local d_mk  "`r(markstyle)'"
+            local d_hi  "`r(histstyle)'"
+            _figset_build_apply_scheme "`d_st'" "`d_pal'" "`d_bs'" "`d_sp'" "`d_mk'" "`d_hi'" "noapply"
+            local rebuilt = 1
+        }
+        else {
+            di as text "figset use warning: unrecognized dynamic scheme name `gph_scm'; opening with native graph use."
+        }
+    }
+    else if substr("`gph_scm'", 1, 5) == "_ap5_" {
+        di as text "figset use note: legacy scheme `gph_scm' predates self-describing recovery and cannot be rebuilt automatically; opening with native graph use."
+    }
+
+    * 4. Open LiveGPH via native graph use
+    local _use_opts ""
+    if `"`eff_name'"' != "" {
+        if "`replace'" != "" local _use_opts `"name(`eff_name', replace)"'
+        else                 local _use_opts `"name(`eff_name')"'
+    }
+    else if "`replace'" != "" {
+        local _use_opts "name(Graph, replace)"
+    }
+    if "`nodraw'" != "" local _use_opts `"`_use_opts' nodraw"'
+    local _use_opts = strtrim(`"`_use_opts'"')
+
+    if `"`_use_opts'"' != "" {
+        graph use `"`fpath'"', `_use_opts'
+    }
+    else {
+        graph use `"`fpath'"'
+    }
+
+    local opened_gr `"`eff_name'"'
+    if `"`opened_gr'"' == "" {
+        capture local opened_gr "`._Gr_Global.current_graph'"
+    }
+    if `"`opened_gr'"' == "" local opened_gr "Graph"
+    local actual_scm ""
+    capture local actual_scm "`.`opened_gr'._scheme.scheme_name'"
+
+    if `rebuilt' == 1 {
+        di as result `"figset use: restored dynamic scheme `gph_scm' in cache and opened `fpath' as `opened_gr' (active session scheme unchanged: `c(scheme)')."'
+    }
+    else {
+        di as result `"figset use: opened `fpath' as `opened_gr' (scheme=`actual_scm')."'
+    }
+
+    return local mode       "use"
+    return local file       `"`fpath'"'
+    return local graph      "`opened_gr'"
+    return local gph_scheme "`gph_scm'"
+    return local scheme     "`actual_scm'"
+    return scalar rebuilt_scheme = `rebuilt'
+    return scalar n_processed    = 1
+    return scalar n_skipped      = 0
+    return scalar n_failed       = 0
 end
 
 * =============================================================================
@@ -2444,6 +2742,14 @@ program define _figset_cmd_check, rclass
                         }
                     }
                 }
+            }
+            * AP-27: Read-only scan for unpolished CJK subplots inside combinegraph_g
+            local _chk_unpol ""
+            _figset_scan_combine_unpol "`grname'" 0
+            local _chk_unpol `"`r(unpolished_subgraphs)'"'
+            if `"`_chk_unpol'"' != "" {
+                local warning_items "`warning_items' combine_unpolished_subgraphs"
+                local warn_msgs `"`warn_msgs' | [combine_unpolished_subgraphs] combinegraph_g subplot(s) [`_chk_unpol'] appear unpolished (raw CJK text or uncompacted CJK legend); run figset polish on each subplot BEFORE graph combine."'
             }
         }
 
@@ -2811,6 +3117,7 @@ program define _figset_cmd_check, rclass
     return local pdf_fonts_unembedded  "`pdf_unemb'"
     return local pdf_nonbase14_unemb   "`pdf_nonb14'"
     return local gph_type              "`gph_type'"
+    if `"`_chk_unpol'"' != "" return local unpolished_subgraphs `"`_chk_unpol'"'
 
     return scalar n_warnings      = `n_warn'
     return scalar n_unchecked     = `n_unch'
@@ -2849,7 +3156,7 @@ end
 * Helper 4: Pre-validate Export Plan & Atomic Multi-Format Export (AP-07/AP-08)
 * =============================================================================
 program define _figset_prepare_export_plan, rclass
-    args grname stem formats dpi xsz_ovr ysz_ovr bwcheck replace_mode
+    args grname stem formats dpi xsz_ovr ysz_ovr bwcheck replace_mode bundlescheme
 
     local xinch = 5.55
     local yinch = 3.60
@@ -2913,6 +3220,29 @@ program define _figset_prepare_export_plan, rclass
         }
     }
 
+    * AP-23: Detect target graph's scheme for LiveGPH portability notice / optional bundlescheme
+    local g_scm ""
+    capture local g_scm "`.`grname'._scheme.scheme_name'"
+    local has_gph : list posof "gph" in formats
+    local bundle_src ""
+    local bundle_tgt ""
+    if `has_gph' > 0 & "`bundlescheme'" != "" & substr("`g_scm'", 1, 5) == "_ap6_" {
+        capture findfile "scheme-`g_scm'.scheme"
+        if _rc != 0 {
+            _figset_decode_ap6_scheme "`g_scm'"
+            if r(valid) == 1 {
+                _figset_build_apply_scheme "`r(style)'" "`r(palette)'" "`r(barstyle)'" "`r(spines)'" "`r(markstyle)'" "`r(histstyle)'" "noapply"
+                capture findfile "scheme-`g_scm'.scheme"
+            }
+        }
+        if _rc != 0 {
+            di as error `"figset error: bundlescheme could not locate scheme-`g_scm'.scheme."'
+            exit 601
+        }
+        local bundle_src `"`r(fn)'"'
+        local bundle_tgt `"`pdir'/scheme-`g_scm'.scheme"'
+    }
+
     * In noreplace mode, reject before touching graph or disk if ANY target already exists
     if "`replace_mode'" == "noreplace" {
         local collisions ""
@@ -2926,6 +3256,10 @@ program define _figset_prepare_export_plan, rclass
             capture confirm file `"`tgt_bw'"'
             if _rc == 0 local collisions `"`collisions' `tgt_bw'"'
         }
+        if `"`bundle_tgt'"' != "" {
+            capture confirm file `"`bundle_tgt'"'
+            if _rc == 0 local collisions `"`collisions' `bundle_tgt'"'
+        }
         local collisions = strtrim(`"`collisions'"')
         if `"`collisions'"' != "" {
             di as error `"figset error: noreplace specified and target file(s) already exist: `collisions'."'
@@ -2933,10 +3267,13 @@ program define _figset_prepare_export_plan, rclass
         }
     }
 
-    return local stemclean `"`stemclean'"'
-    return local pdir      `"`pdir'"'
-    return local bname     `"`bname'"'
-    return local bw_status "`bw_status'"
+    return local stemclean  `"`stemclean'"'
+    return local pdir       `"`pdir'"'
+    return local bname      `"`bname'"'
+    return local bw_status  "`bw_status'"
+    return local g_scheme   "`g_scm'"
+    return local bundle_src `"`bundle_src'"'
+    return local bundle_tgt `"`bundle_tgt'"'
     return scalar xinch = `xinch'
     return scalar yinch = `yinch'
     return scalar px    = `px'
@@ -2944,7 +3281,7 @@ program define _figset_prepare_export_plan, rclass
 end
 
 program define _figset_export_graph, rclass
-    args grname stemclean pdir bname formats dpi xinch yinch px do_bw bw_status replace_mode strict
+    args grname stemclean pdir bname formats dpi xinch yinch px do_bw bw_status replace_mode strict bundlescheme g_scm bundle_src bundle_tgt
 
     local uid ""
     mata: st_local("uid", _figset_uid())
@@ -2958,6 +3295,10 @@ program define _figset_export_graph, rclass
         }
         if `do_bw' == 1 {
             capture confirm file `"`stemclean'_bw.png"'
+            if _rc == 0 local any_exist = 1
+        }
+        if `"`bundle_tgt'"' != "" {
+            capture confirm file `"`bundle_tgt'"'
             if _rc == 0 local any_exist = 1
         }
         if `any_exist' == 1 {
@@ -3092,6 +3433,31 @@ program define _figset_export_graph, rclass
         }
     }
 
+    * Stage 1c: Optional bundled dynamic scheme file (AP-23)
+    local scm_ready = 0
+    local tmp_scm `"`pdir'/_ap_tmp_`uid'_scm.scheme"'
+    local bak_scm `"`pdir'/_ap_bak_`uid'_scm.bak"'
+    local hasbak_scm = 0
+    local committed_scm = 0
+    if `"`bundle_src'"' != "" & `"`bundle_tgt'"' != "" {
+        capture copy `"`bundle_src'"' `"`tmp_scm'"', replace
+        local _src_rc = _rc
+        local _scm_ok = 0
+        if `_src_rc' == 0 {
+            mata: st_local("_scm_ok", strofreal(_figset_is_acadpub_scheme(st_local("tmp_scm"))))
+        }
+        if `_src_rc' != 0 | `_scm_ok' != 1 {
+            capture erase `"`tmp_scm'"'
+            capture erase `"`tmp_bw'"'
+            forvalues k = 1/`nfmt' {
+                capture erase `"`tmp_`k''"'
+            }
+            di as error `"figset error: bundlescheme failed to stage `bundle_tgt' (rc=`=cond(`_src_rc'!=0,`_src_rc',603)'); export aborted."'
+            exit `=cond(`_src_rc'!=0, `_src_rc', 603)'
+        }
+        local scm_ready = 1
+    }
+
     * Stage 2: Backup existing targets & commit staged files atomically (rollback on commit failure)
     forvalues k = 1/`nfmt' {
         capture confirm file `"`tgt_`k''"'
@@ -3105,6 +3471,13 @@ program define _figset_export_graph, rclass
         if _rc == 0 {
             capture copy `"`tgt_bw'"' `"`bak_bw'"', replace
             if _rc == 0 local hasbak_bw = 1
+        }
+    }
+    if `scm_ready' == 1 {
+        capture confirm file `"`bundle_tgt'"'
+        if _rc == 0 {
+            capture copy `"`bundle_tgt'"' `"`bak_scm'"', replace
+            if _rc == 0 local hasbak_scm = 1
         }
     }
 
@@ -3126,6 +3499,24 @@ program define _figset_export_graph, rclass
             continue, break
         }
         local committed_`k' = 1
+    }
+
+    if `commit_err' == 0 & `scm_ready' == 1 {
+        if "$FIGSET_TEST_FAIL_COMMIT_FMT" == "scheme" {
+            local _scrc = 603
+        }
+        else {
+            capture copy `"`tmp_scm'"' `"`bundle_tgt'"', replace
+            local _scrc = _rc
+        }
+        if `_scrc' != 0 {
+            local commit_err = 1
+            local commit_rc  = `_scrc'
+            local commit_fmt "scheme"
+        }
+        else {
+            local committed_scm = 1
+        }
     }
 
     if `commit_err' == 0 & `bw_ready' == 1 {
@@ -3154,6 +3545,18 @@ program define _figset_export_graph, rclass
             }
             if `hasbak_`k'' == 1 capture erase `"`bak_`k''"'
         }
+        capture erase `"`tmp_scm'"'
+        if `committed_scm' == 1 {
+            if `hasbak_scm' == 1 {
+                capture copy `"`bak_scm'"' `"`bundle_tgt'"', replace
+                if _rc != 0 local unrecovered `"`unrecovered' `bundle_tgt'"'
+            }
+            else {
+                capture erase `"`bundle_tgt'"'
+                if _rc != 0 local unrecovered `"`unrecovered' `bundle_tgt'"'
+            }
+        }
+        if `hasbak_scm' == 1 capture erase `"`bak_scm'"'
         capture erase `"`tmp_bw'"'
         if `hasbak_bw' == 1 capture erase `"`bak_bw'"'
         di as error "figset error: commit failed for format `commit_fmt' (rc=`commit_rc'); rolled back previous formats."
@@ -3188,6 +3591,23 @@ program define _figset_export_graph, rclass
         }
         else {
             di as text "  -> Exported " upper("`f_`k''") ": " as result `"`tgt_`k''"'
+        }
+    }
+    if `scm_ready' == 1 {
+        capture erase `"`tmp_scm'"'
+        if `hasbak_scm' == 1 capture erase `"`bak_scm'"'
+        local exported_files `"`exported_files' `bundle_tgt'"'
+        local processed_objs "`processed_objs' export:scheme"
+        local ++n_proc
+        di as text "  -> Exported bundled dynamic scheme: " as result `"`bundle_tgt'"'
+    }
+    else {
+        local _has_gph_out : list posof "gph" in formats
+        if `_has_gph_out' > 0 & substr("`g_scm'", 1, 5) == "_ap6_" {
+            di as text `"  (Note: LiveGPH uses dynamic scheme `g_scm'; reopen across sessions via {cmd:figset use "`stemclean'.gph"}, or export with {cmd:bundlescheme} to bundle scheme-`g_scm'.scheme.)"'
+        }
+        else if "`bundlescheme'" != "" & `_has_gph_out' > 0 {
+            di as text "  (Note: bundlescheme skipped because graph `grname' uses non-dynamic scheme `g_scm'.)"
         }
     }
     if `bw_ready' == 1 {
@@ -3232,6 +3652,8 @@ program define _figset_apply_mixed, rclass
     local f_objs ""
 
     foreach p in title subtitle yaxis1.title yaxis2.title xaxis1.title xaxis2.title ///
+        grpaxis.title supaxis.title varaxis.title ///
+        clegend.zaxis.title clegend.title plegend.title ///
         b1title l1title r1title t1title note caption plotregion1.title plotregion1.subtitle {
         local isbold = inlist("`p'", "title", "subtitle", "plotregion1.title", "plotregion1.subtitle")
         _figset_rewrite_tb "`grname'" "`p'" `"`cnfont'"' `"`enfont'"' `isbold' `mathit' `"`prev_cn'"' `"`prev_en'"'
@@ -3250,7 +3672,28 @@ program define _figset_apply_mixed, rclass
         }
     }
 
-    foreach byax in plotregion1.xaxis1 plotregion1.yaxis1 {
+    * AP-22: bygraph_g panel subtitle array (plotregion1.subtitle[1..k])
+    local nsub = 0
+    capture local nsub = 0`.`grname'.plotregion1.subtitle.arrnels'
+    forvalues k = 1/`nsub' {
+        local sp "plotregion1.subtitle[`k']"
+        _figset_rewrite_tb "`grname'" "`sp'" `"`cnfont'"' `"`enfont'"' 0 `mathit' `"`prev_cn'"' `"`prev_en'"'
+        local st `"`r(status)'"'
+        if "`st'" == "processed" {
+            local ++n_proc
+            local p_objs "`p_objs' `sp'"
+        }
+        else if "`st'" == "skipped" {
+            local ++n_skip
+            local s_objs "`s_objs' `sp'"
+        }
+        else {
+            local ++n_fail
+            local f_objs "`f_objs' `sp'"
+        }
+    }
+
+    foreach byax in plotregion1.xaxis1 plotregion1.yaxis1 plotregion1.xaxis2 plotregion1.yaxis2 {
         local nby = 0
         capture local nby = 0`.`grname'.`byax'.arrnels'
         forvalues k = 1/`nby' {
@@ -3269,6 +3712,35 @@ program define _figset_apply_mixed, rclass
                 local ++n_fail
                 local f_objs "`f_objs' `bp'"
             }
+        }
+    }
+
+    * AP-22: In-plot text() annotations (plotregion1.textbox1..30)
+    local _tb_miss = 0
+    forvalues k = 1/30 {
+        local _tbcls ""
+        capture local _tbcls "`.`grname'.plotregion1.textbox`k'.classname'"
+        if inlist("`_tbcls'", "pos_textbox", "textbox", "sized_textbox") {
+            local _tb_miss = 0
+            local tp "plotregion1.textbox`k'"
+            _figset_rewrite_tb "`grname'" "`tp'" `"`cnfont'"' `"`enfont'"' 0 `mathit' `"`prev_cn'"' `"`prev_en'"'
+            local st `"`r(status)'"'
+            if "`st'" == "processed" {
+                local ++n_proc
+                local p_objs "`p_objs' `tp'"
+            }
+            else if "`st'" == "skipped" {
+                local ++n_skip
+                local s_objs "`s_objs' `tp'"
+            }
+            else {
+                local ++n_fail
+                local f_objs "`f_objs' `tp'"
+            }
+        }
+        else {
+            local ++_tb_miss
+            if `_tb_miss' >= 5 continue, break
         }
     }
 
@@ -3304,6 +3776,84 @@ program define _figset_apply_mixed, rclass
     return local processed_objs `"`p_objs'"'
     return local skipped_objs   `"`s_objs'"'
     return local failed_objs    `"`f_objs'"'
+end
+
+* =============================================================================
+* Helper 5b: Read-Only Unpolished-Subplot Scanner for combinegraph_g (AP-27)
+* Never modifies any child subgraph. Flags child graphs with raw non-ASCII
+* text (when outer/mixed expects fontface) or uncompacted CJK legend widths.
+* =============================================================================
+program define _figset_scan_combine_unpol, rclass
+    args grname expect_mixed
+
+    * Detect whether outer combinegraph_g already uses mixed-font SMCL
+    local outer_mixed = (`expect_mixed' == 1)
+    if `outer_mixed' == 0 {
+        foreach op in title subtitle note caption {
+            local _onl = 0
+            capture local _onl = 0`.`grname'.`op'.text.arrnels'
+            if `_onl' >= 1 {
+                local _ot ""
+                capture local _ot `"`.`grname'.`op'.text[1]'"'
+                if strpos(`"`_ot'"', "{fontface ") > 0 local outer_mixed = 1
+            }
+        }
+    }
+
+    local unpol ""
+    forvalues sg = 1/12 {
+        local _sgc ""
+        capture local _sgc "`.`grname'.plotregion1.graph`sg'.classname'"
+        if "`_sgc'" == "" continue, break
+
+        local is_unpol = 0
+        * Check 1: Unpolished CJK legend (wide-char label present, specified_textwidth16 not compacted)
+        local _ld ""
+        capture local _ld "`.`grname'.plotregion1.graph`sg'.legend.draw_view.istrue'"
+        if "`_ld'" == "1" {
+            local _nk = 0
+            capture local _nk = 0`.`grname'.plotregion1.graph`sg'.legend.plotregion1.label.arrnels'
+            forvalues li = 1/`_nk' {
+                local _lt ""
+                capture local _lt `"`.`grname'.plotregion1.graph`sg'.legend.plotregion1.label[`li'].text[1]'"'
+                if `"`_lt'"' != "" {
+                    local _hasw = 0
+                    mata: st_local("_hasw", strofreal(_figset_has_non_en(st_local("_lt"))))
+                    if `_hasw' == 1 {
+                        local _stw = -1
+                        capture local _stw = `.`grname'.plotregion1.graph`sg'.legend.plotregion1.label[`li'].specified_textwidth16.val'
+                        if `_stw' == . | `_stw' <= 0 local is_unpol = 1
+                        if `outer_mixed' == 1 & strpos(`"`_lt'"', "{fontface ") == 0 local is_unpol = 1
+                    }
+                }
+            }
+        }
+
+        * Check 2: When mixed-font mode is expected, check drawn non-ASCII titles lacking {fontface }
+        if `is_unpol' == 0 & `outer_mixed' == 1 {
+            foreach tp in title subtitle xaxis1.title yaxis1.title {
+                local _td ""
+                capture local _td "`.`grname'.plotregion1.graph`sg'.`tp'.draw_view.istrue'"
+                if "`_td'" != "1" continue
+                local _tnl = 0
+                capture local _tnl = 0`.`grname'.plotregion1.graph`sg'.`tp'.text.arrnels'
+                if `_tnl' < 1 continue
+                local _tt ""
+                capture local _tt `"`.`grname'.plotregion1.graph`sg'.`tp'.text[1]'"'
+                if `"`_tt'"' != "" {
+                    local _hasw = 0
+                    mata: st_local("_hasw", strofreal(_figset_has_non_en(st_local("_tt"))))
+                    if `_hasw' == 1 & strpos(`"`_tt'"', "{fontface ") == 0 {
+                        local is_unpol = 1
+                    }
+                }
+            }
+        }
+
+        if `is_unpol' == 1 local unpol "`unpol' `sg'"
+    }
+    local unpol = strtrim("`unpol'")
+    return local unpolished_subgraphs "`unpol'"
 end
 
 program define _figset_rewrite_tb, rclass
@@ -3405,6 +3955,187 @@ program define _figset_rewrite_tb, rclass
         capture quietly gr_edit .`gpath'.text = {}
         forvalues ln = 1/`nlines' {
             capture quietly gr_edit .`gpath'.text.Arrpush `"`orig_`ln''"'
+        }
+        return local status "failed"
+        return local reason "writeback_error_rc_`wrc'"
+        exit
+    }
+
+    return local status "processed"
+    return local reason "ok"
+end
+
+* =============================================================================
+* Helper 5c: Controlled Axis Custom Tick-Label Mixed Font (AP-24)
+* Guardrails:
+*   1. Writes .major.ticks[i][2] directly (never invokes edit_tick on rule ticks,
+*      preventing rule-tick duplication on both drawn & nodraw graphs).
+*   2. Skips empty [2] slots (numeric / valuelabel ticks) and pure-ASCII ticks
+*      so numeric ticks remain untouched in Helvetica.
+*   3. Reads .major.ticks directly (works identically on nodraw graphs).
+*   4. Never modifies .major.ticks[i][1] (bit-exact bar centers; zero rescale).
+*   5. Detects Stata multi-line quoted tick labels via gettoken & skips safely;
+*      validates all slots in memory and rolls back entire axis on any failure.
+*   6. Covers scalar axes + bygraph_g panel axis arrays.
+* =============================================================================
+program define _figset_polish_axis_labels, rclass
+    args grname cnfont enfont mathit prev_cn prev_en
+
+    local n_proc = 0
+    local n_skip = 0
+    local n_fail = 0
+    local p_objs ""
+    local s_objs ""
+    local f_objs ""
+
+    foreach axp in yaxis1 xaxis1 yaxis2 xaxis2 grpaxis supaxis varaxis {
+        _figset_rewrite_axis_ticks "`grname'" "`axp'" `"`cnfont'"' `"`enfont'"' `mathit' `"`prev_cn'"' `"`prev_en'"'
+        local st `"`r(status)'"'
+        if "`st'" == "processed" {
+            local ++n_proc
+            local p_objs "`p_objs' `axp'.ticks"
+        }
+        else if "`st'" == "skipped" {
+            local ++n_skip
+            local s_objs "`s_objs' `axp'.ticks"
+        }
+        else {
+            local ++n_fail
+            local f_objs "`f_objs' `axp'.ticks"
+        }
+    }
+
+    foreach byax in plotregion1.yaxis1 plotregion1.xaxis1 plotregion1.yaxis2 plotregion1.xaxis2 {
+        local nby = 0
+        capture local nby = 0`.`grname'.`byax'.arrnels'
+        forvalues k = 1/`nby' {
+            local bp "`byax'[`k']"
+            _figset_rewrite_axis_ticks "`grname'" "`bp'" `"`cnfont'"' `"`enfont'"' `mathit' `"`prev_cn'"' `"`prev_en'"'
+            local st `"`r(status)'"'
+            if "`st'" == "processed" {
+                local ++n_proc
+                local p_objs "`p_objs' `bp'.ticks"
+            }
+            else if "`st'" == "skipped" {
+                local ++n_skip
+                local s_objs "`s_objs' `bp'.ticks"
+            }
+            else {
+                local ++n_fail
+                local f_objs "`f_objs' `bp'.ticks"
+            }
+        }
+    }
+
+    return scalar n_processed   = `n_proc'
+    return scalar n_skipped     = `n_skip'
+    return scalar n_failed      = `n_fail'
+    return local processed_objs `"`p_objs'"'
+    return local skipped_objs   `"`s_objs'"'
+    return local failed_objs    `"`f_objs'"'
+end
+
+program define _figset_rewrite_axis_ticks, rclass
+    args grname axp cnfont enfont mathit prev_cn prev_en
+
+    local axcls ""
+    capture local axcls "`.`grname'.`axp'.classname'"
+    if "`axcls'" != "axis" {
+        return local status "skipped"
+        return local reason "no_axis"
+        exit
+    }
+    local drawn ""
+    capture local drawn "`.`grname'.`axp'.draw_view.istrue'"
+    if "`drawn'" != "1" {
+        return local status "skipped"
+        return local reason "not_drawn"
+        exit
+    }
+
+    local nt = 0
+    capture local nt = 0`.`grname'.`axp'.major.ticks.arrnels'
+    if _rc != 0 | `nt' < 1 {
+        return local status "skipped"
+        return local reason "no_custom_ticks"
+        exit
+    }
+
+    * Pass 1: Read, guard, validate, and format ALL custom ticks in memory before touching graph
+    local any_chg  = 0
+    local any_elig = 0
+    forvalues i = 1/`nt' {
+        local chg_`i' = 0
+        capture local orig_`i' `"`.`grname'.`axp'.major.ticks[`i'][2]'"'
+        if _rc != 0 {
+            return local status "failed"
+            return local reason "read_error_tick_`i'"
+            exit
+        }
+        if strtrim(`"`orig_`i''"') == "" continue
+
+        * Guardrail 5: Stata multi-line tick label syntax ("line1" "line2") -> skip safely
+        local _tk_in `"`orig_`i''"'
+        gettoken _tk1 _tk2 : _tk_in, qed(_tkq)
+        if `_tkq' & strtrim(`"`_tk2'"') != "" {
+            di as text `"figset note: skipped multi-line tick label on `grname'.`axp'[`i']; original text preserved intact."'
+            continue
+        }
+
+        * Guardrail 2: Skip pure ASCII / numeric custom ticks (keep Helvetica numeric ticks untouched)
+        local _has_na = 0
+        mata: st_local("_has_na", strofreal(_figset_has_non_ascii(st_local("orig_`i'"))))
+        if `_has_na' != 1 continue
+
+        local _val_err ""
+        mata: st_local("_val_err", _figset_smcl_validate(st_local("orig_`i'")))
+        if `"`_val_err'"' != "" {
+            di as text `"figset note: skipped `grname'.`axp'[`i'] (`_val_err'); original text preserved intact."'
+            continue
+        }
+
+        local _rep ""
+        mata: st_local("_rep", _figset_format_line(st_local("orig_`i'"), st_local("cnfont"), st_local("enfont"), 0, `mathit', st_local("prev_cn"), st_local("prev_en")))
+        local new_`i' `"`_rep'"'
+        local any_elig = 1
+        if `"`new_`i''"' != `"`orig_`i''"' {
+            local chg_`i' = 1
+            local any_chg = 1
+        }
+    }
+
+    if `any_chg' == 0 {
+        if `any_elig' == 1 {
+            return local status "processed"
+            return local reason "unchanged_idempotent"
+        }
+        else {
+            return local status "skipped"
+            return local reason "no_nonascii_custom_ticks"
+        }
+        exit
+    }
+
+    * Pass 2: Write back changed custom tick labels; roll back all modified ticks on ANY error
+    local wrote_idx ""
+    local wrc = 0
+    forvalues i = 1/`nt' {
+        if `chg_`i'' == 1 {
+            if "$FIGSET_TEST_FAIL_TICK_AX" == "`axp'" & "$FIGSET_TEST_FAIL_TICK_IDX" == "`i'" {
+                local wrc = 997
+            }
+            else {
+                capture quietly gr_edit .`axp'.major.ticks[`i'][2] = `"`new_`i''"'
+                local wrc = _rc
+            }
+            if `wrc' != 0 continue, break
+            local wrote_idx "`wrote_idx' `i'"
+        }
+    }
+
+    if `wrc' != 0 {
+        foreach wi of local wrote_idx {
+            capture quietly gr_edit .`axp'.major.ticks[`wi'][2] = `"`orig_`wi''"'
         }
         return local status "failed"
         return local reason "writeback_error_rc_`wrc'"
@@ -3860,7 +4591,7 @@ real scalar _figset_is_en_char(string scalar ch)
         b2 = ascii(substr(ch, 2, 1))
         b3 = ascii(substr(ch, 3, 1))
         cp = (b1 - 224)*4096 + (b2 - 128)*64 + (b3 - 128)
-        if (cp >= 8592 & cp <= 9215) return(1)
+        if (cp == 8211 | (cp >= 8592 & cp <= 9215)) return(1)
         return(0)
     }
     return(0)
@@ -3875,6 +4606,18 @@ real scalar _figset_has_non_en(string scalar s)
     for (i = 1; i <= n; i++) {
         ch = usubstr(clean, i, 1)
         if (!_figset_is_en_char(ch)) return(1)
+    }
+    return(0)
+}
+
+real scalar _figset_has_non_ascii(string scalar raw)
+{
+    string scalar clean
+    real scalar n, i
+    clean = _figset_strip_smcl(raw)
+    n = strlen(clean)
+    for (i = 1; i <= n; i++) {
+        if (ascii(substr(clean, i, 1)) > 127) return(1)
     }
     return(0)
 }
@@ -3923,7 +4666,7 @@ string scalar _figset_apply_mathit(string scalar chunk, real scalar is_bold)
             else {
                 prevc = (i > 1 ? usubstr(chunk, i - 1, 1) : "")
                 nextc = (i < n ? usubstr(chunk, i + 1, 1) : "")
-                is_pan = (is_bold == 1 & prevc == "(" & nextc == ")" & (ch == "a" | ch == "b" | ch == "c" | ch == "d" | ch == "e" | ch == "f" | ch == "g" | ch == "h"))
+                is_pan = (is_bold == 1 & prevc == "(" & nextc == ")" & (ch == "a" | ch == "b" | ch == "c" | ch == "d" | ch == "e" | ch == "f" | ch == "g" | ch == "h" | ch == "A" | ch == "B" | ch == "C" | ch == "D" | ch == "E" | ch == "F" | ch == "G" | ch == "H"))
                 prev_al = (prevc == "" ? 0 : (_figset_is_alpha_or_greek(prevc) | _figset_is_ascii_digit(prevc) | prevc == "%"))
                 next_al = (nextc == "" ? 0 : (_figset_is_alpha_or_greek(nextc) | _figset_is_ascii_digit(nextc)))
                 if (!is_pan & !prev_al & !next_al) {
@@ -4640,7 +5383,7 @@ void _figset_palette_derive(string scalar pal, string scalar barstyle)
 
     st_local("hfill", _figset_rgb_str(hf))
     st_local("hline", _figset_rgb_str(hr))
-    st_local("cbeg",  _figset_rgb_str(_figset_m_mix_rgb(C[1, .], 255, 0.84)))
+    st_local("cbeg",  _figset_rgb_str(_figset_m_mix_rgb(C[1, .], 255, 0.92)))
     st_local("cibg",  _figset_rgb_str(_figset_m_mix_rgb(ci_anc,  210, 0.62)))
     st_local("cie",   _figset_rgb_str(_figset_m_mix_rgb(ci_anc,  195, 0.55)))
     st_local("cibg2", _figset_rgb_str(_figset_m_mix_rgb(C[2, .], 215, 0.55)))
@@ -5029,6 +5772,50 @@ void _figset_check_gph_meta(string scalar gphpath)
         st_local("gph_type", "StataGPH")
         st_local("gph_editable", "1")
     }
+}
+
+void _figset_read_gph_scheme(string scalar gphpath)
+{
+    real scalar fh, nlines
+    string scalar line, scm
+
+    st_local("gph_valid", "0")
+    st_local("gph_type", "")
+    st_local("gph_scm", "")
+
+    fh = _fopen(gphpath, "r")
+    if (fh < 0) return
+
+    line = fget(fh)
+    if (rows(line) == 0) {
+        fclose(fh)
+        return
+    }
+    line = subinstr(line, char(13), "", .)
+    if (strpos(line, "StataFileTM:") != 1) {
+        fclose(fh)
+        return
+    }
+    st_local("gph_valid", "1")
+    if (strpos(line, "LiveGPH") > 0) st_local("gph_type", "LiveGPH")
+    else if (strpos(line, "AsIs") > 0) st_local("gph_type", "AsIs")
+    else st_local("gph_type", "StataGPH")
+
+    scm = ""
+    nlines = 0
+    while ((line = fget(fh)) != J(0, 0, "") & nlines < 500) {
+        nlines = nlines + 1
+        line = subinstr(line, char(13), "", .)
+        if (strpos(line, "*! scheme:") == 1) {
+            scm = strtrim(substr(line, 11, .))
+            break
+        }
+        if (strtrim(line) == "*! end" | strpos(line, "<BeginItem>") == 1) {
+            break
+        }
+    }
+    fclose(fh)
+    st_local("gph_scm", scm)
 }
 
 void _figset_write_pdf_fs_ps1(string scalar ps1)

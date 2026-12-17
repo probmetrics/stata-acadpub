@@ -81,20 +81,21 @@ gsize heading               3.85
 gsize subheading            3.55
 gsize axis_title            3.47
 gsize body                  3.24
-gsize small_body            2.95
+gsize small_body            3.19
 gsize text                  3.24
 gsize key_label             3.35
 gsize tick_label            3.24
 gsize tick_biglabel         3.40
 gsize minortick_label       2.85
-gsize label                 2.85
-gsize plabel                3.05
-gsize pbarlabel             3.05
-gsize small_label           3.05
-gsize note                  2.90
+gsize label                 3.20
+gsize plabel                3.22
+gsize pbarlabel             3.22
+gsize pboxlabel             3.22
+gsize small_label           3.22
+gsize note                  3.19
 gsize matrix_label          3.55
-gsize matrix_marklbl        3.05
-gsize text_option           3.15
+gsize matrix_marklbl        3.15
+gsize text_option           3.24
 
 horizontal heading          center
 horizontal subheading       center
@@ -107,7 +108,7 @@ gsize axis_title_gap        0.85
 gsize axis_space            0.50
 gsize tickgap               0.50
 gsize notickgap             1.65
-gsize barlabel_gap          1.00
+gsize barlabel_gap          1.15
 
 * -----------------------------------------------------------------------------
 * 4. Axes, Outward Ticks & Subtle Solid Horizontal Grid (#EAECEF)
@@ -504,25 +505,96 @@ color histogram_line        "48 94 134%94"
 linewidth histogram         0.40
 alignstroke histogram       inside
 
-color pboxline              "17 24 39"
-color p1box                 "59 125 200%82"
-color p2box                 "209 114 97%82"
-color p3box                 "110 161 204%82"
-color p4box                 "179 184 190%82"
-color p5box                 "210 160 97%82"
-color p6box                 "93 172 180%82"
-color p7box                 "154 138 162%82"
-color p8box                 "105 184 138%82"
-color p9box                 "192 123 121%82"
-color p10box                "193 168 124%82"
-color p11box                "120 148 191%82"
-color p12box                "108 125 147%82"
-color p13box                "59 125 200%82"
-color p14box                "209 114 97%82"
-color p15box                "110 161 204%82"
+relsize box_gap             25pct
+relsize box_groupgap        125pct
+relsize box_supgroupgap     200pct
+relsize box_outergap        20pct
+relsize box_fence           50pct
+
+color pboxline              "17 48 84"
+color p1box                 "59 125 200%76"
+color p2box                 "209 114 97%76"
+color p3box                 "110 161 204%76"
+color p4box                 "179 184 190%76"
+color p5box                 "210 160 97%76"
+color p6box                 "93 172 180%76"
+color p7box                 "154 138 162%76"
+color p8box                 "105 184 138%76"
+color p9box                 "192 123 121%76"
+color p10box                "193 168 124%76"
+color p11box                "120 148 191%76"
+color p12box                "108 125 147%76"
+color p13box                "59 125 200%76"
+color p14box                "209 114 97%76"
+color p15box                "110 161 204%76"
+
+color p1boxline             "17 48 84"
+color p2boxline             "131 48 34"
+color p3boxline             "42 92 134"
+color p4boxline             "98 108 119"
+color p5boxline             "134 89 33"
+color p6boxline             "36 80 84"
+color p7boxline             "81 64 89"
+color p8boxline             "58 84 69"
+color p9boxline             "115 59 58"
+color p10boxline            "115 97 64"
+color p11boxline            "58 80 114"
+color p12boxline            "44 55 69"
+color p13boxline            "17 48 84"
+color p14boxline            "131 48 34"
+color p15boxline            "42 92 134"
+
+color p1boxmarkfill         "73 104 140%58"
+color p2boxmarkfill         "187 104 90%58"
+color p3boxmarkfill         "98 148 190%58"
+color p4boxmarkfill         "154 164 175%58"
+color p5boxmarkfill         "190 145 89%58"
+color p6boxmarkfill         "92 136 140%58"
+color p7boxmarkfill         "137 120 145%58"
+color p8boxmarkfill         "114 140 125%58"
+color p9boxmarkfill         "172 115 114%58"
+color p10boxmarkfill        "172 153 120%58"
+color p11boxmarkfill        "114 136 170%58"
+color p12boxmarkfill        "100 111 125%58"
+color p13boxmarkfill        "73 104 140%58"
+color p14boxmarkfill        "187 104 90%58"
+color p15boxmarkfill        "98 148 190%58"
+
+color p1boxmarkline         "17 48 84%88"
+color p2boxmarkline         "131 48 34%88"
+color p3boxmarkline         "42 92 134%88"
+color p4boxmarkline         "98 108 119%88"
+color p5boxmarkline         "134 89 33%88"
+color p6boxmarkline         "36 80 84%88"
+color p7boxmarkline         "81 64 89%88"
+color p8boxmarkline         "58 84 69%88"
+color p9boxmarkline         "115 59 58%88"
+color p10boxmarkline        "115 97 64%88"
+color p11boxmarkline        "58 80 114%88"
+color p12boxmarkline        "44 55 69%88"
+color p13boxmarkline        "17 48 84%88"
+color p14boxmarkline        "131 48 34%88"
+color p15boxmarkline        "42 92 134%88"
+
+symbolsize p1box            0.88
+symbolsize p2box            0.88
+symbolsize p3box            0.88
+symbolsize p4box            0.88
+symbolsize p5box            0.88
+symbolsize p6box            0.88
+symbolsize p7box            0.88
+symbolsize p8box            0.88
+symbolsize p9box            0.88
+symbolsize p10box           0.88
+symbolsize p11box           0.88
+symbolsize p12box           0.88
+symbolsize p13box           0.88
+symbolsize p14box           0.88
+symbolsize p15box           0.88
+
 medtypestyle boxplot        line
 linewidth pbox              0.30
-linewidth pboxmark          0.22
+linewidth pboxmark          0.24
 
 linewidth pie               0.90
 linestyle pie_lines         pie
@@ -636,13 +708,16 @@ linepattern refline         "3.4 2.1"
 linewidth refline           0.33
 
 * -----------------------------------------------------------------------------
-* 10. Contours & Color Ramps
+* 10. Contours & Color Ramps (AP-32: Sleek Colorbar & Wide Tonal Range)
 * -----------------------------------------------------------------------------
 numstyle contours           8
-color contour_begin         "218 224 231"
+color contour_begin         "236 240 243"
 color contour_end           "22 62 108"
 zyx2rule contour            linear
 yesno contours_outline      no
+gsize clegend_width         4.0
+margin clegend              "1.8 0.8 0 0"
+margin cleg_title           "1.2 0 0 0"
 color clegend               "255 255 255"
 color clegend_outer         none
 color clegend_inner         none
