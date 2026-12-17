@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.4.0  17dec2026}{...}
+{* *! version 2.5.0  17dec2026}{...}
 {vieweralsosee "figset" "help figset"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "[G-2] set scheme" "help set_scheme"}{...}
@@ -7,7 +7,7 @@
 {viewerjumpto "Overview" "acadpub##overview"}{...}
 {viewerjumpto "Quick Switcher" "acadpub##switcher"}{...}
 {viewerjumpto "Acknowledgments & License" "acadpub##author"}{...}
-{right:{browse "https://github.com/probmetrics/stata-acadpub":acadpub v2.4.0 (GitHub)}}
+{right:{browse "https://github.com/probmetrics/stata-acadpub":acadpub v2.5.0 (GitHub)}}
 {hline}
 {title:Title}
 
@@ -21,7 +21,7 @@ for social sciences and empirical research{p_end}
 {title:Overview}
 
 {pstd}
-{it:Requirements: Stata 16.0 or higher (s2color-compatible; tested on Stata 18). Zero third-party dependencies.}
+{it:Requirements: Stata 16.0 or higher (s2color-compatible; verified on Windows Stata 18.0; Stata 16/17 and macOS/Linux not yet tested). Zero third-party dependencies.}
 
 {pstd}
 {bf:acadpub} provides a publication-ready default Stata graphics scheme paired
@@ -31,7 +31,9 @@ sociology, management, public policy, education, and demography), it
 establishes pure-white open-spine canvases, plot-centered borderless bottom
 legends, four-way B&W orthogonal line/marker differentiation across 12+
 series, translucent {cmd:jewel} scatter markers and bars with darker crisp
-rims, white-separated pie slices, and calibrated title/axis spacing.
+rims, series-rimmed boxplots with airy translucent outliers, slim 2D contour
+colorbars, readable default bar/note/marker labels (>= 7 pt at 160 mm),
+white-separated pie slices, and calibrated title/axis/note spacing.
 
 {pstd}
 You can use the baseline theme directly via native Stata syntax
@@ -40,9 +42,12 @@ ratios, {cmd:markstyle(jewel|clean)}, {cmd:histstyle(default|crisp)},
 {cmd:barstyle(categorical|ladder|diverging|diverging_rev)},
 one-line presets ({cmd:preset(journal|journal_cn|slides|print)}),
 post-plot {cmd:polish} bottom-legend compaction & CJK centering, multi-line
-bilingual {bf:SimSun} + {bf:Times New Roman} font splitting, atomic
-multi-format export ({cmd:png pdf svg eps gph}), Stata-style subcommands
-({cmd:figset set/polish/export/query/restore/colors}), and read-only
+bilingual {bf:SimSun} + {bf:Times New Roman} font splitting (covering titles,
+facet subtitles, {cmd:text()}, colorbar {cmd:ztitle}, and opt-in
+{cmd:fontscope(labels)} for category/custom axis labels), atomic
+multi-format export ({cmd:png pdf svg eps gph}, optional {cmd:bundlescheme}),
+cross-session LiveGPH reopening ({cmd:figset use}), Stata-style subcommands
+({cmd:figset set/polish/export/use/check/colors/query/restore}), and read-only
 publication diagnostics ({cmd:figset check}) via {help figset}.
 
 
@@ -98,7 +103,7 @@ Jann's {bf:grstyle}/{bf:palettes}/{bf:colrspace}, Masataka Okabe & Kei Ito's
 Color Universal Design (CUD), and Paul Tol's scientific color schemes.
 
 {p2colset 4 19 21 2}{...}
-{p2col :Version}{bf:acadpub} v2.4.0{p_end}
+{p2col :Version}{bf:acadpub} v2.5.0{p_end}
 {p2col :Release Date}17 Dec 2026{p_end}
 {p2col :Components}{cmd:figset.ado}, {cmd:figset.sthlp},
 {cmd:scheme-acadpub.scheme}, {cmd:acadpub.sthlp}{p_end}

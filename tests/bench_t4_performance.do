@@ -24,6 +24,15 @@ capture mkdir "tests/out/t4/cache_`tag'"
 
 adopath ++ "f"
 adopath ++ "s"
+* Isolate from any prior acadpub_cache_* entry lingering on adopath in the same session
+mata:
+_adop = tokens(c("adopath"), ";")
+for (_i = 1; _i <= cols(_adop); _i++) {
+    if (strpos(strlower(_adop[_i]), "acadpub_cache") > 0) {
+        stata(`"capture quietly adopath - ""' + _adop[_i] + `"""')
+    }
+}
+end
 discard
 
 global FIGSET_CACHE_ROOT "tests/out/t4/cache_`tag'"

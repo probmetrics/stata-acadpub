@@ -1,5 +1,5 @@
 *! render_showcase_boards.do
-* Self-contained 3-Part Showcase Gallery generator for acadpub (v2.4.0+)
+* Self-contained 3-Part Showcase Gallery generator for acadpub (v2.5.0+)
 * - Parts 1-2 (Panels 1-12): public stata-schemepack benchmark data (with Mata offline fallback)
 * - Part 3 (Panels 13-20): 100% pure-Stata + Mata deterministic simulation (zero private files)
 *
@@ -398,7 +398,7 @@ program define _render_showcase_theme
             xscale(range(0.4 3.6)) ylabel(-10(5)30) ///
             title("15. Signed Bar + CI (rcap)") xtitle("政策过渡阶段") ytitle("估计变化 y (pp)") ///
             legend(off) name(p3_3, replace)
-        figset, polish font(simsun_times) mathitalic
+        figset, polish font(simsun_times) mathitalic fontscope(labels)
 
         * 16. Specification Bars + CI
         mata: _sb_sim_p16()
@@ -410,7 +410,7 @@ program define _render_showcase_theme
             xscale(range(0.4 5.6)) ylabel(0(5)20) ///
             title("16. Specification Bars + CI") xtitle("设定与子样本") ytitle("平均处理增量 (pp)") ///
             legend(off) name(p3_4, replace)
-        figset, polish font(simsun_times) mathitalic
+        figset, polish font(simsun_times) mathitalic fontscope(labels)
 
         * 17. Event Study (4 series)
         mata: _sb_sim_p17()
@@ -429,7 +429,7 @@ program define _render_showcase_theme
             xscale(range(0.5 7.5)) ylabel(-20(20)80) ///
             title("18. Paired Coefficient Error Bars") xtitle("结果变量维度") ytitle("估计系数 (pp)") ///
             legend(order(2 "处理组效应" 4 "对照组安慰剂") rows(1)) name(p3_6, replace)
-        figset, polish font(simsun_times) mathitalic
+        figset, polish font(simsun_times) mathitalic fontscope(labels)
 
         * 19. Sensitivity Bounds (4 lines)
         mata: _sb_sim_p19()

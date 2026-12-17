@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.4.0  17dec2026}{...}
+{* *! version 2.5.0  17dec2026}{...}
 {vieweralsosee "acadpub" "help acadpub"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "[G-2] graph set" "help graph_set"}{...}
@@ -13,7 +13,7 @@
 {viewerjumpto "Examples" "figset##examples"}{...}
 {viewerjumpto "Technical Remarks" "figset##remarks"}{...}
 {viewerjumpto "Author" "figset##author"}{...}
-{right:package {bf:acadpub} v2.4.0 ({browse "https://github.com/probmetrics/stata-acadpub":GitHub})}
+{right:package {bf:acadpub} v2.5.0 ({browse "https://github.com/probmetrics/stata-acadpub":GitHub})}
 {hline}
 {title:Title}
 
@@ -43,7 +43,12 @@ diagnostics{p_end}
 {p 8 15 2}
 {cmd:figset export} [{it:grname}] {cmd:using} {it:"file_stem"} [{cmd:,}
 {opt formats(string)} {opt dpi(integer)} {opt xsize(real)} {opt ysize(real)}
-{opt name(grname)} {opt bwcheck} {opt strict} {opt replace}|{opt noreplace}]
+{opt name(grname)} {opt bundlescheme} {opt bwcheck} {opt strict}
+{opt replace}|{opt noreplace}]
+
+{p 8 15 2}
+{cmd:figset use} {it:"file.gph"} [{cmd:,} {opt name(grname)} {opt replace}
+{opt nodraw}]
 
 {p 8 15 2}
 {cmd:figset check} [{it:grname}] [{cmd:using} {it:"file_stem"}] [{cmd:,}
@@ -104,15 +109,23 @@ mixed-script splitting (default {bf:Times New Roman}); supplying triggers
 mixed mode{p_end}
 {synopt:{opt mathitalic} | {opt nomathitalic}}sticky toggle: italicize isolated
 single Latin letters & Greek symbols during mixed-script splitting while
-keeping bold {bf:(a)-(h)} tags and uppercase acronyms (ATE, DID) upright;
-{opt nomathitalic} turns italics off{p_end}
+keeping bold {bf:(a)-(h)} / {bf:(A)-(H)} tags and uppercase acronyms (ATE, DID)
+upright; {opt nomathitalic} turns italics off{p_end}
+{synopt:{opt fontscope(string)}}mixed-font target scope (usable in
+{cmd:figset set}, {cmd:figset polish}, or unified {cmd:figset, ...}):
+{bf:titles} (default: titles, subtitles, facet {cmd:by()} subtitles, notes,
+axis titles, {cmd:text()}, colorbar {cmd:ztitle}, and legend labels) or
+{bf:labels} (opt-in: additionally rewrites non-ASCII custom/categorical axis
+tick labels while preserving numeric ticks and exact {cmd:hbar} bar coordinates,
+with atomic rollback on write failure){p_end}
 {synoptline}
 
 {synopthdr:post_plot_options}
 {synoptline}
-{synopt:{opt polish}}run post-plot legend auto-layout & CJK centering,
-axis {cmd:noticks}/category text-gap protection, and active mixed-font
-text splitting on target graph{p_end}
+{synopt:{opt polish}}run post-plot CJK vertical-axis width compensation
+(reclaiming Stata's UTF-8 left whitespace bloat on horizontal Chinese charts),
+legend auto-layout & CJK centering, axis {cmd:noticks}/category text-gap
+protection, and active mixed-font text splitting on target graph{p_end}
 {synopt:{opt autolegend} | {opt noautolegend}}force or suppress automated
 legend row/col adaptation (default ON whenever {cmd:polish} is called){p_end}
 {synopt:{opt legendcols(integer)}}explicitly set legend column count during
@@ -140,6 +153,10 @@ stays at Stata's default (~96 DPI){p_end}
 targets; {opt noreplace} aborts before writing if any target exists. In this
 transitional release, omitting both permits backward-compatible overwrites
 with a notice{p_end}
+{synopt:{opt bundlescheme}}optional with {cmd:gph} export: copy the active
+generated child scheme ({cmd:scheme-_ap6_*.scheme}) beside the exported
+{cmd:.gph} file for self-contained cold-session sharing (omitted by default to
+keep output folders clean; use {cmd:figset use} to reopen dynamically){p_end}
 {synopt:{opt bwcheck}}Windows only: when {bf:png} is exported, also render
 grayscale proof {it:<stem>_bw.png} using an isolated per-call temp script{p_end}
 {synopt:{opt strict}}promote non-fatal automatic {cmd:polish} or
@@ -163,21 +180,29 @@ base colors ({cmd:r(c1)}-{cmd:r(c12)}), translucent bar fills
 ({cmd:r(bar1)}-{cmd:r(bar12)}), CI fills ({cmd:r(ci1)}-{cmd:r(ci12)},
 {cmd:r(ci_area)}), and jewel marker/area/histogram specs without modifying
 active scheme, globals, device fonts, {cmd:e()}, or graphs{p_end}
+{synopt:{cmd:figset use}}cross-session LiveGPH loader: inspects the saved
+{cmd:.gph} scheme header, regenerates any missing dynamic {cmd:_ap6_*} child
+scheme in cache, and opens the graph via {cmd:graph use} without falling back
+to {cmd:s2color}{p_end}
 {synopt:{cmd:figset check}}strictly read-only publication diagnostics:
-reports declared graph properties & actual multi-series bar grayscale gap,
-exported PNG/PDF/GPH readback (pure Mata; plus Windows-only optional .NET
-PDF content-stream minimum text size), scenario scaling at
-{opt printwidth()} mm / {opt minfontsize()} pt, and explicit
-{cmd:unchecked} items (never alters graphs, device fonts, or files){p_end}
+reports declared graph properties & actual multi-series bar grayscale gap
+(both {cmd:bargraph_g} and {cmd:hbargraph_g}), unpolished {cmd:graph combine}
+subplots, exported PNG/PDF/GPH readback (pure Mata; plus Windows-only optional
+.NET PDF stream body vs. script min font size with object attribution,
+ideograph-level CJK font split, and MediaBox edge-clipping detection),
+scenario scaling & upscaling notice at {opt printwidth()} mm /
+{opt minfontsize()} pt, and explicit {cmd:unchecked} items (never alters
+graphs, device fonts, or files){p_end}
 {synoptline}
 {p2colreset}{...}
 {p 4 6 2}
 {it:Important syntax note:} All {cmd:figset} subcommand and option names must
 be spelled in full (e.g., {cmd:figset set}, not {cmd:figset s};
 {cmd:palette()}, not {cmd:pal()}; {cmd:polish}, not {cmd:pol}). Ambiguous
-subcommands or cross-phase option mixing are rejected with {cmd:r(198)} or
+abbreviations or cross-phase option mixing are rejected with {cmd:r(198)} or
 {cmd:r(101)} without modifying session state. Requirements: Stata 16.0 or
-higher (tested on Stata 18); zero third-party packages.
+higher (verified on Windows Stata 18.0; Stata 16/17, macOS/Linux, and
+SVG/EPS edge cases not yet tested); zero third-party packages.
 
 
 {marker description}{...}
@@ -201,7 +226,7 @@ Calling bare {cmd:figset} (no options) restores the package baseline
 toggles to off) without altering persistent {cmd:graph set} device fonts.
 Whenever non-baseline combinations are chosen, {cmd:figset} deterministically
 synthesizes, validates, and caches a versioned child scheme named
-{cmd:_ap6_<codes>_<palette>.scheme} in {cmd:c(tmpdir)/acadpub_cache_v240}
+{cmd:_ap6_<codes>_<palette>.scheme} in {cmd:c(tmpdir)/acadpub_cache_v250}
 inheriting from {bf:acadpub}, appends that dedicated directory via
 {cmd:adopath +}, and never calls {cmd:discard} -- so stored estimation
 results ({cmd:e()}) and other in-memory graphs remain untouched. {cmd:figset}
@@ -273,13 +298,15 @@ unless {opt name()} is given), it performs five steps in strict sequence:
 {opt title()}/{opt xtitle()}/{opt ytitle()} overrides.{p_end}
 {p 8 12 2}Step 2 {hline 1} Unless {opt noautolegend} is specified, inspect
 the target graph's {bf:own} declared dimensions ({cmd:declared_xsize},
-{cmd:declared_ysize}) and existing legend cell position relative to
-{cmd:plotregion1} (preserving pre-placed side/inside legends without forcing
-bottom layout unless {opt legendpos()} is given). Compute bottom legend
-columns in Stata {cmd:gm} units from each label's longest visible line and
-actual key width -- immune to unrelated {cmd:c(scheme)} switches. Scale
-{cmd:key_xsize} by 1.60x on wide canvases ({cmd:xsize >= 6.4}, aspect
-{cmd:>= 1.85}) and 1.12x on slide canvases. Call {cmd:.legend.repositionkeys},
+{cmd:declared_ysize}), actual rendered plot width ({cmd:plotregion1.xsize_ren}),
+and existing legend cell position relative to {cmd:plotregion1} (preserving
+pre-placed side/inside legends without forcing bottom layout unless
+{opt legendpos()} is given). Compute bottom legend columns in Stata {cmd:gm}
+units from each label's longest visible line and actual key width -- immune to
+unrelated {cmd:c(scheme)} switches and bounded by narrow plot regions on
+long-label horizontal charts. Scale {cmd:key_xsize} by 1.60x on wide canvases
+({cmd:xsize >= 6.4} and aspect {cmd:>= 1.85}) and 1.12x on slide canvases
+({cmd:xsize >= 6.4} and aspect {cmd:< 1.85}). Call {cmd:.legend.repositionkeys},
 {bf:then} write compact {cmd:specified_textwidth16} onto labels containing
 non-ASCII glyphs so Chinese/mixed legends stay centered on the plot region.{p_end}
 {p 8 12 2}Step 3 {hline 1} Inspect category axes ({cmd:grpaxis}, {cmd:supaxis},
@@ -288,10 +315,17 @@ length {cmd:0}; enforce {cmd:tickstyle(textgap(1.65))} so labels never sit
 flush against the axis line.{p_end}
 {p 8 12 2}Step 4 {hline 1} {it:After} legend geometry is locked, if
 mixed-font mode is requested (via current options or sticky session state),
-split single- and multi-line {cmd:title}, {cmd:subtitle}, {cmd:note},
-axis titles, and legend labels into {cmd:{c -(}fontface ...{c )-}} runs via
-Mata while preserving author SMCL formatting, blank lines, and axis ticks
-or data encodings.{p_end}
+split single- and multi-line {cmd:title}, {cmd:subtitle}, {cmd:by()} facet
+{cmd:subtitle[k]}, {cmd:note}, axis titles, {cmd:text()} annotations,
+{cmd:clegend.zaxis.title}, and legend labels into {cmd:{c -(}fontface ...{c )-}}
+runs via Mata while preserving author SMCL formatting, blank lines, numeric
+en-dash ranges ({cmd:2010–2023} kept in English run while Chinese {cmd:——}
+stays in CJK run), and data encodings. When {opt fontscope(labels)} is opted in,
+non-ASCII custom/categorical axis labels are also rewritten directly in-place
+with exact tick-coordinate preservation and atomic rollback. On
+{cmd:combinegraph_g} figures, {cmd:polish} performs a read-only scan of
+embedded subpanels and prints a notice if unpolished CJK subpanels are
+detected.{p_end}
 {p 8 12 2}Step 5 {hline 1} Export files via {opt export()} at
 {it:round(declared_xsize * dpi)} pixels (and generate {it:<stem>_bw.png} if
 {opt bwcheck} is requested alongside PNG).{p_end}
@@ -331,10 +365,68 @@ needing mixed-font formatting or DPI export, finish with
 subpanels intact).{p_end}
 
 {pstd}
-For {cmd:by(...)} faceted graphs, simply draw {cmd:twoway ..., by(...)} and
-run {cmd:figset, polish} directly on the resulting graph.
+For {cmd:by(...)} faceted graphs, draw {cmd:twoway ..., by(...)} and run
+{cmd:figset polish} directly -- facet {cmd:plotregion1.subtitle[k]} boxes are
+formatted automatically alongside outer titles and axes. For horizontal charts
+with very long left-axis labels (such as 14-19 Chinese characters on
+{cmd:graph hbar}, horizontal {cmd:coefplot}, or {cmd:by()} facets),
+{cmd:figset polish} automatically compensates Stata's UTF-8 {cmd::_length}
+over-allocation (~1.87 em per CJK character vs. 1.00 em actual glyph width)
+before legend layout so excess empty left margin is reclaimed (idempotent,
+LiveGPH-persistent, and zero-overhead on ASCII/numeric axes). {bf:acadpub}
+intentionally keeps {cmd:yesno title_span no} by default so standard vertical
+single-Y charts remain centered over their plot region; add native
+{cmd:title("...", span)} (and optionally {cmd:legend(..., span)}) on
+wide-margin horizontal charts when canvas-centered titles are desired.
 
-{dlgtab:5. Legacy vs. Subcommand Equivalence & State Inheritance Rules}
+{dlgtab:5. Cross-session LiveGPH & third-party command interoperability}
+
+{pstd}
+{bf:Cross-session LiveGPH} ({cmd:figset use} / {opt bundlescheme}): Dynamic
+child schemes ({cmd:_ap6_*}) are cached in {cmd:c(tmpdir)/acadpub_cache_v250}.
+When exporting {cmd:formats(... gph)} from a dynamic scheme, {cmd:figset}
+prints a portability note without cluttering your output folder. To reopen that
+{cmd:.gph} in a fresh Stata session or on another machine with {bf:acadpub}
+installed, run {cmd:figset use "path/fig.gph", name(g1) replace} (or
+Stata's native {cmd:name(g1, replace)} syntax) -- it reads
+the embedded scheme name, regenerates any missing {cmd:_ap6_*} scheme into the
+cache, and opens the graph cleanly with zero {cmd:s2color} fallback. If sharing
+a standalone {cmd:.gph} with collaborators, pass {opt bundlescheme} to
+{cmd:figset export} to copy the active {cmd:.scheme} alongside the {cmd:.gph}.
+
+{pstd}
+{bf:Third-party plotting packages} (zero runtime dependency; optional community
+packages tested independently):{p_end}
+{p 8 12 2}- {cmd:coefplot}: automatically inherits the active {bf:acadpub}
+palette and scheme weights; pair with {cmd:figset polish, fontscope(labels)}
+to unify Chinese coefficient labels in {bf:SimSun}.{p_end}
+{p 8 12 2}- {cmd:binscatter2}: hardcodes default series colors unless supplied;
+query {cmd:figset colors, palette(cblind)} and pass quoted RGB strings via
+{cmd:colors("`r(c1)'" "`r(c2)'" "`r(c3)'")}.{p_end}
+{p 8 12 2}- {cmd:binsreg}: pass compound-quoted RGB strings via
+{cmd:bycolors(`""`r(c1)'""' `""`r(c2)'""' `""`r(c3)'""')}.{p_end}
+{p 8 12 2}- {cmd:binscatter} (7.02): older versions reject RGB triples inside
+{cmd:colors()}; use {cmd:savedata("stem")} and plot the exported
+{cmd:x_by1/y_by1...} bins with native {cmd:twoway (scatter ...) (lfit ..., pstyle(p1line))}
+to retain exact palette colors and translucent {cmd:jewel} markers.{p_end}
+{p 8 12 2}- {cmd:grc1leg2}: polish each subplot first, combine with
+{cmd:grc1leg2 ..., legendfrom(...)}, then call {cmd:figset polish} on the
+combined figure to center the shared bottom legend.{p_end}
+
+{pstd}
+{bf:2D heatmaps, boxplots & stacked-bar labels}: {bf:acadpub} ships slim
+{cmd:clegend} colorbars ({cmd:clegend_width 4.0}) with widened cool-blue
+contour ramps and mixed-font {cmd:ztitle}, series-rimmed {cmd:graph box}
+outlines with airy translucent outliers ({cmd:symbolsize 0.88}), and enlarged
+default bar/marker/note labels (>= 7 pt at 160 mm on standard canvases). For
+non-equidistant numeric-x manual {cmd:twoway} boxplots, bind matching
+{cmd:pstyle(p1)} / {cmd:pstyle(p2)} (or {cmd:figset colors}) across
+{cmd:rcap}, {cmd:rbar}, and median segments so each group stays color-coherent.
+For zero-gutter continuous-gradient 5x5 quantile heatmaps (with continuous
+right colorbar) and hybrid inner/outer stacked-bar labels, see
+{cmd:examples/demo_v250_features.do}.
+
+{dlgtab:6. Legacy vs. Subcommand Equivalence & State Inheritance Rules}
 
 {pstd}
 All subcommands delegate to the single {cmd:figset} core and produce identical
@@ -353,6 +445,9 @@ changing pre-plot scheme state; rejects pre-plot/export options).{p_end}
 {hline 1} equivalent to {cmd:figset, name(g1) export("fig1") formats(png pdf gph) dpi(320) replace}
 (inherits session {opt exportformats()}/{opt exportdpi()} when omitted; single-call
 overrides never write back).{p_end}
+{p 8 12 2}{cmd:figset use "fig1.gph", name(g1) replace} {hline 1}
+cross-session LiveGPH opener (reconstructs missing dynamic {cmd:_ap6_*} schemes
+automatically before calling {cmd:graph use}).{p_end}
 {p 8 12 2}{cmd:figset query} / {cmd:restore} / {cmd:reset} / {cmd:clearcache}
 {hline 1} equivalent to {cmd:figset, query} / {cmd:restore} / {cmd:reset} /
 {cmd:clearcache} (reject extra arguments or options).{p_end}
@@ -361,7 +456,7 @@ overrides never write back).{p_end}
 {hline 1} strictly read-only inspection commands (zero writes to scheme, globals,
 device fonts, {cmd:adopath}, {cmd:e()}, graphs, or files).{p_end}
 
-{dlgtab:6. Presets and Read-Only Publication Diagnostics}
+{dlgtab:7. Presets and Read-Only Publication Diagnostics}
 
 {pstd}
 {opt preset(name)} prints its full expanded settings for reproducibility,
@@ -376,16 +471,21 @@ option supplied in the same call:
 {pstd}
 {cmd:figset check [grname] [using "file_stem"] [, printwidth(160) minfontsize(7) name(grname)]}
 separates its read-only output into four blocks: (1) {it:Declared Graph Properties}
-(graph class, scheme, declared inches/mm, legend status, and actual multi-series
-bar grayscale gap warning if {cmd:< 15}), (2) {it:Exported File Readback}
-(cross-platform pure Mata PNG {cmd:IHDR}/{cmd:pHYs}/effective DPI, PDF
-{cmd:/MediaBox} & embedded vs. unembedded {cmd:/Font} inventory, and GPH
+(graph class, scheme, declared inches/mm, legend status, actual multi-series
+bar grayscale gap across both {cmd:bargraph_g} and {cmd:hbargraph_g} warning
+if {cmd:< 15}, and {cmd:combinegraph_g} unpolished-subplot check),
+(2) {it:Exported File Readback} (cross-platform pure Mata PNG
+{cmd:IHDR}/{cmd:pHYs}/effective DPI, PDF {cmd:/MediaBox} & embedded vs.
+unembedded {cmd:/Font} inventory supporting compact dictionaries, and GPH
 {cmd:LiveGPH}/{cmd:AsIs} check; plus Windows-only optional .NET
-{cmd:DeflateStream} PDF content-stream exact minimum non-empty text size),
-(3) {it:Scenario Scaling Estimates} at user-supplied {opt printwidth()} mm and
-{opt minfontsize()} pt (explicitly an illustrative target, not a universal
-journal rule), and (4) {it:Diagnostics Summary & Unchecked Items}. Whenever
-files or platform capabilities are unavailable, {cmd:r(status)} returns
+{cmd:DeflateStream} PDF content-stream diagnostics separating body vs.
+super/subscript minimum font sizes with font & text attribution, ideograph-level
+CJK font-split detection ignoring Base-14 symbol fallbacks, and MediaBox
+edge-clipping detection), (3) {it:Scenario Scaling Estimates} at user-supplied
+{opt printwidth()} mm and {opt minfontsize()} pt with explicit
+{cmd:[UPSCALING]} notice whenever {cmd:scale_factor > 1.02} (illustrative
+target, not a universal journal rule), and (4) {it:Diagnostics Summary & Unchecked Items}.
+Whenever files or platform capabilities are unavailable, {cmd:r(status)} returns
 {cmd:"unchecked"} (or {cmd:"warn"} if warnings exist) and never falsely
 reports {cmd:"ok"}.
 
@@ -488,7 +588,20 @@ default. Use {cmd:figset, restore} to revert saved device changes.
 {opt cnfont(string)} and {opt enfont(string)} customize the CJK and
 Latin/numeric/Greek font families (defaulting to {bf:SimSun} and
 {bf:Times New Roman}) and automatically activate mixed-script mode
-({cmd:FIGSET_MIXED=1}).
+({cmd:FIGSET_MIXED=1}). Tip: passing {cmd:enfont("Georgia")} embeds a full
+TrueType subset in PDF so Greek symbols ({it:tau}), multiplication signs
+({cmd:×}), and en-dashes ({cmd:–}) avoid Base-14 fallback to system sans fonts.
+
+{phang}
+{opt fontscope(string)} controls which graph text elements receive mixed-font
+SMCL splitting: {bf:titles} (default: titles, subtitles, facet {cmd:by()}
+subtitles, notes, axis titles, {cmd:text()}, colorbar {cmd:ztitle}, and legend
+labels) or {bf:labels} (opt-in: additionally rewrites non-ASCII custom or
+categorical axis labels via direct tick-label updates while keeping numeric
+ticks intact, preserving exact {cmd:graph hbar} bar-center coordinates,
+remaining idempotent across repeated {cmd:polish} calls, and atomically rolling
+back on failure). Works in {cmd:figset set}, {cmd:figset polish}, or unified
+{cmd:figset, ...}.
 
 {phang}
 {opt mathitalic} and {opt nomathitalic} control sticky math italics
@@ -497,9 +610,12 @@ isolated single Latin letters (e.g., {it:t}, {it:x}, {it:N}) and Greek
 symbols (e.g., {it:tau}, {it:beta}) in {cmd:{c -(}it:...{c )-}}, while
 automatically protecting multi-letter uppercase acronyms ({cmd:ATE},
 {cmd:DID}, {cmd:CI}, {cmd:ATT}) and bold panel prefixes
-({bf:(a)}-{bf:(h)}) upright. Note: {opt mathitalic} remains sticky across
-subsequent graphs until cleared by {opt nomathitalic}, bare {cmd:figset},
-{cmd:figset, font(default)}, or {cmd:figset, reset}.
+({bf:(a)}-{bf:(h)}, {bf:(A)}-{bf:(H)}) upright. Numeric en-dashes
+({cmd:2010–2023}, U+2013) stay in the English/numeric run without wide CJK
+gaps, while Chinese em-dashes ({cmd:——}, U+2014) remain in the CJK run. Note:
+{opt mathitalic} remains sticky across subsequent graphs until cleared by
+{opt nomathitalic}, bare {cmd:figset}, {cmd:figset, font(default)}, or
+{cmd:figset, reset}.
 
 {dlgtab:Post-plot polish, overrides & export}
 
@@ -680,13 +796,14 @@ defaults:{p_end}
 {phang2}{stata figset, query}{p_end}
 {phang2}{stata figset, reset}{p_end}
 
-{pstd}6. Preset + subcommand workflow with read-only publication check:{p_end}
+{pstd}6. Preset + subcommand workflow with {opt fontscope(labels)}, cross-session {cmd:figset use}, and read-only publication check:{p_end}
 {phang2}{stata sysuse auto, clear}{p_end}
 {phang2}{stata figset set, preset(journal_cn)}{p_end}
 {phang2}{cmd:twoway (scatter price mpg if !foreign) (scatter price mpg if foreign), title("Price vs. MPG") legend(order(1 "Domestic" 2 "Foreign")) name(g1, replace)}{p_end}
-{phang2}{cmd:. figset polish g1, legendcols(2)}{p_end}
+{phang2}{cmd:. figset polish g1, legendcols(2) fontscope(labels)}{p_end}
 {phang2}{cmd:. figset export g1 using "out/fig1", replace}{p_end}
 {phang2}{cmd:. figset check g1 using "out/fig1", printwidth(160) minfontsize(7)}{p_end}
+{phang2}{cmd:. figset use "out/fig1.gph", name(g1_reopen) replace}{p_end}
 {phang2}{stata figset restore}{p_end}
 
 
@@ -731,31 +848,37 @@ RGB), {cmd:r(bar1)}-{cmd:r(bar12)}, {cmd:r(barline1)}-{cmd:r(barline12)},
 {cmd:r(bar_gray_pair)}, {cmd:r(png_width_px)}, {cmd:r(png_height_px)},
 {cmd:r(png_phys_dpi)}, {cmd:r(png_effective_dpi)}, {cmd:r(png_print_dpi)},
 {cmd:r(pdf_width_in)}, {cmd:r(pdf_height_in)}, {cmd:r(pdf_fonts_embedded)},
-{cmd:r(pdf_fonts_unembedded)}, {cmd:r(pdf_min_font_pt)},
-{cmd:r(scaled_min_font_pt)}, {cmd:r(scale_factor)}, {cmd:r(gph_type)}, and
-{cmd:r(gph_editable)}.
+{cmd:r(pdf_fonts_unembedded)}, {cmd:r(pdf_min_font_pt)} (body min),
+{cmd:r(pdf_raw_min_font_pt)}, {cmd:r(pdf_script_min_font_pt)},
+{cmd:r(scaled_min_font_pt)}, {cmd:r(scaled_script_min_font_pt)},
+{cmd:r(pdf_min_font_name)}, {cmd:r(pdf_min_font_text)},
+{cmd:r(pdf_script_min_text)}, {cmd:r(pdf_cjk_split)},
+{cmd:r(pdf_cjk_split_fonts)}, {cmd:r(pdf_cjk_split_samples)},
+{cmd:r(pdf_clipped_count)}, {cmd:r(pdf_clipped_samples)},
+{cmd:r(is_upscaling)}, {cmd:r(n_unpolished_subs)},
+{cmd:r(scale_factor)}, {cmd:r(gph_type)}, and {cmd:r(gph_editable)}.
 
 {pstd}
 3. {it:Object x Output Format font support & PDF embedding (measured on
-Windows Stata 18 under} {opt font(simsun_times) mathitalic}{it:)}:
+Windows Stata 18.0 under} {opt font(simsun_times) mathitalic}{it:)}:
 
-{p 8 12 2}- {bf:Titles, subtitles, xtitle/ytitle, legend labels, notes}:
-Mixed SMCL splitting applies across PNG, PDF, SVG, and reloaded GPH. In PDF,
-CJK runs embed TrueType subset {cmd:HPDF*+SimSun} ({cmd:/FontFile2}); ASCII
-Latin/digits/parentheses map to PDF Base-14 Type-1 {cmd:Times-Roman} /
-{cmd:Times-Bold} / {cmd:Times-Italic} ({bf:not embedded}); non-WinAnsi
-symbols inside Times runs (such as Greek {it:tau} or Unicode minus U+2212)
-fall back to an installed system TrueType subset (e.g., {cmd:DengXian},
-{cmd:AgencyFB-Reg}, embedded via {cmd:/FontFile2}). In SVG, explicit
-{cmd:'SimSun'} and {cmd:'Times New Roman'} styles are written without
-embedding (viewer fonts required).{p_end}
-{p 8 12 2}- {bf:Numeric axis ticks & blabel(bar)}: Not rewritten by
+{p 8 12 2}- {bf:Titles, subtitles, by() facet subtitles, xtitle/ytitle, ztitle (clegend), text() annotations, legend labels, notes}:
+Mixed SMCL splitting applies by default across PNG, PDF, SVG, and reloaded GPH.
+In PDF, CJK runs embed TrueType subset {cmd:HPDF*+SimSun} ({cmd:/FontFile2});
+ASCII Latin/digits/parentheses map to PDF Base-14 Type-1 {cmd:Times-Roman} /
+{cmd:Times-Bold} / {cmd:Times-Italic} ({bf:not embedded}); non-WinAnsi symbols
+inside Times runs (such as Greek {it:tau}, {cmd:×}, or Unicode minus U+2212)
+fall back to an installed system TrueType subset unless {cmd:enfont("Georgia")}
+is chosen. In SVG, explicit {cmd:'SimSun'} and {cmd:'Times New Roman'} styles
+are written without embedding (viewer fonts required).{p_end}
+{p 8 12 2}- {bf:Category axes (over()) & custom non-ASCII tick labels}:
+Left intact under default {cmd:fontscope(titles)} (ASCII uses {cmd:Helvetica},
+CJK falls back to {cmd:HPDF*+DengXian}); unified into {bf:SimSun} +
+{bf:Times New Roman} across PNG, PDF, and reloaded GPH when opt-in
+{cmd:fontscope(labels)} is supplied.{p_end}
+{p 8 12 2}- {bf:Numeric axis ticks, blabel(bar), & mlabel()}: Not rewritten by
 {cmd:polish}; exported as unembedded PDF Base-14 {cmd:Helvetica} (SVG
 {cmd:'Helvetica'}).{p_end}
-{p 8 12 2}- {bf:Category axes (over()), text(), mlabel()}: Not rewritten by
-{cmd:polish}; ASCII uses unembedded {cmd:Helvetica}, while CJK characters
-embed system fallback {cmd:HPDF*+DengXian} in PDF (and rely on browser/viewer
-fallback in SVG).{p_end}
 {p 8 12 2}- {bf:Subplots in graph combine}: Preserve whatever SMCL tags were
 locked by {cmd:figset, polish} prior to combining; running {cmd:polish} on
 the outer combined graph updates outer titles/notes only.{p_end}
@@ -781,7 +904,7 @@ Jann's {bf:grstyle}/{bf:palettes}/{bf:colrspace}, Masataka Okabe & Kei Ito's
 CUD, and Paul Tol's scientific color schemes.
 
 {pstd}
-Package {bf:acadpub} ({cmd:figset} and scheme {bf:acadpub}) v2.4.0, MIT
+Package {bf:acadpub} ({cmd:figset} and scheme {bf:acadpub}) v2.5.0, MIT
 License.{break}
 Maintainer: {browse "https://github.com/probmetrics":probmetrics}{break}
 Repository:

@@ -453,7 +453,7 @@ _s4_assert `_ok' "D3a: old v2.3.0 colliding cblind bar triggers bar_grayscale_co
 * Fixed Candidate 6A cblind bar (min gap ~24.79 >= 15)
 graph bar (asis) s1 s2 s3, over(grp) ///
     title("候选 6A cblind 柱图") legend(order(1 "组1" 2 "组2" 3 "组3")) name(g_bar_6a, replace) nodraw
-figset polish g_bar_6a, legendcols(3)
+figset polish g_bar_6a, legendcols(3) fontscope(labels)
 figset export g_bar_6a using "`outdir'/chk_bar_6a", replace
 
 figset check g_bar_6a using "`outdir'/chk_bar_6a", printwidth(160) minfontsize(7)
@@ -464,7 +464,7 @@ _s4_assert `_ok' "D3b: fixed Candidate 6A cblind bar passes grayscale check (gap
 figset set, style(wide) palette(classic) barstyle(diverging) font(simsun_times) exportformats("png pdf gph") exportdpi(320)
 graph bar (asis) s1 s2 s3, over(grp) ///
     title("双向发散柱图") legend(order(1 "负向" 2 "中性" 3 "正向")) name(g_bar_div, replace) nodraw
-figset polish g_bar_div, legendcols(3)
+figset polish g_bar_div, legendcols(3) fontscope(labels)
 figset export g_bar_div using "`outdir'/chk_bar_div", replace
 
 figset check g_bar_div using "`outdir'/chk_bar_div", printwidth(160) minfontsize(7)

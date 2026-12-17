@@ -170,6 +170,7 @@ foreach ($pair in @(
         $dengL = @($al.Spans | Where-Object { $_.Font -match 'DengXian' -and $_.HasCjk }).Count
         Write-Host ("  [MEASURE] AP-24 {0}: SpineX titles={1}pt -> labels={2}pt (shift={3:+0.00;-0.00;0.00}pt / {4:+0.00;-0.00;0.00}% of {5}pt); CJK DengXian spans: {6} -> {7}" -f $pair.Name, $st, $sl, $dx, $pct, $at.PageW, $dengT, $dengL)
         Check-Cond ($dengT -gt 0 -and $dengL -eq 0) "AP-24 $($pair.Name): fontscope(labels) eliminated all CJK DengXian spans ($dengT -> $dengL)"
+        Check-Cond ($sl -lt 175.0 -and [Math]::Abs($dx) -lt 2.0) "AP-24/CJK-axis $($pair.Name): dead left whitespace reclaimed (SpineX=${sl}pt < 175pt, titles vs labels shift=${dx}pt)"
     }
 }
 
@@ -192,13 +193,15 @@ foreach ($fn in @("s2_ap25_endash.pdf", "s2_ap25_georgia.pdf")) {
     }
 }
 
-# 3. AP-26: Narrow plotregion legend right-edge clipping check
+# 3. AP-26: Narrow plotregion legend right-edge clipping & CJK axis SpineX check
 $nrPath = Join-Path $OutDir "s2_ap26_narrow_leg.pdf"
 if (Test-Path $nrPath) {
     $an = Get-PdfStreamAnalysis $nrPath
     $clipped = @($an.Spans | Where-Object { -not $_.IsVert -and $_.XEnd -gt ($an.PageW + 1.0) })
-    Write-Host ("  [MEASURE] AP-26 narrow_leg: PageW={0}pt, MaxXEnd={1}pt, RightClipCount={2}" -f $an.PageW, (($an.Spans | Measure-Object -Property XEnd -Maximum).Maximum), $clipped.Count)
+    $nrSpine = ($an.VLines | Sort-Object X | Select-Object -First 1).X
+    Write-Host ("  [MEASURE] AP-26 narrow_leg: PageW={0}pt, SpineX={1}pt, MaxXEnd={2}pt, RightClipCount={3}" -f $an.PageW, $nrSpine, (($an.Spans | Measure-Object -Property XEnd -Maximum).Maximum), $clipped.Count)
     Check-Cond ($clipped.Count -eq 0) "AP-26: narrow plotregion 3-item ultra-long legend has ZERO right-edge clipping"
+    Check-Cond ($nrSpine -lt 175.0) "AP-26/CJK-axis: narrow_leg dead left whitespace reclaimed (SpineX=${nrSpine}pt < 175pt vs pre-fix 246.8pt)"
 }
 
 # 4. AP-34 + AP-20: s2_ap34_longnote.pdf YClear, LegNoteGap, and body min font >= 7.0pt @ 160mm

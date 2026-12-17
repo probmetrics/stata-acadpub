@@ -37,6 +37,12 @@ program define _s2_assert
     }
 end
 
+* Isolate from any lingering dynamic _ap* scheme from an interactive prior command
+capture quietly figset restore
+if substr("`c(scheme)'", 1, 3) == "_ap" {
+    set scheme acadpub
+}
+
 * Snapshot host state before test
 local host_scheme "`c(scheme)'"
 quietly graph set pdf
@@ -253,9 +259,14 @@ if `has_cp' {
     local cp_t4 `"`.g_s1b_l.yaxis1.major.ticks[4][2]'"'
     _s2_assert `=(strpos(`"`cp_t4'"', "{fontface SimSun:") > 0 & strpos(`"`cp_t4'"', "2018–2023") > 0)' "AP-24/25: s1b tick 4 converted to SimSun + unbroken 2018–2023"
 
+    * Verify CJK vertical-axis width compensation reclaimed bloated left whitespace & stays idempotent
+    local tgap_1 = `.g_s1b_l.yaxis1.style.title_gap.val'
+    _s2_assert `=(`tgap_1' < -25 & `xren_s1b_l' > 120)' "AP-24/CJK-axis: s1b bloated left whitespace compensated (title_gap=`tgap_1', plotregion=`xren_s1b_l')"
+
     * Idempotency on 2nd polish
     figset polish g_s1b_l, fontscope(labels)
-    _s2_assert `=(`"`.g_s1b_l.yaxis1.major.ticks[4][2]'"' == `"`cp_t4'"')' "AP-24: 2nd polish with fontscope(labels) is 100% idempotent"
+    local tgap_2 = `.g_s1b_l.yaxis1.style.title_gap.val'
+    _s2_assert `=(`"`.g_s1b_l.yaxis1.major.ticks[4][2]'"' == `"`cp_t4'"' & abs(`tgap_2' - `tgap_1') < 1e-6)' "AP-24: 2nd polish with fontscope(labels) & CJK axis fix is 100% idempotent"
     figset export g_s1b_l using "`outdir'/s2_ap24_s1b_labels", formats(png pdf) replace
     di as text "  [MEASURE] s1b plotregion1.xsize_ren: titles=`xren_s1b_t' vs labels=`xren_s1b_l'"
 
@@ -291,7 +302,7 @@ label define hb_lbl ///
 label values grp hb_lbl
 
 figset, style(wide) palette(cblind) font(simsun_times) mathitalic
-graph hbar (asis) v1 v2, over(grp) blabel(bar, format(%4.1f)) ///
+graph hbar (asis) v1 v2, over(grp) blabel(bar, format(%4.1f)) yscale(range(0 70)) ///
     title("各区域数字基建评分横向对比（2018–2020）") ///
     ytitle("综合评价指数（分）") ///
     legend(label(1 "基准期（2018–2020）") label(2 "评估期（2021–2023）")) ///
@@ -300,7 +311,7 @@ figset polish g_s5b_t
 local xren_s5b_t = `.g_s5b_t.plotregion1.xsize_ren'
 figset export g_s5b_t using "`outdir'/s2_ap24_s5b_titles", formats(png pdf) replace
 
-graph hbar (asis) v1 v2, over(grp) blabel(bar, format(%4.1f)) ///
+graph hbar (asis) v1 v2, over(grp) blabel(bar, format(%4.1f)) yscale(range(0 70)) ///
     title("各区域数字基建评分横向对比（2018–2020）") ///
     ytitle("综合评价指数（分）") ///
     legend(label(1 "基准期（2018–2020）") label(2 "评估期（2021–2023）")) ///
@@ -445,11 +456,13 @@ if `has_cp' {
             x3 = "区域绿色低碳产业转型专项补贴强度指标") ///
         title("窄绘图区超长三项图例防越界实测", span) ///
         name(g_narrow, replace)
-    local nr_xren = `.g_narrow.plotregion1.xsize_ren'
+    local nr_xren_pre = `.g_narrow.plotregion1.xsize_ren'
     figset polish g_narrow
+    local nr_xren = `.g_narrow.plotregion1.xsize_ren'
+    local nr_tgap = `.g_narrow.yaxis1.style.title_gap.val'
     local nr_cols = `.g_narrow.legend.style.cols.val'
-    di as text "  [MEASURE] narrow plotregion xsize_ren=`nr_xren', chosen legend cols=`nr_cols'"
-    _s2_assert `=(`nr_cols' <= 2)' "AP-26: narrow plotregion capped avail_gm and wrapped 3 ultra-long items (cols=`nr_cols')"
+    di as text "  [MEASURE] narrow plotregion xsize_ren: pre=`nr_xren_pre' -> post=`nr_xren', title_gap=`nr_tgap', chosen legend cols=`nr_cols'"
+    _s2_assert `=(`nr_cols' <= 2 & `nr_tgap' < -30 & `nr_xren' > `nr_xren_pre')' "AP-26/CJK-axis: left bloat compensated (title_gap=`nr_tgap', xren `nr_xren_pre'->`nr_xren') and 3 ultra-long items wrapped (cols=`nr_cols')"
     figset export g_narrow using "`outdir'/s2_ap26_narrow_leg", formats(png pdf) replace
 }
 
@@ -545,7 +558,7 @@ local zt_txt `"`.g_cnt.clegend.zaxis.title.text[1]'"'
 _s2_assert `=(strpos(`"`zt_txt'"', "{fontface SimSun:") > 0 & strpos(`"`zt_txt'"', "APW") > 0)' "AP-32: contour clegend.zaxis.title mixed-font applied"
 figset export g_cnt using "`outdir'/s2_ap32_contour", formats(png pdf) replace
 
-* 8b. AP-32: Native 5x5 quantile heatmap matrix (zero external packages!)
+* 8b. AP-32: Native 5x5 continuous-gradient quantile heatmap + colorbar (zero external packages!)
 clear
 input g a val n_obs
 1 1 2.59 114
@@ -574,35 +587,109 @@ input g a val n_obs
 4 5 1.60 67
 5 5 1.69 56
 end
-gen y_lo = a - 0.47
-gen y_hi = a + 0.47
+gen double y_lo = a - 0.50
+gen double y_hi = a + 0.50
 gen str16 lbl_val = string(val, "%4.2f")
 gen str16 lbl_n   = "n=" + string(n_obs)
-gen y_t1 = a + 0.13
-gen y_t2 = a - 0.15
-* 5-step continuous classic ramp from contour_begin (236 240 243) to deep classic blue (0 104 176)
-gen bin = cond(val < 1.70, 1, cond(val < 1.80, 2, cond(val < 1.95, 3, cond(val < 2.25, 4, 5))))
+gen double y_t1 = a + 0.13
+gen double y_t2 = a - 0.15
 
-figset, style(default) palette(classic) font(simsun_times) mathitalic
-twoway ///
-    (rbar y_lo y_hi g if bin==1, barwidth(0.94) fcolor("236 240 243") lcolor(white) lwidth(0.35)) ///
-    (rbar y_lo y_hi g if bin==2, barwidth(0.94) fcolor("194 214 230") lcolor(white) lwidth(0.35)) ///
-    (rbar y_lo y_hi g if bin==3, barwidth(0.94) fcolor("134 178 212") lcolor(white) lwidth(0.35)) ///
-    (rbar y_lo y_hi g if bin==4, barwidth(0.94) fcolor("66 138 192")  lcolor(white) lwidth(0.35)) ///
-    (rbar y_lo y_hi g if bin==5, barwidth(0.94) fcolor("0 104 176")   lcolor(white) lwidth(0.35)) ///
-    (scatter y_t1 g if bin<=3, msymbol(none) mlabel(lbl_val) mlabpos(0) mlabcolor("17 24 39")) ///
-    (scatter y_t2 g if bin<=3, msymbol(none) mlabel(lbl_n)   mlabpos(0) mlabcolor("55 65 81") mlabsize(2.85)) ///
-    (scatter y_t1 g if bin>=4, msymbol(none) mlabel(lbl_val) mlabpos(0) mlabcolor(white)) ///
-    (scatter y_t2 g if bin>=4, msymbol(none) mlabel(lbl_n)   mlabpos(0) mlabcolor("236 242 248") mlabsize(2.85)), ///
+capture mata: mata drop _s2_hm_rgb() _s2_hm_luma()
+mata:
+string scalar _s2_hm_rgb(real scalar t)
+{
+    real matrix stops
+    real rowvector pos, rgb
+    real scalar k, frac
+    pos = (0.00, 0.16, 0.34, 0.52, 0.70, 0.86, 1.00)
+    stops = J(7, 3, 0)
+    stops[1, .] = (245, 249, 232)
+    stops[2, .] = (204, 235, 197)
+    stops[3, .] = (142, 210, 192)
+    stops[4, .] = ( 78, 178, 196)
+    stops[5, .] = ( 42, 136, 182)
+    stops[6, .] = ( 26,  86, 146)
+    stops[7, .] = ( 14,  44,  92)
+    if (t <= 0) rgb = stops[1, .]
+    else if (t >= 1) rgb = stops[7, .]
+    else {
+        k = sum(pos :<= t)
+        if (k < 1) k = 1
+        if (k >= 7) k = 6
+        frac = (t - pos[k]) / (pos[k + 1] - pos[k])
+        rgb = round(stops[k, .] + frac :* (stops[k + 1, .] - stops[k, .]))
+    }
+    return(strofreal(rgb[1]) + " " + strofreal(rgb[2]) + " " + strofreal(rgb[3]))
+}
+real scalar _s2_hm_luma(string scalar rgbstr)
+{
+    real rowvector v
+    v = strtoreal(tokens(rgbstr))
+    return(0.299 * v[1] + 0.587 * v[2] + 0.114 * v[3])
+}
+vals = st_data(., "val")
+vmin = 1.60; vmax = 2.60
+cmds = ""
+dk = J(rows(vals), 1, 0)
+for (i = 1; i <= rows(vals); i++) {
+    t = ((vals[i] - vmin) / (vmax - vmin))^0.80
+    col = _s2_hm_rgb(t)
+    if (_s2_hm_luma(col) < 122) dk[i] = 1
+    cmds = cmds + `"(rbar y_lo y_hi g in "' + strofreal(i) + `", barwidth(1.0) fcolor(""' + col + `"%100") lcolor(white) lwidth(0.14)) "'
+}
+st_local("hm_layers", cmds)
+(void) st_addvar("byte", "is_dark")
+st_store(., "is_dark", dk)
+
+cb_cmds = ""
+n_cb = 60
+for (j = 1; j <= n_cb; j++) {
+    t = ((j - 0.5) / n_cb)^0.80
+    col = _s2_hm_rgb(t)
+    cb_cmds = cb_cmds + `"(rbar cb_lo cb_hi cb_x in "' + strofreal(j) + `", barwidth(1.0) fcolor(""' + col + `"%100") lcolor(none) lwidth(none)) "'
+}
+st_local("cb_layers", cb_cmds)
+end
+
+figset, style(default) palette(classic) spines(box) font(simsun_times) mathitalic
+twoway `hm_layers' ///
+    (scatter y_t1 g if is_dark==0, msymbol(none) mlabel(lbl_val) mlabpos(0) mlabcolor("17 24 39")) ///
+    (scatter y_t2 g if is_dark==0, msymbol(none) mlabel(lbl_n)   mlabpos(0) mlabcolor("55 65 81") mlabsize(2.85)) ///
+    (scatter y_t1 g if is_dark==1, msymbol(none) mlabel(lbl_val) mlabpos(0) mlabcolor(white)) ///
+    (scatter y_t2 g if is_dark==1, msymbol(none) mlabel(lbl_n)   mlabpos(0) mlabcolor("232 240 248") mlabsize(2.85)), ///
     xlabel(1 "G1 最低" 2 "G2" 3 "G3" 4 "G4" 5 "G5 最高", noticks) ///
     ylabel(1 "A1 最低" 2 "A2" 3 "A3" 4 "A4" 5 "A5 最高", noticks nogrid) ///
-    xscale(range(0.45 5.55)) yscale(range(0.45 5.55)) ///
+    xscale(range(0.5 5.5)) yscale(range(0.5 5.5)) ///
+    plotregion(margin(zero) lcolor("17 24 39") lwidth(0.24)) ///
+    graphregion(margin(l=1.0 r=3.2 t=0 b=0)) ///
     xtitle("财政覆盖缺口五分位（低 → 高）") ///
     ytitle("潜在养老人口负担五分位（低 → 高）") ///
-    title("原生零依赖 5×5 分位热力矩阵图（AP-32 推荐范式）") ///
-    legend(order(1 "< 1.70" 2 "1.70–1.80" 3 "1.80–1.95" 4 "1.95–2.25" 5 "≥ 2.25") rows(1)) ///
+    legend(off) name(g_hm5_main, replace) nodraw
+figset polish g_hm5_main, fontscope(labels)
+
+clear
+set obs 60
+gen double cb_x  = 1
+gen double cb_lo = 1.60 + (_n - 1) * (1.00 / 60)
+gen double cb_hi = cond(_n < 60, 1.60 + _n * (1.00 / 60) + 0.003, 2.60)
+twoway `cb_layers', ///
+    yscale(alt range(1.60 2.60)) ///
+    ylabel(1.6(0.2)2.6, format(%3.1f) nogrid angle(0)) ///
+    ytitle("最低档 APW 中位数（万元）", axis(1)) ///
+    xscale(range(0.5 1.5) lstyle(none)) ///
+    xlabel(1 "G1", noticks labcolor(none)) ///
+    xtitle("财政", color(none)) ///
+    plotregion(margin(zero) lcolor("17 24 39") lwidth(0.22)) ///
+    graphregion(margin(l=0.6 r=1.5 t=0 b=0)) ///
+    legend(off) fxsize(20) name(g_hm5_cb, replace) nodraw
+figset polish g_hm5_cb
+
+graph combine g_hm5_main g_hm5_cb, rows(1) imargin(0 0 0 0) ///
+    graphregion(margin(l=1.0 r=1.0 t=1.5 b=1.5)) ///
+    xsize(6.2) ysize(3.9) iscale(1.0) ///
+    title("原生零依赖 5×5 连续渐变热力矩阵") ///
     name(g_hm5, replace)
-figset polish g_hm5, fontscope(labels)
+figset polish g_hm5
 figset export g_hm5 using "`outdir'/s2_ap32_heatmap5x5", formats(png pdf) replace
 
 * 8c. AP-33: Native graph box across classic, cblind, mono (with realistic outliers!)

@@ -1,4 +1,4 @@
-*! version 2.4.0  figset: Academic & Social Science Publication Graphics Setup, Palettes, Polish, Subcommands & Diagnostics
+*! version 2.5.0  figset: Academic & Social Science Publication Graphics Setup, Palettes, Polish, Subcommands & Diagnostics
 * Works seamlessly with scheme-acadpub.scheme (default) with zero external packages.
 * Author: probmetrics (Stata 16.0+ pure Stata + Mata)
 
@@ -970,6 +970,16 @@ program define figset, rclass
             }
             local ++n_processed
             local processed_objs "`processed_objs' yaxis1.title"
+        }
+
+        * 6b2. Compensate Stata's UTF-8 :_length over-allocation on CJK vertical axes
+        *      Runs before legend layout so narrow-plot width reads true plot width.
+        if "`polish'" != "" {
+            _figset_fix_cjk_axis_width "`grname'"
+            local _cjk_ax_n = r(n_adjusted)
+            if `_cjk_ax_n' > 0 & `do_autoleg' {
+                capture quietly graph display `grname'
+            }
         }
 
         * 6c. Legend layout & CJK centering (strictly BEFORE mixed-font text edit)
@@ -2422,6 +2432,18 @@ program define _figset_cmd_use, rclass
     if strlen(`"`name'"') > 0 {
         _figset_strip_outer name "name" `"`name'"'
         local eff_name = strtrim(`"`name'"')
+        local _cmpos = strpos(`"`eff_name'"', ",")
+        if `_cmpos' > 0 {
+            local _nm_sub = strtrim(substr(`"`eff_name'"', `_cmpos' + 1, .))
+            local eff_name = strtrim(substr(`"`eff_name'"', 1, `_cmpos' - 1))
+            if "`_nm_sub'" == "replace" {
+                local replace "replace"
+            }
+            else if "`_nm_sub'" != "" {
+                di as error `"figset use error: invalid suboption "`_nm_sub'" inside name()."'
+                exit 198
+            }
+        }
         if `"`eff_name'"' == "" {
             di as error "figset use error: name() cannot be empty."
             exit 198
@@ -2793,11 +2815,21 @@ program define _figset_cmd_check, rclass
     local n_pdf_emb     = .
     local n_pdf_unemb   = .
     local n_pdf_nonb14  = 0
-    local pdf_fs_ok     = 0
-    local pdf_min_pt    = .
-    local pdf_max_pt    = .
-    local pdf_nspans    = 0
-    local pdf_fs_reason ""
+    local pdf_fs_ok        = 0
+    local pdf_min_pt       = .
+    local pdf_raw_min_pt   = .
+    local pdf_max_pt       = .
+    local pdf_nspans       = 0
+    local pdf_min_font     ""
+    local pdf_min_text     ""
+    local pdf_script_pt    = .
+    local pdf_script_text  ""
+    local pdf_cjk_split    = .
+    local pdf_cjk_fonts    ""
+    local pdf_cjk_samples  ""
+    local pdf_clip_cnt     = .
+    local pdf_clip_samples ""
+    local pdf_fs_reason    ""
 
     local gph_exists   = 0
     local gph_ok       = 0
@@ -2860,14 +2892,24 @@ program define _figset_cmd_check, rclass
                     mata: _figset_read_pdf_fs_out(st_local("out"))
                     capture erase `"`out'"'
                     if `pdf_fs_ok' != 1 {
-                        if `"`pdf_fs_reason'"' == "" local pdf_fs_reason "PDF content stream font-size readback unavailable"
+                        if `"`pdf_fs_reason'"' == "" local pdf_fs_reason "PDF content stream diagnostics unavailable"
                         local unchecked_items "`unchecked_items' pdf_min_font_size"
-                        local unchk_msgs `"`unchk_msgs' | [pdf_min_font_size] `pdf_fs_reason'."'
+                        local unchk_msgs `"`unchk_msgs' | [pdf_min_font_size] `pdf_fs_reason' (min font size, CJK ideograph split & edge clipping unchecked)."'
+                    }
+                    else {
+                        if `pdf_cjk_split' == 1 {
+                            local warning_items "`warning_items' pdf_cjk_font_split"
+                            local warn_msgs `"`warn_msgs' | [pdf_cjk_font_split] CJK ideographs split across fonts (`pdf_cjk_fonts'; fallback samples: `pdf_cjk_samples'); pass fontscope(labels) in figset polish for custom Chinese axis labels."'
+                        }
+                        if `pdf_clip_cnt' > 0 & `pdf_clip_cnt' < . {
+                            local warning_items "`warning_items' pdf_text_clipped"
+                            local warn_msgs `"`warn_msgs' | [pdf_text_clipped] `pdf_clip_cnt' PDF text span(s) extend > 0.5 pt outside MediaBox (`pdf_clip_samples'); widen margins, shorten labels, or adjust text() coordinates."'
+                        }
                     }
                 }
                 else {
                     if "$FIGSET_TEST_NO_PDF_STREAM" == "1" local pdf_fs_reason "PDF stream reader disabled (test mode)"
-                    else                                   local pdf_fs_reason "PDF FlateDecode stream font-size readback requires Windows .NET (current OS: `c(os)')"
+                    else                                   local pdf_fs_reason "PDF FlateDecode stream checks (min font size, CJK split, edge clipping) require Windows .NET (current OS: `c(os)')"
                     local unchecked_items "`unchecked_items' pdf_min_font_size"
                     local unchk_msgs `"`unchk_msgs' | [pdf_min_font_size] `pdf_fs_reason'."'
                 }
@@ -2917,11 +2959,14 @@ program define _figset_cmd_check, rclass
         local src_w_src "declared xsize"
     }
 
-    local scale_factor = .
-    local scaled_min_pt = .
+    local scale_factor      = .
+    local scaled_min_pt     = .
+    local scaled_script_pt  = .
+    local is_upscaling      = .
     if `src_w_in' < . & `src_w_in' > 0 {
         local src_w_mm = `src_w_in' * 25.4
         local scale_factor = `pw_mm' / `src_w_mm'
+        local is_upscaling = (`scale_factor' > 1.02)
         if `png_ok' == 1 & `png_w' < . {
             local png_effdpi = `png_w' / `src_w_in'
             local png_prtdpi = `png_w' / (`pw_mm' / 25.4)
@@ -2929,11 +2974,13 @@ program define _figset_cmd_check, rclass
                 local warning_items "`warning_items' png_low_print_dpi"
                 local _pd : display %5.1f `png_prtdpi'
                 local _pd = strtrim("`_pd'")
-                local warn_msgs `"`warn_msgs' | [png_low_print_dpi] PNG effective DPI at `pw_mm'mm is `_pd' (< 250 DPI); increase dpi() or export vector PDF."'
+                local _up_hint = cond(`is_upscaling' == 1, " (note: figure is upscaled " + strtrim(string(`scale_factor', "%5.3f")) + "x to " + "`pw_mm'" + "mm; pass actual column printwidth() for compact/square figures)", "")
+                local warn_msgs `"`warn_msgs' | [png_low_print_dpi] PNG effective DPI at `pw_mm'mm is `_pd' (< 250 DPI)`_up_hint'; increase dpi() or export vector PDF."'
             }
         }
         if `pdf_fs_ok' == 1 & `pdf_min_pt' < . {
             local scaled_min_pt = `pdf_min_pt' * `scale_factor'
+            if `pdf_script_pt' < . local scaled_script_pt = `pdf_script_pt' * `scale_factor'
             if `scaled_min_pt' < `min_pt' {
                 local warning_items "`warning_items' min_font_size"
                 local _rm : display %5.2f `pdf_min_pt'
@@ -2942,7 +2989,8 @@ program define _figset_cmd_check, rclass
                 local _rm = strtrim("`_rm'")
                 local _sm = strtrim("`_sm'")
                 local _sf = strtrim("`_sf'")
-                local warn_msgs `"`warn_msgs' | [min_font_size] Scaled PDF min font size = `_sm' pt (raw `_rm' pt * scale `_sf' at `pw_mm' mm) < target `min_pt' pt; narrow canvas xsize() or raise graph combine iscale()."'
+                local _attr = cond(`"`pdf_min_font'"' != "", `" [source: `pdf_min_font' '`pdf_min_text'']"', "")
+                local warn_msgs `"`warn_msgs' | [min_font_size] Scaled PDF min body font size = `_sm' pt (raw `_rm' pt * scale `_sf' at `pw_mm' mm)`_attr' < target `min_pt' pt; narrow canvas xsize() or raise graph combine iscale()."'
             }
         }
     }
@@ -3028,10 +3076,34 @@ program define _figset_cmd_check, rclass
                 local _fmax : display %5.2f `pdf_max_pt'
                 local _fmin = strtrim("`_fmin'")
                 local _fmax = strtrim("`_fmax'")
-                di as text "    PDF text size : " as result "raw min=`_fmin' pt, max=`_fmax' pt (`pdf_nspans' non-empty spans; Windows .NET stream readback)"
+                local _fsrc = cond(`"`pdf_min_font'"' != "", `" (`pdf_min_font': '`pdf_min_text'')"', "")
+                di as text "    PDF text size : " as result "body min=`_fmin' pt`_fsrc', max=`_fmax' pt (`pdf_nspans' spans; Windows .NET stream)"
+                if `pdf_script_pt' < . {
+                    local _fscr : display %5.2f `pdf_script_pt'
+                    local _fscr = strtrim("`_fscr'")
+                    di as text "    PDF super/sub : " as result "script min=`_fscr' pt ('`pdf_script_text''; excluded from body min_font_size)"
+                }
+                if `pdf_cjk_split' == 1 {
+                    di as error "    PDF CJK split : " as result "DETECTED (`pdf_cjk_fonts' | fallback: `pdf_cjk_samples')"
+                }
+                else {
+                    di as text "    PDF CJK split : " as result "none (ideograph-level check; Base-14 symbol fallbacks separated)"
+                }
+                if `pdf_clip_cnt' > 0 & `pdf_clip_cnt' < . {
+                    di as error "    PDF edge clip : " as result "`pdf_clip_cnt' clipped span(s) (`pdf_clip_samples')"
+                }
+                else {
+                    di as text "    PDF edge clip : " as result "none (within MediaBox +/- 0.5 pt)"
+                }
             }
             else {
                 di as text "    PDF text size : [UNCHECKED — `pdf_fs_reason']"
+                * Non-Windows / no-stream fallback informational notice (never fakes ok; notes symbol fallback not separated)
+                local _has_cjk_ser = (strpos("`pdf_emb'", "SimSun") > 0 | strpos("`pdf_emb'", "Song") > 0 | strpos("`pdf_emb'", "FangSong") > 0 | strpos("`pdf_emb'", "KaiTi") > 0)
+                local _has_cjk_fb  = (strpos("`pdf_emb'", "DengXian") > 0 | strpos("`pdf_emb'", "YaHei") > 0 | strpos("`pdf_emb'", "SimHei") > 0)
+                if `_has_cjk_ser' & `_has_cjk_fb' {
+                    di as text "    PDF CJK split : [UNCHECKED — stream unavailable; multiple CJK fonts embedded (symbol fallback not separated)]"
+                }
             }
         }
         else if `pdf_exists' == 1 {
@@ -3064,7 +3136,12 @@ program define _figset_cmd_check, rclass
     if `scale_factor' < . {
         local _sf : display %5.3f `scale_factor'
         local _sf = strtrim("`_sf'")
-        di as text "    Scale factor  : " as result "`_sf'" as text " (from `src_w_src' -> `pw_mm' mm)"
+        if `is_upscaling' == 1 {
+            di as text "    Scale factor  : " as result "`_sf'x [UPSCALING]" as text " (from `src_w_src' -> `pw_mm' mm; for compact/square figures, pass actual column printwidth())"
+        }
+        else {
+            di as text "    Scale factor  : " as result "`_sf'" as text " (from `src_w_src' -> `pw_mm' mm)"
+        }
         if `png_prtdpi' < . {
             local _pd : display %5.1f `png_prtdpi'
             local _pd = strtrim("`_pd'")
@@ -3075,7 +3152,13 @@ program define _figset_cmd_check, rclass
             local _sm : display %5.2f `scaled_min_pt'
             local _sm = strtrim("`_sm'")
             local _sms = cond(`scaled_min_pt' < `min_pt', "WARN (< `min_pt' pt)", "OK (>= `min_pt' pt)")
-            di as text "    Font @ `pw_mm'mm  : " as result "`_sm' pt minimum non-empty PDF text [`_sms']"
+            local _scr_note ""
+            if `scaled_script_pt' < . {
+                local _ssc : display %5.2f `scaled_script_pt'
+                local _ssc = strtrim("`_ssc'")
+                local _scr_note " | script @ `pw_mm'mm: `_ssc' pt"
+            }
+            di as text "    Font @ `pw_mm'mm  : " as result "`_sm' pt min body text [`_sms']`_scr_note'"
         }
         else {
             di as text "    Font @ `pw_mm'mm  : [UNCHECKED — PDF content stream font size unavailable]"
@@ -3117,7 +3200,13 @@ program define _figset_cmd_check, rclass
     return local pdf_fonts_unembedded  "`pdf_unemb'"
     return local pdf_nonbase14_unemb   "`pdf_nonb14'"
     return local gph_type              "`gph_type'"
-    if `"`_chk_unpol'"' != "" return local unpolished_subgraphs `"`_chk_unpol'"'
+    if `"`_chk_unpol'"' != ""      return local unpolished_subgraphs  `"`_chk_unpol'"'
+    if `"`pdf_min_font'"' != ""    return local pdf_min_font_name     `"`pdf_min_font'"'
+    if `"`pdf_min_text'"' != ""    return local pdf_min_font_text     `"`pdf_min_text'"'
+    if `"`pdf_script_text'"' != "" return local pdf_script_min_text   `"`pdf_script_text'"'
+    if `"`pdf_cjk_fonts'"' != ""   return local pdf_cjk_split_fonts   `"`pdf_cjk_fonts'"'
+    if `"`pdf_cjk_samples'"' != "" return local pdf_cjk_split_samples `"`pdf_cjk_samples'"'
+    if `"`pdf_clip_samples'"' != "" return local pdf_clipped_samples  `"`pdf_clip_samples'"'
 
     return scalar n_warnings      = `n_warn'
     return scalar n_unchecked     = `n_unch'
@@ -3145,11 +3234,17 @@ program define _figset_cmd_check, rclass
     if `pdf_h_mm'         < . return scalar pdf_height_mm        = `pdf_h_mm'
     if `n_pdf_emb'        < . return scalar n_pdf_fonts_embedded = `n_pdf_emb'
     if `n_pdf_unemb'      < . return scalar n_pdf_fonts_unembedded = `n_pdf_unemb'
-    if `pdf_min_pt'       < . return scalar pdf_min_font_pt      = `pdf_min_pt'
-    if `pdf_max_pt'       < . return scalar pdf_max_font_pt      = `pdf_max_pt'
-    if `scale_factor'     < . return scalar scale_factor         = `scale_factor'
-    if `scaled_min_pt'    < . return scalar scaled_min_font_pt   = `scaled_min_pt'
-    if `gph_editable'     < . return scalar gph_editable         = `gph_editable'
+    if `pdf_min_pt'       < . return scalar pdf_min_font_pt       = `pdf_min_pt'
+    if `pdf_raw_min_pt'   < . return scalar pdf_raw_min_font_pt   = `pdf_raw_min_pt'
+    if `pdf_script_pt'    < . return scalar pdf_script_min_font_pt = `pdf_script_pt'
+    if `pdf_max_pt'       < . return scalar pdf_max_font_pt       = `pdf_max_pt'
+    if `scale_factor'     < . return scalar scale_factor          = `scale_factor'
+    if `is_upscaling'     < . return scalar is_upscaling          = `is_upscaling'
+    if `scaled_min_pt'    < . return scalar scaled_min_font_pt    = `scaled_min_pt'
+    if `scaled_script_pt' < . return scalar scaled_script_min_font_pt = `scaled_script_pt'
+    if `pdf_cjk_split'    < . return scalar pdf_cjk_split         = `pdf_cjk_split'
+    if `pdf_clip_cnt'     < . return scalar pdf_clipped_count     = `pdf_clip_cnt'
+    if `gph_editable'     < . return scalar gph_editable          = `gph_editable'
 end
 
 * =============================================================================
@@ -4147,6 +4242,237 @@ program define _figset_rewrite_axis_ticks, rclass
 end
 
 * =============================================================================
+* Helper 5d: Compensate Stata's UTF-8 :_length over-allocation on CJK vertical
+* axes (twoway/coefplot yaxis1/2, hbar/hbox grpaxis/supaxis/varaxis, and by()
+* facet plotregion1.yaxis1[k]). Eliminates 12%-24% dead left whitespace while
+* remaining idempotent, LiveGPH-persistent, and zero-overhead on ASCII axes.
+* =============================================================================
+program define _figset_fix_cjk_axis_width, rclass
+    args grname
+    local n_adj = 0
+    local adj_axes ""
+
+    foreach axp in yaxis1 yaxis2 grpaxis supaxis varaxis {
+        _figset_fix_one_cjk_axis "`grname'" "`axp'"
+        if r(adjusted) == 1 {
+            local ++n_adj
+            local adj_axes "`adj_axes' `axp'"
+        }
+    }
+
+    foreach byax in plotregion1.yaxis1 plotregion1.yaxis2 plotregion1.grpaxis {
+        local nby = 0
+        capture local nby = 0`.`grname'.`byax'.arrnels'
+        forvalues k = 1/`nby' {
+            local bp "`byax'[`k']"
+            _figset_fix_one_cjk_axis "`grname'" "`bp'"
+            if r(adjusted) == 1 {
+                local ++n_adj
+                local adj_axes "`adj_axes' `bp'"
+            }
+        }
+    }
+
+    return scalar n_adjusted = `n_adj'
+    return local adjusted_axes = strtrim("`adj_axes'")
+end
+
+program define _figset_fix_one_cjk_axis, rclass
+    args grname axp
+    return scalar adjusted = 0
+
+    local axcls ""
+    capture local axcls "`.`grname'.`axp'.classname'"
+    if "`axcls'" != "axis" exit
+
+    local drawn ""
+    capture local drawn "`.`grname'.`axp'.draw_view.istrue'"
+    if "`drawn'" != "1" exit
+
+    local pos ""
+    capture local pos "`.`grname'.`axp'.position.snm'"
+    if !inlist("`pos'", "left", "right") exit
+
+    local shlbl ""
+    capture local shlbl "`.`grname'.`axp'.style.majorstyle.tickstyle.show_labels.istrue'"
+    if "`shlbl'" != "1" exit
+
+    * Angle factor: Stata multiplies :_length by abs(sin(angle - 90)) = abs(cos(tickangle))
+    local tang = 0
+    capture local tang = `.`grname'.`axp'.style.majorstyle.tickangle.val'
+    if missing(`tang') local tang = 0
+    local cos_a = abs(cos(`tang' * _pi / 180))
+    if `cos_a' < 0.15 exit
+
+    * Label font size in relative units matching title_gap / outer_space
+    local lsz = .
+    local lsz_type ""
+    capture local lsz_type "`.`grname'.`axp'.style.majorstyle.tickstyle.textstyle.size.sztype.setting'"
+    if "`lsz_type'" == "relative" | "`lsz_type'" == "" {
+        capture local lsz = `.`grname'.`axp'.style.majorstyle.tickstyle.textstyle.size.val'
+    }
+    else {
+        capture local lsz = `.`grname'.`axp'.style.majorstyle.tickstyle.textstyle.size.gmval'
+    }
+    if missing(`lsz') | `lsz' <= 0 exit
+
+    * Collect visible major tick labels (explicit ticks + value-labeled rule ticks)
+    local uselbl = 0
+    capture local uselbl = 0`.`grname'.`axp'.style.majorstyle.use_labels.istrue'
+    local labser ""
+    if `uselbl' == 1 {
+        capture local labser "`.`grname'.`axp'._value_label_series y'"
+    }
+    local lfmt "%8.0gc"
+    capture local lfmt `"`.`grname'.`axp'.major.label_format'"'
+
+    local max_st_em = 0
+    local max_tr_em = 0
+    local max_cjk   = 0
+    local n_ticks   = 0
+    capture local n_ticks = 0`.`grname'.`axp'.major.ticks.arrnels'
+
+    forvalues i = 1/`n_ticks' {
+        local tlbl ""
+        capture local tlbl `"`.`grname'.`axp'.major.ticks[`i'][2]'"'
+        if `"`tlbl'"' == "" & `uselbl' == 1 & "`labser'" != "" {
+            local tx = .
+            capture local tx = `.`grname'.`axp'.major.ticks[`i'][1]'
+            if !missing(`tx') {
+                capture local tlbl `"`.`labser'.value_label `tx' `lfmt''"'
+            }
+        }
+        if `"`tlbl'"' == "" continue
+
+        * Handle multi-line quoted labels ("line 1" "line 2") identically to tickset_g
+        local _rem `"`tlbl'"'
+        gettoken _chk1 _chk2 : _rem, qed(_isq)
+        if `_isq' & `"`_chk2'"' != "" {
+            local _lines `"`_rem'"'
+        }
+        else {
+            local _lines `"`"`tlbl'"'"'
+        }
+        while `"`_lines'"' != "" {
+            gettoken _ln _lines : _lines
+            if `"`_ln'"' == "" continue
+            local _lnx : subinstr local _ln "'" ".", all
+            local _st_em = 0
+            capture local _st_em : _length `"`_lnx'"'
+            if missing(`_st_em') local _st_em = 0
+
+            local _cjk_n = 0
+            local _cjk_nsym = 0
+            local _cjk_asc ""
+            mata: _figset_cjk_em_metrics(st_local("_ln"))
+            if `_cjk_n' > `max_cjk' local max_cjk = `_cjk_n'
+
+            if `_cjk_n' > 0 {
+                local _asc_em = 0
+                if `"`_cjk_asc'"' != "" {
+                    local _ascx : subinstr local _cjk_asc "'" ".", all
+                    capture local _asc_em : _length `"`_ascx'"'
+                    if missing(`_asc_em') local _asc_em = 0
+                }
+                local _tr_em = `_asc_em' + 1.04 * `_cjk_n' + 0.65 * `_cjk_nsym'
+            }
+            else {
+                local _tr_em = `_st_em'
+            }
+            if `_st_em' > `max_st_em' local max_st_em = `_st_em'
+            if `_tr_em' > `max_tr_em' local max_tr_em = `_tr_em'
+        }
+    }
+
+    * Also check value-labeled rule ticks when custom ticks array is empty
+    if `n_ticks' == 0 & `uselbl' == 1 & "`labser'" != "" {
+        local u_rule = 0
+        capture local u_rule = 0`.`grname'.`axp'.major.use_rule.istrue'
+        if `u_rule' == 1 {
+            local rmin = .
+            local rmax = .
+            local rdel = .
+            capture local rmin = `.`grname'.`axp'.major.min'
+            capture local rmax = `.`grname'.`axp'.major.max'
+            capture local rdel = `.`grname'.`axp'.major.delta'
+            if !missing(`rmin') & !missing(`rmax') & !missing(`rdel') & `rdel' > 0 & ((`rmax' - `rmin') / `rdel' <= 50) {
+                forvalues rx = `rmin'(`rdel')`rmax' {
+                    local tlbl ""
+                    capture local tlbl `"`.`labser'.value_label `rx' `lfmt''"'
+                    if `"`tlbl'"' == "" continue
+                    local _lnx : subinstr local tlbl "'" ".", all
+                    local _st_em = 0
+                    capture local _st_em : _length `"`_lnx'"'
+                    if missing(`_st_em') local _st_em = 0
+                    local _cjk_n = 0
+                    local _cjk_nsym = 0
+                    local _cjk_asc ""
+                    mata: _figset_cjk_em_metrics(st_local("tlbl"))
+                    if `_cjk_n' > `max_cjk' local max_cjk = `_cjk_n'
+                    if `_cjk_n' > 0 {
+                        local _asc_em = 0
+                        if `"`_cjk_asc'"' != "" {
+                            local _ascx : subinstr local _cjk_asc "'" ".", all
+                            capture local _asc_em : _length `"`_ascx'"'
+                            if missing(`_asc_em') local _asc_em = 0
+                        }
+                        local _tr_em = `_asc_em' + 1.04 * `_cjk_n' + 0.65 * `_cjk_nsym'
+                    }
+                    else {
+                        local _tr_em = `_st_em'
+                    }
+                    if `_st_em' > `max_st_em' local max_st_em = `_st_em'
+                    if `_tr_em' > `max_tr_em' local max_tr_em = `_tr_em'
+                }
+            }
+        }
+    }
+
+    if `max_cjk' < 2 | `max_st_em' <= `max_tr_em' exit
+    local excess_val = (`max_st_em' - `max_tr_em') * `lsz' * `cos_a'
+    if `excess_val' < 2.0 exit
+
+    * Match axis.class L339: title_gap contributes iff title.draw_view | title.fill_if_undrawn
+    local t_dv = 0
+    local t_fu = 0
+    capture local t_dv = 0`.`grname'.`axp'.title.draw_view.istrue'
+    capture local t_fu = 0`.`grname'.`axp'.title.fill_if_undrawn.istrue'
+
+    if `t_dv' == 1 | `t_fu' == 1 {
+        local cur_gap = 0
+        capture local cur_gap = `.`grname'.`axp'.style.title_gap.val'
+        if missing(`cur_gap') exit
+        * Idempotency guard: skip if already compensated on an earlier polish pass
+        if `cur_gap' < -0.01 exit
+        * Preserve extra 1.5 gm breathing margin whenever an explicit non-empty ytitle is drawn
+        local _has_yt = 0
+        local _ytn = 0
+        capture local _ytn = 0`.`grname'.`axp'.title.text.arrnels'
+        forvalues _yi = 1/`_ytn' {
+            local _ytl ""
+            capture local _ytl `"`.`grname'.`axp'.title.text[`_yi']'"'
+            if strtrim(`"`_ytl'"') != "" local _has_yt = 1
+        }
+        if `_has_yt' == 1 {
+            local excess_val = `excess_val' - 1.5
+            if `excess_val' < 2.0 exit
+        }
+        local new_gap = round(`cur_gap' - `excess_val', 0.01)
+        capture gr_edit .`axp'.style.editstyle title_gap(`new_gap') editcopy
+        if _rc == 0 return scalar adjusted = 1
+    }
+    else {
+        local cur_osp = 0
+        capture local cur_osp = `.`grname'.`axp'.style.outer_space.val'
+        if missing(`cur_osp') exit
+        if `cur_osp' < -0.01 exit
+        local new_osp = round(`cur_osp' - `excess_val', 0.01)
+        capture gr_edit .`axp'.style.editstyle outer_space(`new_osp') editcopy
+        if _rc == 0 return scalar adjusted = 1
+    }
+end
+
+* =============================================================================
 * Mata Helpers: SMCL Validator, Format-Preserving Mixed Splitter, Cache & File Checks
 * =============================================================================
 mata:
@@ -4369,6 +4695,45 @@ void _figset_split_asc_wide(string scalar raw)
     nwide = ustrlen(clean) - ustrlen(asc)
     st_local("_fs_asc", asc)
     st_local("_fs_nwide", strofreal(nwide))
+}
+
+void _figset_cjk_em_metrics(string scalar raw)
+{
+    string scalar clean, asc, ch
+    real scalar n, i, blen, b1, b2, b3, ncjk, nsym
+
+    clean = _figset_strip_smcl(raw)
+    asc = ""
+    ncjk = 0
+    nsym = 0
+    n = ustrlen(clean)
+    for (i = 1; i <= n; i++) {
+        ch = usubstr(clean, i, 1)
+        blen = strlen(ch)
+        if (blen == 1) {
+            asc = asc + ch
+        }
+        else if (blen >= 4) {
+            ncjk++
+        }
+        else if (blen == 3) {
+            b1 = ascii(substr(ch, 1, 1))
+            b2 = ascii(substr(ch, 2, 1))
+            b3 = ascii(substr(ch, 3, 1))
+            if (b1 >= 227 | (b1 == 226 & b2 >= 186) | (b1 == 226 & b2 == 128 & b3 == 148)) {
+                ncjk++
+            }
+            else {
+                nsym++
+            }
+        }
+        else {
+            nsym++
+        }
+    }
+    st_local("_cjk_n", strofreal(ncjk))
+    st_local("_cjk_nsym", strofreal(nsym))
+    st_local("_cjk_asc", asc)
 }
 
 real scalar _figset_legend_grid_width(real rowvector gms, real scalar C, real scalar ksize, real scalar kgap, real scalar cgap)
@@ -5635,12 +6000,12 @@ void _figset_check_pdf_meta(string scalar pdfpath)
             }
         }
 
-        // Page /Font << /F1 82 0 R ... >>
+        // Page /Font << /F1 82 0 R ... >> (AP-28: space-pad <<, >>, / to handle compact 0 R>> & 0 R/F2)
         if (strpos(tr, "/Font") > 0 & strpos(tr, "<<") > 0) {
             in_font_dict = 1
         }
         if (in_font_dict == 1) {
-            toks = tokens(tr)
+            toks = tokens(subinstr(subinstr(subinstr(tr, "<<", " << ", .), ">>", " >> ", .), "/", " /", .))
             for (k = 1; k <= cols(toks) - 3; k++) {
                 if (substr(toks[k], 1, 2) == "/F" & toks[k+2] == "0" & toks[k+3] == "R") {
                     fid = strtoreal(toks[k+1])
@@ -5818,98 +6183,237 @@ void _figset_read_gph_scheme(string scalar gphpath)
     st_local("gph_scm", scm)
 }
 
+void _figset_fput_ps(real scalar fh, string scalar s)
+{
+    fput(fh, subinstr(s, "~", char(36), .))
+}
+
+void _figset_ps1_part1(real scalar fh)
+{
+    _figset_fput_ps(fh, "param([string]~p, [string]~o)")
+    _figset_fput_ps(fh, "~ErrorActionPreference = 'Stop'")
+    _figset_fput_ps(fh, "~utf8 = New-Object System.Text.UTF8Encoding(~false)")
+    _figset_fput_ps(fh, "function San([string]~s, [int]~ml) {")
+    _figset_fput_ps(fh, "  if ([string]::IsNullOrEmpty(~s)) { return '' }")
+    _figset_fput_ps(fh, "  ~s = (~s -replace '[\r\n\t\{\}\uE000-\uF8FF]+', ' ').Replace([string][char]34, ' ').Replace([string][char]96, ' ').Trim()")
+    _figset_fput_ps(fh, "  if (~s.Length -gt ~ml) { ~s = ~s.Substring(0, ~ml) }")
+    _figset_fput_ps(fh, "  return ~s")
+    _figset_fput_ps(fh, "}")
+    _figset_fput_ps(fh, "try {")
+    _figset_fput_ps(fh, "  if (-not [System.IO.Path]::IsPathRooted(~p)) { ~p = Join-Path (Get-Location).Path ~p }")
+    _figset_fput_ps(fh, "  if (-not [System.IO.Path]::IsPathRooted(~o)) { ~o = Join-Path (Get-Location).Path ~o }")
+    _figset_fput_ps(fh, "  ~bytes = [System.IO.File]::ReadAllBytes(~p)")
+    _figset_fput_ps(fh, "  ~lat = [System.Text.Encoding]::GetEncoding('ISO-8859-1')")
+    _figset_fput_ps(fh, "  ~txt = ~lat.GetString(~bytes)")
+    _figset_fput_ps(fh, "  ~mbX0 = 0.0; ~mbY0 = 0.0; ~mbX1 = 0.0; ~mbY1 = 0.0; ~hasMB = ~false")
+    _figset_fput_ps(fh, "  if (~txt -match '/MediaBox\s*\[\s*([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s*\]') {")
+    _figset_fput_ps(fh, "    ~mbX0 = [double]~Matches[1]; ~mbY0 = [double]~Matches[2]; ~mbX1 = [double]~Matches[3]; ~mbY1 = [double]~Matches[4]; ~hasMB = (~mbX1 -gt ~mbX0 -and ~mbY1 -gt ~mbY0)")
+    _figset_fput_ps(fh, "  }")
+    _figset_fput_ps(fh, "  ~fontObj = @{}; ~descObj = @{}")
+    _figset_fput_ps(fh, "  foreach (~m in [regex]::Matches(~txt, '(?s)\b(\d+)\s+0\s+obj\b(.*?)\bendobj\b')) {")
+    _figset_fput_ps(fh, "    ~oid = [int]~m.Groups[1].Value; ~body = ~m.Groups[2].Value")
+    _figset_fput_ps(fh, "    if (~body -match '/Type\s*/Font\b') {")
+    _figset_fput_ps(fh, "      if (~body -match '/BaseFont\s*/([^\s/<>\[\]()]+)') {")
+    _figset_fput_ps(fh, "        ~bf = ~Matches[1]; if (~bf -match '^[A-Z]{6}\+(.+)~') { ~bf = ~Matches[1] }")
+    _figset_fput_ps(fh, "        ~fontObj[~oid] = ~bf")
+    _figset_fput_ps(fh, "      }")
+    _figset_fput_ps(fh, "      if (~body -match '/DescendantFonts\s*\[\s*(\d+)\s+0\s+R') { ~descObj[~oid] = [int]~Matches[1] }")
+    _figset_fput_ps(fh, "    }")
+    _figset_fput_ps(fh, "  }")
+    _figset_fput_ps(fh, "  ~fAlias = @{}")
+    _figset_fput_ps(fh, "  foreach (~m in [regex]::Matches(~txt, '(?s)/Font\s*<<(.*?)>>')) {")
+    _figset_fput_ps(fh, "    foreach (~fm in [regex]::Matches(~m.Groups[1].Value, '/(F\d+)\s+(\d+)\s+0\s+R')) {")
+    _figset_fput_ps(fh, "      ~oid = [int]~fm.Groups[2].Value")
+    _figset_fput_ps(fh, "      if (~fontObj.ContainsKey(~oid)) { ~fAlias[~fm.Groups[1].Value] = ~fontObj[~oid] }")
+    _figset_fput_ps(fh, "      elseif (~descObj.ContainsKey(~oid) -and ~fontObj.ContainsKey(~descObj[~oid])) { ~fAlias[~fm.Groups[1].Value] = ~fontObj[~descObj[~oid]] }")
+    _figset_fput_ps(fh, "    }")
+    _figset_fput_ps(fh, "  }")
+    _figset_fput_ps(fh, "  ~cids = @()")
+    _figset_fput_ps(fh, "  if (~txt -match '/Contents\s+(\d+)\s+0\s+R') { ~cids += [int]~Matches[1] }")
+    _figset_fput_ps(fh, "  elseif (~txt -match '(?s)/Contents\s*\[([^\]]+)\]') {")
+    _figset_fput_ps(fh, "    foreach (~m in [regex]::Matches(~Matches[1], '(\d+)\s+0\s+R')) { ~cids += [int]~m.Groups[1].Value }")
+    _figset_fput_ps(fh, "  }")
+    _figset_fput_ps(fh, "  ~sb = New-Object System.Text.StringBuilder")
+    _figset_fput_ps(fh, "  foreach (~cid in ~cids) {")
+    _figset_fput_ps(fh, "    ~m = [regex]::Match(~txt, '(?s)\b' + ~cid + '\s+0\s+obj\s*<<(.*?)>>\s*stream\r?\n')")
+    _figset_fput_ps(fh, "    if (-not ~m.Success) { continue }")
+    _figset_fput_ps(fh, "    ~dict = ~m.Groups[1].Value")
+    _figset_fput_ps(fh, "    ~st = [int](~m.Index + ~m.Length)")
+    _figset_fput_ps(fh, "    ~en = [int]~txt.IndexOf('endstream', ~st)")
+    _figset_fput_ps(fh, "    if (~en -lt 0) { continue }")
+    _figset_fput_ps(fh, "    ~ln = [int](~en - ~st)")
+    _figset_fput_ps(fh, "    while (~ln -gt 0 -and (~bytes[~st+~ln-1] -eq 10 -or ~bytes[~st+~ln-1] -eq 13)) { ~ln-- }")
+    _figset_fput_ps(fh, "    if (~dict -match '/FlateDecode') {")
+    _figset_fput_ps(fh, "      ~ms = [System.IO.MemoryStream]::new(~bytes, [int](~st + 2), [int](~ln - 2))")
+    _figset_fput_ps(fh, "      ~ds = [System.IO.Compression.DeflateStream]::new(~ms, [System.IO.Compression.CompressionMode]::Decompress)")
+    _figset_fput_ps(fh, "      ~sr = [System.IO.StreamReader]::new(~ds, ~lat)")
+    _figset_fput_ps(fh, "      [void]~sb.AppendLine(~sr.ReadToEnd())")
+    _figset_fput_ps(fh, "      ~sr.Close(); ~ds.Close(); ~ms.Close()")
+    _figset_fput_ps(fh, "    } else {")
+    _figset_fput_ps(fh, "      [void]~sb.AppendLine(~lat.GetString(~bytes, ~st, ~ln))")
+    _figset_fput_ps(fh, "    }")
+    _figset_fput_ps(fh, "  }")
+}
+
+void _figset_ps1_part2(real scalar fh)
+{
+    _figset_fput_ps(fh, "  ~stk = New-Object System.Collections.Generic.Stack[double[]]")
+    _figset_fput_ps(fh, "  ~ctm = [double[]]@(1.0,0.0,0.0,1.0,0.0,0.0)")
+    _figset_fput_ps(fh, "  ~tm = [double[]]@(1.0,0.0,0.0,1.0,0.0,0.0)")
+    _figset_fput_ps(fh, "  ~inBT = ~false; ~tf = 0.0; ~curF = ''")
+    _figset_fput_ps(fh, "  ~spans = New-Object System.Collections.ArrayList")
+    _figset_fput_ps(fh, "  foreach (~raw in (~sb.ToString() -split '\r?\n')) {")
+    _figset_fput_ps(fh, "    ~l = ~raw.Trim(); if (~l.Length -eq 0) { continue }")
+    _figset_fput_ps(fh, "    if (~l -eq 'q') { ~stk.Push([double[]]~ctm.Clone()); continue }")
+    _figset_fput_ps(fh, "    if (~l -eq 'Q') { if (~stk.Count -gt 0) { ~ctm = ~stk.Pop() }; continue }")
+    _figset_fput_ps(fh, "    if (~l -match '^([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+cm~') {")
+    _figset_fput_ps(fh, "      ~a=[double]~Matches[1]; ~b=[double]~Matches[2]; ~c=[double]~Matches[3]; ~dd=[double]~Matches[4]; ~e=[double]~Matches[5]; ~f=[double]~Matches[6]")
+    _figset_fput_ps(fh, "      ~ctm = [double[]]@((~a*~ctm[0]+~b*~ctm[2]),(~a*~ctm[1]+~b*~ctm[3]),(~c*~ctm[0]+~dd*~ctm[2]),(~c*~ctm[1]+~dd*~ctm[3]),(~e*~ctm[0]+~f*~ctm[2]+~ctm[4]),(~e*~ctm[1]+~f*~ctm[3]+~ctm[5]))")
+    _figset_fput_ps(fh, "      continue }")
+    _figset_fput_ps(fh, "    if (~l -eq 'BT') { ~inBT = ~true; ~tm = [double[]]@(1.0,0.0,0.0,1.0,0.0,0.0); continue }")
+    _figset_fput_ps(fh, "    if (~l -eq 'ET') { ~inBT = ~false; continue }")
+    _figset_fput_ps(fh, "    if (~l -match '^/(F\d+)\s+([\d\.]+)\s+Tf~') { ~curF = ~Matches[1]; ~tf = [double]~Matches[2]; continue }")
+    _figset_fput_ps(fh, "    if (~inBT -and ~l -match '^([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+Tm~') {")
+    _figset_fput_ps(fh, "      ~tm = [double[]]@([double]~Matches[1],[double]~Matches[2],[double]~Matches[3],[double]~Matches[4],[double]~Matches[5],[double]~Matches[6]); continue }")
+    _figset_fput_ps(fh, "    if (~inBT -and ~l -match '^([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+T[dD]~') {")
+    _figset_fput_ps(fh, "      ~tx=[double]~Matches[1]; ~ty=[double]~Matches[2]")
+    _figset_fput_ps(fh, "      ~tm[4] += ~tx*~tm[0] + ~ty*~tm[2]; ~tm[5] += ~tx*~tm[1] + ~ty*~tm[3]; continue }")
+    _figset_fput_ps(fh, "    ~dec = ~null")
+    _figset_fput_ps(fh, "    if (~inBT -and ~l -match '^<([0-9A-Fa-f]+)>\s+Tj~') {")
+    _figset_fput_ps(fh, "      ~hx = ~Matches[1]; ~csb = New-Object System.Text.StringBuilder")
+    _figset_fput_ps(fh, "      for (~i = 0; ~i + 3 -lt ~hx.Length; ~i += 4) { [void]~csb.Append([char][Convert]::ToInt32(~hx.Substring(~i,4),16)) }")
+    _figset_fput_ps(fh, "      ~dec = ~csb.ToString()")
+    _figset_fput_ps(fh, "    } elseif (~inBT -and ~l -match '^\((.*)\)\s+Tj~') {")
+    _figset_fput_ps(fh, "      ~rawS = ~Matches[1] -replace '\\\(', '(' -replace '\\\)', ')' -replace '\\\\', '\'")
+    _figset_fput_ps(fh, "      ~dec = [regex]::Replace(~rawS, '\\([0-7]{3})', { param(~m2) [char][Convert]::ToInt32(~m2.Groups[1].Value, 8) })")
+    _figset_fput_ps(fh, "    } elseif (~inBT -and ~l -match '^\[(.*)\]\s+TJ~') {")
+    _figset_fput_ps(fh, "      ~csb = New-Object System.Text.StringBuilder")
+    _figset_fput_ps(fh, "      foreach (~tm2 in [regex]::Matches(~Matches[1], '\(([^)]*)\)|<([0-9A-Fa-f]{4,})>')) {")
+    _figset_fput_ps(fh, "        if (~tm2.Groups[1].Success) { ~rawS = ~tm2.Groups[1].Value -replace '\\\(', '(' -replace '\\\)', ')'; [void]~csb.Append([regex]::Replace(~rawS, '\\([0-7]{3})', { param(~m3) [char][Convert]::ToInt32(~m3.Groups[1].Value, 8) })) }")
+    _figset_fput_ps(fh, "        elseif (~tm2.Groups[2].Success) { ~hx=~tm2.Groups[2].Value; for (~i=0; ~i+3 -lt ~hx.Length; ~i+=4) { [void]~csb.Append([char][Convert]::ToInt32(~hx.Substring(~i,4),16)) } }")
+    _figset_fput_ps(fh, "      }")
+    _figset_fput_ps(fh, "      ~dec = ~csb.ToString()")
+    _figset_fput_ps(fh, "    }")
+    _figset_fput_ps(fh, "    if (~null -ne ~dec -and ~tf -gt 0) {")
+    _figset_fput_ps(fh, "      ~vx = ~tm[0]*~ctm[0] + ~tm[1]*~ctm[2]; ~vy = ~tm[0]*~ctm[1] + ~tm[1]*~ctm[3]")
+    _figset_fput_ps(fh, "      ~vyx = ~tm[2]*~ctm[0] + ~tm[3]*~ctm[2]; ~vyy = ~tm[2]*~ctm[1] + ~tm[3]*~ctm[3]")
+    _figset_fput_ps(fh, "      ~vlen = [Math]::Sqrt(~vx*~vx + ~vy*~vy); ~ulen = [Math]::Sqrt(~vyx*~vyx + ~vyy*~vyy)")
+    _figset_fput_ps(fh, "      ~pt = ~tf * ~ulen")
+    _figset_fput_ps(fh, "      if (~pt -gt 0.1 -and ~vlen -gt 1e-9 -and ~ulen -gt 1e-9) {")
+    _figset_fput_ps(fh, "        ~px = ~tm[4]*~ctm[0] + ~tm[5]*~ctm[2] + ~ctm[4]")
+    _figset_fput_ps(fh, "        ~py = ~tm[4]*~ctm[1] + ~tm[5]*~ctm[3] + ~ctm[5]")
+    _figset_fput_ps(fh, "        ~nCjk = ([regex]::Matches(~dec, '[\u4E00-\u9FFF\u3400-\u4DBF\u3000-\u303F\uFF00-\uFFEF]')).Count")
+    _figset_fput_ps(fh, "        ~wEst = (~nCjk * 0.96 + (~dec.Length - ~nCjk) * 0.48) * ~pt")
+    _figset_fput_ps(fh, "        ~ux = ~vx / ~vlen; ~uy = ~vy / ~vlen")
+    _figset_fput_ps(fh, "        ~nx = ~vyx / ~ulen; ~ny = ~vyy / ~ulen")
+    _figset_fput_ps(fh, "        if (~dec.Trim().Length -gt 0) {")
+    _figset_fput_ps(fh, "          ~bf = if (~fAlias.ContainsKey(~curF)) { ~fAlias[~curF] } else { ~curF }")
+    _figset_fput_ps(fh, "          ~isRot = ([Math]::Abs(~uy) -gt 0.09)")
+    _figset_fput_ps(fh, "          ~yd = -0.15 * ~pt; ~ya = 0.72 * ~pt")
+    _figset_fput_ps(fh, "          ~xs = @((~px+~nx*~yd),(~px+~ux*~wEst+~nx*~yd),(~px+~nx*~ya),(~px+~ux*~wEst+~nx*~ya))")
+    _figset_fput_ps(fh, "          ~ys = @((~py+~ny*~yd),(~py+~uy*~wEst+~ny*~yd),(~py+~ny*~ya),(~py+~uy*~wEst+~ny*~ya))")
+    _figset_fput_ps(fh, "          ~x0 = (~xs | Measure-Object -Minimum).Minimum; ~x1 = (~xs | Measure-Object -Maximum).Maximum")
+    _figset_fput_ps(fh, "          ~y0 = (~ys | Measure-Object -Minimum).Minimum; ~y1 = (~ys | Measure-Object -Maximum).Maximum")
+    _figset_fput_ps(fh, "          [void]~spans.Add(@{ Font=~bf; Pt=~pt; X=~px; Y=~py; XEnd=(~px+~ux*~wEst); X0=~x0; X1=~x1; Y0=~y0; Y1=~y1; IsRot=~isRot; Text=~dec; HasCjk=(~nCjk -gt 0); IsScr=~false })")
+    _figset_fput_ps(fh, "        }")
+    _figset_fput_ps(fh, "        ~tm[4] += (~wEst / ~vlen) * ~tm[0]; ~tm[5] += (~wEst / ~vlen) * ~tm[1]")
+    _figset_fput_ps(fh, "      }")
+    _figset_fput_ps(fh, "    }")
+    _figset_fput_ps(fh, "  }")
+}
+
+void _figset_ps1_part3(real scalar fh)
+{
+    _figset_fput_ps(fh, "  ~nsp = ~spans.Count")
+    _figset_fput_ps(fh, "  if (~nsp -le 0) { [System.IO.File]::WriteAllLines(~o, @('0', 'no non-empty text spans found in PDF content stream'), ~utf8); exit 0 }")
+    _figset_fput_ps(fh, "  for (~i = 0; ~i -lt ~nsp; ~i++) {")
+    _figset_fput_ps(fh, "    ~a = ~spans[~i]; if (~a.IsRot) { continue }")
+    _figset_fput_ps(fh, "    ~at = ~a.Text.Trim(); if (~at.Length -lt 1 -or ~at.Length -gt 3) { continue }")
+    _figset_fput_ps(fh, "    for (~j = 0; ~j -lt ~nsp; ~j++) {")
+    _figset_fput_ps(fh, "      if (~i -eq ~j) { continue }")
+    _figset_fput_ps(fh, "      ~b = ~spans[~j]; if (~b.IsRot -or ~b.Pt -le 0) { continue }")
+    _figset_fput_ps(fh, "      ~rat = ~a.Pt / ~b.Pt; if (~rat -lt 0.48 -or ~rat -gt 0.78) { continue }")
+    _figset_fput_ps(fh, "      ~dy = [Math]::Abs(~a.Y - ~b.Y); if (~dy -lt 0.15*~b.Pt -or ~dy -gt 0.85*~b.Pt) { continue }")
+    _figset_fput_ps(fh, "      ~gap = ~a.X - ~b.XEnd")
+    _figset_fput_ps(fh, "      if (~a.X -ge ~b.X -and ~gap -ge -0.50*~b.Pt -and ~gap -le 0.65*~b.Pt) { ~a.IsScr = ~true; break }")
+    _figset_fput_ps(fh, "    }")
+    _figset_fput_ps(fh, "  }")
+    _figset_fput_ps(fh, "  ~rawMin = 1e9; ~bodyMin = 1e9; ~scrMin = 1e9; ~maxPt = 0.0")
+    _figset_fput_ps(fh, "  ~bodyFont = ''; ~bodyTxt = ''; ~scrTxt = ''")
+    _figset_fput_ps(fh, "  ~cjkMap = @{}; ~clips = New-Object System.Collections.ArrayList")
+    _figset_fput_ps(fh, "  foreach (~sp in ~spans) {")
+    _figset_fput_ps(fh, "    if (~sp.Pt -lt ~rawMin) { ~rawMin = ~sp.Pt }")
+    _figset_fput_ps(fh, "    if (~sp.Pt -gt ~maxPt) { ~maxPt = ~sp.Pt }")
+    _figset_fput_ps(fh, "    if (~sp.IsScr) {")
+    _figset_fput_ps(fh, "      if (~sp.Pt -lt ~scrMin) { ~scrMin = ~sp.Pt; ~scrTxt = San ~sp.Text 16 }")
+    _figset_fput_ps(fh, "    } else {")
+    _figset_fput_ps(fh, "      if (~sp.Pt -lt ~bodyMin) { ~bodyMin = ~sp.Pt; ~bodyFont = San ~sp.Font 32; ~bodyTxt = San ~sp.Text 28 }")
+    _figset_fput_ps(fh, "    }")
+    _figset_fput_ps(fh, "    if (~sp.HasCjk) {")
+    _figset_fput_ps(fh, "      ~fam = (~sp.Font -replace '[,-](Bold|Italic|Oblique|Regular|Reg).*', '').Trim()")
+    _figset_fput_ps(fh, "      if (-not ~cjkMap.ContainsKey(~fam)) { ~cjkMap[~fam] = New-Object System.Collections.ArrayList }")
+    _figset_fput_ps(fh, "      [void]~cjkMap[~fam].Add((San ~sp.Text 18))")
+    _figset_fput_ps(fh, "    }")
+    _figset_fput_ps(fh, "    if (~hasMB) {")
+    _figset_fput_ps(fh, "      ~ed = ''; ~ov = 0.0")
+    _figset_fput_ps(fh, "      if (~sp.X0 -lt (~mbX0 - 0.5)) { ~ed = 'L'; ~ov = [Math]::Round(~sp.X0 - ~mbX0, 1) }")
+    _figset_fput_ps(fh, "      elseif (~sp.X1 -gt (~mbX1 + 0.5)) { ~ed = 'R'; ~ov = [Math]::Round(~sp.X1 - ~mbX1, 1) }")
+    _figset_fput_ps(fh, "      elseif (~sp.Y0 -lt (~mbY0 - 0.5)) { ~ed = 'B'; ~ov = [Math]::Round(~sp.Y0 - ~mbY0, 1) }")
+    _figset_fput_ps(fh, "      elseif (~sp.Y1 -gt (~mbY1 + 0.5)) { ~ed = 'T'; ~ov = [Math]::Round(~sp.Y1 - ~mbY1, 1) }")
+    _figset_fput_ps(fh, "      if (~ed -ne '') { [void]~clips.Add(('[' + ~ed + ':' + ~ov.ToString([System.Globalization.CultureInfo]::InvariantCulture) + 'pt] ' + (San ~sp.Text 16))) }")
+    _figset_fput_ps(fh, "    }")
+    _figset_fput_ps(fh, "  }")
+    _figset_fput_ps(fh, "  if (~bodyMin -ge 1e8) { ~bodyMin = ~rawMin }")
+    _figset_fput_ps(fh, "  ~cjkSplit = 0; ~cjkFonts = ''; ~cjkSamps = ''")
+    _figset_fput_ps(fh, "  if (~cjkMap.Count -ge 2) {")
+    _figset_fput_ps(fh, "    ~cjkSplit = 1")
+    _figset_fput_ps(fh, "    ~fams = @(~cjkMap.Keys | Sort-Object)")
+    _figset_fput_ps(fh, "    ~cjkFonts = ~fams -join ', '")
+    _figset_fput_ps(fh, "    ~fb = ~fams | Where-Object { ~_ -match 'DengXian|YaHei|SimHei|Agency' } | Select-Object -First 1")
+    _figset_fput_ps(fh, "    if (-not ~fb) { ~fb = (~fams | Sort-Object { ~cjkMap[~_].Count } | Select-Object -First 1) }")
+    _figset_fput_ps(fh, "    ~cjkSamps = (@(~cjkMap[~fb] | Select-Object -Unique -First 3) -join ' | ')")
+    _figset_fput_ps(fh, "  }")
+    _figset_fput_ps(fh, "  ~clipCnt = ~clips.Count")
+    _figset_fput_ps(fh, "  ~clipSamps = if (~clipCnt -gt 0) { (@(~clips | Select-Object -Unique -First 3) -join ' | ') } else { '' }")
+    _figset_fput_ps(fh, "  ~inv = [System.Globalization.CultureInfo]::InvariantCulture")
+    _figset_fput_ps(fh, "  ~scrOut = if (~scrMin -lt 1e8) { ([Math]::Round(~scrMin,4)).ToString(~inv) } else { '.' }")
+    _figset_fput_ps(fh, "  ~outLines = @('1', ([Math]::Round(~bodyMin,4)).ToString(~inv), ([Math]::Round(~maxPt,4)).ToString(~inv), ~nsp.ToString(), ([Math]::Round(~rawMin,4)).ToString(~inv), ~bodyFont, ~bodyTxt, ~scrOut, ~scrTxt, ~cjkSplit.ToString(), ~cjkFonts, ~cjkSamps, ~clipCnt.ToString(), ~clipSamps)")
+    _figset_fput_ps(fh, "  [System.IO.File]::WriteAllLines(~o, ~outLines, ~utf8)")
+    _figset_fput_ps(fh, "} catch {")
+    _figset_fput_ps(fh, "  [System.IO.File]::WriteAllLines(~o, @('0', ~_.Exception.Message), ~utf8)")
+    _figset_fput_ps(fh, "}")
+}
+
 void _figset_write_pdf_fs_ps1(string scalar ps1)
 {
     real scalar fh
-    string scalar d
-    d = char(36)
     fh = fopen(ps1, "w")
-    fput(fh, "param([string]" + d + "p, [string]" + d + "o)")
-    fput(fh, d + "ErrorActionPreference = 'Stop'")
-    fput(fh, "try {")
-    fput(fh, "  if (-not [System.IO.Path]::IsPathRooted(" + d + "p)) { " + d + "p = Join-Path (Get-Location).Path " + d + "p }")
-    fput(fh, "  if (-not [System.IO.Path]::IsPathRooted(" + d + "o)) { " + d + "o = Join-Path (Get-Location).Path " + d + "o }")
-    fput(fh, "  " + d + "bytes = [System.IO.File]::ReadAllBytes(" + d + "p)")
-    fput(fh, "  " + d + "lat = [System.Text.Encoding]::GetEncoding('ISO-8859-1')")
-    fput(fh, "  " + d + "txt = " + d + "lat.GetString(" + d + "bytes)")
-    fput(fh, "  " + d + "cids = @()")
-    fput(fh, "  if (" + d + "txt -match '/Contents\s+(\d+)\s+0\s+R') { " + d + "cids += [int]" + d + "Matches[1] }")
-    fput(fh, "  elseif (" + d + "txt -match '(?s)/Contents\s*\[([^\]]+)\]') {")
-    fput(fh, "    foreach (" + d + "m in [regex]::Matches(" + d + "Matches[1], '(\d+)\s+0\s+R')) { " + d + "cids += [int]" + d + "m.Groups[1].Value }")
-    fput(fh, "  }")
-    fput(fh, "  " + d + "sb = New-Object System.Text.StringBuilder")
-    fput(fh, "  foreach (" + d + "cid in " + d + "cids) {")
-    fput(fh, "    " + d + "m = [regex]::Match(" + d + "txt, '(?s)\b' + " + d + "cid + '\s+0\s+obj\s*<<(.*?)>>\s*stream\r?\n')")
-    fput(fh, "    if (-not " + d + "m.Success) { continue }")
-    fput(fh, "    " + d + "dict = " + d + "m.Groups[1].Value")
-    fput(fh, "    " + d + "st = [int](" + d + "m.Index + " + d + "m.Length)")
-    fput(fh, "    " + d + "en = [int]" + d + "txt.IndexOf('endstream', " + d + "st)")
-    fput(fh, "    if (" + d + "en -lt 0) { continue }")
-    fput(fh, "    " + d + "ln = [int](" + d + "en - " + d + "st)")
-    fput(fh, "    while (" + d + "ln -gt 0 -and (" + d + "bytes[" + d + "st+" + d + "ln-1] -eq 10 -or " + d + "bytes[" + d + "st+" + d + "ln-1] -eq 13)) { " + d + "ln-- }")
-    fput(fh, "    if (" + d + "dict -match '/FlateDecode') {")
-    fput(fh, "      " + d + "ms = [System.IO.MemoryStream]::new(" + d + "bytes, [int](" + d + "st + 2), [int](" + d + "ln - 2))")
-    fput(fh, "      " + d + "ds = [System.IO.Compression.DeflateStream]::new(" + d + "ms, [System.IO.Compression.CompressionMode]::Decompress)")
-    fput(fh, "      " + d + "sr = [System.IO.StreamReader]::new(" + d + "ds, " + d + "lat)")
-    fput(fh, "      [void]" + d + "sb.AppendLine(" + d + "sr.ReadToEnd())")
-    fput(fh, "      " + d + "sr.Close(); " + d + "ds.Close(); " + d + "ms.Close()")
-    fput(fh, "    } else {")
-    fput(fh, "      [void]" + d + "sb.AppendLine(" + d + "lat.GetString(" + d + "bytes, " + d + "st, " + d + "ln))")
-    fput(fh, "    }")
-    fput(fh, "  }")
-    fput(fh, "  " + d + "stk = New-Object System.Collections.Generic.Stack[double[]]")
-    fput(fh, "  " + d + "ctm = [double[]]@(1.0,0.0,0.0,1.0,0.0,0.0)")
-    fput(fh, "  " + d + "tm = [double[]]@(1.0,0.0,0.0,1.0,0.0,0.0)")
-    fput(fh, "  " + d + "inBT = " + d + "false; " + d + "tf = 0.0; " + d + "minPt = 1e9; " + d + "maxPt = 0.0; " + d + "nsp = 0")
-    fput(fh, "  foreach (" + d + "raw in (" + d + "sb.ToString() -split '\r?\n')) {")
-    fput(fh, "    " + d + "l = " + d + "raw.Trim(); if (" + d + "l.Length -eq 0) { continue }")
-    fput(fh, "    if (" + d + "l -eq 'q') { " + d + "stk.Push([double[]]" + d + "ctm.Clone()); continue }")
-    fput(fh, "    if (" + d + "l -eq 'Q') { if (" + d + "stk.Count -gt 0) { " + d + "ctm = " + d + "stk.Pop() }; continue }")
-    fput(fh, "    if (" + d + "l -match '^([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+cm$') {")
-    fput(fh, "      " + d + "a=[double]" + d + "Matches[1]; " + d + "b=[double]" + d + "Matches[2]; " + d + "c=[double]" + d + "Matches[3]; " + d + "dd=[double]" + d + "Matches[4]; " + d + "e=[double]" + d + "Matches[5]; " + d + "f=[double]" + d + "Matches[6]")
-    fput(fh, "      " + d + "ctm = [double[]]@((" + d + "a*" + d + "ctm[0]+" + d + "b*" + d + "ctm[2]),(" + d + "a*" + d + "ctm[1]+" + d + "b*" + d + "ctm[3]),(" + d + "c*" + d + "ctm[0]+" + d + "dd*" + d + "ctm[2]),(" + d + "c*" + d + "ctm[1]+" + d + "dd*" + d + "ctm[3]),(" + d + "e*" + d + "ctm[0]+" + d + "f*" + d + "ctm[2]+" + d + "ctm[4]),(" + d + "e*" + d + "ctm[1]+" + d + "f*" + d + "ctm[3]+" + d + "ctm[5]))")
-    fput(fh, "      continue }")
-    fput(fh, "    if (" + d + "l -eq 'BT') { " + d + "inBT = " + d + "true; " + d + "tm = [double[]]@(1.0,0.0,0.0,1.0,0.0,0.0); continue }")
-    fput(fh, "    if (" + d + "l -eq 'ET') { " + d + "inBT = " + d + "false; continue }")
-    fput(fh, "    if (" + d + "l -match '^/F\d+\s+([\d\.]+)\s+Tf$') { " + d + "tf = [double]" + d + "Matches[1]; continue }")
-    fput(fh, "    if (" + d + "inBT -and " + d + "l -match '^([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+Tm$') {")
-    fput(fh, "      " + d + "tm = [double[]]@([double]" + d + "Matches[1],[double]" + d + "Matches[2],[double]" + d + "Matches[3],[double]" + d + "Matches[4],[double]" + d + "Matches[5],[double]" + d + "Matches[6]); continue }")
-    fput(fh, "    " + d + "hasNonEmpty = " + d + "false")
-    fput(fh, "    if (" + d + "inBT -and " + d + "l -match '^<([0-9A-Fa-f]+)>\s+Tj$') {")
-    fput(fh, "      " + d + "hx = " + d + "Matches[1]")
-    fput(fh, "      for (" + d + "i = 0; " + d + "i + 3 -lt " + d + "hx.Length; " + d + "i += 4) { if ([Convert]::ToInt32(" + d + "hx.Substring(" + d + "i,4),16) -ne 32) { " + d + "hasNonEmpty = " + d + "true; break } }")
-    fput(fh, "    } elseif (" + d + "inBT -and " + d + "l -match '^\((.*)\)\s+Tj$') {")
-    fput(fh, "      if (" + d + "Matches[1].Trim().Length -gt 0) { " + d + "hasNonEmpty = " + d + "true }")
-    fput(fh, "    } elseif (" + d + "inBT -and " + d + "l -match '^\[(.*)\]\s+TJ$') {")
-    fput(fh, "      if ([regex]::IsMatch(" + d + "Matches[1], '\([^\s\)]+\)|<[0-9A-Fa-f]{4,}>')) { " + d + "hasNonEmpty = " + d + "true }")
-    fput(fh, "    }")
-    fput(fh, "    if (" + d + "hasNonEmpty -and " + d + "tf -gt 0) {")
-    fput(fh, "      " + d + "vyx = " + d + "tm[2]*" + d + "ctm[0] + " + d + "tm[3]*" + d + "ctm[2]")
-    fput(fh, "      " + d + "vyy = " + d + "tm[2]*" + d + "ctm[1] + " + d + "tm[3]*" + d + "ctm[3]")
-    fput(fh, "      " + d + "pt = " + d + "tf * [Math]::Sqrt(" + d + "vyx*" + d + "vyx + " + d + "vyy*" + d + "vyy)")
-    fput(fh, "      if (" + d + "pt -gt 0.1) { " + d + "nsp++; if (" + d + "pt -lt " + d + "minPt) { " + d + "minPt = " + d + "pt }; if (" + d + "pt -gt " + d + "maxPt) { " + d + "maxPt = " + d + "pt } }")
-    fput(fh, "    }")
-    fput(fh, "  }")
-    fput(fh, "  if (" + d + "nsp -gt 0) {")
-    fput(fh, "    [System.IO.File]::WriteAllLines(" + d + "o, @('1', ([Math]::Round(" + d + "minPt,4)).ToString([System.Globalization.CultureInfo]::InvariantCulture), ([Math]::Round(" + d + "maxPt,4)).ToString([System.Globalization.CultureInfo]::InvariantCulture), " + d + "nsp.ToString()))")
-    fput(fh, "  } else {")
-    fput(fh, "    [System.IO.File]::WriteAllLines(" + d + "o, @('0', 'no non-empty text spans found in PDF content stream'))")
-    fput(fh, "  }")
-    fput(fh, "} catch {")
-    fput(fh, "  [System.IO.File]::WriteAllLines(" + d + "o, @('0', " + d + "_.Exception.Message))")
-    fput(fh, "}")
+    _figset_ps1_part1(fh)
+    _figset_ps1_part2(fh)
+    _figset_ps1_part3(fh)
     fclose(fh)
 }
 
 void _figset_read_pdf_fs_out(string scalar outpath)
 {
-    real scalar fh, ok
-    string scalar l1, l2, l3, l4
+    real scalar fh, ok, i
+    string colvector ls
+    string scalar ln
 
     st_local("pdf_fs_ok", "0")
     st_local("pdf_min_pt", ".")
+    st_local("pdf_raw_min_pt", ".")
     st_local("pdf_max_pt", ".")
     st_local("pdf_nspans", "0")
+    st_local("pdf_min_font", "")
+    st_local("pdf_min_text", "")
+    st_local("pdf_script_pt", ".")
+    st_local("pdf_script_text", "")
+    st_local("pdf_cjk_split", ".")
+    st_local("pdf_cjk_fonts", "")
+    st_local("pdf_cjk_samples", "")
+    st_local("pdf_clip_cnt", ".")
+    st_local("pdf_clip_samples", "")
     st_local("pdf_fs_reason", "")
 
     fh = _fopen(outpath, "r")
@@ -5917,22 +6421,34 @@ void _figset_read_pdf_fs_out(string scalar outpath)
         st_local("pdf_fs_reason", "Windows .NET PDF stream helper did not produce output")
         return
     }
-    l1 = fget(fh)
-    l2 = fget(fh)
-    l3 = fget(fh)
-    l4 = fget(fh)
+    ls = J(14, 1, "")
+    for (i = 1; i <= 14; i++) {
+        ln = fget(fh)
+        if (rows(ln) == 0) break
+        ls[i] = strtrim(subinstr(ln, char(13), "", .))
+    }
     fclose(fh)
 
-    if (rows(l1) == 0) return
-    ok = strtoreal(strtrim(subinstr(l1, char(13), "", .)))
-    if (ok == 1 & rows(l2) > 0 & rows(l3) > 0 & rows(l4) > 0) {
+    if (ls[1] == "") return
+    ok = strtoreal(ls[1])
+    if (ok == 1 & ls[2] != "" & ls[3] != "" & ls[4] != "") {
         st_local("pdf_fs_ok", "1")
-        st_local("pdf_min_pt", strtrim(subinstr(l2, char(13), "", .)))
-        st_local("pdf_max_pt", strtrim(subinstr(l3, char(13), "", .)))
-        st_local("pdf_nspans", strtrim(subinstr(l4, char(13), "", .)))
+        st_local("pdf_min_pt", ls[2])
+        st_local("pdf_max_pt", ls[3])
+        st_local("pdf_nspans", ls[4])
+        st_local("pdf_raw_min_pt", (ls[5] != "" ? ls[5] : ls[2]))
+        st_local("pdf_min_font", ls[6])
+        st_local("pdf_min_text", ls[7])
+        st_local("pdf_script_pt", (ls[8] != "" ? ls[8] : "."))
+        st_local("pdf_script_text", ls[9])
+        st_local("pdf_cjk_split", (ls[10] != "" ? ls[10] : "0"))
+        st_local("pdf_cjk_fonts", ls[11])
+        st_local("pdf_cjk_samples", ls[12])
+        st_local("pdf_clip_cnt", (ls[13] != "" ? ls[13] : "0"))
+        st_local("pdf_clip_samples", ls[14])
     }
-    else if (rows(l2) > 0) {
-        st_local("pdf_fs_reason", strtrim(subinstr(l2, char(13), "", .)))
+    else if (ls[2] != "") {
+        st_local("pdf_fs_reason", ls[2])
     }
 }
 
