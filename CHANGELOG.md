@@ -1,0 +1,96 @@
+# Changelog
+
+All notable changes to **`acadpub` / `figset`** are documented in this file.  
+Verification scope: unless explicitly stated otherwise, automated regression suites and PDF/PNG/SVG/EPS readback checks are verified on **Windows + Stata 18.0**; **Stata 16/17** and **macOS/Linux** remain untested on target platforms.
+
+---
+
+## [2.7.1] — 2026-12-17
+
+### Added
+- **Isolated SVG & EPS edge-case test suite (`tests/test_svg_eps_edges.do`, 17/17 PASS)** and **unified master regression runner (`tests/run_all_tests.do` with `all`, `core`, and `recent` modes; 13/13 suites PASS on Windows + Stata 18.0)**: Empirically verified Windows Stata 18.0 SVG XML (UTF-8 CJK, `'SimSun'` / `'Times New Roman'` / `italic`, `#F4F6F9` `panelstrip`, segmented dashed lines, true `fill-opacity`) and EPS PostScript boundaries (`%%HiResBoundingBox` & pure-ASCII `Times`/`Helvetica` preserved; Stata 18 EPS strips `%` opacity to opaque RGB and replaces CJK/non-WinAnsi glyphs with `?`), plus CJK+space paths, `noreplace`, atomic rollback, `bwcheck` skip, and read-only `figset check` `status=unchecked` handling.
+- **Full release changelog (`CHANGELOG.md`)**: Consolidated release history from `v2.0.0` through `v2.7.1`.
+
+### Changed
+- **Homepage gallery & documentation alignment**: Refreshed early `v2.3.0`-era homepage preview plates (`figures/preview_before_after.png`, `figures/preview_example_en.png`, `figures/preview_example_cn.png`) under `v2.7.x` styling, and documented measured Windows Stata 18.0 SVG/EPS capabilities and limitations across `f/figset.sthlp`, `README.md`, and `README_EN.md`.
+- Dynamic scheme output format is unchanged from `v2.7.0` (retains `acadpub_cache_v270` cache namespace for zero-churn upgrades).
+
+---
+
+## [2.7.0] — 2026-12-17
+
+### Added
+- **Orthogonal `fillstyle(default | contrast)` pre-plot option**: Extends the hue-faithful dark-vs-light contrast polarity across all 8 palettes to filled plot types while leaving `fillstyle(default)` and 5-character `_ap6_*` scheme names unchanged:
+  - **Grouped boxplots (`graph box`)**: `ΔL* = 35.2–51.7` across all 8 palettes with matching dark/light outlier markers.
+  - **Overlaid density areas (`twoway area` / `rarea`)**: `ΔL* = 20.4–28.9` with strictly `solid` outlines (`linewidth 0.48`, zero dashed x-axis clutter).
+  - **Gentle overlaid histograms**: `figset colors, fillstyle(contrast)` returns `r(hist1..12)` / `r(histline1..12)` (`ΔL* = 22.7–29.7`) alongside contrast `r(box#)` / `r(boxline#)` and `r(area#)` / `r(arealine#)`.
+- **One-line `preset(contrast)`**: Expands `markstyle(contrast)` + `fillstyle(contrast)` together (`style(default) palette(classic) barstyle(categorical) spines(open) histstyle(default)`) without touching persistent device fonts; explicit options always override.
+- **6-character self-describing scheme codec (`_ap6_*k_*`)**: Full cold-session `figset use` LiveGPH round-trip and `bundlescheme` support alongside 100% compatibility with existing 5-character `_ap6_*` schemes.
+- **Showcase & verification artifacts**: `examples/demo_v270_fillstyle_contrast.do`, `tests/test_v270_fillstyle_contrast.do` (29/29 PASS), and `figures/preview_v270_*.png`.
+
+### Changed
+- **Bilingual README overhaul**: Restructured `README.md` (`Summary in English`, feature lists, audit tables, and balanced column proportions) and `README_EN.md`.
+- Bumped dynamic cache directory namespace to `acadpub_cache_v270` (`T4` warm cache median `2.5 ms`, cold build `8.0 ms`, `0` failures).
+
+---
+
+## [2.6.0] — 2026-12-17
+
+### Added
+- **`markstyle(contrast)`**: Hue-faithful enlarged markers (`1.54 / 1.50 / 1.46 / 1.52`) pairing deep rich dark groups with airy luminous light groups and softened mid-light rims across all 8 palettes (`ΔL* = 35.4–51.3`, area-weighted `fill+rim ΔL*_vis = 30.7–50.0`), with non-colliding `_ap6_*k*` scheme code, `figset colors, markstyle(contrast)`, and `figset use` support.
+- **`panelstrip` post-plot toggle**: One-click `#F4F6F9` full-width cool-gray subplot header strips (`#DEE4EC` `0.18` hairline border) for single subplots and embedded `graph combine` / `grc1leg2` subpanels while keeping outer combined titles pure white and borderless.
+- **`fixmarkers` post-plot toggle**: One-click 3D `jewel` / `contrast` / `clean` marker restoration on scatter layers flattened by third-party packages (`binscatter2`, `binsreg`, `rdplot`) or manual `mcolor()`, preserving original symbols and strictly skipping non-marker layers and invisible `msymbol(none)` text layers.
+- Added `examples/demo_v260_visual_globals.do`, `tests/test_v260_visual_globals.do` (29/29 PASS), and `figures/preview_v260_*.png`.
+
+---
+
+## [2.5.0] — 2026-12-17
+
+### Added
+- **Cross-session LiveGPH loader (`figset use`) & optional `bundlescheme`** (`AP-23`): Reads LiveGPH scheme headers in pure Mata and regenerates missing dynamic `_ap6_*` child schemes in cache without changing active `c(scheme)`.
+- **Opt-in axis-label mixed typography (`fontscope(titles | labels)`)** (`AP-24`): Unifies non-ASCII categorical and custom axis labels in `SimSun` with 6 safety guardrails (zero rule-tick duplication, exact `hbar` coordinates, idempotency, atomic rollback), paired with automatic UTF-8 CJK vertical-axis left-whitespace reclamation in `figset polish`.
+- **Upgraded read-only `figset check`** (`AP-21`, `AP-27`, `AP-28`): Added `hbargraph_g` grayscale checks, `combinegraph_g` unpolished-subplot notices, body vs. super/subscript min font separation with object attribution, ideograph-level CJK font-split detection, `[UPSCALING]` banner, and MediaBox edge-clipping checks.
+- **Visual refinements & empirical recipes** (`AP-29`, `AP-32`, `AP-33`, `AP-34`): Cool-gray `by()` facet header strips, upright `(a)–(h)` / `(A)–(H)` facet tags, slim 2D contour colorbars with mixed-font `ztitle`, series-rimmed `graph box` outlines with airy translucent outliers, enlarged `>= 7 pt` default labels at 160 mm, named linepatterns surviving `lcolor()`/`lwidth()` cloning, and `examples/demo_v250_features.do` (5×5 continuous heatmap, nested 90%/95% CI `coefplot`, `binscatter2`, `grc1leg2`).
+- Regenerated all 24 high-resolution theme showcase boards (`figures/board_01..08_p1..p3.png`).
+
+### Fixed
+- Long Chinese `note()` / `caption()` crowding y-axis titles and tight legend-to-note gap (`AP-20`: explicit `note_span yes`, `caption_span yes`, `margin small_body`).
+- Mixed-font splitting of `by()` facet subtitle arrays and `text()` annotations (`AP-22`).
+- En-dash (`–`, U+2013) misrouted to CJK font while preserving Chinese em-dash (`——`, U+2014) in `SimSun` (`AP-25`).
+- Legend aspect-ratio branch alignment (`xsize >= 6.4` & `aspect >= 1.85`) and narrow-plotregion width bounds (`AP-26`).
+
+---
+
+## [2.4.0] — 2026-12-17
+
+### Added
+- **Stata-style subcommands sharing a single core** (`AP-18`): `figset set`, `figset polish`, `figset export`, `figset query`, `figset restore`, `figset reset`, `figset clearcache`, `figset colors`, and read-only `figset check` (with exact full spelling enforced).
+- **One-line presets** (`AP-19`): `preset(journal | journal_cn | slides | print)` with zero persistent device-font writes and explicit override precedence.
+- **Read-only single-source palette query (`figset colors`)** (`AP-15`) and **session export defaults (`exportformats()`, `exportdpi()`, `gph`)** (`AP-16`).
+- **3-class semantic diverging bars (`barstyle(diverging | diverging_rev)`)** and print-calibrated `cblind` bar series 3 (`AP-10`: grayscale gap raised from `0.00` to `24.79`).
+- Full isolated test and benchmark suite (`T1`–`T4`, `tests/audit_palettes.do`, `tests/verify_t3_artifacts.ps1`).
+
+### Fixed
+- Multi-line textbox protection, nested SMCL preservation, and atomic write-back rollback (`AP-01`).
+- Eliminated unrequested persistent `graph set` device-font mutations under bare `figset`, mixed mode, and `install_local.do`; separated `reset` vs. `restore` (`AP-02`).
+- Structured `r()` execution accounting and failure-blocking export abort (`AP-03`), `slides` duplicate linewidth override (`AP-04`), upfront option validation (`AP-05`), versioned isolated cache directory & safe `adopath +` (`AP-06`), atomic multi-format export with isolated `bwcheck` temp script (`AP-07`), PNG pixel-width bounds & DPI metadata clarity (`AP-08`), target-graph legend sizing immune to unrelated `c(scheme)` switches (`AP-12`), and redundant `graph display` / HSL elimination (`AP-14`).
+
+---
+
+## [2.3.0] — 2026-12-16
+
+- Rebranded package from `econpub` to **`acadpub`** for broader quantitative social sciences and empirical research.
+- Restored **Stata 16.0+ compatibility** (`#include s2color` base with Stata 18 visual parity) and zero third-party dependencies.
+- Aligned README syntax and bilateral English/Chinese examples with `help figset`.
+
+---
+
+## [2.2.0] — 2026-12-15
+
+- Added `markstyle(jewel | clean)` and `histstyle(default | crisp)`, automated CJK & wide-canvas legend centering, and pure-Mata deterministic 20-panel showcase board generator (`examples/render_showcase_boards.do`).
+
+---
+
+## [2.0.0] — 2026-12-14
+
+- Initial public release of the 8 curated 12-color publication palettes, open-spine white canvas baseline, translucent bars/scatters/histograms, and interactive `figset` controller.

@@ -3,11 +3,11 @@
 **中文说明 / Language**: **[中文文档 (README.md)](README.md)** | **English Documentation (`README_EN.md`)**
 
 [![Stata](https://img.shields.io/badge/Stata-%3E%3D%2016.0-163E6C.svg)](#2-installation)
-[![Version](https://img.shields.io/badge/Version-2.7.0-3676AC.svg)](#1-key-features)
+[![Version](https://img.shields.io/badge/Version-2.7.1-3676AC.svg)](#1-key-features)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-3E7CB1.svg)](#1-key-features)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A83E2B.svg)](LICENSE)
 
-`acadpub` (`v2.7.0`) pairs a pure-white, open-spine publication Stata graphics scheme ([scheme-acadpub.scheme](s/scheme-acadpub.scheme)) with the interactive [figset.ado](f/figset.ado) toolkit — covering curated palettes, one-line presets, target-aware legend centering, multi-line bilingual typography, cross-session LiveGPH reopening (`figset use`), atomic multi-format export, Stata-style subcommands, and read-only publication diagnostics.
+`acadpub` (`v2.7.1`) pairs a pure-white, open-spine publication Stata graphics scheme ([scheme-acadpub.scheme](s/scheme-acadpub.scheme)) with the interactive [figset.ado](f/figset.ado) toolkit — covering curated palettes, one-line presets, target-aware legend centering, multi-line bilingual typography, cross-session LiveGPH reopening (`figset use`), atomic multi-format export, Stata-style subcommands, and read-only publication diagnostics.
 
 > **Compatibility & Dependencies**: **Zero third-party package dependencies**; runs out of the box on Stata 16.0+ (`s2color`-compatible base) across economics, political science, sociology, public policy, management, replication packages, and academic presentations. Full automated regression and PDF/pixel checks are verified on **Windows Stata 18.0** (Stata 16/17 and macOS/Linux have not yet been tested on target platforms).
 
@@ -362,12 +362,12 @@ Bitmap rendering cannot establish vector PDF font embedding. Measured directly f
 
 | Graph Text Object | `polish` Rewrite | PNG | PDF Font & Embedding | SVG | Reloaded `.gph` |
 | :--- | :---: | :--- | :--- | :--- | :--- |
-| Title, subtitle, `by()` facet subtitles, axis titles, colorbar `ztitle`, `text()`, legend, note | **Yes (default)** | SimSun + Times (math italics; compact `2010–2023`) | CJK: `HPDF*+SimSun` (**embedded `/FontFile2`**); ASCII Latin/digits: `Times-Roman/Bold/Italic` (Base-14 Type1, **not embedded**); non-WinAnsi symbols (`τ`, `×`, `−`) fall back to system fonts unless `enfont("Georgia")` is set | Explicit `'SimSun'` and `'Times New Roman'` (not embedded; viewer fonts required) | Preserves SMCL tags intact; editable |
+| Title, subtitle, `by()` facet subtitles, axis titles, colorbar `ztitle`, `text()`, legend, note | **Yes (default)** | SimSun + Times (math italics; compact `2010–2023`) | CJK: `HPDF*+SimSun` (**embedded `/FontFile2`**); ASCII Latin/digits: `Times-Roman/Bold/Italic` (Base-14 Type1, **not embedded**); non-WinAnsi symbols (`τ`, `×`, `−`) fall back to system fonts unless `enfont("Georgia")` is set | Preserves UTF-8 CJK, dashes, Greek, `'SimSun'` / `'Times New Roman'` / `italic`, `#F4F6F9` strips & true `fill-opacity` (not embedded; viewer fonts required) | Preserves SMCL tags intact; editable |
 | Category axes (`over()`) & custom non-ASCII ticks | **Opt-in**<br>(`fontscope(labels)`) | OS fallback by default; SimSun + Times with `fontscope(labels)` | Default CJK falls back to `HPDF*+DengXian`; with `fontscope(labels)` unifies into `HPDF*+SimSun` (**embedded**) with zero left-spine shift and exact `hbar` coordinates | `'Helvetica'` by default; explicit CJK/Latin when opted in | Preserved intact inside LiveGPH |
 | Numeric axis ticks, `blabel(bar)`, `mlabel()` | No (left intact) | Sans-serif digits | `Helvetica` (Base-14 Type1, **not embedded**) | `'Helvetica'` | Preserved intact |
 | Embedded subplots in `graph combine` | Pre-polished before combining | Preserves pre-polished styling | Matches single graph; `polish` and `check` warn read-only if subplots were not pre-polished | Matches single graph | Preserved & editable |
 
-#### G. Legacy vs. Subcommand Equivalence, Portable LiveGPH, Presets, Third-Party Interop & Read-Only Diagnostics (`v2.7.0`)
+#### G. Legacy vs. Subcommand Equivalence, Portable LiveGPH, Presets, Third-Party Interop & Read-Only Diagnostics (`v2.7.1`)
 
 1. **Subcommand Equivalence & State Inheritance**: Subcommands share the single `figset` core and produce identical schemes, graph objects, exported deliverables, and `r()` results:
 
@@ -418,7 +418,9 @@ Diagnostic output is structured into four clear blocks:
 | `binscatter` (7.02) | Run `binscatter y x, by(grp) savedata("tmp") replace`, import `tmp.csv`, and plot `x_by1/y_by1...` via native `twoway` | Older `binscatter` rejects RGB triples in `colors()`; native `twoway` preserves palette and `jewel` markers |
 | `grc1leg2` | Polish each subplot first, combine with `grc1leg2 ..., legendfrom(...)`, then run `figset polish, panelstrip` on the combined figure | Automatically centers the shared bottom legend with target-canvas key scaling and cool-gray subplot headers |
 
-> **Verified vs. Untested Environments**: Full automated regression and PDF/pixel verification have been completed on **Windows Stata 18.0** only. **Stata 16.0 / 17.0, macOS / Linux, and SVG / EPS edge cases** have not yet been tested directly on target platforms.
+> **Measured EPS Boundaries (Windows Stata 18.0; [tests/test_svg_eps_edges.do](tests/test_svg_eps_edges.do))**: Stata 18 EPS preserves exact `%%HiResBoundingBox` physical inches and PostScript Base-14 `Times` / `Helvetica` on pure-ASCII English charts without translucent overlaps, but its 8-bit PostScript engine **strips `%` opacity to 100% opaque RGB** (causing overlaid `twoway area` / `ci_area` layers to occlude series underneath) and **substitutes `?` for CJK and non-WinAnsi glyphs**. Prefer **PDF** (or **SVG**) for bilingual CJK charts or translucent `jewel` / `contrast` / CI-band graphics; reserve EPS for pure-ASCII opaque plots or `markstyle(clean)`.
+
+> **Verified vs. Untested Environments**: Full automated regression and PNG / PDF / SVG / EPS / LiveGPH verification (runnable via [tests/run_all_tests.do](tests/run_all_tests.do)) have been completed on **Windows Stata 18.0** only. **Stata 16.0 / 17.0 and macOS / Linux** have not yet been tested directly on target platforms.
 
 ---
 
@@ -462,19 +464,20 @@ Diagnostic output is structured into four clear blocks:
 ```text
 stata-acadpub/
 ├── stata.toc                        # Stata net install table of contents
-├── acadpub.pkg                      # Stata net install package manifest (v2.7.0)
+├── acadpub.pkg                      # Stata net install package manifest (v2.7.1)
 ├── install_local.do                 # Offline installer for unzipped collaboration bundles
 ├── README.md                        # Chinese guide (中文使用与设计指南)
 ├── README_EN.md                     # English guide (this document)
+├── CHANGELOG.md                     # Release history (v2.0.0–v2.7.1)
 ├── LICENSE                          # MIT License (Copyright (c) 2026 probmetrics)
 ├── .gitignore
 ├── a/
 │   └── acadpub.sthlp                # help acadpub interactive quick switcher
 ├── f/
-│   ├── figset.ado                   # Main figset command (v2.7.0)
+│   ├── figset.ado                   # Main figset command (v2.7.1)
 │   └── figset.sthlp                 # Full help figset reference manual
 ├── s/
-│   └── scheme-acadpub.scheme        # Base publication scheme file (v2.7.0)
+│   └── scheme-acadpub.scheme        # Base publication scheme file (v2.7.1)
 ├── examples/
 │   ├── demo_acadpub.do              # Quick starter, graph combine & read-only check workflow
 │   ├── demo_stage2_quality.do       # Diverging bars, tiny-segment labeling & print-width combine recipes
@@ -482,7 +485,7 @@ stata-acadpub/
 │   ├── demo_v260_visual_globals.do  # High-contrast markers, panelstrip headers & fixmarkers restoration
 │   ├── demo_v270_fillstyle_contrast.do # Contrast boxplots, solid-outline density areas & gentle histograms
 │   └── render_showcase_boards.do    # Pure-Mata deterministic generator for all 24 showcase boards
-├── tests/                           # Zero-dependency isolated regression suites (palettes, text, export, quality, perf, interop)
+├── tests/                           # Zero-dependency isolated regression suites (master run_all_tests.do + palettes, text, SVG/EPS, quality, perf, interop)
 └── figures/                         # Native contrast preview, visual upgrades & all 8 themes (3-part showcase boards)
 ```
 

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.7.0  17dec2026}{...}
+{* *! version 2.7.1  17dec2026}{...}
 {vieweralsosee "acadpub" "help acadpub"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "[G-2] graph set" "help graph_set"}{...}
@@ -13,7 +13,7 @@
 {viewerjumpto "Examples" "figset##examples"}{...}
 {viewerjumpto "Technical Remarks" "figset##remarks"}{...}
 {viewerjumpto "Author" "figset##author"}{...}
-{right:package {bf:acadpub} v2.7.0 ({browse "https://github.com/probmetrics/stata-acadpub":GitHub})}
+{right:package {bf:acadpub} v2.7.1 ({browse "https://github.com/probmetrics/stata-acadpub":GitHub})}
 {hline}
 {title:Title}
 
@@ -226,8 +226,8 @@ be spelled in full (e.g., {cmd:figset set}, not {cmd:figset s};
 {cmd:palette()}, not {cmd:pal()}; {cmd:polish}, not {cmd:pol}). Ambiguous
 abbreviations or cross-phase option mixing are rejected with {cmd:r(198)} or
 {cmd:r(101)} without modifying session state. Requirements: Stata 16.0 or
-higher (verified on Windows Stata 18.0; Stata 16/17, macOS/Linux, and
-SVG/EPS edge cases not yet tested); zero third-party packages.
+higher (verified on Windows Stata 18.0 across PNG, PDF, SVG, EPS, and LiveGPH;
+Stata 16/17 and macOS/Linux not yet tested); zero third-party packages.
 
 
 {marker description}{...}
@@ -935,8 +935,16 @@ ASCII Latin/digits/parentheses map to PDF Base-14 Type-1 {cmd:Times-Roman} /
 {cmd:Times-Bold} / {cmd:Times-Italic} ({bf:not embedded}); non-WinAnsi symbols
 inside Times runs (such as Greek {it:tau}, {cmd:×}, or Unicode minus U+2212)
 fall back to an installed system TrueType subset unless {cmd:enfont("Georgia")}
-is chosen. In SVG, explicit {cmd:'SimSun'} and {cmd:'Times New Roman'} styles
-are written without embedding (viewer fonts required).{p_end}
+is chosen. In SVG, explicit {cmd:'SimSun'}, {cmd:'Times New Roman'}, and
+{cmd:font-style="italic"} styles, UTF-8 CJK/en-dash/em-dash/Greek glyphs,
+{cmd:panelstrip} {cmd:#F4F6F9} strips, segmented dashed curves, and vector
+{cmd:fill-opacity} transparency are all preserved without font embedding (viewer
+fonts required). In EPS, Stata's 8-bit PostScript engine preserves exact
+{cmd:%%HiResBoundingBox} physical inches and Base-14 {cmd:Times}/{cmd:Helvetica}
+for pure-ASCII English figures without translucent overlays, but strips {cmd:%}
+opacity to 100% opaque RGB and substitutes {cmd:?} for CJK and non-WinAnsi
+glyphs; use PDF (or SVG) for bilingual CJK figures or any translucent
+{cmd:jewel}/{cmd:contrast}/{cmd:ci_area} graphics.{p_end}
 {p 8 12 2}- {bf:Category axes (over()) & custom non-ASCII tick labels}:
 Left intact under default {cmd:fontscope(titles)} (ASCII uses {cmd:Helvetica},
 CJK falls back to {cmd:HPDF*+DengXian}); unified into {bf:SimSun} +
@@ -970,7 +978,7 @@ Jann's {bf:grstyle}/{bf:palettes}/{bf:colrspace}, Masataka Okabe & Kei Ito's
 CUD, and Paul Tol's scientific color schemes.
 
 {pstd}
-Package {bf:acadpub} ({cmd:figset} and scheme {bf:acadpub}) v2.7.0, MIT
+Package {bf:acadpub} ({cmd:figset} and scheme {bf:acadpub}) v2.7.1, MIT
 License.{break}
 Maintainer: {browse "https://github.com/probmetrics":probmetrics}{break}
 Repository:

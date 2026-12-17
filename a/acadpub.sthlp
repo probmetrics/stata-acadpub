@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.7.0  17dec2026}{...}
+{* *! version 2.7.1  17dec2026}{...}
 {vieweralsosee "figset" "help figset"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "[G-2] set scheme" "help set_scheme"}{...}
@@ -7,7 +7,7 @@
 {viewerjumpto "Overview" "acadpub##overview"}{...}
 {viewerjumpto "Quick Switcher" "acadpub##switcher"}{...}
 {viewerjumpto "Acknowledgments & License" "acadpub##author"}{...}
-{right:{browse "https://github.com/probmetrics/stata-acadpub":acadpub v2.7.0 (GitHub)}}
+{right:{browse "https://github.com/probmetrics/stata-acadpub":acadpub v2.7.1 (GitHub)}}
 {hline}
 {title:Title}
 
@@ -106,7 +106,7 @@ Jann's {bf:grstyle}/{bf:palettes}/{bf:colrspace}, Masataka Okabe & Kei Ito's
 Color Universal Design (CUD), and Paul Tol's scientific color schemes.
 
 {p2colset 4 19 21 2}{...}
-{p2col :Version}{bf:acadpub} v2.7.0{p_end}
+{p2col :Version}{bf:acadpub} v2.7.1{p_end}
 {p2col :Release Date}17 Dec 2026{p_end}
 {p2col :Components}{cmd:figset.ado}, {cmd:figset.sthlp},
 {cmd:scheme-acadpub.scheme}, {cmd:acadpub.sthlp}{p_end}

@@ -3,7 +3,7 @@
 **Language / 语言**: **中文文档 (`README.md`)** | **[English Documentation (README_EN.md)](README_EN.md)**
 
 [![Stata](https://img.shields.io/badge/Stata-%3E%3D%2016.0-163E6C.svg)](#二安装方式--installation)
-[![Version](https://img.shields.io/badge/Version-2.7.0-3676AC.svg)](#一核心特性--key-features)
+[![Version](https://img.shields.io/badge/Version-2.7.1-3676AC.svg)](#一核心特性--key-features)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-3E7CB1.svg)](#一核心特性--key-features)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A83E2B.svg)](LICENSE)
 
@@ -13,7 +13,7 @@
 
 ### Summary in English
 
-`acadpub` (`v2.7.0`) pairs a pure-white, open-spine publication Stata scheme with the zero-dependency `figset` command — supporting both unified `figset, ...` options and exact-spelling subcommands (`set`, `polish`, `export`, `use`, `check`, `colors`, `query`, `restore`).
+`acadpub` (`v2.7.1`) pairs a pure-white, open-spine publication Stata scheme with the zero-dependency `figset` command — supporting both unified `figset, ...` options and exact-spelling subcommands (`set`, `polish`, `export`, `use`, `check`, `colors`, `query`, `restore`).
 
 - **8 Audited Palettes & Unified Contrast**: All 8 12-color base palettes exceed WCAG `3.0:1` non-text contrast on `#FFFFFF` (lowest `3.168` on `arctic`). Pair them with translucent `jewel` scatters (`%74` fill + `%96` rim), hollow `clean` rings, high-contrast `markstyle(contrast)` markers (`ΔL* = 35.4–51.3`), or `fillstyle(contrast)` across grouped boxplots (`ΔL* = 35.2–51.7`), solid-outline overlaid density areas (`ΔL* = 20.4–28.9`), and gentle overlaid histograms (`ΔL* = 22.7–29.7`) — all enabled in one line via `preset(contrast)`.
 - **Print-Calibrated Bars, Heatmaps & One-Click Polish**: Ships `categorical` / `ladder` / `diverging` / `diverging_rev` bars (with grayscale-calibrated `cblind` bars), `default` / `crisp` histogram edges, slim 2D contour colorbars, one-click `panelstrip` cool-gray subplot headers, and `fixmarkers` 3D marker restoration for flattened third-party scatters (`binscatter2`, `binsreg`, `rdplot`).
@@ -376,12 +376,12 @@ figset, polish font(arial_times) mathitalic name(comb) ///
 
 | 图形文字对象 | `polish` 改写 | PNG | PDF 实际字体与嵌入 | SVG | 重开 `.gph` |
 | :--- | :---: | :--- | :--- | :--- | :--- |
-| 标题、副标题、`by()` 分面子标题、轴标题、色条 `ztitle`、`text()` 注释、图例、脚注 | **默认改写** | 宋体 + Times 混排（含单字母斜体；`2010–2023` 无宽缝） | 中文：`HPDF*+SimSun`（**已嵌入 `/FontFile2`**）；ASCII 西文/数字：`Times-Roman/Bold/Italic`（Base-14 Type1，**未嵌入**）；`τ`/`×`/`−` 等非 WinAnsi 符号会回退至系统字体，若改用 `enfont("Georgia")` 则完整嵌入 TrueType 子集 | 显式写出 `'SimSun'` 与 `'Times New Roman'`（不嵌入，依赖阅读器字体） | 完整保留混排 SMCL 标签，可继续编辑 |
+| 标题、副标题、`by()` 分面子标题、轴标题、色条 `ztitle`、`text()` 注释、图例、脚注 | **默认改写** | 宋体 + Times 混排（含单字母斜体；`2010–2023` 无宽缝） | 中文：`HPDF*+SimSun`（**已嵌入 `/FontFile2`**）；ASCII 西文/数字：`Times-Roman/Bold/Italic`（Base-14 Type1，**未嵌入**）；`τ`/`×`/`−` 等非 WinAnsi 符号会回退至系统字体，若改用 `enfont("Georgia")` 则完整嵌入 TrueType 子集 | 完整保留 UTF-8 中文、破折号、希腊字母、`SimSun`/`Times New Roman`/斜体、`#F4F6F9` 灰条与矢量 `fill-opacity`（不嵌入，依赖阅读器字体） | 完整保留混排 SMCL 标签，可继续编辑 |
 | 分类轴 `over()` 与自定义非 ASCII 刻度 | **按需改写**<br>（`fontscope(labels)`） | 默认为系统回退；启用 `fontscope(labels)` 后转为宋体 + Times | 默认下中文落入 `HPDF*+DengXian`；启用 `fontscope(labels)` 后全部统一为 `HPDF*+SimSun`（**已嵌入**），且实测左轴脊线零漂移、`hbar` 柱心坐标不变 | 默认 `'Helvetica'`；启用 `fontscope(labels)` 后显式写宋体/西文 | 启用后随 LiveGPH 完整保留 |
 | 纯数字刻度、`blabel()`、`mlabel()` | 否（保留原状） | 无衬线数字 | `Helvetica`（Base-14 Type1，**未嵌入**） | `'Helvetica'` | 保留原状 |
 | `graph combine` 内嵌子图 | 拼图前子图各自改写 | 完整保留子图混排结果 | 与单图一致；若子图未先润色，`polish` 与 `check` 均只读提示 | 与单图一致 | 完整保留，外层与子图均可再编辑 |
 
-#### G. 新旧接口对照、跨会话复开、五套预设、第三方互操作与只读诊断 (`v2.7.0`)
+#### G. 新旧接口对照、跨会话复开、五套预设、第三方互操作与只读诊断 (`v2.7.1`)
 
 1. **新旧写法等价对照与状态继承**：子命令与既有 `figset, ...` 共用同一内核，产生完全等价的主题、图形与导出文件：
 
@@ -432,7 +432,9 @@ figset check g1 using "out/fig1", printwidth(160) minfontsize(7)
 | `binscatter` (7.02) | `binscatter y x, by(grp) savedata("tmp") replace`，再导入 `tmp.csv` 用原生 `twoway` 绘制 `x_by1/y_by1...` | 旧版 `binscatter` 拒绝 RGB 三元组参数；经原生 `twoway` 重绘可完整保留配色与 `jewel` 散点 |
 | `grc1leg2` | 先逐一 `figset polish` 各子图，再 `grc1leg2 ..., legendfrom(...)`，最后对外层合图执行 `figset polish, panelstrip` | 自动适配外层共享底端图例居中、宽幅键宽与统一子图浅灰标题条 |
 
-> **跨版本与跨平台实测范围说明**：本版本全部自动化回归测试与 PDF/像素验证均在 **Windows Stata 18.0** 完成；**Stata 16.0 / 17.0、macOS / Linux 以及 SVG / EPS 边缘场景**尚未开展实机回归，后续如具备环境将补充实测记录。
+> **EPS 实测边界说明（Windows Stata 18.0，用例见 [tests/test_svg_eps_edges.do](tests/test_svg_eps_edges.do)）**：Stata 18 导出的 EPS 精确保留 `%%HiResBoundingBox` 物理尺寸与纯英文 ASCII 的 `Times` / `Helvetica` 字体，但 PostScript 8 位引擎会**剥离 `%` 透明度**（重叠 `twoway area` / `ci_area` 变为 100% 不透明遮挡底层）并将**中文与非 WinAnsi 符号替换为 `?`**；凡含中文或半透明填充（`jewel` / `contrast` / 置信带）的成图请优先导出 **PDF**（或 **SVG**），EPS 仅建议用于纯英文不透明线图或 `markstyle(clean)` 图件。
+
+> **跨版本与跨平台实测范围说明**：本版本全部自动化回归测试及 PNG / PDF / SVG / EPS / LiveGPH 读回验证均在 **Windows Stata 18.0** 完成（可一键运行 [tests/run_all_tests.do](tests/run_all_tests.do)）；**Stata 16.0 / 17.0 与 macOS / Linux** 尚未开展实机回归，后续如具备环境将补充实测记录。
 
 ---
 
@@ -476,19 +478,20 @@ figset check g1 using "out/fig1", printwidth(160) minfontsize(7)
 ```text
 stata-acadpub/
 ├── stata.toc                        # Stata net install 包目录索引
-├── acadpub.pkg                      # Stata net install 文件清单（v2.7.0）
+├── acadpub.pkg                      # Stata net install 文件清单（v2.7.1）
 ├── install_local.do                 # 合作者解压后离线一键安装脚本
 ├── README.md                        # 中文使用、对比与设计指南（本文件）
 ├── README_EN.md                     # 面向国际用户的完整英文指南
+├── CHANGELOG.md                     # v2.0.0–v2.7.1 版本变更日志
 ├── LICENSE                          # MIT License (Copyright (c) 2026 probmetrics)
 ├── .gitignore
 ├── a/
 │   └── acadpub.sthlp                # help acadpub 主包交互式帮助卡片
 ├── f/
-│   ├── figset.ado                   # figset 主程序（v2.7.0）
+│   ├── figset.ado                   # figset 主程序（v2.7.1）
 │   └── figset.sthlp                 # help figset 完整帮助手册
 ├── s/
-│   └── scheme-acadpub.scheme        # 默认出版级图形主题文件（v2.7.0）
+│   └── scheme-acadpub.scheme        # 默认出版级图形主题文件（v2.7.1）
 ├── examples/
 │   ├── demo_acadpub.do              # 开箱入门、拼图工作流与只读核查演示脚本
 │   ├── demo_stage2_quality.do       # 分歧柱图、极小占比外置标注与版心合图校准示例
@@ -496,7 +499,7 @@ stata-acadpub/
 │   ├── demo_v260_visual_globals.do  # 强明暗标记、子图浅灰通栏标题条与扁平散点一键立体化示例
 │   ├── demo_v270_fillstyle_contrast.do # 分组盒箱图、全实线重叠密度与柔对比叠加直方图示例
 │   └── render_showcase_boards.do    # 全 8 套配色三段式 20 图纯模拟看板生成脚本（Mata）
-├── tests/                           # 零外部依赖隔离回归套件（调色板审计、文本/导出/出版质量/性能/第三方互操作核验）
+├── tests/                           # 零外部依赖隔离回归套件（总控 run_all_tests.do + 调色板/文本/SVG-EPS/出版质量/性能/第三方互操作核验）
 └── figures/                         # README 基准对比、视觉深化示例与全 8 主题三段式高清看板
 ```
 
