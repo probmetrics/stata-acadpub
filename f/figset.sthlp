@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.5.0  17dec2026}{...}
+{* *! version 2.6.0  17dec2026}{...}
 {vieweralsosee "acadpub" "help acadpub"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "[G-2] graph set" "help graph_set"}{...}
@@ -13,7 +13,7 @@
 {viewerjumpto "Examples" "figset##examples"}{...}
 {viewerjumpto "Technical Remarks" "figset##remarks"}{...}
 {viewerjumpto "Author" "figset##author"}{...}
-{right:package {bf:acadpub} v2.5.0 ({browse "https://github.com/probmetrics/stata-acadpub":GitHub})}
+{right:package {bf:acadpub} v2.6.0 ({browse "https://github.com/probmetrics/stata-acadpub":GitHub})}
 {hline}
 {title:Title}
 
@@ -55,7 +55,7 @@ diagnostics{p_end}
 {opt printwidth(real)} {opt minfontsize(real)} {opt name(grname)}]
 
 {p 8 15 2}
-{cmd:figset colors} [{cmd:,} {opt palette(string)} {opt barstyle(string)}]
+{cmd:figset colors} [{cmd:,} {opt palette(string)} {opt barstyle(string)} {opt markstyle(string)}]
 
 {p 8 15 2}
 {cmd:figset} {c -(}{cmd:query}|{cmd:restore}|{cmd:reset}|{cmd:clearcache}{c )-}
@@ -82,8 +82,12 @@ continuous gray ramp 1-15; 1-4 shade ramp on color palettes),
 hidden + #EAECEF horizontal grid) or {bf:box} (4-sided thin frame,
 major grids off){p_end}
 {synopt:{opt markstyle(string)}}marker depth styling: {bf:jewel}
-(default: %74 translucent fill + %96 dark rim, width 0.35) or
-{bf:clean} (white-centered %96 fill + saturated 0.44 outline){p_end}
+(default: %74 translucent fill + %96 dark rim, width 0.35),
+{bf:clean} (white-centered %96 fill + saturated 0.44 outline), or
+{bf:contrast} (enlarged markers with strong alternating bright-vs-dark luminance
+contrast across all 8 palettes, e.g. bright sky-blue circles vs. deep burgundy
+triangles on {bf:classic}; ideal for overlapping scatter clouds and multi-panel
+scatter comparisons){p_end}
 {synopt:{opt histstyle(string)}}histogram/bar edge thickness:
 {bf:default} (0.40 hist / 0.28 bar) or {bf:crisp} (0.12 hist / 0.14 bar
 hairline edges for dense multi-bin histograms){p_end}
@@ -126,6 +130,19 @@ with atomic rollback on write failure){p_end}
 (reclaiming Stata's UTF-8 left whitespace bloat on horizontal Chinese charts),
 legend auto-layout & CJK centering, axis {cmd:noticks}/category text-gap
 protection, and active mixed-font text splitting on target graph{p_end}
+{synopt:{opt panelstrip}}style subplot title(s) into cool-gray full-width header
+strips ({cmd:#F4F6F9} fill, {cmd:#DEE4EC} 0.18 outline, centered padding) matching
+native {cmd:by()} facets; on a single graph edits {cmd:.title}, and on a
+{cmd:combinegraph_g} ({cmd:graph combine} / {cmd:grc1leg2}) edits every embedded
+subplot title while keeping the outer combined title pure white and borderless{p_end}
+{synopt:{opt fixmarkers}}restore 3D translucent-fill + dark-rim markers on
+visible marker-bearing layers ({cmd:scatter}, {cmd:connected}, {cmd:dropline},
+{cmd:rcapsym}) flattened by third-party packages ({cmd:binscatter2},
+{cmd:binsreg}, {cmd:rdplot}) or upgrade existing scatters to the active
+{opt markstyle()} ({bf:jewel}, {bf:contrast}, or {bf:clean}); preserves original
+marker symbols and strictly skips non-marker plots ({cmd:line}, {cmd:lfit},
+{cmd:bar}, {cmd:rbar}, {cmd:area}, {cmd:rcap}) and invisible {cmd:msymbol(none)}
+label layers{p_end}
 {synopt:{opt autolegend} | {opt noautolegend}}force or suppress automated
 legend row/col adaptation (default ON whenever {cmd:polish} is called){p_end}
 {synopt:{opt legendcols(integer)}}explicitly set legend column count during
@@ -383,7 +400,7 @@ wide-margin horizontal charts when canvas-centered titles are desired.
 
 {pstd}
 {bf:Cross-session LiveGPH} ({cmd:figset use} / {opt bundlescheme}): Dynamic
-child schemes ({cmd:_ap6_*}) are cached in {cmd:c(tmpdir)/acadpub_cache_v250}.
+child schemes ({cmd:_ap6_*}) are cached in {cmd:c(tmpdir)/acadpub_cache_v260}.
 When exporting {cmd:formats(... gph)} from a dynamic scheme, {cmd:figset}
 prints a portability note without cluttering your output folder. To reopen that
 {cmd:.gph} in a fresh Stata session or on another machine with {bf:acadpub}
@@ -405,27 +422,29 @@ labels in {bf:SimSun} and keep {bf:(a)-(h)} facet tags upright. For nested
 and dual-color faceted {cmd:|| _skip} layouts, see
 {cmd:examples/demo_v250_features.do}.{p_end}
 {p 8 12 2}- {cmd:binscatter2}: hardcodes default series colors unless supplied;
-query {cmd:figset colors, palette(classic)} (or {cmd:cblind}) and pass quoted
-RGB strings via {cmd:colors("`r(c1)'" "`r(c2)'" "`r(c3)'")}, add explicit
+query {cmd:figset colors, palette(classic)} (or {cmd:cblind}), pass quoted RGB
+strings via {cmd:colors("`r(c1)'" "`r(c2)'" "`r(c3)'")}, add explicit
 {cmd:legend(order(1 "..." 2 "..." 3 "...") rows(1))} to drop {cmd:by()} variable
-prefixes (such as {cmd:grp=}), and optionally restore 3D {cmd:jewel} marker
-fill/rim depth using {cmd:r(mfill#)} and {cmd:r(mrim#)} (see
-{cmd:examples/demo_v250_features.do}).{p_end}
+prefixes (such as {cmd:grp=}), and call {cmd:figset polish, fixmarkers} to
+restore 3D {cmd:jewel} (or {cmd:contrast}) marker depth in one line (see
+{cmd:examples/demo_v260_visual_globals.do}).{p_end}
 {p 8 12 2}- {cmd:binsreg}: pass compound-quoted RGB strings via
-{cmd:bycolors(`""`r(c1)'""' `""`r(c2)'""' `""`r(c3)'""')}.{p_end}
+{cmd:bycolors(`""`r(c1)'""' `""`r(c2)'""' `""`r(c3)'""')}, add explicit
+{cmd:legend(order(1 "..." 2 "..." 3 "...") rows(1))} to drop {cmd:by()} variable
+prefixes (such as {cmd:grp=}), and call {cmd:figset polish, fixmarkers} to
+restore 3D marker depth.{p_end}
 {p 8 12 2}- {cmd:binscatter} (7.02): older versions reject RGB triples inside
 {cmd:colors()}; use {cmd:savedata("stem")} and plot the exported
 {cmd:x_by1/y_by1...} bins with native
 {cmd:twoway (scatter ..., pstyle(p1)) (lfit ..., pstyle(p1line))}
 to retain exact palette colors, distinct named line patterns, and translucent
 {cmd:jewel} markers.{p_end}
-{p 8 12 2}- {cmd:grc1leg2}: polish each subplot first, combine with
-{cmd:grc1leg2 ..., legendfrom(...)}, then call {cmd:figset polish} on the
-combined figure to center the shared bottom legend. For overlapping scatter
-clouds, pairing high-luminance cool markers with low-luminance warm markers,
-fitted trend lines, and cool-gray full-width subplot title boxes
-({cmd:fcolor("244 246 249") lcolor("222 228 236") lwidth(0.18) box bexpand})
-keeps dual-panel layouts crisp (see {cmd:examples/demo_v250_features.do}).{p_end}
+{p 8 12 2}- {cmd:grc1leg2}: set {cmd:figset set, style(compact) markstyle(contrast)}
+for overlapping multi-group scatter clouds, polish each subplot (optionally with
+{cmd:panelstrip}), combine with {cmd:grc1leg2 ..., legendfrom(...)}, then call
+{cmd:figset polish, panelstrip} on the combined figure to center the shared
+bottom legend and apply unified cool-gray full-width subplot header strips
+(see {cmd:examples/demo_v260_visual_globals.do}).{p_end}
 
 {pstd}
 {bf:2D heatmaps, boxplots & stacked-bar labels}: {bf:acadpub} ships slim
@@ -918,7 +937,7 @@ Jann's {bf:grstyle}/{bf:palettes}/{bf:colrspace}, Masataka Okabe & Kei Ito's
 CUD, and Paul Tol's scientific color schemes.
 
 {pstd}
-Package {bf:acadpub} ({cmd:figset} and scheme {bf:acadpub}) v2.5.0, MIT
+Package {bf:acadpub} ({cmd:figset} and scheme {bf:acadpub}) v2.6.0, MIT
 License.{break}
 Maintainer: {browse "https://github.com/probmetrics":probmetrics}{break}
 Repository:

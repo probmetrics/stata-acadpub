@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.5.0  17dec2026}{...}
+{* *! version 2.6.0  17dec2026}{...}
 {vieweralsosee "figset" "help figset"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "[G-2] set scheme" "help set_scheme"}{...}
@@ -7,7 +7,7 @@
 {viewerjumpto "Overview" "acadpub##overview"}{...}
 {viewerjumpto "Quick Switcher" "acadpub##switcher"}{...}
 {viewerjumpto "Acknowledgments & License" "acadpub##author"}{...}
-{right:{browse "https://github.com/probmetrics/stata-acadpub":acadpub v2.5.0 (GitHub)}}
+{right:{browse "https://github.com/probmetrics/stata-acadpub":acadpub v2.6.0 (GitHub)}}
 {hline}
 {title:Title}
 
@@ -38,10 +38,12 @@ white-separated pie slices, and calibrated title/axis/note spacing.
 {pstd}
 You can use the baseline theme directly via native Stata syntax
 ({stata set scheme acadpub}) or access all 8 audited palettes, 5 layout
-ratios, {cmd:markstyle(jewel|clean)}, {cmd:histstyle(default|crisp)},
+ratios, {cmd:markstyle(jewel|clean|contrast)}, {cmd:histstyle(default|crisp)},
 {cmd:barstyle(categorical|ladder|diverging|diverging_rev)},
 one-line presets ({cmd:preset(journal|journal_cn|slides|print)}),
-post-plot {cmd:polish} bottom-legend compaction & CJK centering, multi-line
+post-plot {cmd:polish} bottom-legend compaction & CJK centering (plus
+{cmd:panelstrip} cool-gray subplot header strips and {cmd:fixmarkers} 3D marker
+restoration), multi-line
 bilingual {bf:SimSun} + {bf:Times New Roman} font splitting (covering titles,
 facet subtitles, {cmd:text()}, colorbar {cmd:ztitle}, and opt-in
 {cmd:fontscope(labels)} for category/custom axis labels), atomic

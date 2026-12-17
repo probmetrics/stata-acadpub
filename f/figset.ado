@@ -1,4 +1,4 @@
-*! version 2.5.0  figset: Academic & Social Science Publication Graphics Setup, Palettes, Polish, Subcommands & Diagnostics
+*! version 2.6.0  figset: Academic & Social Science Publication Graphics Setup, Palettes, Polish, Subcommands & Diagnostics
 * Works seamlessly with scheme-acadpub.scheme (default) with zero external packages.
 * Author: probmetrics (Stata 16.0+ pure Stata + Mata)
 
@@ -71,7 +71,7 @@ program define figset, rclass
         MARKSTYLE(string asis) HISTSTYLE(string asis) ///
         FONT(string asis) CNFONT(string asis) ENFONT(string asis) FONTSCOPE(string asis) ///
         EXPORTFORMATS(string asis) EXPORTDPI(string asis) ///
-        POLISH LEGENDCOLS(string asis) LEGENDPOS(string asis) ///
+        POLISH PANELSTRIP FIXMARKERS LEGENDCOLS(string asis) LEGENDPOS(string asis) ///
         XSIZE(string asis) YSIZE(string asis) ///
         TITLE(string asis) XTITLE(string asis) YTITLE(string asis) ///
         NAME(string asis) EXPORT(string asis) FORMATS(string asis) DPI(string asis) ///
@@ -164,7 +164,8 @@ program define figset, rclass
     local has_pre = (`sup_preset' | `sup_style' | `sup_palette' | `sup_barstyle' | `sup_spines' | `sup_markstyle' | `sup_histstyle')
     local has_font_opt = (`sup_font' | `sup_cnfont' | `sup_enfont' | `sup_fontscope' | "`mathitalic'" != "" | "`nomathitalic'" != "")
     local has_exp_def  = (`sup_expfmts' | `sup_expdpi')
-    local has_post_primary = ("`polish'" != "" | "`autolegend'" != "" | "`noautolegend'" != "" ///
+    local has_post_primary = ("`polish'" != "" | "`panelstrip'" != "" | "`fixmarkers'" != "" ///
+        | "`autolegend'" != "" | "`noautolegend'" != "" ///
         | `sup_legendcols' | `sup_legendpos' | `sup_xsize' | `sup_ysize' ///
         | `sup_title' | `sup_xtitle' | `sup_ytitle' | `sup_export')
     local has_post_mod = (`sup_name' | `sup_formats' | `sup_dpi' | "`replace'" != "" | "`noreplace'" != "" | "`bwcheck'" != "" | "`bundlescheme'" != "" | "`strict'" != "")
@@ -258,7 +259,7 @@ program define figset, rclass
         di as text "  Palette       : " as result "`s_pa'" as text "  (classic | cblind | forest | arctic | sienna | scarlet | burgundy | mono)"
         di as text "  Barstyle      : " as result "`s_ba'" as text "  (categorical | ladder | diverging | diverging_rev)"
         di as text "  Spines        : " as result "`s_sp'" as text "  (open | box)"
-        di as text "  Markstyle     : " as result "`s_mk'" as text "  (jewel | clean)"
+        di as text "  Markstyle     : " as result "`s_mk'" as text "  (jewel | clean | contrast)"
         di as text "  Histstyle     : " as result "`s_hi'" as text "  (default | crisp)"
         di as text "  Font          : " as result "`s_fn'" as text "  (CN=`s_cn', EN=`s_en', mixed=`s_mx', mathitalic=`s_mi', fontscope=`s_fs')"
         di as text "  Export default: " as result "formats(`s_ef') dpi(`s_ed')"
@@ -643,8 +644,8 @@ program define figset, rclass
         di as error "figset error: spines() must be one of: open, box."
         exit 198
     }
-    if !inlist("`eff_markstyle'", "jewel", "clean") {
-        di as error "figset error: markstyle() must be one of: jewel, clean."
+    if !inlist("`eff_markstyle'", "jewel", "clean", "contrast") {
+        di as error "figset error: markstyle() must be one of: jewel, clean, contrast."
         exit 198
     }
     if !inlist("`eff_histstyle'", "default", "crisp") {
@@ -894,7 +895,7 @@ program define figset, rclass
         if "`noautolegend'" != "" local do_autoleg = 0
         local do_mixed = (`req_mixed' == 1 | ("`polish'" != "" & "$FIGSET_MIXED" == "1"))
         local has_edit = (`sup_xsize' | `sup_ysize' | `sup_title' | `sup_xtitle' | `sup_ytitle' ///
-            | `do_autoleg' | "`polish'" != "" | `do_mixed')
+            | `do_autoleg' | "`polish'" != "" | "`panelstrip'" != "" | "`fixmarkers'" != "" | `do_mixed')
 
         if `has_edit' {
             local _cur_gr ""
@@ -1069,6 +1070,42 @@ program define figset, rclass
                     local ++n_skipped
                     local skipped_objs "`skipped_objs' `ax'"
                 }
+            }
+        }
+
+        * 6d2. Optional cool-gray full-width subplot header strip (panelstrip)
+        if "`panelstrip'" != "" {
+            _figset_apply_panelstrip "`grname'"
+            local _psp = r(n_processed)
+            local _pss = r(n_skipped)
+            local _psf = r(n_failed)
+            local n_processed = `n_processed' + `_psp'
+            local n_skipped   = `n_skipped'   + `_pss'
+            local n_failed    = `n_failed'    + `_psf'
+            if `"`r(processed_objs)'"' != "" local processed_objs "`processed_objs' `r(processed_objs)'"
+            if `"`r(skipped_objs)'"'   != "" local skipped_objs   "`skipped_objs' `r(skipped_objs)'"
+            if `"`r(failed_objs)'"'    != "" local failed_objs    "`failed_objs' `r(failed_objs)'"
+            if `_psf' > 0 {
+                di as error `"figset error: panelstrip failed on `grname' (`r(failed_objs)'); export aborted."'
+                exit 198
+            }
+        }
+
+        * 6d3. Optional 3D jewel / contrast / clean marker restoration (fixmarkers)
+        if "`fixmarkers'" != "" {
+            _figset_fix_markers "`grname'" "`eff_palette'" "`eff_markstyle'"
+            local _fmp = r(n_processed)
+            local _fms = r(n_skipped)
+            local _fmf = r(n_failed)
+            local n_processed = `n_processed' + `_fmp'
+            local n_skipped   = `n_skipped'   + `_fms'
+            local n_failed    = `n_failed'    + `_fmf'
+            if `"`r(processed_objs)'"' != "" local processed_objs "`processed_objs' `r(processed_objs)'"
+            if `"`r(skipped_objs)'"'   != "" local skipped_objs   "`skipped_objs' `r(skipped_objs)'"
+            if `"`r(failed_objs)'"'    != "" local failed_objs    "`failed_objs' `r(failed_objs)'"
+            if `_fmf' > 0 {
+                di as error `"figset error: fixmarkers failed on `grname' (`r(failed_objs)'); export aborted."'
+                exit 198
             }
         }
 
@@ -1735,7 +1772,7 @@ program define _figset_get_cache_dir, rclass
         if strlen(`"`root'"') == 3 & substr(`"`root'"', 2, 1) == ":" continue, break
         local root = substr(`"`root'"', 1, strlen(`"`root'"') - 1)
     }
-    local cache_ver "v250"
+    local cache_ver "v260"
     local cdir `"`root'/acadpub_cache_`cache_ver'"'
     return local cache_dir `"`cdir'"'
     return local cache_ver "`cache_ver'"
@@ -1792,6 +1829,7 @@ program define _figset_build_apply_scheme
     if "`barstyle'" == "diverging_rev" local b1 "r"
     local sp1 = substr("`spines'", 1, 1)
     local m1  = substr("`markstyle'", 1, 1)
+    if "`markstyle'" == "contrast" local m1 "k"
     local h1  = substr("`histstyle'", 1, 1)
     local sname "_ap6_`st1'`b1'`sp1'`m1'`h1'_`palette'"
 
@@ -1799,7 +1837,7 @@ program define _figset_build_apply_scheme
     local cachedir  `"`r(cache_dir)'"'
     local cache_ver "`r(cache_ver)'"
     local cfg_sig   "`style'|`palette'|`barstyle'|`spines'|`markstyle'|`histstyle'"
-    local hdr_line  "* ACADPUB_SCHEME_HEADER ver=`cache_ver' name=`sname' cfg=`cfg_sig' lp=named3"
+    local hdr_line  "* ACADPUB_SCHEME_HEADER ver=`cache_ver' name=`sname' cfg=`cfg_sig' lp=v260"
     local end_line  "* ACADPUB_SCHEME_END ver=`cache_ver' name=`sname'"
     local spath     `"`cachedir'/scheme-`sname'.scheme"'
 
@@ -1947,6 +1985,13 @@ program define _figset_build_apply_scheme
                 file write `fh' "linewidth p`j'mark 0.44" _n
                 file write `fh' "symbolsize p`j' 1.24" _n
             }
+            else if "`markstyle'" == "contrast" {
+                local csz = cond(`j' == 1, 1.54, cond(`j' == 2, 1.50, cond(`j' == 3, 1.46, cond(`j' == 4, 1.52, cond(`j' <= 10, 1.46, 1.40)))))
+                file write `fh' `"color p`j'markfill "`mcf_spec_`idx''""' _n
+                file write `fh' `"color p`j'markline "`mcr_spec_`idx''""' _n
+                file write `fh' "linewidth p`j'mark 0.34" _n
+                file write `fh' "symbolsize p`j' `csz'" _n
+            }
             else {
                 file write `fh' `"color p`j'markfill "`mf`idx''%74""' _n
                 file write `fh' `"color p`j'markline "`mr`idx''%96""' _n
@@ -1968,6 +2013,12 @@ program define _figset_build_apply_scheme
             file write `fh' `"color pmarkline "`c1'""' _n
             file write `fh' "linewidth pmark 0.44" _n
             file write `fh' "symbolsize p 1.24" _n
+        }
+        else if "`markstyle'" == "contrast" {
+            file write `fh' `"color pmarkfill "`mcf_spec_1'""' _n
+            file write `fh' `"color pmarkline "`mcr_spec_1'""' _n
+            file write `fh' "linewidth pmark 0.34" _n
+            file write `fh' "symbolsize p 1.52" _n
         }
         else {
             file write `fh' "linewidth pmark 0.35" _n
@@ -2072,10 +2123,11 @@ end
 * =============================================================================
 program define _figset_cmd_colors, rclass
     version 16.0
-    syntax [, PALETTE(string asis) BARSTYLE(string asis)]
+    syntax [, PALETTE(string asis) BARSTYLE(string asis) MARKSTYLE(string asis)]
 
     local sup_pal = (strlen(`"`palette'"') > 0)
     local sup_bs  = (strlen(`"`barstyle'"') > 0)
+    local sup_mk  = (strlen(`"`markstyle'"') > 0)
     if `sup_pal' {
         _figset_strip_outer palette "palette" `"`palette'"'
         if strtrim(`"`palette'"') == "" {
@@ -2087,6 +2139,13 @@ program define _figset_cmd_colors, rclass
         _figset_strip_outer barstyle "barstyle" `"`barstyle'"'
         if strtrim(`"`barstyle'"') == "" {
             di as error "figset error: barstyle() cannot be empty."
+            exit 198
+        }
+    }
+    if `sup_mk' {
+        _figset_strip_outer markstyle "markstyle" `"`markstyle'"'
+        if strtrim(`"`markstyle'"') == "" {
+            di as error "figset error: markstyle() cannot be empty."
             exit 198
         }
     }
@@ -2117,11 +2176,25 @@ program define _figset_cmd_colors, rclass
         exit 198
     }
 
+    if `sup_mk' {
+        local eff_mk = lower(strtrim(`"`markstyle'"'))
+    }
+    else if `sup_pal' {
+        local eff_mk "jewel"
+    }
+    else {
+        local eff_mk = cond("$FIGSET_MARKSTYLE" != "", "$FIGSET_MARKSTYLE", "jewel")
+    }
+    if !inlist("`eff_mk'", "jewel", "clean", "contrast") {
+        di as error "figset error: markstyle() must be one of: jewel, clean, contrast."
+        exit 198
+    }
+
     * Derive all 12 series & scheme fills in ONE read-only Mata call
     mata: _figset_palette_derive("`eff_pal'", "`eff_bs'")
 
     di as text "{hline 78}"
-    di as result "figset colors — palette=`eff_pal' | barstyle=`eff_bs' (read-only; scheme unchanged)"
+    di as result "figset colors — palette=`eff_pal' | barstyle=`eff_bs' | markstyle=`eff_mk' (read-only; scheme unchanged)"
     di as text "  Base c#   : opaque RGB for lines, markers & outlines"
     di as text "  Bar bar#  : translucent bar fill (%86 chromatic / %88 mono ladder)"
     di as text "  CI  ci#   : translucent confidence-band fill (%35; scheme default ci_area below)"
@@ -2144,12 +2217,23 @@ program define _figset_cmd_colors, rclass
         return local pie`j'      "`pf`j''"
         return local area`j'     "`af`j''%25"
         return local ci`j'       "`ci`j''%35"
-        return local mfill`j'    "`mf`j''%74"
-        return local mrim`j'     "`mr`j''%96"
+        if "`eff_mk'" == "contrast" {
+            return local mfill`j' "`mcf_spec_`j''"
+            return local mrim`j'  "`mcr_spec_`j''"
+        }
+        else if "`eff_mk'" == "clean" {
+            return local mfill`j' "255 255 255%96"
+            return local mrim`j'  "`c`j''"
+        }
+        else {
+            return local mfill`j' "`mf`j''%74"
+            return local mrim`j'  "`mr`j''%96"
+        }
     }
     return local mode          "colors"
     return local palette       "`eff_pal'"
     return local barstyle      "`eff_bs'"
+    return local markstyle     "`eff_mk'"
     return local ci_area       "`cibg'%35"
     return local ci_arealine   "`cie'%70"
     return local ci2_area      "`cibg2'%30"
@@ -2211,6 +2295,7 @@ program define _figset_cmd_polish, rclass
         XSIZE(string asis) YSIZE(string asis) ///
         TITLE(string asis) XTITLE(string asis) YTITLE(string asis) ///
         FONT(string asis) CNFONT(string asis) ENFONT(string asis) FONTSCOPE(string asis) ///
+        PANELSTRIP FIXMARKERS ///
         NAME(string asis) STRICT ///
         * ///
     ]
@@ -2385,6 +2470,7 @@ program define _figset_decode_ap6_scheme, rclass
     local d_mk ""
     if "`m1'" == "j"      local d_mk "jewel"
     else if "`m1'" == "c" local d_mk "clean"
+    else if "`m1'" == "k" local d_mk "contrast"
     if "`d_mk'" == "" exit
 
     local d_hi ""
@@ -3945,6 +4031,228 @@ program define _figset_scan_combine_unpol, rclass
     }
     local unpol = strtrim("`unpol'")
     return local unpolished_subgraphs "`unpol'"
+end
+
+* =============================================================================
+* Helper 5b: Cool-Gray Full-Width Subplot Header Strip (v2.6.0 `panelstrip`)
+* On single graphs: styles `.title` as full-width #F4F6F9 strip with #DEE4EC
+* hairline border (for pre-combine subplots).
+* On combinegraph_g (graph combine / grc1leg2): styles every embedded subplot's
+* `.plotregion1.graph<k>.title` while leaving the outer combined `.title` pure white.
+* =============================================================================
+program define _figset_apply_panelstrip, rclass
+    args grname
+
+    local n_proc = 0
+    local n_skip = 0
+    local n_fail = 0
+    local p_objs ""
+    local s_objs ""
+    local f_objs ""
+
+    local gcls ""
+    capture local gcls "`.`grname'.classname'"
+
+    local targets ""
+    if "`gcls'" == "combinegraph_g" {
+        forvalues sg = 1/16 {
+            local _sgc ""
+            capture local _sgc "`.`grname'.plotregion1.graph`sg'.classname'"
+            if "`_sgc'" == "" continue, break
+            local targets `"`targets' plotregion1.graph`sg'.title"'
+        }
+    }
+    else {
+        local targets "title"
+    }
+
+    foreach tp of local targets {
+        local drawn ""
+        capture local drawn "`.`grname'.`tp'.draw_view.istrue'"
+        local nl = 0
+        capture local nl = 0`.`grname'.`tp'.text.arrnels'
+        local has_txt = 0
+        if "`drawn'" == "1" & `nl' >= 1 {
+            forvalues li = 1/`nl' {
+                local _t ""
+                capture local _t `"`.`grname'.`tp'.text[`li']'"'
+                if strtrim(`"`_t'"') != "" local has_txt = 1
+            }
+        }
+        if `has_txt' != 1 {
+            local ++n_skip
+            local s_objs "`s_objs' `tp'.panelstrip"
+            continue
+        }
+
+        if "$FIGSET_TEST_FAIL_OP" == "panelstrip" {
+            local _rc1 = 998
+            local _rc2 = 998
+        }
+        else {
+            capture gr_edit .`tp'.as_textbox.setstyle, style(yes)
+            local _rc1 = _rc
+            capture gr_edit .`tp'.style.editstyle drawbox(yes) size(3.35) ///
+                fillcolor("244 246 249") ///
+                linestyle(color("222 228 236") width(0.18) pattern(solid)) ///
+                margin(t=1.2 b=1.2 l=1.2 r=1.2) ///
+                boxmargin(t=0.5 b=2.0 l=0 r=0) editcopy
+            local _rc2 = _rc
+        }
+
+        if `_rc1' == 0 & `_rc2' == 0 {
+            local ++n_proc
+            local p_objs "`p_objs' `tp'.panelstrip"
+        }
+        else {
+            local ++n_fail
+            local f_objs "`f_objs' `tp'.panelstrip"
+        }
+    }
+
+    return scalar n_processed    = `n_proc'
+    return scalar n_skipped      = `n_skip'
+    return scalar n_failed       = `n_fail'
+    return local  processed_objs `"`=strtrim("`p_objs'")'"'
+    return local  skipped_objs   `"`=strtrim("`s_objs'")'"'
+    return local  failed_objs    `"`=strtrim("`f_objs'")'"'
+end
+
+* =============================================================================
+* Helper 5c: Restore 3D Jewel / Contrast / Clean Markers (v2.6.0 `fixmarkers`)
+* Restores translucent fill + dark rim depth on marker-bearing plot layers
+* flattened by third-party packages (e.g., binscatter2, binsreg, rdplot) or
+* upgrades scatter clouds to active markstyle(jewel | contrast | clean).
+* Strictly skips non-marker plot types (line, bar, rbar, area, rcap, rspike)
+* and invisible text-label scatters (symbol == none / i). Never changes symbol.
+* =============================================================================
+program define _figset_fix_markers, rclass
+    args grname eff_pal eff_mk
+
+    local n_proc = 0
+    local n_skip = 0
+    local n_fail = 0
+    local p_objs ""
+    local s_objs ""
+    local f_objs ""
+
+    local use_pal "`eff_pal'"
+    local use_mk  "`eff_mk'"
+    if "$FIGSET_PALETTE" == "" {
+        local _gscm ""
+        capture local _gscm "`.`grname'.scheme.scheme_name'"
+        if substr("`_gscm'", 1, 5) == "_ap6_" {
+            _figset_decode_ap6_scheme "`_gscm'"
+            if r(valid) == 1 {
+                local use_pal "`r(palette)'"
+                if "$FIGSET_MARKSTYLE" == "" local use_mk "`r(markstyle)'"
+            }
+        }
+    }
+    if "`use_pal'" == "" local use_pal "classic"
+    if "`use_mk'"  == "" local use_mk  "jewel"
+
+    mata: _figset_palette_derive("`use_pal'", "categorical")
+
+    local gcls ""
+    capture local gcls "`.`grname'.classname'"
+
+    local pr_list ""
+    if "`gcls'" == "combinegraph_g" {
+        forvalues sg = 1/16 {
+            local _sgc ""
+            capture local _sgc "`.`grname'.plotregion1.graph`sg'.classname'"
+            if "`_sgc'" == "" continue, break
+            local pr_list `"`pr_list' plotregion1.graph`sg'.plotregion1"'
+        }
+    }
+    else if "`gcls'" == "bygraph_g" {
+        forvalues bp = 1/16 {
+            local _bpc ""
+            capture local _bpc "`.`grname'.plotregion1.plotregion`bp'.classname'"
+            if "`_bpc'" == "" continue, break
+            local pr_list `"`pr_list' plotregion1.plotregion`bp'"'
+        }
+    }
+    else {
+        local pr_list "plotregion1"
+    }
+
+    foreach prp of local pr_list {
+        local m = 0
+        forvalues k = 1/15 {
+            local _pcls ""
+            capture local _pcls "`.`grname'.`prp'.plot`k'.classname'"
+            if "`_pcls'" == "" continue, break
+
+            local _pt ""
+            capture local _pt "`.`grname'.`prp'.plot`k'.type.stylename'"
+            if !inlist("`_pt'", "scatter", "connected", "dropline", "rcapsym", "pcscatter", "scatteri") {
+                continue
+            }
+
+            local _sym ""
+            capture local _sym "`.`grname'.`prp'.plot`k'.style.marker.symbol.stylename'"
+            if inlist("`_sym'", "", "none", "i") {
+                continue
+            }
+
+            local ++m
+            local idx = mod(`m' - 1, 12) + 1
+            local cur_sz = .
+            capture local cur_sz = `.`grname'.`prp'.plot`k'.style.marker.size.val'
+
+            if "`use_mk'" == "contrast" {
+                local t_fill `"`mcf_spec_`idx''"'
+                local t_rim  `"`mcr_spec_`idx''"'
+                local t_lw   "0.34"
+                local base_sz = cond(`idx' == 1, 1.54, cond(`idx' == 2, 1.50, cond(`idx' == 3, 1.46, cond(`idx' == 4, 1.52, 1.46))))
+            }
+            else if "`use_mk'" == "clean" {
+                local t_fill "255 255 255%96"
+                local t_rim  `"`c`idx''"'
+                local t_lw   "0.44"
+                local base_sz = 1.24
+            }
+            else {
+                local t_fill `"`mf`idx''%74"'
+                local t_rim  `"`mr`idx''%96"'
+                local t_lw   "0.40"
+                local base_sz = cond(`idx' == 1, 1.62, cond(`idx' == 2, 1.66, cond(`idx' == 3, 1.54, cond(`idx' == 4, 1.64, 1.54))))
+            }
+            local t_sz = cond(`cur_sz' < . & `cur_sz' > `base_sz', `cur_sz', `base_sz')
+
+            if "$FIGSET_TEST_FAIL_OP" == "fixmarkers" {
+                local _mrc = 998
+            }
+            else {
+                capture gr_edit .`prp'.plot`k'.style.editstyle ///
+                    marker(fillcolor("`t_fill'") linestyle(color("`t_rim'") width(`t_lw')) size(`t_sz')) editcopy
+                local _mrc = _rc
+            }
+
+            if `_mrc' == 0 {
+                local ++n_proc
+                local p_objs "`p_objs' `prp'.plot`k'"
+            }
+            else {
+                local ++n_fail
+                local f_objs "`f_objs' `prp'.plot`k'"
+            }
+        }
+    }
+
+    if `n_proc' == 0 & `n_fail' == 0 {
+        local n_skip = 1
+        local s_objs "fixmarkers"
+    }
+
+    return scalar n_processed    = `n_proc'
+    return scalar n_skipped      = `n_skip'
+    return scalar n_failed       = `n_fail'
+    return local  processed_objs `"`=strtrim("`p_objs'")'"'
+    return local  skipped_objs   `"`=strtrim("`s_objs'")'"'
+    return local  failed_objs    `"`=strtrim("`f_objs'")'"'
 end
 
 program define _figset_rewrite_tb, rclass
@@ -5555,6 +5863,47 @@ real rowvector _figset_m_ladder_rgb(real rowvector c1, string scalar palname, re
     return(_figset_m_hsl2rgb(h, s_step, l_step))
 }
 
+string rowvector _figset_m_contrast_mark(real rowvector c_rgb, string scalar pal, real scalar idx)
+{
+    real scalar dark_even, is_dark
+    real rowvector rgb_f, rgb_r
+
+    // Hue-faithful high-contrast primary pairs modeled on the burgundy/sienna gold standard:
+    //   Dark group  : rich palette-true fill (L* ~ 40-50, %80-84) + crisp dark rim (%96)
+    //   Light group : airy luminous tint (L* ~ 89-91, %58-64) + soft mid-light rim (%88-90)
+    //   so small markers achieve >= 30 area-weighted visual luminance contrast (fill + rim).
+    if (pal == "classic"  & idx == 1) return(("136 190 236%64", "64 122 178%90"))
+    if (pal == "classic"  & idx == 2) return(("162 52 38%82",   "106 28 18%96"))
+    if (pal == "cblind"   & idx == 1) return(("10 82 148%84",   "0 48 96%96"))
+    if (pal == "cblind"   & idx == 2) return(("252 206 162%60", "226 134 62%88"))
+    if (pal == "forest"   & idx == 1) return(("16 86 52%84",    "6 52 30%96"))
+    if (pal == "forest"   & idx == 2) return(("246 214 178%60", "198 142 86%88"))
+    if (pal == "arctic"   & idx == 1) return(("158 222 238%58", "68 162 188%88"))
+    if (pal == "arctic"   & idx == 2) return(("52 64 84%84",    "26 36 52%96"))
+    if (pal == "sienna"   & idx == 1) return(("164 64 20%80",   "112 40 10%96"))
+    if (pal == "sienna"   & idx == 2) return(("212 206 198%64", "122 114 106%94"))
+    if (pal == "scarlet"  & idx == 1) return(("182 24 44%82",   "122 12 28%96"))
+    if (pal == "scarlet"  & idx == 2) return(("144 186 226%64", "74 122 172%90"))
+    if (pal == "burgundy" & idx == 1) return(("136 48 76%78",   "88 24 46%96"))
+    if (pal == "burgundy" & idx == 2) return(("200 208 218%64", "98 108 120%94"))
+    if (pal == "mono"     & idx == 1) return(("42 50 64%82",    "17 24 39%96"))
+    if (pal == "mono"     & idx == 2) return(("198 204 212%66", "94 104 116%94"))
+
+    // Series 3..12: pure hue-preserving airy tint (soft rim) vs rich dark shade (crisp rim)
+    dark_even = (pal == "classic" | pal == "arctic")
+    is_dark   = (dark_even ? (mod(idx, 2) == 0) : (mod(idx, 2) == 1))
+    if (is_dark) {
+        rgb_f = _figset_m_mix_rgb(c_rgb, 0, 0.16)
+        rgb_r = _figset_m_mix_rgb(c_rgb, 0, 0.44)
+        return((_figset_rgb_str(rgb_f) + "%82", _figset_rgb_str(rgb_r) + "%96"))
+    }
+    else {
+        rgb_f = _figset_m_mix_rgb(c_rgb, 255, 0.66)
+        rgb_r = _figset_m_mix_rgb(c_rgb, 255, 0.28)
+        return((_figset_rgb_str(rgb_f) + "%60", _figset_rgb_str(rgb_r) + "%88"))
+    }
+}
+
 real matrix _figset_palette_base(string scalar pal)
 {
     if (pal == "classic") {
@@ -5604,6 +5953,7 @@ void _figset_palette_derive(string scalar pal, string scalar barstyle)
     real rowvector ci_anc, hf, hr, bf, br, bla4
     real scalar i, j, idx, m9
     string scalar js
+    string rowvector mc
 
     C = _figset_palette_base(pal)
     BX     = J(12, 3, 0)
@@ -5617,6 +5967,9 @@ void _figset_palette_derive(string scalar pal, string scalar barstyle)
         st_local("mf" + js, _figset_rgb_str(_figset_m_mix_rgb(C[i, .], 255, 0.22)))
         st_local("mr" + js, _figset_rgb_str(_figset_m_mix_rgb(C[i, .], 0,   0.22)))
         st_local("ci" + js, _figset_rgb_str(_figset_m_mix_rgb(C[i, .], 210, 0.62)))
+        mc = _figset_m_contrast_mark(C[i, .], pal, i)
+        st_local("mcf_spec_" + js, mc[1])
+        st_local("mcr_spec_" + js, mc[2])
 
         BX[i, .] = _figset_m_hsl_rgb(C[i, .], pal, "bar")
         st_local("bx" + js, _figset_rgb_str(BX[i, .]))
