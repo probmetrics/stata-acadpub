@@ -1799,7 +1799,7 @@ program define _figset_build_apply_scheme
     local cachedir  `"`r(cache_dir)'"'
     local cache_ver "`r(cache_ver)'"
     local cfg_sig   "`style'|`palette'|`barstyle'|`spines'|`markstyle'|`histstyle'"
-    local hdr_line  "* ACADPUB_SCHEME_HEADER ver=`cache_ver' name=`sname' cfg=`cfg_sig' lp=named2"
+    local hdr_line  "* ACADPUB_SCHEME_HEADER ver=`cache_ver' name=`sname' cfg=`cfg_sig' lp=named3"
     local end_line  "* ACADPUB_SCHEME_END ver=`cache_ver' name=`sname'"
     local spath     `"`cachedir'/scheme-`sname'.scheme"'
 
@@ -3763,11 +3763,12 @@ program define _figset_apply_mixed, rclass
     }
 
     * AP-22: bygraph_g panel subtitle array (plotregion1.subtitle[1..k])
+    * Pass bold_mode=2: regular font weight while preserving upright (a)-(h)/(A)-(H) panel tags
     local nsub = 0
     capture local nsub = 0`.`grname'.plotregion1.subtitle.arrnels'
     forvalues k = 1/`nsub' {
         local sp "plotregion1.subtitle[`k']"
-        _figset_rewrite_tb "`grname'" "`sp'" `"`cnfont'"' `"`enfont'"' 0 `mathit' `"`prev_cn'"' `"`prev_en'"'
+        _figset_rewrite_tb "`grname'" "`sp'" `"`cnfont'"' `"`enfont'"' 2 `mathit' `"`prev_cn'"' `"`prev_en'"'
         local st `"`r(status)'"'
         if "`st'" == "processed" {
             local ++n_proc
@@ -5026,7 +5027,7 @@ string scalar _figset_apply_mathit(string scalar chunk, real scalar is_bold)
             else {
                 prevc = (i > 1 ? usubstr(chunk, i - 1, 1) : "")
                 nextc = (i < n ? usubstr(chunk, i + 1, 1) : "")
-                is_pan = (is_bold == 1 & prevc == "(" & nextc == ")" & (ch == "a" | ch == "b" | ch == "c" | ch == "d" | ch == "e" | ch == "f" | ch == "g" | ch == "h" | ch == "A" | ch == "B" | ch == "C" | ch == "D" | ch == "E" | ch == "F" | ch == "G" | ch == "H"))
+                is_pan = (is_bold >= 1 & prevc == "(" & nextc == ")" & (ch == "a" | ch == "b" | ch == "c" | ch == "d" | ch == "e" | ch == "f" | ch == "g" | ch == "h" | ch == "A" | ch == "B" | ch == "C" | ch == "D" | ch == "E" | ch == "F" | ch == "G" | ch == "H"))
                 prev_al = (prevc == "" ? 0 : (_figset_is_alpha_or_greek(prevc) | _figset_is_ascii_digit(prevc) | prevc == "%"))
                 next_al = (nextc == "" ? 0 : (_figset_is_alpha_or_greek(nextc) | _figset_is_ascii_digit(nextc)))
                 if (!is_pan & !prev_al & !next_al) {
@@ -5079,15 +5080,15 @@ string scalar _figset_wrap_run_ex(string scalar cur, real scalar cur_en, string 
         else {
             inner = cur
         }
-        if (in_it)   inner = "{it:" + inner + "}"
-        if (in_ul)   inner = "{ul:" + inner + "}"
-        if (is_bold) inner = "{bf:" + inner + "}"
+        if (in_it)        inner = "{it:" + inner + "}"
+        if (in_ul)        inner = "{ul:" + inner + "}"
+        if (is_bold == 1) inner = "{bf:" + inner + "}"
         return("{fontface " + enf_q + ":" + inner + "}")
     }
     inner = cur
-    if (in_it)   inner = "{it:" + inner + "}"
-    if (in_ul)   inner = "{ul:" + inner + "}"
-    if (is_bold) inner = "{bf:" + inner + "}"
+    if (in_it)        inner = "{it:" + inner + "}"
+    if (in_ul)        inner = "{ul:" + inner + "}"
+    if (is_bold == 1) inner = "{bf:" + inner + "}"
     return("{fontface " + cnf_q + ":" + inner + "}")
 }
 
@@ -5180,7 +5181,7 @@ string scalar _figset_split_ctx(string scalar clean, string scalar cnf_q, string
 
             // Author manual {bf:}, {it:}, {ul:}
             if (tag == "bf" | tag == "it" | tag == "ul") {
-                if (!has_cjk & ((tag == "it" & !in_it) | (tag == "bf" & !is_bold) | (tag == "ul" & !in_ul))) {
+                if (!has_cjk & ((tag == "it" & !in_it) | (tag == "bf" & is_bold != 1) | (tag == "ul" & !in_ul))) {
                     // Pure EN author emphasis: keep directly inside EN run (preserving exact tag)
                     ch_en = 1
                     if (cur_en == -1) {
@@ -5203,7 +5204,7 @@ string scalar _figset_split_ctx(string scalar clean, string scalar cnf_q, string
                         cur = ""
                         cur_en = -1
                     }
-                    out = out + _figset_split_ctx(body, cnf_q, enf_q, (is_bold | tag == "bf"), mathit, (in_it | tag == "it"), (in_ul | tag == "ul"))
+                    out = out + _figset_split_ctx(body, cnf_q, enf_q, (tag == "bf" ? 1 : is_bold), mathit, (in_it | tag == "it"), (in_ul | tag == "ul"))
                 }
                 i = endp
                 continue
@@ -5250,7 +5251,7 @@ string scalar _figset_format_line(string scalar raw, string scalar cnfont, strin
 {
     string scalar clean, cnf_q, enf_q
     if (strtrim(raw) == "") return(raw)
-    clean = _figset_unwrap_own(raw, cnfont, enfont, is_bold, prev_cn, prev_en)
+    clean = _figset_unwrap_own(raw, cnfont, enfont, (is_bold == 1), prev_cn, prev_en)
     if (strtrim(clean) == "") return(raw)
     cnf_q = (strpos(cnfont, " ") > 0 ? `"""' + cnfont + `"""' : cnfont)
     enf_q = (strpos(enfont, " ") > 0 ? `"""' + enfont + `"""' : enfont)

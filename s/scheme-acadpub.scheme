@@ -48,12 +48,14 @@ linewidth plotregion        none
 color matrix_plotregion     "255 255 255"
 color matplotregion_line    "203 213 225"
 
-color box                   "255 255 255"
-color textbox               "255 255 255"
+color box                   "244 246 249"
+color textbox               "244 246 249"
 color mat_label_box         "255 255 255"
-color bylabel_outline       none
+color bylabel_outline       "222 228 236"
 yesno textbox               no
-linestyle textbox           none
+linestyle textbox           solid
+linewidth textbox           0.18
+margin textbox              "1.2 1.2 1.2 1.2"
 
 * -----------------------------------------------------------------------------
 * 3. Sharp Charcoal Ink (#111827) & Typography Scale (at y=3.6in -> 1pt=0.386%)

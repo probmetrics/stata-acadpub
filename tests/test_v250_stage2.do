@@ -270,16 +270,32 @@ if `has_cp' {
     figset export g_s1b_l using "`outdir'/s2_ap24_s1b_labels", formats(png pdf) replace
     di as text "  [MEASURE] s1b plotregion1.xsize_ren: titles=`xren_s1b_t' vs labels=`xren_s1b_l'"
 
-    * Also export s1c faceted coefplot with both AP-22 & AP-24
-    coefplot m_east || m_west, bylabels("东部高开放样本（N=300）" "中西部样本（N=300）") ///
-        drop(_cons) xline(0, lpattern(dash) lcolor(gs8)) ///
+    * Also export s1c faceted coefplot with AP-22 upright (a)/(b), AP-24 labels, and native gray facet strip
+    coefplot ///
+        (m_east, msymbol(O) msize(1.62) mfcolor("22 62 108") mlcolor(white) mlwidth(0.24) ///
+            ciopts(lwidth(0.26 0.64) lcolor("22 62 108%52" "22 62 108%90")) ///
+            mlabel(string(@b, "%4.2f")) mlabpos(12) mlabgap(1.4) mlabsize(2.65) mlabcolor("22 62 108")) ///
+        || _skip ///
+        (m_west, msymbol(D) msize(1.52) mfcolor(white) mlcolor("168 62 43") mlwidth(0.42) ///
+            ciopts(lwidth(0.26 0.64) lcolor("168 62 43%48" "168 62 43%88")) ///
+            mlabel(string(@b, "%4.2f")) mlabpos(12) mlabgap(1.4) mlabsize(2.65) mlabcolor("145 50 35")), ///
+        bylabels("(a) 东部高开放样本（N=300）" "(b) 中西部一般样本（N=300）") ///
+        drop(_cons) levels(95 90) ///
+        xline(0, lcolor("100 116 139%75") lwidth(0.28) lpattern(dash)) ///
+        grid(between glcolor("235 238 243") glwidth(0.18)) ///
+        xlabel(-0.4(0.2)0.6, format(%4.1f) grid glcolor("239 242 246") glwidth(0.16)) ///
+        xscale(range(-0.46 0.72)) ylabel(, tlength(0)) ///
         coeflabels(x1 = "数字贸易便利化" x2 = "财政透明度" x3 = "绿色补贴强度" x4 = "研发加计扣除" x5 = "供应链协同") ///
-        byopts(title("分面系数对比图（coefplot byopts）")) ///
+        byopts(title("分面系数对比图（90% / 95% 置信区间）", span) note("") legend(off) imargin(medium)) ///
+        xtitle("回归系数估计值", margin(t=1.5)) xsize(7.2) ysize(3.9) ///
         name(g_s1c, replace)
     figset polish g_s1c, fontscope(labels)
     local s1c_sub1 `"`.g_s1c.plotregion1.subtitle[1].text[1]'"'
     local s1c_tk1  `"`.g_s1c.plotregion1.yaxis1[1].major.ticks[1][2]'"'
-    _s2_assert `=(strpos(`"`s1c_sub1'"', "{fontface SimSun:") > 0 & strpos(`"`s1c_sub1'"', "{it:N}") > 0)' "AP-22: coefplot byopts subtitle[1] polished cleanly"
+    _s2_assert `=(strpos(`"`s1c_sub1'"', "{fontface SimSun:") > 0 & strpos(`"`s1c_sub1'"', "{it:N}") > 0 & strpos(`"`s1c_sub1'"', "{it:a}") == 0)' "AP-22: coefplot byopts subtitle[1] keeps (a) upright while italicizing N"
+    figset polish g_s1c, fontscope(labels)
+    local s1c_sub1_2 `"`.g_s1c.plotregion1.subtitle[1].text[1]'"'
+    _s2_assert `=(`"`s1c_sub1_2'"' == `"`s1c_sub1'"')' "AP-22: 2nd polish on coefplot byopts subtitle[1] is 100% idempotent"
     _s2_assert `=(strpos(`"`s1c_tk1'"', "{fontface SimSun:") > 0)' "AP-24: coefplot byopts panel yaxis1[1].ticks polished cleanly"
     figset export g_s1c using "`outdir'/s2_s1c_coefplot_by", formats(png pdf) replace
 }

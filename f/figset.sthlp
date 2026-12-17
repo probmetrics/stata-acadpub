@@ -398,8 +398,12 @@ a standalone {cmd:.gph} with collaborators, pass {opt bundlescheme} to
 {bf:Third-party plotting packages} (zero runtime dependency; optional community
 packages tested independently):{p_end}
 {p 8 12 2}- {cmd:coefplot}: automatically inherits the active {bf:acadpub}
-palette and scheme weights; pair with {cmd:figset polish, fontscope(labels)}
-to unify Chinese coefficient labels in {bf:SimSun}.{p_end}
+palette, scheme weights, and cool-gray {cmd:by()} facet header strips; pair
+with {cmd:figset polish, fontscope(labels)} to unify Chinese coefficient
+labels in {bf:SimSun} and keep {bf:(a)-(h)} facet tags upright. For nested
+90%/95% CI bars, snug multi-model pairing ({cmd:offset(0.14)}/{cmd:-0.14}),
+and dual-color faceted {cmd:|| _skip} layouts, see
+{cmd:examples/demo_v250_features.do}.{p_end}
 {p 8 12 2}- {cmd:binscatter2}: hardcodes default series colors unless supplied;
 query {cmd:figset colors, palette(cblind)} and pass quoted RGB strings via
 {cmd:colors("`r(c1)'" "`r(c2)'" "`r(c3)'")}.{p_end}

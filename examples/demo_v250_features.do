@@ -240,6 +240,78 @@ figset export v25_p2_box using "demo_out/v250_box_check", formats(png pdf gph) d
 figset check v25_p2_box using "demo_out/v250_box_check", printwidth(160) minfontsize(7)
 figset use "demo_out/v250_box_check.gph", name(v25_reopen) replace
 
+* =============================================================================
+* Optional Bonus Recipes (skipped cleanly if community coefplot is not installed):
+* Publication-grade multi-model & faceted horizontal coefplot (nested 90%/95% CI,
+* white-halo/white-core markers, compact offset, leading-zero vertical guide grid,
+* and native cool-gray by() facet header strip with upright (a)/(b) tags)
+* =============================================================================
+capture which coefplot
+if _rc == 0 {
+    clear
+    set seed 202504
+    set obs 300
+    forvalues k = 1/5 {
+        gen x`k' = rnormal()
+    }
+    gen y1 = 0.45*x1 - 0.30*x2 + 0.55*x3 + 0.20*x4 - 0.15*x5 + rnormal()
+    gen y2 = 0.25*x1 - 0.10*x2 + 0.35*x3 + 0.40*x4 - 0.05*x5 + rnormal()
+    quietly reg y1 x1-x5
+    estimates store v25_cp_east
+    quietly reg y2 x1-x5
+    estimates store v25_cp_west
+
+    figset set, style(default) palette(classic) spines(open) font(simsun_times) mathitalic
+
+    * Recipe A: Multi-model horizontal coefplot (nested 90%/95% CI + snug pairs)
+    coefplot ///
+        (v25_cp_east, label("东部地区高开放度样本") offset(0.14) ///
+            msymbol(O) msize(1.65) mfcolor("22 62 108") mlcolor(white) mlwidth(0.24) ///
+            ciopts(lwidth(0.26 0.66) lcolor("22 62 108%52" "22 62 108%90"))) ///
+        (v25_cp_west, label("中西部地区一般样本") offset(-0.14) ///
+            msymbol(D) msize(1.55) mfcolor(white) mlcolor("168 62 43") mlwidth(0.42) ///
+            ciopts(lwidth(0.26 0.66) lcolor("168 62 43%48" "168 62 43%88"))), ///
+        drop(_cons) levels(95 90) ///
+        xline(0, lcolor("100 116 139%75") lwidth(0.28) lpattern(dash)) ///
+        grid(between glcolor("235 238 243") glwidth(0.18)) ///
+        xlabel(-0.4(0.2)0.6, format(%4.1f) grid glcolor("239 242 246") glwidth(0.16)) ///
+        xscale(range(-0.44 0.68)) ylabel(, noticks) ///
+        coeflabels( ///
+            x1 = "跨境数字贸易便利化指数（核心项）" ///
+            x2 = "地方政府财政透明度与信息公开度" ///
+            x3 = "区域绿色低碳产业政策补贴强度" ///
+            x4 = "企业研发费用加计扣除比例（2018–2023）" ///
+            x5 = "供应链上下游数字化协同响应速度") ///
+        title("政策异质性系数对比（多模型横向图）", span) ///
+        subtitle("点估计与 90%（粗段）/ 95%（细段）置信区间", span size(2.85) color("71 85 105")) ///
+        xtitle("回归系数估计值") xsize(6.6) ysize(4.0) ///
+        name(v25_cp_multi, replace)
+    figset polish v25_cp_multi, fontscope(labels)
+    figset export v25_cp_multi using "demo_out/v250_coefplot_multi", formats(png pdf) dpi(320) replace
+
+    * Recipe B: Faceted horizontal coefplot (|| _skip dual-color + point labels + default gray facet strip)
+    coefplot ///
+        (v25_cp_east, msymbol(O) msize(1.62) mfcolor("22 62 108") mlcolor(white) mlwidth(0.24) ///
+            ciopts(lwidth(0.26 0.64) lcolor("22 62 108%52" "22 62 108%90")) ///
+            mlabel(string(@b, "%4.2f")) mlabpos(12) mlabgap(1.4) mlabsize(2.65) mlabcolor("22 62 108")) ///
+        || _skip ///
+        (v25_cp_west, msymbol(D) msize(1.52) mfcolor(white) mlcolor("168 62 43") mlwidth(0.42) ///
+            ciopts(lwidth(0.26 0.64) lcolor("168 62 43%48" "168 62 43%88")) ///
+            mlabel(string(@b, "%4.2f")) mlabpos(12) mlabgap(1.4) mlabsize(2.65) mlabcolor("145 50 35")), ///
+        bylabels("(a) 东部高开放样本（N=300）" "(b) 中西部一般样本（N=300）") ///
+        drop(_cons) levels(95 90) ///
+        xline(0, lcolor("100 116 139%75") lwidth(0.28) lpattern(dash)) ///
+        grid(between glcolor("235 238 243") glwidth(0.18)) ///
+        xlabel(-0.4(0.2)0.6, format(%4.1f) grid glcolor("239 242 246") glwidth(0.16)) ///
+        xscale(range(-0.46 0.72)) ylabel(, tlength(0)) ///
+        coeflabels(x1 = "数字贸易便利化" x2 = "财政透明度" x3 = "绿色补贴强度" x4 = "研发加计扣除" x5 = "供应链协同") ///
+        byopts(title("分面系数对比图（90% / 95% 置信区间）", span) note("") legend(off) imargin(medium)) ///
+        xtitle("回归系数估计值", margin(t=1.5)) xsize(7.2) ysize(3.9) ///
+        name(v25_cp_by, replace)
+    figset polish v25_cp_by, fontscope(labels)
+    figset export v25_cp_by using "demo_out/v250_coefplot_by", formats(png pdf) dpi(320) replace
+}
+
 graph drop _all
 capture quietly figset restore
 if "`_orig_scm'" != "" & "`c(scheme)'" != "`_orig_scm'" {
