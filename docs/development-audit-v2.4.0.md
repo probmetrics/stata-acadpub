@@ -34,7 +34,7 @@
 
 **问题〔实测与静态〕**　在 `s5d_longcn_multiline_notes` 及隔离对照图 `_probe_iso_longnote`（剔除全部 `mlabel()` 与 `text()`，仅保留 3 行常规长度中文学术图注）中，纵轴标题“企业全要素生产率水平 y（对数值）”直接压穿纵轴数字刻度 `15,000`、`10,000`、`5,000`；实测 PDF 坐标显示左轴脊线被推至 `x = 32.07 pt`，`15,000` 位于 `x = 4.62 pt`，纵轴标题位于 `x = 10.76 pt`，发生严重叠字。与此同时，图例底部与脚注首行间距仅约 `1.3 pt`，视觉紧贴。根因核实为两点：（1）`scheme-acadpub.scheme` 未声明 `note_span` 与 `caption_span`，隐式继承 `s2color` 的 `no`，使脚注被绑定在 `plotregion1` 所在列内；当中文长图注经混排后触发 Stata `sized_textbox` 按 UTF-8 字节高估文本宽度，网格布局器被迫向左压缩 `yaxis1` 占位；（2）`margin legend "0 0 0 1.2"` 下边距为 `0` 且 `note` 未设顶边距。
 
-**修复**　在 `s/scheme-acadpub.scheme` 中显式声明 `yesno note_span yes`、`yesno caption_span yes`，并增设 `margin note "0 0 0 1.2"`（左 0、右 0、下 0、上 1.2）。**不修改 `margin legend` 下边距**，以确保所有无脚注图形（含既往 `T1`–`T3` 基准图）的垂直布局零变化。同步将 `f/figset.ado` 动态主题缓存版本由 `v240` 升级至 `v250`，防止旧缓存掩盖基础主题修复。若实测超长 60 字以上单行中文脚注在 `note_span yes` 下仍撑宽画布边距，再审慎评估在 `_figset_apply_mixed` 中仅对无外框（`drawbox == 0`）的含宽字符 `note`/`caption` 追加保守 `specified_textwidth16` 补偿。
+**修复**　在 `s/scheme-acadpub.scheme` 中显式声明 `yesno note_span yes`、`yesno caption_span yes`，并增设 `margin small_body "0 0 0 2.2"`（Stata 中 `note()` 通过 `textboxstyle note small_body` 读取边距，左 0、右 0、下 0、上 2.2；**不修改 `margin legend` 下边距**，以确保所有无脚注图形的垂直布局零变化）。同步将 `f/figset.ado` 动态主题缓存版本由 `v240` 升级至 `v250`，防止旧缓存掩盖基础主题修复。若实测超长 60 字以上单行中文脚注在 `note_span yes` 下仍撑宽画布边距，再审慎评估在 `_figset_apply_mixed` 中仅对无外框（`drawbox == 0`）的含宽字符 `note`/`caption` 追加保守 `specified_textwidth16` 补偿。
 
 **验收**　运行用例 T5：（1）对照无脚注、短 3 行脚注、52 字长 3 行脚注三幅图，纵轴标题与 `15,000` 刻度均无重叠，左轴脊线位置相对无脚注基线偏移 `< 2 pt`；（2）图例底边至脚注顶边保持清晰正间距（`>= 4 pt`）；（3）带长脚注的双 Y 轴图、`graph hbar` 及原有无脚注 `T1`–`T3` 回归用例布局无回退。
 
@@ -261,7 +261,7 @@
 
 每次修复按编号登记候选提交、Stata 版本与平台、用例、预期、实测、证据路径、结论和剩余限制。未运行项一律保留“未运行”，不得把单平台测试结果外推至未测版本或操作系统。
 
-- [ ] **阶段一（P0 止损 + 确定性修复）**：AP-20（`note_span` / `caption_span` / `margin note`）、AP-21（`hbargraph_g` 灰度检测）与 AP-30（审计脚本纠偏）在 Windows Stata 18 隔离环境通过 T5 与 T6 对应断言，且既有 `T1`–`T3` 基准图零回退。
+- [ ] **阶段一（P0 止损 + 确定性修复）**：AP-20（`note_span` / `caption_span` / `margin small_body`）、AP-21（`hbargraph_g` 灰度检测）与 AP-30（审计脚本纠偏）在 Windows Stata 18 隔离环境通过 T5 与 T6 对应断言，且既有 `T1`–`T3` 基准图零回退。
 - [ ] **阶段二（P1 排版一致性、标注字号与可移植性）**：AP-22（分面子标题与 `text()`）、AP-23（动态主题 LiveGPH 冷打开提示与 `figset use` / `bundlescheme`）、AP-24（`fontscope` 6 项护栏与左留白实测拍板）、AP-25（`–` 切分与 PDF 落点核验）、AP-26（图例长宽比与窄绘图区）、AP-27（`combinegraph_g` 未润色子图只读提示）与 AP-34（默认标注字号 `>= 7 pt @ 160 mm`）逐项通过 T5–T8。
 - [ ] **阶段三（P2 视觉深化、诊断升级与社区互操作）**：AP-28（`figset check` 上标分离、对象溯源、汉字级分裂、放大提示与裁切检测）、AP-29（`binscatter` 生态文档与 T9 条件测试）、AP-32（二维图与色条 `clegend` 美化与 `ztitle` 混排）、AP-33（原生 `graph box` 分系列边框与离群点美化）全部通过，且双 Y 轴反回归锁定（T7）确认未破坏用户显式右轴网格。
 - [ ] **文档与发布包一致性**：双语 README、两份 `.sthlp`、版本号、`acadpub.pkg`、本地 `PLUS` 与离线压缩包同步更新；未开放验证的提案语法不进入可执行示例。

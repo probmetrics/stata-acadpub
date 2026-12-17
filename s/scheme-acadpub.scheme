@@ -27,10 +27,13 @@ margin combinegraph    "2.0 3.2 1.8 2.0"
 margin plotregion      vsmall
 margin by_indiv        "1.8 3.2 1.8 1.6"
 margin heading         "0 0 0.8 3.2"
+margin small_body      "0 0 0 2.2"
 margin axis_title      zero
 
 yesno title_span       no
 yesno legend_span      no
+yesno note_span        yes
+yesno caption_span     yes
 
 * -----------------------------------------------------------------------------
 * 2. Pure White Canvas, Clean Spines & Subtle Solid Horizontal Grid (#EAECEF)

@@ -1629,7 +1629,7 @@ program define _figset_get_cache_dir, rclass
         if strlen(`"`root'"') == 3 & substr(`"`root'"', 2, 1) == ":" continue, break
         local root = substr(`"`root'"', 1, strlen(`"`root'"') - 1)
     }
-    local cache_ver "v240"
+    local cache_ver "v250"
     local cdir `"`root'/acadpub_cache_`cache_ver'"'
     return local cache_dir `"`cdir'"'
     return local cache_ver "`cache_ver'"
@@ -2370,7 +2370,7 @@ program define _figset_cmd_check, rclass
 
         * Collect ACTUAL rendered bar fills (RGB + intensity + opacity) from graph object
         local bar_specs ""
-        if "`g_class'" == "bargraph_g" {
+        if inlist("`g_class'", "bargraph_g", "hbargraph_g") {
             forvalues i = 1/15 {
                 local _rgb ""
                 capture local _rgb "`.`grname'.barstyles[`i'].area.shadestyle.color.rgb'"
@@ -2384,7 +2384,8 @@ program define _figset_cmd_check, rclass
                 local ++n_bar_series
                 local bar_specs `"`bar_specs'|`_rgb';`_in';`_op'"'
             }
-            local bar_check_scope "graph bar (`n_bar_series' series)"
+            local _bkind = cond("`g_class'" == "hbargraph_g", "graph hbar", "graph bar")
+            local bar_check_scope "`_bkind' (`n_bar_series' series)"
         }
         else if "`g_class'" == "twowaygraph_g" {
             forvalues i = 1/30 {
@@ -2415,7 +2416,7 @@ program define _figset_cmd_check, rclass
                 local _sgc ""
                 capture local _sgc "`.`grname'.plotregion1.graph`sg'.classname'"
                 if "`_sgc'" == "" continue, break
-                if "`_sgc'" == "bargraph_g" {
+                if inlist("`_sgc'", "bargraph_g", "hbargraph_g") {
                     local _sg_specs ""
                     local _sg_nb = 0
                     forvalues i = 1/15 {
@@ -2438,7 +2439,8 @@ program define _figset_cmd_check, rclass
                             local _worst_gap = `_t_gap'
                             local n_bar_series = `_sg_nb'
                             local bar_specs `"`_sg_specs'"'
-                            local bar_check_scope "combined subplot `sg' (`_sg_nb' bar series)"
+                            local _sgkind = cond("`_sgc'" == "hbargraph_g", "hbar", "bar")
+                            local bar_check_scope "combined subplot `sg' (`_sg_nb' `_sgkind' series)"
                         }
                     }
                 }
