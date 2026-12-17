@@ -1799,7 +1799,7 @@ program define _figset_build_apply_scheme
     local cachedir  `"`r(cache_dir)'"'
     local cache_ver "`r(cache_ver)'"
     local cfg_sig   "`style'|`palette'|`barstyle'|`spines'|`markstyle'|`histstyle'"
-    local hdr_line  "* ACADPUB_SCHEME_HEADER ver=`cache_ver' name=`sname' cfg=`cfg_sig'"
+    local hdr_line  "* ACADPUB_SCHEME_HEADER ver=`cache_ver' name=`sname' cfg=`cfg_sig' lp=named2"
     local end_line  "* ACADPUB_SCHEME_END ver=`cache_ver' name=`sname'"
     local spath     `"`cachedir'/scheme-`sname'.scheme"'
 
@@ -1883,35 +1883,36 @@ program define _figset_build_apply_scheme
         * Computes at most 36 unique (series 1..12 x bar/pie/area) HSL transforms and reuses 1..3 for 13..15.
         mata: _figset_palette_derive("`palette'", "`barstyle'")
 
+        * Named built-in Stata 16+ linepatterns survive lcolor()/lwidth()/.editcopy cloning
         local lp1  "solid"
-        local lp2  "2.8 0.95 .65 0.95"
-        local lp3  "2.2 1.25"
-        local lp4  "1.20 0.90"
-        local lp5  ".35 .95"
-        local lp6  "2.6 1.05 .65 1.05 .65 1.05"
-        local lp7  "3.6 1.25"
-        local lp8  "0.85 0.85"
-        local lp9  "3.4 1.05 .90 1.05"
-        local lp10 "1.6 1.05"
-        local lp11 "3.2 0.95 .70 0.95 .70 0.95"
-        local lp12 "2.0 1.5"
+        local lp2  "dash"
+        local lp3  "shortdash"
+        local lp4  "dash_dot"
+        local lp5  "vshortdash"
+        local lp6  "longdash"
+        local lp7  "longdash_dot"
+        local lp8  "shortdash_dot"
+        local lp9  "dash_dot_dot"
+        local lp10 "longdash_shortdash"
+        local lp11 "longdash_dot_dot"
+        local lp12 "dot"
         local lp13 "solid"
-        local lp14 "2.8 0.95 .65 0.95"
-        local lp15 "2.2 1.25"
+        local lp14 "dash"
+        local lp15 "shortdash"
 
         * AP-04: Build default linewidth table, apply style overrides once, then emit once
         local lw1  "0.56"
         local lw2  "0.50"
         local lw3  "0.52"
         local lw4  "0.50"
-        local lw5  "0.68"
-        local lw6  "0.46"
+        local lw5  "0.54"
+        local lw6  "0.48"
         local lw7  "0.46"
         local lw8  "0.48"
         local lw9  "0.46"
         local lw10 "0.46"
         local lw11 "0.46"
-        local lw12 "0.46"
+        local lw12 "0.62"
         local lw13 "0.50"
         local lw14 "0.50"
         local lw15 "0.52"
@@ -1935,14 +1936,8 @@ program define _figset_build_apply_scheme
             file write `fh' `"color p`j' "`cj'""' _n
             file write `fh' `"color p`j'line "`cj'""' _n
             file write `fh' `"color p`j'lineplot "`cj'""' _n
-            if `"`lp`j''"' == "solid" {
-                file write `fh' "linepattern p`j'line solid" _n
-                file write `fh' "linepattern p`j'lineplot solid" _n
-            }
-            else {
-                file write `fh' `"linepattern p`j'line "`lp`j''""' _n
-                file write `fh' `"linepattern p`j'lineplot "`lp`j''""' _n
-            }
+            file write `fh' "linepattern p`j'line `lp`j''" _n
+            file write `fh' "linepattern p`j'lineplot `lp`j''" _n
             file write `fh' "linewidth p`j' `lw`j''" _n
             file write `fh' "linewidth p`j'line `lw`j''" _n
             file write `fh' "linewidth p`j'lineplot `lw`j''" _n

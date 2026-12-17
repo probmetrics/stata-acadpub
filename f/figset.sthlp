@@ -407,8 +407,10 @@ query {cmd:figset colors, palette(cblind)} and pass quoted RGB strings via
 {cmd:bycolors(`""`r(c1)'""' `""`r(c2)'""' `""`r(c3)'""')}.{p_end}
 {p 8 12 2}- {cmd:binscatter} (7.02): older versions reject RGB triples inside
 {cmd:colors()}; use {cmd:savedata("stem")} and plot the exported
-{cmd:x_by1/y_by1...} bins with native {cmd:twoway (scatter ...) (lfit ..., pstyle(p1line))}
-to retain exact palette colors and translucent {cmd:jewel} markers.{p_end}
+{cmd:x_by1/y_by1...} bins with native
+{cmd:twoway (scatter ..., pstyle(p1)) (lfit ..., pstyle(p1line))}
+to retain exact palette colors, distinct named line patterns, and translucent
+{cmd:jewel} markers.{p_end}
 {p 8 12 2}- {cmd:grc1leg2}: polish each subplot first, combine with
 {cmd:grc1leg2 ..., legendfrom(...)}, then call {cmd:figset polish} on the
 combined figure to center the shared bottom legend.{p_end}

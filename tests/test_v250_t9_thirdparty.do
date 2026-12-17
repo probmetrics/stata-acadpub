@@ -56,6 +56,10 @@ real scalar _t9_rgb_close(string scalar actual, string scalar target)
 }
 end
 
+capture quietly figset restore
+if substr("`c(scheme)'", 1, 3) == "_ap" {
+    set scheme acadpub
+}
 local host_scheme "`c(scheme)'"
 quietly graph set pdf
 local host_pdf_ff `"`r(fontface)'"'
@@ -149,7 +153,12 @@ else {
     mata: st_local("ok1", strofreal(_t9_rgb_close(st_local("bs2_r1"), st_local("cb1"))))
     mata: st_local("ok2", strofreal(_t9_rgb_close(st_local("bs2_r2"), st_local("cb2"))))
     mata: st_local("ok3", strofreal(_t9_rgb_close(st_local("bs2_r3"), st_local("cb3"))))
-    _t9_assert `=(`ok1' == 1 & `ok2' == 1 & `ok3' == 1)' "T9.2: binscatter2 colors() matches canonical cblind RGBs within <= 1"
+    _t9_assert `=(`ok1' == 1 & `ok2' == 1 & `ok3' == 1)' "T9.2a: binscatter2 colors() matches canonical cblind RGBs within <= 1"
+    local lp4 "`.g_t9_bs2.plotregion1.plot4.style.line.pattern.snm'"
+    local lp5 "`.g_t9_bs2.plotregion1.plot5.style.line.pattern.snm'"
+    local lp6 "`.g_t9_bs2.plotregion1.plot6.style.line.pattern.snm'"
+    di as text "  binscatter2 fit linepatterns (plot4..6): [`lp4'] | [`lp5'] | [`lp6']"
+    _t9_assert `=("`lp4'" != "" & "`lp5'" != "" & "`lp6'" != "" & "`lp4'" != "`lp5'" & "`lp4'" != "`lp6'" & "`lp5'" != "`lp6'")' "T9.2b: binscatter2 fit lines preserve 3 distinct named linepatterns despite lcolor() (`lp4' / `lp5' / `lp6')"
     figset export g_t9_bs2 using "`outdir'/t9_binscatter2", formats(png pdf) replace
 }
 
@@ -205,9 +214,9 @@ else {
     capture confirm variable y_by1
     if _rc == 0 {
         twoway ///
-            (scatter y_by1 x_by1) (lfit y_by1 x_by1, pstyle(p1line)) ///
-            (scatter y_by2 x_by2) (lfit y_by2 x_by2, pstyle(p2line)) ///
-            (scatter y_by3 x_by3) (lfit y_by3 x_by3, pstyle(p3line)), ///
+            (scatter y_by1 x_by1, pstyle(p1)) (lfit y_by1 x_by1, pstyle(p1line)) ///
+            (scatter y_by2 x_by2, pstyle(p2)) (lfit y_by2 x_by2, pstyle(p2line)) ///
+            (scatter y_by3 x_by3, pstyle(p3)) (lfit y_by3 x_by3, pstyle(p3line)), ///
             legend(order(1 "东部样本" 3 "中部样本" 5 "西部样本")) ///
             title("T9.4 binscatter savedata() + 原生 twoway（完整保留 cblind）") ///
             xtitle("解释变量 x") ytitle("结果变量 y") name(g_t9_bs, replace)
@@ -216,18 +225,18 @@ else {
         capture confirm variable y_grp1
         if _rc == 0 {
             twoway ///
-                (scatter y_grp1 x_grp1) (lfit y_grp1 x_grp1, pstyle(p1line)) ///
-                (scatter y_grp2 x_grp2) (lfit y_grp2 x_grp2, pstyle(p2line)) ///
-                (scatter y_grp3 x_grp3) (lfit y_grp3 x_grp3, pstyle(p3line)), ///
+                (scatter y_grp1 x_grp1, pstyle(p1)) (lfit y_grp1 x_grp1, pstyle(p1line)) ///
+                (scatter y_grp2 x_grp2, pstyle(p2)) (lfit y_grp2 x_grp2, pstyle(p2line)) ///
+                (scatter y_grp3 x_grp3, pstyle(p3)) (lfit y_grp3 x_grp3, pstyle(p3line)), ///
                 legend(order(1 "东部样本" 3 "中部样本" 5 "西部样本")) ///
                 title("T9.4 binscatter savedata() + 原生 twoway（完整保留 cblind）") ///
                 xtitle("解释变量 x") ytitle("结果变量 y") name(g_t9_bs, replace)
         }
         else {
             twoway ///
-                (scatter y x if grp==1) (lfit y x if grp==1, pstyle(p1line)) ///
-                (scatter y x if grp==2) (lfit y x if grp==2, pstyle(p2line)) ///
-                (scatter y x if grp==3) (lfit y x if grp==3, pstyle(p3line)), ///
+                (scatter y x if grp==1, pstyle(p1)) (lfit y x if grp==1, pstyle(p1line)) ///
+                (scatter y x if grp==2, pstyle(p2)) (lfit y x if grp==2, pstyle(p2line)) ///
+                (scatter y x if grp==3, pstyle(p3)) (lfit y x if grp==3, pstyle(p3line)), ///
                 legend(order(1 "东部样本" 3 "中部样本" 5 "西部样本")) ///
                 title("T9.4 binscatter savedata() + 原生 twoway（完整保留 cblind）") ///
                 xtitle("解释变量 x") ytitle("结果变量 y") name(g_t9_bs, replace)

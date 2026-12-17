@@ -812,6 +812,22 @@ twoway (scatter price mpg if foreign==0) (scatter price mpg if foreign==1), ///
 figset polish g_ln34
 figset export g_ln34 using "`outdir'/s2_ap34_longnote", formats(png pdf) replace
 
+* 8f. Named linepatterns survive lcolor()/lwidth() style-cloning on both static & dynamic schemes
+sysuse auto, clear
+set scheme acadpub
+twoway (line price mpg, sort lcolor(navy)) (line weight mpg, sort lwidth(medthick)) (line trunk mpg, sort lcolor(forest_green)), ///
+    name(g_lp_stat, replace) nodraw
+local s_lp1 "`.g_lp_stat.plotregion1.plot1.style.line.pattern.snm'"
+local s_lp2 "`.g_lp_stat.plotregion1.plot2.style.line.pattern.snm'"
+local s_lp3 "`.g_lp_stat.plotregion1.plot3.style.line.pattern.snm'"
+figset, style(wide) palette(cblind)
+twoway (line price mpg, sort lcolor(navy)) (line weight mpg, sort lwidth(medthick)) (line trunk mpg, sort lcolor(forest_green)), ///
+    name(g_lp_dyn, replace) nodraw
+local d_lp1 "`.g_lp_dyn.plotregion1.plot1.style.line.pattern.snm'"
+local d_lp2 "`.g_lp_dyn.plotregion1.plot2.style.line.pattern.snm'"
+local d_lp3 "`.g_lp_dyn.plotregion1.plot3.style.line.pattern.snm'"
+_s2_assert `=("`s_lp1'" == "solid" & "`s_lp2'" == "dash" & "`s_lp3'" == "shortdash" & "`d_lp1'" == "solid" & "`d_lp2'" == "dash" & "`d_lp3'" == "shortdash")' "Named linepatterns survive lcolor()/lwidth() cloning on static & dynamic schemes (`s_lp1'/`s_lp2'/`s_lp3')"
+
 * =============================================================================
 * Final Hygiene: Restore host session & verify ZERO contamination
 * =============================================================================
