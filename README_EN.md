@@ -3,11 +3,11 @@
 **中文说明 / Language**: **[中文文档 (README.md)](README.md)** | **English Documentation (`README_EN.md`)**
 
 [![Stata](https://img.shields.io/badge/Stata-%3E%3D%2016.0-163E6C.svg)](#2-installation)
-[![Version](https://img.shields.io/badge/Version-2.3.0-3676AC.svg)](#1-key-features)
+[![Version](https://img.shields.io/badge/Version-2.4.0-3676AC.svg)](#1-key-features)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-3E7CB1.svg)](#1-key-features)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A83E2B.svg)](LICENSE)
 
-`acadpub` (`v2.3.0`) delivers a pure-white, open-spine publication Stata graphics scheme ([scheme-acadpub.scheme](s/scheme-acadpub.scheme)) paired with the interactive [figset.ado](f/figset.ado) configuration, legend-layout, multi-line typography, and atomic multi-format export utility. It has **zero third-party package dependencies** and runs out of the box across empirical social sciences (economics, political science, sociology, public policy, management, and quantitative research), replication packages, and academic presentations on Stata 16.0+ (`s2color`-compatible base; tested on Stata 18).
+`acadpub` (`v2.4.0`) delivers a pure-white, open-spine publication Stata graphics scheme ([scheme-acadpub.scheme](s/scheme-acadpub.scheme)) paired with the interactive [figset.ado](f/figset.ado) configuration, preset, legend-layout, multi-line typography, atomic multi-format export (`png pdf svg eps gph`), Stata-style subcommand, and read-only publication diagnostic utility. It has **zero third-party package dependencies** and runs out of the box across empirical social sciences (economics, political science, sociology, public policy, management, and quantitative research), replication packages, and academic presentations on Stata 16.0+ (`s2color`-compatible base; tested on Stata 18).
 
 ---
 
@@ -167,13 +167,21 @@ Each theme is independently rendered across three readable boards (Parts 1–2 f
 Formal syntax (aligned identically with `help figset`):
 
 ```stata
+* Unified option interface (100% backward compatible)
 figset [, pre_plot_options font_options post_plot_options session_options]
+
+* Stata-style subcommands (shared core; full subcommand & option spelling required)
+figset set [, preset(...) style(...) palette(...) font(...) exportformats(...) exportdpi(...)]
+figset polish [grname] [, legendcols(...) legendpos(...) title(...) font(...) ...]
+figset export [grname] using "file_stem" [, formats(...) dpi(...) replace|noreplace bwcheck strict]
+figset check [grname] [using "file_stem"] [, printwidth(160) minfontsize(7) name(grname)]
 figset colors [, palette(name) barstyle(mode)]
+figset query | restore | reset | clearcache
 ```
 
 `figset` strictly separates **pre-plot scheme configuration** from **post-plot `polish` & export editing**:
 
-1. **Pre-plot**: `figset [, pre_plot_options]` selects the scheme (`acadpub` or verified cached `_ap6_*` child scheme in `c(tmpdir)/acadpub_cache_v232`), optional explicit device font, and sticky session globals `$FIGSET_*`. It governs graphs drawn **after** the call (never alters colors of already-drawn graphs in memory).
+1. **Pre-plot**: `figset [, pre_plot_options]` (or `figset set, ...`) selects the scheme (`acadpub` or verified cached `_ap6_*` child scheme in `c(tmpdir)/acadpub_cache_v240`), optional explicit device font, and sticky session globals `$FIGSET_*`. It governs graphs drawn **after** the call (never alters colors of already-drawn graphs in memory).
 2. **Plot**: Run `twoway`, `histogram`, `graph bar/hbar/box/pie`, `coefplot`, `binscatter`, etc.
 3. **Post-plot**: `figset, polish [font_options export(...)]` executes five ordered steps on the active graph (or `name()`):
    - Applies optional `xsize()`/`ysize()` and `title()`/`xtitle()`/`ytitle()` overrides;
@@ -183,7 +191,7 @@ figset colors [, palette(name) barstyle(mode)]
    - Atomically exports exact-DPI raster/vector deliverables via `export()` with rollback on failure (and optional Windows `bwcheck`).
 
 > **Key usage notes**:
-> - **Full option spelling**: All option names in `figset` must be spelled out in full (e.g., `palette(cblind)`, `polish` — not abbreviated forms like `pal()` or `pol`).
+> - **Full subcommand & option spelling**: All subcommand and option names in `figset` must be spelled out in full (e.g., `figset set`, `palette(cblind)`, `polish` — not abbreviated forms like `figset s`, `pal()`, or `pol`). Ambiguous abbreviations and cross-phase option mixing are rejected with `r(198)` / `r(101)` and zero state mutation; existing scripts using `figset, ...` continue to run unmodified.
 > - **Bare `figset` vs partial calls**: Calling `figset` with **no arguments** resets all pre-plot options and clears `FIGSET_MIXED`/`FIGSET_MATHIT`; calling partial options such as `figset, palette(cblind)` preserves your active `style`, `spines`, `markstyle`, `histstyle`, and sticky fonts (note: switching `palette(mono)` without `barstyle()` selects `barstyle(ladder)`, while any chromatic `palette()` defaults back to `barstyle(categorical)`).
 > - **Sticky fonts**: Setting `figset, font(arial_times) mathitalic` (or `font(simsun_times) mathitalic`) once before plotting allows subsequent `figset, polish` calls to apply font formatting and math italics automatically until cleared by bare `figset`, `figset, font(default)`, or `figset, reset`.
 > - **Read-only palette query (`figset colors`)**: Reuse canonical colors in custom `rarea` CI bands, `rcap` error bars, or reference lines via `figset colors, palette(classic)` (`r(c1)` opaque base RGB, `r(bar1)` `%86`/`%88` translucent bar fill, `r(ci1)` `%35` CI band fill, `r(ci_area)` scheme default) without modifying `c(scheme)`, globals, device fonts, `e()`, or graphs.
@@ -307,12 +315,47 @@ Bitmap rendering cannot establish vector PDF font embedding. Measured directly f
 | Category axes (`over()`), `text()`, `mlabel()` | No (left intact) | Sans ASCII; OS fallback CJK | ASCII: `Helvetica` (**not embedded**); CJK & `τ`: `HPDF*+DengXian` (**embedded `/FontFile2`**); `−` U+2212 embeds system fallback | `'Helvetica'` (CJK uses viewer fallback) | Preserved intact |
 | Embedded subplots in `graph combine` | Pre-polished before combining | Preserves pre-polished styling | Matches single graph when subplots are polished before combining | Matches single graph | Preserved & editable |
 
+#### G. Legacy vs. Subcommand Equivalence, Presets & Read-Only Publication Diagnostics (`v2.4.0`)
+
+1. **Subcommand Equivalence & State Inheritance**: Subcommands share the single `figset` core and produce identical schemes, graph objects, exported deliverables, and `r()` results:
+
+| Workflow Step | Legacy Unified Syntax (Fully Preserved) | Subcommand Syntax (Full Spelling) | State Scope & Phase Guard |
+| :--- | :--- | :--- | :--- |
+| Pre-plot setup | `figset, style(wide) palette(classic) font(simsun_times)` | `figset set, style(wide) palette(classic) font(simsun_times)` | Updates scheme & `$FIGSET_*`; rejects post-plot/session options |
+| In-memory polish | `figset, polish name(g1) legendcols(2)` | `figset polish g1, legendcols(2)` | Edits target graph only (incl. mixed fonts); rejects pre-plot/export options |
+| Atomic export | `figset, name(g1) export("fig1") formats(png pdf gph) dpi(320) replace` | `figset export g1 using "fig1", formats(png pdf gph) dpi(320) replace` | Inherits `exportformats()`/`exportdpi()` when omitted; per-call overrides do not write back |
+| Session utility | `figset, query` / `restore` / `reset` / `clearcache` | `figset query` / `restore` / `reset` / `clearcache` | Mutually exclusive; rejects extra args or options |
+| Read-only inspection | — | `figset colors` / `figset check [g1] [using "fig1"]` | Strictly read-only (zero writes to scheme, globals, device fonts, `e()`, graphs, or files) |
+
+2. **Curated Presets (`preset()`)**: Available in both `figset, preset(...)` and `figset set, preset(...)`. Every call prints the full expanded configuration, never writes persistent device fonts, and lets any explicit option in the same call override the preset:
+
+| Preset | `style` | `palette` / `barstyle` | `markstyle` | `font` / `mathitalic` | Default `exportformats` / `exportdpi` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `journal` | `default` | `classic` / `categorical` | `jewel` | `arial_times` / on | `"png pdf"` @ `450` |
+| `journal_cn` | `wide` | `classic` / `categorical` | `jewel` | `simsun_times` / on | `"png pdf gph"` @ `320` |
+| `slides` | `slides` | `classic` / `categorical` | `jewel` | `arial_times` / off | `"png pdf"` @ `300` |
+| `print` | `default` | `mono` / `ladder` | `clean` | `default` / off | `"png pdf"` @ `450` |
+
+3. **Strictly Read-Only Publication Diagnostics (`figset check`)**:
+
+```stata
+figset set, preset(journal_cn)
+twoway (scatter price mpg if !foreign) (scatter price mpg if foreign), ///
+    title("Single-Graph Check") legend(order(1 "Domestic" 2 "Foreign")) name(g1, replace)
+figset polish g1, legendcols(2)
+figset export g1 using "out/fig1", replace
+figset check g1 using "out/fig1", printwidth(160) minfontsize(7)
+```
+
+- Output is strictly divided into four blocks: (1) declared in-memory graph properties & actual multi-series bar grayscale separation (warns `bar_grayscale_collision` when `< 15`), (2) exported disk-file readback (cross-platform pure Mata PNG `IHDR`/`pHYs`/effective DPI, PDF `/MediaBox` & embedded vs. unembedded `/Font` inventory, GPH `LiveGPH` header; plus Windows-only optional `.NET DeflateStream` PDF content-stream exact minimum non-empty text size), (3) scenario scaling estimates at user-specified `printwidth()` mm / `minfontsize()` pt (explicitly labeled as an illustrative target, not a universal journal rule), and (4) explicit `unchecked_items`. When files or platform stream capabilities are unavailable, `r(status)` returns `"unchecked"` (or `"warn"` if warnings exist) and never falsely returns `"ok"`.
+
 ---
 
 ### 3. Complete Options Reference
 
 | Option | Default & Allowed Values | Phase & Description |
 | :--- | :--- | :--- |
+| `preset(name)` | `journal` \| `journal_cn`<br>`slides` \| `print` | **Pre-plot**: Expands curated defaults and prints the full expanded config (never alters persistent device fonts); explicit options always override. |
 | `style(name)` | Default: `default`<br>`compact` \| `wide` \| `square` \| `slides` | **Pre-plot**: Presets canvas size and font scale (`default` `5.55×3.60`, `compact` `4.45×3.35` for subplots, `wide` `6.80×3.30` with automatic legend key widening, `square` `4.20×4.20`, `slides` `7.20×4.50` bold). |
 | `palette(name)` | Default: `classic`<br>`cblind` \| `forest` (`oxford`) \| `arctic`<br>`sienna` \| `scarlet` \| `burgundy` \| `mono` | **Pre-plot**: Switches among 8 audited palettes with translucent fills, darker borders, white pie dividers, and orthogonal line/marker differentiation. |
 | `barstyle(mode)` | Color default: `categorical`<br>`mono` default: `ladder`<br>Optional: `diverging` \| `diverging_rev` | **Pre-plot**: `categorical` aligns bar colors with scatter/box series; `ladder` uses dark-to-light shade steps (`mono` 9-step gray / color 1–4 ramp); `diverging` / `diverging_rev` provides a 3-class semantic deep blue / light neutral gray / terracotta triad (grayscale gap `28.65`–`29.12`, CVD `ΔE76 > 42`). |
@@ -330,6 +373,7 @@ Bitmap rendering cannot establish vector PDF font embedding. Measured directly f
 | `exportformats()`<br>`exportdpi(#)` | Default: `"png pdf"` @ `450` DPI<br>Formats: `png` \| `pdf` \| `svg` \| `eps` \| `gph` | **Pre-plot/Session**: Sets explicit defaults inherited by subsequent `export()` calls; per-call `formats()`/`dpi()` override without write-back; cleared by bare `figset`, `reset`, or `restore`. |
 | `export(stem)`<br>`formats()` \| `dpi(#)` | Inherits session defaults (`"png pdf"` @ `450`)<br>Formats: `png` \| `pdf` \| `svg` \| `eps` \| `gph` | **Export**: Strips extensions (incl. `.gph`), deduplicates formats, and writes atomically via same-directory temp files with rollback (`gph` via `graph save`, raster/vector via `graph export`). PNG width is `round(declared_xsize * dpi)` (pre-checked against `8..16,000` px), giving effective DPI at declared width while Stata keeps PNG `pHYs` metadata at ~96 DPI; vector PDF preserves declared physical inches. |
 | `figset colors` | Optional `palette()` / `barstyle()` | **Read-only query**: Returns canonical 1–12 base RGBs `r(c#)`, translucent bar fills `r(bar#)`, CI fills `r(ci#)`/`r(ci_area)`, jewel markers `r(mfill#)`/`r(mrim#)`, and histogram specs without mutating state or graphs. |
+| `figset check` | `[grname] [using "stem"]`<br>`printwidth(160)` \| `minfontsize(7)` | **Read-only diagnostics**: Reports declared properties & live bar grayscale separation, PNG/PDF/GPH readback (plus Windows optional `.NET` PDF min text size), scenario scaling estimates, and explicit `unchecked_items` without modifying graphs, device fonts, or files. |
 | `replace` / `noreplace`<br>`strict` | Overwrite & strict-failure toggles | **Export/Validation**: `replace` explicitly permits overwriting; `noreplace` aborts with `r(602)` if any target exists (omitting both keeps backward compatibility with a transitional notice). `strict` upgrades automatic `polish`/`bwcheck` failures to non-zero errors blocking export. |
 | `bwcheck` | Off by default (toggle, requires `png`) | **Export**: On Windows alongside PNG export, renders grayscale proof `<stem>_bw.png` (`0.299R + 0.587G + 0.114B`) via an isolated per-call temp script; reports skipped when PNG is absent or on non-Windows, and never mistakes stale files for success. |
 | `query` / `reset`<br>`restore` / `clearcache` | No arguments (mutually exclusive) | **Session**: `query` inspects state read-only; `reset` restores Stata's built-in scheme and globals without altering untouched device fonts; `restore` reverts saved pre-`figset` scheme, cache `adopath`, and modified device fonts; `clearcache` removes verified files from the versioned cache directory. |
@@ -343,7 +387,7 @@ Bitmap rendering cannot establish vector PDF font embedding. Measured directly f
 ```text
 stata-acadpub/
 ├── stata.toc                        # Stata net install table of contents
-├── acadpub.pkg                      # Stata net install package manifest (v2.3.0)
+├── acadpub.pkg                      # Stata net install package manifest (v2.4.0)
 ├── install_local.do                 # Offline installer for unzipped collaboration bundles
 ├── README.md                        # Chinese guide (中文使用与设计指南)
 ├── README_EN.md                     # English guide (this document)
@@ -352,15 +396,15 @@ stata-acadpub/
 ├── a/
 │   └── acadpub.sthlp                # help acadpub interactive quick switcher
 ├── f/
-│   ├── figset.ado                   # Main figset command (v2.3.0)
+│   ├── figset.ado                   # Main figset command (v2.4.0)
 │   └── figset.sthlp                 # Full help figset reference manual
 ├── s/
-│   └── scheme-acadpub.scheme        # Base publication scheme file (v2.3.0)
+│   └── scheme-acadpub.scheme        # Base publication scheme file (v2.4.0)
 ├── examples/
-│   ├── demo_acadpub.do              # Quick starter & graph combine workflow script
+│   ├── demo_acadpub.do              # Quick starter, graph combine & read-only check workflow
 │   ├── demo_stage2_quality.do       # Diverging bars, tiny-segment labeling & print-width combine recipes
 │   └── render_showcase_boards.do    # Pure-Mata deterministic generator for all 24 showcase boards
-├── tests/                           # Zero-dependency isolated regression suites (audit_palettes / T1–T4 / AP-14–16 / verifier)
+├── tests/                           # Zero-dependency isolated regression suites (audit_palettes / T1–T4 / AP-01–AP-19 / verifier)
 └── figures/                         # Native contrast preview & all 8 themes (3-part showcase boards)
 ```
 

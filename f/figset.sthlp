@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.3.0  16dec2026}{...}
+{* *! version 2.4.0  17dec2026}{...}
 {vieweralsosee "acadpub" "help acadpub"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "[G-2] graph set" "help graph_set"}{...}
@@ -13,30 +13,54 @@
 {viewerjumpto "Examples" "figset##examples"}{...}
 {viewerjumpto "Technical Remarks" "figset##remarks"}{...}
 {viewerjumpto "Author" "figset##author"}{...}
-{right:package {bf:acadpub} v2.3.0 ({browse "https://github.com/probmetrics/stata-acadpub":GitHub})}
+{right:package {bf:acadpub} v2.4.0 ({browse "https://github.com/probmetrics/stata-acadpub":GitHub})}
 {hline}
 {title:Title}
 
 {phang}
 {bf:figset} {hline 2} Publication-grade Stata graphics configuration,
 8 curated high-contrast palettes, 3D translucent jewel/crisp styles, smart
-bottom legend centering, multi-line mixed CJK/Latin typography, and atomic
-multi-format export{p_end}
+bottom legend centering, multi-line mixed CJK/Latin typography, atomic
+multi-format export, Stata-style subcommands, and read-only publication
+diagnostics{p_end}
 
 
 {marker syntax}{...}
 {title:Syntax}
 
+{pstd}Unified option-based interface (full backward compatibility):{p_end}
 {p 8 15 2}
 {cmd:figset} [{cmd:,} {it:pre_plot_options} {it:font_options}
 {it:post_plot_options} {it:session_options}]
 
+{pstd}Stata-style subcommands (exact subcommand spelling required; shared core):{p_end}
+{p 8 15 2}
+{cmd:figset set} [{cmd:,} {it:pre_plot_options} {it:font_options}]
+
+{p 8 15 2}
+{cmd:figset polish} [{it:grname}] [{cmd:,} {it:polish_options} {it:font_options}]
+
+{p 8 15 2}
+{cmd:figset export} [{it:grname}] {cmd:using} {it:"file_stem"} [{cmd:,}
+{opt formats(string)} {opt dpi(integer)} {opt xsize(real)} {opt ysize(real)}
+{opt name(grname)} {opt bwcheck} {opt strict} {opt replace}|{opt noreplace}]
+
+{p 8 15 2}
+{cmd:figset check} [{it:grname}] [{cmd:using} {it:"file_stem"}] [{cmd:,}
+{opt printwidth(real)} {opt minfontsize(real)} {opt name(grname)}]
+
 {p 8 15 2}
 {cmd:figset colors} [{cmd:,} {opt palette(string)} {opt barstyle(string)}]
+
+{p 8 15 2}
+{cmd:figset} {c -(}{cmd:query}|{cmd:restore}|{cmd:reset}|{cmd:clearcache}{c )-}
 
 {synoptset 30 tabbed}{...}
 {synopthdr:pre_plot_options}
 {synoptline}
+{synopt:{opt preset(string)}}expand curated defaults before explicit options
+(explicit options always take precedence; never writes persistent device
+fonts): {bf:journal}, {bf:journal_cn}, {bf:slides}, or {bf:print}{p_end}
 {synopt:{opt style(string)}}canvas size & weight preset:
 {bf:default} (5.55x3.60 in), {bf:compact} (4.45x3.35),
 {bf:wide} (6.80x3.30), {bf:square} (4.20x4.20),
@@ -139,13 +163,21 @@ base colors ({cmd:r(c1)}-{cmd:r(c12)}), translucent bar fills
 ({cmd:r(bar1)}-{cmd:r(bar12)}), CI fills ({cmd:r(ci1)}-{cmd:r(ci12)},
 {cmd:r(ci_area)}), and jewel marker/area/histogram specs without modifying
 active scheme, globals, device fonts, {cmd:e()}, or graphs{p_end}
+{synopt:{cmd:figset check}}strictly read-only publication diagnostics:
+reports declared graph properties & actual multi-series bar grayscale gap,
+exported PNG/PDF/GPH readback (pure Mata; plus Windows-only optional .NET
+PDF content-stream minimum text size), scenario scaling at
+{opt printwidth()} mm / {opt minfontsize()} pt, and explicit
+{cmd:unchecked} items (never alters graphs, device fonts, or files){p_end}
 {synoptline}
 {p2colreset}{...}
 {p 4 6 2}
-{it:Important syntax note:} All {cmd:figset} option names must be spelled
-in full (e.g., {cmd:palette()}, not {cmd:pal()}; {cmd:polish}, not
-{cmd:pol}). Requirements: Stata 16.0 or higher (tested on Stata 18); zero
-third-party packages.
+{it:Important syntax note:} All {cmd:figset} subcommand and option names must
+be spelled in full (e.g., {cmd:figset set}, not {cmd:figset s};
+{cmd:palette()}, not {cmd:pal()}; {cmd:polish}, not {cmd:pol}). Ambiguous
+subcommands or cross-phase option mixing are rejected with {cmd:r(198)} or
+{cmd:r(101)} without modifying session state. Requirements: Stata 16.0 or
+higher (tested on Stata 18); zero third-party packages.
 
 
 {marker description}{...}
@@ -169,7 +201,7 @@ Calling bare {cmd:figset} (no options) restores the package baseline
 toggles to off) without altering persistent {cmd:graph set} device fonts.
 Whenever non-baseline combinations are chosen, {cmd:figset} deterministically
 synthesizes, validates, and caches a versioned child scheme named
-{cmd:_ap6_<codes>_<palette>.scheme} in {cmd:c(tmpdir)/acadpub_cache_v232}
+{cmd:_ap6_<codes>_<palette>.scheme} in {cmd:c(tmpdir)/acadpub_cache_v240}
 inheriting from {bf:acadpub}, appends that dedicated directory via
 {cmd:adopath +}, and never calls {cmd:discard} -- so stored estimation
 results ({cmd:e()}) and other in-memory graphs remain untouched. {cmd:figset}
@@ -301,6 +333,61 @@ subpanels intact).{p_end}
 {pstd}
 For {cmd:by(...)} faceted graphs, simply draw {cmd:twoway ..., by(...)} and
 run {cmd:figset, polish} directly on the resulting graph.
+
+{dlgtab:5. Legacy vs. Subcommand Equivalence & State Inheritance Rules}
+
+{pstd}
+All subcommands delegate to the single {cmd:figset} core and produce identical
+schemes, graph edits, exported files, and {cmd:r()} results. Existing scripts
+using {cmd:figset, ...} require zero changes; formal replication scripts may
+use either interface (full option spelling is enforced in both):
+
+{p 8 12 2}{cmd:figset set, style(wide) palette(classic) font(simsun_times)}
+{hline 1} equivalent to {cmd:figset, style(wide) palette(classic) font(simsun_times)}
+(rejects post-plot/session options; updates sticky {cmd:$FIGSET_*} and active scheme
+for subsequent graphs).{p_end}
+{p 8 12 2}{cmd:figset polish g1, legendcols(2)} {hline 1} equivalent to
+{cmd:figset, polish name(g1) legendcols(2)} (edits {cmd:g1} in memory without
+changing pre-plot scheme state; rejects pre-plot/export options).{p_end}
+{p 8 12 2}{cmd:figset export g1 using "fig1", formats(png pdf gph) dpi(320) replace}
+{hline 1} equivalent to {cmd:figset, name(g1) export("fig1") formats(png pdf gph) dpi(320) replace}
+(inherits session {opt exportformats()}/{opt exportdpi()} when omitted; single-call
+overrides never write back).{p_end}
+{p 8 12 2}{cmd:figset query} / {cmd:restore} / {cmd:reset} / {cmd:clearcache}
+{hline 1} equivalent to {cmd:figset, query} / {cmd:restore} / {cmd:reset} /
+{cmd:clearcache} (reject extra arguments or options).{p_end}
+{p 8 12 2}{cmd:figset colors [, palette() barstyle()]} and
+{cmd:figset check [grname] [using "stem"] [, printwidth() minfontsize()]}
+{hline 1} strictly read-only inspection commands (zero writes to scheme, globals,
+device fonts, {cmd:adopath}, {cmd:e()}, graphs, or files).{p_end}
+
+{dlgtab:6. Presets and Read-Only Publication Diagnostics}
+
+{pstd}
+{opt preset(name)} prints its full expanded settings for reproducibility,
+never touches persistent device fonts, and always yields to any explicit
+option supplied in the same call:
+
+{p 8 12 2}{bf:journal} {hline 1} {cmd:style(default) palette(classic) barstyle(categorical) spines(open) markstyle(jewel) histstyle(default) font(arial_times) mathitalic exportformats("png pdf") exportdpi(450)}.{p_end}
+{p 8 12 2}{bf:journal_cn} {hline 1} {cmd:style(wide) palette(classic) barstyle(categorical) spines(open) markstyle(jewel) histstyle(default) font(simsun_times) mathitalic exportformats("png pdf gph") exportdpi(320)}.{p_end}
+{p 8 12 2}{bf:slides} {hline 1} {cmd:style(slides) palette(classic) barstyle(categorical) spines(open) markstyle(jewel) histstyle(default) font(arial_times) nomathitalic exportformats("png pdf") exportdpi(300)}.{p_end}
+{p 8 12 2}{bf:print} {hline 1} {cmd:style(default) palette(mono) barstyle(ladder) spines(open) markstyle(clean) histstyle(default) font(default) nomathitalic exportformats("png pdf") exportdpi(450)}.{p_end}
+
+{pstd}
+{cmd:figset check [grname] [using "file_stem"] [, printwidth(160) minfontsize(7) name(grname)]}
+separates its read-only output into four blocks: (1) {it:Declared Graph Properties}
+(graph class, scheme, declared inches/mm, legend status, and actual multi-series
+bar grayscale gap warning if {cmd:< 15}), (2) {it:Exported File Readback}
+(cross-platform pure Mata PNG {cmd:IHDR}/{cmd:pHYs}/effective DPI, PDF
+{cmd:/MediaBox} & embedded vs. unembedded {cmd:/Font} inventory, and GPH
+{cmd:LiveGPH}/{cmd:AsIs} check; plus Windows-only optional .NET
+{cmd:DeflateStream} PDF content-stream exact minimum non-empty text size),
+(3) {it:Scenario Scaling Estimates} at user-supplied {opt printwidth()} mm and
+{opt minfontsize()} pt (explicitly an illustrative target, not a universal
+journal rule), and (4) {it:Diagnostics Summary & Unchecked Items}. Whenever
+files or platform capabilities are unavailable, {cmd:r(status)} returns
+{cmd:"unchecked"} (or {cmd:"warn"} if warnings exist) and never falsely
+reports {cmd:"ok"}.
 
 
 {marker options}{...}
@@ -593,6 +680,15 @@ defaults:{p_end}
 {phang2}{stata figset, query}{p_end}
 {phang2}{stata figset, reset}{p_end}
 
+{pstd}6. Preset + subcommand workflow with read-only publication check:{p_end}
+{phang2}{stata sysuse auto, clear}{p_end}
+{phang2}{stata figset set, preset(journal_cn)}{p_end}
+{phang2}{cmd:twoway (scatter price mpg if !foreign) (scatter price mpg if foreign), title("Price vs. MPG") legend(order(1 "Domestic" 2 "Foreign")) name(g1, replace)}{p_end}
+{phang2}{cmd:. figset polish g1, legendcols(2)}{p_end}
+{phang2}{cmd:. figset export g1 using "out/fig1", replace}{p_end}
+{phang2}{cmd:. figset check g1 using "out/fig1", printwidth(160) minfontsize(7)}{p_end}
+{phang2}{stata figset restore}{p_end}
+
 
 {marker remarks}{...}
 {title:Technical Remarks & Stored Results}
@@ -616,16 +712,28 @@ back the original text array and halts export.
 applicable) {cmd:r(dpi)}, {cmd:r(effective_dpi)}, {cmd:r(png_width)},
 {cmd:r(xsize)}, {cmd:r(ysize)}, {cmd:r(restored)}, {cmd:r(n_cleared)};
 macros {cmd:r(mode)}, {cmd:r(graph)}, {cmd:r(scheme)}, {cmd:r(style)},
-{cmd:r(palette)}, {cmd:r(export_formats)}, {cmd:r(processed_objs)},
-{cmd:r(skipped_objs)}, {cmd:r(failed_objs)}, {cmd:r(exported_files)}, and
-{cmd:r(bwcheck_status)}, plus scalar {cmd:r(export_dpi)}. Under
-{cmd:figset colors}, {cmd:r()} additionally returns {cmd:r(n_colors)},
-{cmd:r(c1)}-{cmd:r(c12)} (opaque base RGB), {cmd:r(bar1)}-{cmd:r(bar12)},
-{cmd:r(barline1)}-{cmd:r(barline12)}, {cmd:r(ci1)}-{cmd:r(ci12)},
-{cmd:r(mfill1)}-{cmd:r(mfill12)}, {cmd:r(mrim1)}-{cmd:r(mrim12)},
-{cmd:r(area1)}-{cmd:r(area12)}, {cmd:r(ci_area)}, {cmd:r(ci_arealine)},
-{cmd:r(ci2_area)}, {cmd:r(hist_fill)}, {cmd:r(hist_rim)},
-{cmd:r(contour_begin)}, and {cmd:r(contour_end)}.
+{cmd:r(palette)}, {cmd:r(barstyle)}, {cmd:r(spines)}, {cmd:r(markstyle)},
+{cmd:r(histstyle)}, {cmd:r(font)}, {cmd:r(preset)} (when preset used),
+{cmd:r(export_formats)}, {cmd:r(processed_objs)}, {cmd:r(skipped_objs)},
+{cmd:r(failed_objs)}, {cmd:r(exported_files)}, and {cmd:r(bwcheck_status)},
+plus scalar {cmd:r(export_dpi)}. Under {cmd:figset colors}, {cmd:r()}
+additionally returns {cmd:r(n_colors)}, {cmd:r(c1)}-{cmd:r(c12)} (opaque base
+RGB), {cmd:r(bar1)}-{cmd:r(bar12)}, {cmd:r(barline1)}-{cmd:r(barline12)},
+{cmd:r(ci1)}-{cmd:r(ci12)}, {cmd:r(mfill1)}-{cmd:r(mfill12)},
+{cmd:r(mrim1)}-{cmd:r(mrim12)}, {cmd:r(area1)}-{cmd:r(area12)},
+{cmd:r(ci_area)}, {cmd:r(ci_arealine)}, {cmd:r(ci2_area)},
+{cmd:r(hist_fill)}, {cmd:r(hist_rim)}, {cmd:r(contour_begin)}, and
+{cmd:r(contour_end)}. Under {cmd:figset check}, {cmd:r()} returns
+{cmd:r(status)} ({cmd:"ok"}|{cmd:"warn"}|{cmd:"unchecked"}),
+{cmd:r(warning_items)}, {cmd:r(unchecked_items)}, {cmd:r(n_warnings)},
+{cmd:r(n_unchecked)}, {cmd:r(printwidth_mm)}, {cmd:r(minfontsize_pt)},
+{cmd:r(declared_xsize)}, {cmd:r(declared_ysize)}, {cmd:r(bar_gray_min_gap)},
+{cmd:r(bar_gray_pair)}, {cmd:r(png_width_px)}, {cmd:r(png_height_px)},
+{cmd:r(png_phys_dpi)}, {cmd:r(png_effective_dpi)}, {cmd:r(png_print_dpi)},
+{cmd:r(pdf_width_in)}, {cmd:r(pdf_height_in)}, {cmd:r(pdf_fonts_embedded)},
+{cmd:r(pdf_fonts_unembedded)}, {cmd:r(pdf_min_font_pt)},
+{cmd:r(scaled_min_font_pt)}, {cmd:r(scale_factor)}, {cmd:r(gph_type)}, and
+{cmd:r(gph_editable)}.
 
 {pstd}
 3. {it:Object x Output Format font support & PDF embedding (measured on
@@ -673,7 +781,7 @@ Jann's {bf:grstyle}/{bf:palettes}/{bf:colrspace}, Masataka Okabe & Kei Ito's
 CUD, and Paul Tol's scientific color schemes.
 
 {pstd}
-Package {bf:acadpub} ({cmd:figset} and scheme {bf:acadpub}) v2.3.0, MIT
+Package {bf:acadpub} ({cmd:figset} and scheme {bf:acadpub}) v2.4.0, MIT
 License.{break}
 Maintainer: {browse "https://github.com/probmetrics":probmetrics}{break}
 Repository:

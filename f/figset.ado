@@ -1,19 +1,67 @@
-*! version 2.3.2  figset: Academic & Social Science Publication Graphics Setup, Palettes, Polish & Atomic Export
+*! version 2.4.0  figset: Academic & Social Science Publication Graphics Setup, Palettes, Polish, Subcommands & Diagnostics
 * Works seamlessly with scheme-acadpub.scheme (default) with zero external packages.
 * Author: probmetrics (Stata 16.0+ pure Stata + Mata)
 
 program define figset, rclass
     version 16.0
 
-    * AP-15: Read-only color query subcommand: figset colors [, palette(...) barstyle(...)]
+    * AP-15 / AP-18 / AP-19: Exact-spelling subcommand dispatcher (rejects ambiguous abbreviations!)
     gettoken _sub _subrest : 0, parse(" ,")
-    if `"`_sub'"' == "colors" {
-        _figset_cmd_colors `_subrest'
-        return add
-        exit
+    if `"`_sub'"' != "" & `"`_sub'"' != "," {
+        if `"`_sub'"' == "colors" {
+            _figset_cmd_colors `_subrest'
+            return add
+            exit
+        }
+        else if `"`_sub'"' == "set" {
+            _figset_cmd_set `_subrest'
+            return add
+            exit
+        }
+        else if `"`_sub'"' == "polish" {
+            _figset_cmd_polish `_subrest'
+            return add
+            exit
+        }
+        else if `"`_sub'"' == "export" {
+            _figset_cmd_export `_subrest'
+            return add
+            exit
+        }
+        else if `"`_sub'"' == "query" {
+            _figset_cmd_simple query `_subrest'
+            return add
+            exit
+        }
+        else if `"`_sub'"' == "restore" {
+            _figset_cmd_simple restore `_subrest'
+            return add
+            exit
+        }
+        else if `"`_sub'"' == "reset" {
+            _figset_cmd_simple reset `_subrest'
+            return add
+            exit
+        }
+        else if `"`_sub'"' == "clearcache" {
+            _figset_cmd_simple clearcache `_subrest'
+            return add
+            exit
+        }
+        else if `"`_sub'"' == "check" {
+            _figset_cmd_check `_subrest'
+            return add
+            exit
+        }
+        else {
+            di as error `"figset error: unrecognized or ambiguous subcommand "`_sub'"."'
+            di as text  "  Valid subcommands (full spelling required): set, polish, export, query, restore, reset, clearcache, colors, check."
+            exit 198
+        }
     }
 
     syntax [, ///
+        PRESET(string asis) ///
         STYLE(string asis) PALETTE(string asis) BARSTYLE(string asis) SPINES(string asis) ///
         MARKSTYLE(string asis) HISTSTYLE(string asis) ///
         FONT(string asis) CNFONT(string asis) ENFONT(string asis) ///
@@ -55,6 +103,7 @@ program define figset, rclass
     * =========================================================================
     * 1. Detect explicit option presence (distinguish omitted vs empty "")
     * =========================================================================
+    local sup_preset     = (strlen(`"`preset'"') > 0)
     local sup_style      = (strlen(`"`style'"') > 0)
     local sup_palette    = (strlen(`"`palette'"') > 0)
     local sup_barstyle   = (strlen(`"`barstyle'"') > 0)
@@ -79,7 +128,7 @@ program define figset, rclass
     local sup_expdpi     = (strlen(`"`exportdpi'"') > 0)
 
     * Strip single outer quotes cleanly for scalar string options (NOT title/xtitle/ytitle)
-    foreach opt in style palette barstyle spines markstyle histstyle ///
+    foreach opt in preset style palette barstyle spines markstyle histstyle ///
                    font cnfont enfont exportformats exportdpi ///
                    legendcols legendpos xsize ysize ///
                    name export formats dpi {
@@ -89,7 +138,7 @@ program define figset, rclass
     }
 
     * Reject explicitly supplied empty/blank scalar options before any mutation
-    foreach opt in style palette barstyle spines markstyle histstyle ///
+    foreach opt in preset style palette barstyle spines markstyle histstyle ///
                    font cnfont enfont exportformats exportdpi ///
                    legendcols legendpos xsize ysize ///
                    name export formats dpi {
@@ -106,7 +155,7 @@ program define figset, rclass
     local has_clearcache = ("`clearcache'" != "")
     local n_session      = `has_query' + `has_reset' + `has_restore' + `has_clearcache'
 
-    local has_pre = (`sup_style' | `sup_palette' | `sup_barstyle' | `sup_spines' | `sup_markstyle' | `sup_histstyle')
+    local has_pre = (`sup_preset' | `sup_style' | `sup_palette' | `sup_barstyle' | `sup_spines' | `sup_markstyle' | `sup_histstyle')
     local has_font_opt = (`sup_font' | `sup_cnfont' | `sup_enfont' | "`mathitalic'" != "" | "`nomathitalic'" != "")
     local has_exp_def  = (`sup_expfmts' | `sup_expdpi')
     local has_post_primary = ("`polish'" != "" | "`autolegend'" != "" | "`noautolegend'" != "" ///
@@ -330,6 +379,74 @@ program define figset, rclass
     * =========================================================================
     local pure_bare = (!`has_pre' & !`has_post_primary' & !`has_font_opt' & !`has_exp_def' & !`has_post_mod')
 
+    * AP-19: Validate preset() upfront and prepare expansion (explicit options always win!)
+    local eff_preset ""
+    local pr_style ""
+    local pr_palette ""
+    local pr_barstyle ""
+    local pr_spines ""
+    local pr_markstyle ""
+    local pr_histstyle ""
+    local pr_font ""
+    local pr_mathit ""
+    local pr_expfmts ""
+    local pr_expdpi ""
+    if `sup_preset' {
+        local eff_preset = lower(strtrim(`"`preset'"'))
+        if "`eff_preset'" == "journal" {
+            local pr_style     "default"
+            local pr_palette   "classic"
+            local pr_barstyle  "categorical"
+            local pr_spines    "open"
+            local pr_markstyle "jewel"
+            local pr_histstyle "default"
+            local pr_font      "arial_times"
+            local pr_mathit    "1"
+            local pr_expfmts   "png pdf"
+            local pr_expdpi    "450"
+        }
+        else if "`eff_preset'" == "journal_cn" {
+            local pr_style     "wide"
+            local pr_palette   "classic"
+            local pr_barstyle  "categorical"
+            local pr_spines    "open"
+            local pr_markstyle "jewel"
+            local pr_histstyle "default"
+            local pr_font      "simsun_times"
+            local pr_mathit    "1"
+            local pr_expfmts   "png pdf gph"
+            local pr_expdpi    "320"
+        }
+        else if "`eff_preset'" == "slides" {
+            local pr_style     "slides"
+            local pr_palette   "classic"
+            local pr_barstyle  "categorical"
+            local pr_spines    "open"
+            local pr_markstyle "jewel"
+            local pr_histstyle "default"
+            local pr_font      "arial_times"
+            local pr_mathit    "0"
+            local pr_expfmts   "png pdf"
+            local pr_expdpi    "300"
+        }
+        else if "`eff_preset'" == "print" {
+            local pr_style     "default"
+            local pr_palette   "mono"
+            local pr_barstyle  "ladder"
+            local pr_spines    "open"
+            local pr_markstyle "clean"
+            local pr_histstyle "default"
+            local pr_font      "default"
+            local pr_mathit    "0"
+            local pr_expfmts   "png pdf"
+            local pr_expdpi    "450"
+        }
+        else {
+            di as error "figset error: preset() must be one of: journal, journal_cn, slides, print."
+            exit 198
+        }
+    }
+
     * AP-16: Validate explicit session export defaults upfront (zero state leak!)
     local expdef_fmts_clean ""
     if `sup_expfmts' {
@@ -392,7 +509,7 @@ program define figset, rclass
         local ysz_val = `_ys'
     }
 
-    local sess_dpi_def = cond(`sup_expdpi', `expdef_dpi_val', cond("$FIGSET_EXPORT_DPI" != "", real("$FIGSET_EXPORT_DPI"), 450))
+    local sess_dpi_def = cond(`sup_expdpi', `expdef_dpi_val', cond(`sup_preset', real("`pr_expdpi'"), cond("$FIGSET_EXPORT_DPI" != "", real("$FIGSET_EXPORT_DPI"), 450)))
     if `sess_dpi_def' == . | `sess_dpi_def' <= 0 local sess_dpi_def = 450
     local dpi_val = `sess_dpi_def'
     if `sup_dpi' {
@@ -424,7 +541,7 @@ program define figset, rclass
     * Validate & deduplicate formats() when export() is given (inherits explicit session default if omitted)
     local fmt_clean ""
     if `sup_export' {
-        local sess_fmts_def = cond(`sup_expfmts', "`expdef_fmts_clean'", cond("$FIGSET_EXPORT_FORMATS" != "", "$FIGSET_EXPORT_FORMATS", "png pdf"))
+        local sess_fmts_def = cond(`sup_expfmts', "`expdef_fmts_clean'", cond(`sup_preset', "`pr_expfmts'", cond("$FIGSET_EXPORT_FORMATS" != "", "$FIGSET_EXPORT_FORMATS", "png pdf")))
         local fmt_raw = cond(!`sup_formats', "`sess_fmts_def'", `"`formats'"')
         local fmt_raw : subinstr local fmt_raw "," " ", all
         foreach fmt of local fmt_raw {
@@ -457,8 +574,8 @@ program define figset, rclass
         local has_pre = 1
     }
     else {
-        local eff_style = cond(`sup_style', `"`style'"', cond("$FIGSET_STYLE" != "", "$FIGSET_STYLE", "default"))
-        local eff_palette = cond(`sup_palette', `"`palette'"', cond("$FIGSET_PALETTE" != "", "$FIGSET_PALETTE", "classic"))
+        local eff_style = cond(`sup_style', `"`style'"', cond(`sup_preset', "`pr_style'", cond("$FIGSET_STYLE" != "", "$FIGSET_STYLE", "default")))
+        local eff_palette = cond(`sup_palette', `"`palette'"', cond(`sup_preset', "`pr_palette'", cond("$FIGSET_PALETTE" != "", "$FIGSET_PALETTE", "classic")))
         if `sup_barstyle' {
             local eff_barstyle `"`barstyle'"'
         }
@@ -467,12 +584,15 @@ program define figset, rclass
             if "`_pl_tmp'" == "mono" local eff_barstyle "ladder"
             else                     local eff_barstyle "categorical"
         }
+        else if `sup_preset' {
+            local eff_barstyle "`pr_barstyle'"
+        }
         else {
             local eff_barstyle = cond("$FIGSET_BARSTYLE" != "", "$FIGSET_BARSTYLE", "categorical")
         }
-        local eff_spines    = cond(`sup_spines', `"`spines'"', cond("$FIGSET_SPINES" != "", "$FIGSET_SPINES", "open"))
-        local eff_markstyle = cond(`sup_markstyle', `"`markstyle'"', cond("$FIGSET_MARKSTYLE" != "", "$FIGSET_MARKSTYLE", "jewel"))
-        local eff_histstyle = cond(`sup_histstyle', `"`histstyle'"', cond("$FIGSET_HISTSTYLE" != "", "$FIGSET_HISTSTYLE", "default"))
+        local eff_spines    = cond(`sup_spines', `"`spines'"', cond(`sup_preset', "`pr_spines'", cond("$FIGSET_SPINES" != "", "$FIGSET_SPINES", "open")))
+        local eff_markstyle = cond(`sup_markstyle', `"`markstyle'"', cond(`sup_preset', "`pr_markstyle'", cond("$FIGSET_MARKSTYLE" != "", "$FIGSET_MARKSTYLE", "jewel")))
+        local eff_histstyle = cond(`sup_histstyle', `"`histstyle'"', cond(`sup_preset', "`pr_histstyle'", cond("$FIGSET_HISTSTYLE" != "", "$FIGSET_HISTSTYLE", "default")))
     }
 
     local eff_style     = lower(strtrim(`"`eff_style'"'))
@@ -586,6 +706,32 @@ program define figset, rclass
         global FIGSET_EXPORT_DPI     ""
     }
     else {
+        * Apply preset font & mathitalic defaults first (explicit font/cnfont/enfont/mathitalic override!)
+        if `sup_preset' & !`sup_font' {
+            if "`pr_font'" == "default" {
+                if "$FIGSET_DEVFONT_TOUCHED" == "1" {
+                    _figset_restore_device_fonts
+                }
+                global FIGSET_FONT   "default"
+                global FIGSET_MIXED  "0"
+                global FIGSET_MATHIT "0"
+            }
+            else if "`pr_font'" == "simsun_times" {
+                global FIGSET_FONT   "simsun_times"
+                global FIGSET_CNFONT "SimSun"
+                global FIGSET_ENFONT "Times New Roman"
+                global FIGSET_MIXED  "1"
+            }
+            else if "`pr_font'" == "arial_times" {
+                global FIGSET_FONT   "arial_times"
+                global FIGSET_CNFONT "Arial"
+                global FIGSET_ENFONT "Times New Roman"
+                global FIGSET_MIXED  "1"
+            }
+        }
+        if `sup_preset' & "`mathitalic'" == "" & "`nomathitalic'" == "" {
+            global FIGSET_MATHIT "`pr_mathit'"
+        }
         if `sup_font' {
             local fl = lower(strtrim(`"`font'"'))
             local pre_fl "`fl'"
@@ -640,7 +786,9 @@ program define figset, rclass
     if "$FIGSET_MIXED"  == "" global FIGSET_MIXED  "0"
     if "$FIGSET_MATHIT" == "" global FIGSET_MATHIT "0"
 
-    * AP-16: Persist explicit session export defaults (never written by per-call formats()/dpi())
+    * AP-16 / AP-19: Persist explicit session export defaults (or preset export defaults unless overridden)
+    if `sup_preset' & !`sup_expfmts' global FIGSET_EXPORT_FORMATS "`pr_expfmts'"
+    if `sup_preset' & !`sup_expdpi'  global FIGSET_EXPORT_DPI     "`pr_expdpi'"
     if `sup_expfmts' global FIGSET_EXPORT_FORMATS "`expdef_fmts_clean'"
     if `sup_expdpi'  global FIGSET_EXPORT_DPI     "`expdef_dpi_val'"
 
@@ -665,6 +813,11 @@ program define figset, rclass
         global FIGSET_MARKSTYLE "`eff_markstyle'"
         global FIGSET_HISTSTYLE "`eff_histstyle'"
 
+        if `sup_preset' {
+            local _pr_ef_disp = cond("$FIGSET_EXPORT_FORMATS" != "", "$FIGSET_EXPORT_FORMATS", "png pdf")
+            local _pr_ed_disp = cond("$FIGSET_EXPORT_DPI"     != "", "$FIGSET_EXPORT_DPI",     "450")
+            di as text "figset preset(`eff_preset') expanded -> " as result "style=`eff_style', palette=`eff_palette', barstyle=`eff_barstyle', spines=`eff_spines', markstyle=`eff_markstyle', histstyle=`eff_histstyle', font=$FIGSET_FONT (CN=$FIGSET_CNFONT, EN=$FIGSET_ENFONT), mathitalic=$FIGSET_MATHIT, exportformats(`_pr_ef_disp'), exportdpi(`_pr_ed_disp')"
+        }
         if !`has_post_primary' {
             local _ef_msg = cond("$FIGSET_EXPORT_FORMATS" != "", ", export_formats=$FIGSET_EXPORT_FORMATS", "")
             local _ed_msg = cond("$FIGSET_EXPORT_DPI"     != "", ", export_dpi=$FIGSET_EXPORT_DPI", "")
@@ -948,6 +1101,12 @@ program define figset, rclass
     return local scheme         "`c(scheme)'"
     return local style          "`eff_style'"
     return local palette        "`eff_palette'"
+    return local barstyle       "`eff_barstyle'"
+    return local spines         "`eff_spines'"
+    return local markstyle      "`eff_markstyle'"
+    return local histstyle      "`eff_histstyle'"
+    return local font           "$FIGSET_FONT"
+    if `sup_preset' return local preset "`eff_preset'"
     return local export_formats "`_ret_ef'"
     return local processed_objs `"`processed_objs'"'
     return local skipped_objs   `"`skipped_objs'"'
@@ -1470,7 +1629,7 @@ program define _figset_get_cache_dir, rclass
         if strlen(`"`root'"') == 3 & substr(`"`root'"', 2, 1) == ":" continue, break
         local root = substr(`"`root'"', 1, strlen(`"`root'"') - 1)
     }
-    local cache_ver "v232"
+    local cache_ver "v240"
     local cdir `"`root'/acadpub_cache_`cache_ver'"'
     return local cache_dir `"`cdir'"'
     return local cache_ver "`cache_ver'"
@@ -1896,6 +2055,792 @@ program define _figset_cmd_colors, rclass
     return scalar n_processed = 0
     return scalar n_skipped   = 0
     return scalar n_failed    = 0
+end
+
+* =============================================================================
+* Helper 3c: Subcommand Wrappers Sharing Single `figset` Core (AP-18)
+* Exact spelling enforced at top-level dispatcher; strict phase boundaries.
+* =============================================================================
+program define _figset_cmd_simple, rclass
+    version 16.0
+    gettoken _mode 0 : 0
+    syntax
+    figset, `_mode'
+    return add
+end
+
+program define _figset_cmd_set, rclass
+    version 16.0
+    local _raw_in `"`0'"'
+    syntax [, ///
+        PRESET(string asis) ///
+        STYLE(string asis) PALETTE(string asis) BARSTYLE(string asis) SPINES(string asis) ///
+        MARKSTYLE(string asis) HISTSTYLE(string asis) ///
+        FONT(string asis) CNFONT(string asis) ENFONT(string asis) ///
+        EXPORTFORMATS(string asis) EXPORTDPI(string asis) ///
+        * ///
+    ]
+    if `"`options'"' != "" {
+        local _rest `"`options'"'
+        while strtrim(`"`_rest'"') != "" {
+            gettoken _tok _rest : _rest
+            if !inlist(`"`_tok'"', "mathitalic", "nomathitalic") {
+                di as error `"option `_tok' not allowed in figset set"'
+                exit 198
+            }
+        }
+    }
+    figset `_raw_in'
+    return add
+end
+
+program define _figset_cmd_polish, rclass
+    version 16.0
+    local _raw_in `"`0'"'
+    syntax [anything(name=grpos id="graph name")] [, ///
+        LEGENDCOLS(string asis) LEGENDPOS(string asis) ///
+        XSIZE(string asis) YSIZE(string asis) ///
+        TITLE(string asis) XTITLE(string asis) YTITLE(string asis) ///
+        FONT(string asis) CNFONT(string asis) ENFONT(string asis) ///
+        NAME(string asis) STRICT ///
+        * ///
+    ]
+    if `"`options'"' != "" {
+        local _rest `"`options'"'
+        while strtrim(`"`_rest'"') != "" {
+            gettoken _tok _rest : _rest
+            if !inlist(`"`_tok'"', "autolegend", "noautolegend", "mathitalic", "nomathitalic") {
+                di as error `"option `_tok' not allowed in figset polish"'
+                exit 198
+            }
+        }
+    }
+
+    local grpos = strtrim(`"`grpos'"')
+    if `"`grpos'"' != "" {
+        local _nw : word count `"`grpos'"'
+        if `_nw' > 1 {
+            di as error "figset polish error: specify at most one graph name."
+            exit 198
+        }
+        capture confirm name `grpos'
+        if _rc != 0 {
+            di as error `"figset polish error: invalid graph name "`grpos'"."'
+            exit 198
+        }
+        if strlen(`"`name'"') > 0 {
+            di as error "figset polish error: specify graph name either positionally or via name(), not both."
+            exit 198
+        }
+    }
+
+    * Extract raw options after the first comma verbatim (preserves multi-line title() quotes)
+    local _rawopts ""
+    gettoken _before _after : _raw_in, parse(",")
+    if `"`_before'"' == "," {
+        local _rawopts `"`_after'"'
+    }
+    else if `"`_after'"' != "" {
+        gettoken _comma _rawopts : _after, parse(",")
+    }
+
+    local _nameopt = cond(`"`grpos'"' != "", "name(`grpos')", "")
+    figset, polish `_nameopt' `_rawopts'
+    return add
+end
+
+program define _figset_cmd_export, rclass
+    version 16.0
+    syntax [anything(name=grpos id="graph name")] using/ [, ///
+        FORMATS(string asis) DPI(string asis) ///
+        XSIZE(string asis) YSIZE(string asis) ///
+        NAME(string asis) BWCHECK STRICT ///
+        * ///
+    ]
+    local replace   ""
+    local noreplace ""
+    if `"`options'"' != "" {
+        local _rest `"`options'"'
+        while strtrim(`"`_rest'"') != "" {
+            gettoken _tok _rest : _rest
+            if `"`_tok'"' == "replace"        local replace   "replace"
+            else if `"`_tok'"' == "noreplace" local noreplace "noreplace"
+            else {
+                di as error `"option `_tok' not allowed in figset export"'
+                exit 198
+            }
+        }
+    }
+
+    local grpos = strtrim(`"`grpos'"')
+    if `"`grpos'"' != "" {
+        local _nw : word count `"`grpos'"'
+        if `_nw' > 1 {
+            di as error "figset export error: specify at most one graph name."
+            exit 198
+        }
+        capture confirm name `grpos'
+        if _rc != 0 {
+            di as error `"figset export error: invalid graph name "`grpos'"."'
+            exit 198
+        }
+        if strlen(`"`name'"') > 0 {
+            di as error "figset export error: specify graph name either positionally or via name(), not both."
+            exit 198
+        }
+    }
+
+    if strtrim(`"`using'"') == "" {
+        di as error "figset export error: using file path stem cannot be empty."
+        exit 198
+    }
+
+    local eff_name `"`grpos'"'
+    if strlen(`"`name'"') > 0 {
+        _figset_strip_outer name "name" `"`name'"'
+        if strtrim(`"`name'"') == "" {
+            di as error "figset error: name() cannot be empty."
+            exit 198
+        }
+        local eff_name `"`name'"'
+    }
+
+    local _fwd `""'
+    if `"`eff_name'"' != "" local _fwd `"`_fwd' name(`"`eff_name'"')"'
+    local _fwd `"`_fwd' export(`"`using'"')"'
+    foreach opt in formats dpi xsize ysize {
+        if strlen(`"``opt''"') > 0 {
+            _figset_strip_outer `opt' "`opt'" `"``opt''"'
+            if strtrim(`"``opt''"') == "" {
+                di as error "figset error: `opt'() cannot be empty."
+                exit 198
+            }
+            local _fwd `"`_fwd' `opt'(`"``opt''"')"'
+        }
+    }
+    if "`bwcheck'"   != "" local _fwd `"`_fwd' bwcheck"'
+    if "`strict'"    != "" local _fwd `"`_fwd' strict"'
+    if "`replace'"   != "" local _fwd `"`_fwd' replace"'
+    if "`noreplace'" != "" local _fwd `"`_fwd' noreplace"'
+
+    figset, `_fwd'
+    return add
+end
+
+* =============================================================================
+* Helper 3d: Strictly Read-Only Publication Diagnostics (AP-19)
+*   figset check [grname] [using "file_stem"] [, printwidth(160) minfontsize(7) name(grname)]
+* NEVER modifies graphs, c(scheme), $FIGSET_* globals, device fonts, adopath,
+* e(), or any target file on disk.
+* =============================================================================
+program define _figset_cmd_check, rclass
+    version 16.0
+    syntax [anything(name=grpos id="graph name")] [using/] [, ///
+        PRINTWIDTH(string asis) MINFONTSIZE(string asis) NAME(string asis) ///
+    ]
+
+    * 1. Upfront argument validation (ZERO side effects)
+    local grpos = strtrim(`"`grpos'"')
+    local sup_name = (strlen(`"`name'"') > 0)
+    if `sup_name' {
+        _figset_strip_outer name "name" `"`name'"'
+        if strtrim(`"`name'"') == "" {
+            di as error "figset check error: name() cannot be empty."
+            exit 198
+        }
+    }
+    if `"`grpos'"' != "" {
+        local _nw : word count `"`grpos'"'
+        if `_nw' > 1 {
+            di as error "figset check error: specify at most one graph name."
+            exit 198
+        }
+        capture confirm name `grpos'
+        if _rc != 0 {
+            di as error `"figset check error: invalid graph name "`grpos'"."'
+            exit 198
+        }
+        if `sup_name' {
+            di as error "figset check error: specify graph name either positionally or via name(), not both."
+            exit 198
+        }
+    }
+
+    local pw_mm = 160
+    if strlen(`"`printwidth'"') > 0 {
+        _figset_strip_outer printwidth "printwidth" `"`printwidth'"'
+        local _pw = real(`"`printwidth'"')
+        if `_pw' == . | `_pw' <= 0 {
+            di as error "figset check error: printwidth() must be a positive number (millimeters)."
+            exit 198
+        }
+        local pw_mm = `_pw'
+    }
+
+    local min_pt = 7
+    if strlen(`"`minfontsize'"') > 0 {
+        _figset_strip_outer minfontsize "minfontsize" `"`minfontsize'"'
+        local _mp = real(`"`minfontsize'"')
+        if `_mp' == . | `_mp' <= 0 {
+            di as error "figset check error: minfontsize() must be a positive number (points)."
+            exit 198
+        }
+        local min_pt = `_mp'
+    }
+
+    local has_using = (strlen(`"`using'"') > 0)
+    local stemclean ""
+    if `has_using' {
+        if strtrim(`"`using'"') == "" {
+            di as error "figset check error: using file path stem cannot be empty."
+            exit 198
+        }
+        local stemclean : subinstr local using "\" "/", all
+        local stemclean = ustrregexra(`"`stemclean'"', "(?i)\.(png|pdf|svg|eps|gph)$", "", 1)
+        if strtrim(`"`stemclean'"') == "" {
+            di as error "figset check error: using path stem is empty after stripping extension."
+            exit 198
+        }
+    }
+
+    * Resolve optional target graph in memory
+    local gr_explicit = (`"`grpos'"' != "" | `sup_name')
+    local grname = cond(`"`grpos'"' != "", `"`grpos'"', `"`name'"')
+    local has_graph = 0
+    if `gr_explicit' {
+        capture quietly graph describe `grname'
+        if _rc != 0 {
+            di as error "figset check error: graph `grname' not found in memory."
+            exit 198
+        }
+        local has_graph = 1
+    }
+    else {
+        capture local _act "`._Gr_Global.current_graph'"
+        if "`_act'" != "" {
+            capture quietly graph describe `_act'
+            if _rc == 0 {
+                local grname "`_act'"
+                local has_graph = 1
+            }
+        }
+        if `has_graph' == 0 & `has_using' == 0 {
+            di as error "figset check error: no active graph in memory and no using file stem specified."
+            exit 198
+        }
+    }
+
+    local warning_items   ""
+    local unchecked_items ""
+    local warn_msgs       ""
+    local unchk_msgs      ""
+
+    * =========================================================================
+    * 2. Section 1: Declared Graph Properties & Actual Bar Fill Grayscale
+    * =========================================================================
+    local g_class ""
+    local g_scheme ""
+    local decl_x = .
+    local decl_y = .
+    local leg_drawn = .
+    local leg_cols = .
+    local leg_rows = .
+    local leg_nkeys = 0
+    local n_bar_series = 0
+    local bar_gray_1 = .
+    local bar_gray_2 = .
+    local bar_gray_3 = .
+    local bar_gray_min_gap = .
+    local bar_gray_pair ""
+    local bar_gray_list ""
+    local bar_check_scope ""
+
+    if `has_graph' == 1 {
+        capture local g_class  "`.`grname'.classname'"
+        capture local g_scheme "`.`grname'._scheme.scheme_name'"
+        if "`g_scheme'" == "" local g_scheme "`c(scheme)'"
+        capture local decl_x   = `.`grname'.style.declared_xsize.val'
+        capture local decl_y   = `.`grname'.style.declared_ysize.val'
+        capture local leg_drawn = `.`grname'.legend.draw_view.istrue'
+        if "`leg_drawn'" == "1" {
+            capture local leg_cols  = `.`grname'.legend.style.cols.val'
+            capture local leg_rows  = `.`grname'.legend.style.rows.val'
+            capture local leg_nkeys = 0`.`grname'.legend.plotregion1.label.arrnels'
+        }
+
+        * Collect ACTUAL rendered bar fills (RGB + intensity + opacity) from graph object
+        local bar_specs ""
+        if "`g_class'" == "bargraph_g" {
+            forvalues i = 1/15 {
+                local _rgb ""
+                capture local _rgb "`.`grname'.barstyles[`i'].area.shadestyle.color.rgb'"
+                if `"`_rgb'"' == "" continue, break
+                local _op "100"
+                local _in "100"
+                capture local _op "`.`grname'.barstyles[`i'].area.shadestyle.color.opacity'"
+                capture local _in "`.`grname'.barstyles[`i'].area.shadestyle.intensity.val'"
+                if "`_op'" == "" | real("`_op'") == . local _op "100"
+                if "`_in'" == "" | real("`_in'") == . local _in "100"
+                local ++n_bar_series
+                local bar_specs `"`bar_specs'|`_rgb';`_in';`_op'"'
+            }
+            local bar_check_scope "graph bar (`n_bar_series' series)"
+        }
+        else if "`g_class'" == "twowaygraph_g" {
+            forvalues i = 1/30 {
+                local _pt ""
+                capture local _pt "`.`grname'.plotregion1.plot`i'.type.stylename'"
+                if "`_pt'" == "" continue, break
+                if inlist("`_pt'", "bar", "rbar", "histogram") {
+                    local _rgb ""
+                    capture local _rgb "`.`grname'.plotregion1.plot`i'.style.area.shadestyle.color.rgb'"
+                    if `"`_rgb'"' != "" {
+                        local _op "100"
+                        local _in "100"
+                        capture local _op "`.`grname'.plotregion1.plot`i'.style.area.shadestyle.color.opacity'"
+                        capture local _in "`.`grname'.plotregion1.plot`i'.style.area.shadestyle.intensity.val'"
+                        if "`_op'" == "" | real("`_op'") == . local _op "100"
+                        if "`_in'" == "" | real("`_in'") == . local _in "100"
+                        local ++n_bar_series
+                        local bar_specs `"`bar_specs'|`_rgb';`_in';`_op'"'
+                    }
+                }
+            }
+            if `n_bar_series' > 0 local bar_check_scope "twoway bar (`n_bar_series' series)"
+        }
+        else if "`g_class'" == "combinegraph_g" {
+            * Inspect child subgraphs if any child is a multi-series bargraph_g
+            local _worst_gap = 9999
+            forvalues sg = 1/12 {
+                local _sgc ""
+                capture local _sgc "`.`grname'.plotregion1.graph`sg'.classname'"
+                if "`_sgc'" == "" continue, break
+                if "`_sgc'" == "bargraph_g" {
+                    local _sg_specs ""
+                    local _sg_nb = 0
+                    forvalues i = 1/15 {
+                        local _rgb ""
+                        capture local _rgb "`.`grname'.plotregion1.graph`sg'.barstyles[`i'].area.shadestyle.color.rgb'"
+                        if `"`_rgb'"' == "" continue, break
+                        local _op "100"
+                        local _in "100"
+                        capture local _op "`.`grname'.plotregion1.graph`sg'.barstyles[`i'].area.shadestyle.color.opacity'"
+                        capture local _in "`.`grname'.plotregion1.graph`sg'.barstyles[`i'].area.shadestyle.intensity.val'"
+                        if "`_op'" == "" | real("`_op'") == . local _op "100"
+                        if "`_in'" == "" | real("`_in'") == . local _in "100"
+                        local ++_sg_nb
+                        local _sg_specs `"`_sg_specs'|`_rgb';`_in';`_op'"'
+                    }
+                    if `_sg_nb' >= 2 {
+                        local _t_gap = .
+                        mata: _figset_check_bar_grays(st_local("_sg_specs"), "_t")
+                        if `_t_gap' < `_worst_gap' {
+                            local _worst_gap = `_t_gap'
+                            local n_bar_series = `_sg_nb'
+                            local bar_specs `"`_sg_specs'"'
+                            local bar_check_scope "combined subplot `sg' (`_sg_nb' bar series)"
+                        }
+                    }
+                }
+            }
+        }
+
+        if `n_bar_series' >= 2 {
+            mata: _figset_check_bar_grays(st_local("bar_specs"), "bar")
+            if `bar_gray_min_gap' < 15.0 {
+                local warning_items "`warning_items' bar_grayscale_collision"
+                local _gf : display %5.2f `bar_gray_min_gap'
+                local _gf = strtrim("`_gf'")
+                local warn_msgs `"`warn_msgs' | [bar_grayscale_collision] `bar_check_scope' min grayscale gap = `_gf' (< 15, closest pair `bar_gray_pair'); switch to palette(cblind), barstyle(ladder), or barstyle(diverging) for B&W print."'
+            }
+        }
+    }
+    else {
+        local unchecked_items "`unchecked_items' graph_memory"
+        local unchk_msgs `"`unchk_msgs' | [graph_memory] No in-memory graph specified/active; declared dimensions & live bar styles not checked."'
+    }
+
+    * =========================================================================
+    * 3. Section 2: Exported File Readback (PNG, PDF, GPH — Pure Mata + Win .NET)
+    * =========================================================================
+    local png_exists = 0
+    local png_ok     = 0
+    local png_w      = .
+    local png_h      = .
+    local png_phys   = .
+    local png_effdpi = .
+    local png_prtdpi = .
+
+    local pdf_exists    = 0
+    local pdf_ok        = 0
+    local pdf_w_pt      = .
+    local pdf_h_pt      = .
+    local pdf_w_in      = .
+    local pdf_h_in      = .
+    local pdf_w_mm      = .
+    local pdf_h_mm      = .
+    local pdf_emb       ""
+    local pdf_unemb     ""
+    local pdf_nonb14    ""
+    local n_pdf_emb     = .
+    local n_pdf_unemb   = .
+    local n_pdf_nonb14  = 0
+    local pdf_fs_ok     = 0
+    local pdf_min_pt    = .
+    local pdf_max_pt    = .
+    local pdf_nspans    = 0
+    local pdf_fs_reason ""
+
+    local gph_exists   = 0
+    local gph_ok       = 0
+    local gph_type     ""
+    local gph_editable = .
+
+    local bw_exists    = 0
+
+    if `has_using' == 1 {
+        * 3a. PNG metadata readback (pure Mata bufio)
+        local png_path `"`stemclean'.png"'
+        capture confirm file `"`png_path'"'
+        if _rc == 0 {
+            local png_exists = 1
+            mata: _figset_check_png_meta(st_local("png_path"))
+            if `png_ok' != 1 {
+                local warning_items "`warning_items' png_invalid"
+                local warn_msgs `"`warn_msgs' | [png_invalid] `png_path' failed PNG signature/IHDR verification."'
+            }
+        }
+        else {
+            local unchecked_items "`unchecked_items' png_metadata"
+            local unchk_msgs `"`unchk_msgs' | [png_metadata] File not found: `png_path'."'
+        }
+
+        * 3b. PDF metadata readback (pure Mata) + optional Windows .NET stream min font size
+        local pdf_path `"`stemclean'.pdf"'
+        capture confirm file `"`pdf_path'"'
+        if _rc == 0 {
+            local pdf_exists = 1
+            mata: _figset_check_pdf_meta(st_local("pdf_path"))
+            if `pdf_ok' != 1 {
+                local warning_items "`warning_items' pdf_invalid"
+                local warn_msgs `"`warn_msgs' | [pdf_invalid] `pdf_path' failed PDF header/MediaBox verification."'
+            }
+            else {
+                local pdf_w_in = `pdf_w_pt' / 72.0
+                local pdf_h_in = `pdf_h_pt' / 72.0
+                local pdf_w_mm = `pdf_w_in' * 25.4
+                local pdf_h_mm = `pdf_h_in' * 25.4
+                if `n_pdf_nonb14' > 0 {
+                    local warning_items "`warning_items' pdf_nonbase14_unembedded"
+                    local warn_msgs `"`warn_msgs' | [pdf_nonbase14_unembedded] Non-Base-14 PDF font(s) not embedded: `pdf_nonb14'."'
+                }
+
+                * Windows-only optional .NET DeflateStream content-stream font size reader
+                if "`c(os)'" == "Windows" & "$FIGSET_TEST_NO_PDF_STREAM" != "1" {
+                    local uid ""
+                    mata: st_local("uid", _figset_uid())
+                    local tmpd "`c(tmpdir)'"
+                    local tmpd : subinstr local tmpd "\" "/", all
+                    if substr("`tmpd'", -1, 1) == "/" local tmpd = substr("`tmpd'", 1, strlen("`tmpd'") - 1)
+                    local ps1 `"`tmpd'/_ap_pdffs_`uid'.ps1"'
+                    local out `"`tmpd'/_ap_pdffs_`uid'.txt"'
+                    capture erase `"`ps1'"'
+                    capture erase `"`out'"'
+                    mata: _figset_write_pdf_fs_ps1(st_local("ps1"))
+                    capture quietly shell powershell -NonInteractive -InputFormat None -NoProfile -ExecutionPolicy Bypass -File "`ps1'" "`pdf_path'" "`out'"
+                    capture erase `"`ps1'"'
+                    mata: _figset_read_pdf_fs_out(st_local("out"))
+                    capture erase `"`out'"'
+                    if `pdf_fs_ok' != 1 {
+                        if `"`pdf_fs_reason'"' == "" local pdf_fs_reason "PDF content stream font-size readback unavailable"
+                        local unchecked_items "`unchecked_items' pdf_min_font_size"
+                        local unchk_msgs `"`unchk_msgs' | [pdf_min_font_size] `pdf_fs_reason'."'
+                    }
+                }
+                else {
+                    if "$FIGSET_TEST_NO_PDF_STREAM" == "1" local pdf_fs_reason "PDF stream reader disabled (test mode)"
+                    else                                   local pdf_fs_reason "PDF FlateDecode stream font-size readback requires Windows .NET (current OS: `c(os)')"
+                    local unchecked_items "`unchecked_items' pdf_min_font_size"
+                    local unchk_msgs `"`unchk_msgs' | [pdf_min_font_size] `pdf_fs_reason'."'
+                }
+            }
+        }
+        else {
+            local unchecked_items "`unchecked_items' pdf_metadata pdf_min_font_size"
+            local unchk_msgs `"`unchk_msgs' | [pdf_metadata] File not found: `pdf_path' (PDF MediaBox, font embedding & min font size unchecked)."'
+        }
+
+        * 3c. GPH readback (pure Mata magic header)
+        local gph_path `"`stemclean'.gph"'
+        capture confirm file `"`gph_path'"'
+        if _rc == 0 {
+            local gph_exists = 1
+            mata: _figset_check_gph_meta(st_local("gph_path"))
+            if `gph_ok' != 1 {
+                local warning_items "`warning_items' gph_invalid"
+                local warn_msgs `"`warn_msgs' | [gph_invalid] `gph_path' failed StataFileTM header check."'
+            }
+        }
+        else {
+            local unchecked_items "`unchecked_items' gph_editable"
+            local unchk_msgs `"`unchk_msgs' | [gph_editable] File not found: `gph_path'."'
+        }
+
+        * 3d. Optional _bw.png presence note
+        capture confirm file `"`stemclean'_bw.png"'
+        if _rc == 0 local bw_exists = 1
+    }
+    else {
+        local unchecked_items "`unchecked_items' png_metadata pdf_metadata pdf_min_font_size gph_editable"
+        local unchk_msgs `"`unchk_msgs' | [exported_files] No using "file_stem" supplied; exported PNG/PDF/GPH metadata, font embedding, and scaled PDF font size not checked."'
+    }
+
+    * =========================================================================
+    * 4. Section 3: Scenario Scaling Estimates (at user printwidth / minfontsize)
+    * =========================================================================
+    local src_w_in = .
+    local src_w_src ""
+    if `pdf_ok' == 1 & `pdf_w_in' < . & `pdf_w_in' > 0 {
+        local src_w_in = `pdf_w_in'
+        local src_w_src "PDF MediaBox"
+    }
+    else if `has_graph' == 1 & `decl_x' < . & `decl_x' > 0 {
+        local src_w_in = `decl_x'
+        local src_w_src "declared xsize"
+    }
+
+    local scale_factor = .
+    local scaled_min_pt = .
+    if `src_w_in' < . & `src_w_in' > 0 {
+        local src_w_mm = `src_w_in' * 25.4
+        local scale_factor = `pw_mm' / `src_w_mm'
+        if `png_ok' == 1 & `png_w' < . {
+            local png_effdpi = `png_w' / `src_w_in'
+            local png_prtdpi = `png_w' / (`pw_mm' / 25.4)
+            if `png_prtdpi' < 250 {
+                local warning_items "`warning_items' png_low_print_dpi"
+                local _pd : display %5.1f `png_prtdpi'
+                local _pd = strtrim("`_pd'")
+                local warn_msgs `"`warn_msgs' | [png_low_print_dpi] PNG effective DPI at `pw_mm'mm is `_pd' (< 250 DPI); increase dpi() or export vector PDF."'
+            }
+        }
+        if `pdf_fs_ok' == 1 & `pdf_min_pt' < . {
+            local scaled_min_pt = `pdf_min_pt' * `scale_factor'
+            if `scaled_min_pt' < `min_pt' {
+                local warning_items "`warning_items' min_font_size"
+                local _rm : display %5.2f `pdf_min_pt'
+                local _sm : display %5.2f `scaled_min_pt'
+                local _sf : display %5.3f `scale_factor'
+                local _rm = strtrim("`_rm'")
+                local _sm = strtrim("`_sm'")
+                local _sf = strtrim("`_sf'")
+                local warn_msgs `"`warn_msgs' | [min_font_size] Scaled PDF min font size = `_sm' pt (raw `_rm' pt * scale `_sf' at `pw_mm' mm) < target `min_pt' pt; narrow canvas xsize() or raise graph combine iscale()."'
+            }
+        }
+    }
+
+    * Deduplicate lists and compute strict overall status
+    local warning_items   = strtrim(stritrim("`warning_items'"))
+    local unchecked_items = strtrim(stritrim("`unchecked_items'"))
+    local n_warn : word count `warning_items'
+    local n_unch : word count `unchecked_items'
+
+    local status "ok"
+    if `n_warn' > 0      local status "warn"
+    else if `n_unch' > 0 local status "unchecked"
+
+    * =========================================================================
+    * 5. Structured Read-Only Diagnostic Report (4 Separate Sections)
+    * =========================================================================
+    di as text "{hline 78}"
+    di as result "figset check — Read-Only Publication Diagnostics (status: `status')"
+    di as text "{hline 78}"
+
+    * --- Section 1: Declared Graph Properties ---
+    di as result "[1] Declared Graph Properties (in-memory graph; read-only)"
+    if `has_graph' == 1 {
+        local _dx : display %5.2f `decl_x'
+        local _dy : display %5.2f `decl_y'
+        local _dx = strtrim("`_dx'")
+        local _dy = strtrim("`_dy'")
+        di as text "    Graph / Class : " as result "`grname' (`g_class')" as text "  |  Scheme: " as result "`g_scheme'"
+        di as text "    Declared size : " as result "`_dx' x `_dy' in" as text "  (" as result %5.1f `=`decl_x'*25.4' as text " x " as result %5.1f `=`decl_y'*25.4' as text " mm)"
+        if "`leg_drawn'" == "1" {
+            di as text "    Legend        : " as result "drawn (`leg_nkeys' keys, cols=`leg_cols', rows=`leg_rows')"
+        }
+        else {
+            di as text "    Legend        : " as result "off / not drawn"
+        }
+        if `n_bar_series' >= 2 {
+            local _mg : display %5.2f `bar_gray_min_gap'
+            local _mg = strtrim("`_mg'")
+            local _bst = cond(`bar_gray_min_gap' < 15.0, "WARN (< 15)", "OK (>= 15)")
+            di as text "    Bar grayscale : " as result "`bar_check_scope' -> grays=[`bar_gray_list'], min gap=`_mg' (`bar_gray_pair') [`_bst']"
+        }
+        else {
+            di as text "    Bar grayscale : " as result "N/A (not a multi-series bar graph; `n_bar_series' bar series)"
+        }
+    }
+    else {
+        di as text "    (Not checked — no in-memory graph specified/active)"
+    }
+
+    * --- Section 2: Exported File Readback ---
+    di as result "[2] Exported File Readback (disk files; read-only)"
+    if `has_using' == 1 {
+        di as text "    File stem     : " as result `"`stemclean'"'
+        if `png_exists' == 1 & `png_ok' == 1 {
+            local _ph = cond(`png_phys' < ., strtrim(string(`png_phys', "%7.3f")) + " DPI", "no pHYs chunk")
+            local _ed = cond(`png_effdpi' < ., strtrim(string(`png_effdpi', "%6.1f")) + " DPI (vs `src_w_src')", "N/A")
+            di as text "    PNG readback  : " as result "`png_w' x `png_h' px" as text " | pHYs=" as result "`_ph'" as text " | eff DPI=" as result "`_ed'"
+        }
+        else if `png_exists' == 1 {
+            di as error "    PNG readback  : INVALID PNG file"
+        }
+        else {
+            di as text "    PNG readback  : [UNCHECKED — .png not found]"
+        }
+
+        if `pdf_exists' == 1 & `pdf_ok' == 1 {
+            local _pw1 : display %5.2f `pdf_w_in'
+            local _ph1 : display %5.2f `pdf_h_in'
+            local _pwm : display %5.1f `pdf_w_mm'
+            local _phm : display %5.1f `pdf_h_mm'
+            local _pw1 = strtrim("`_pw1'")
+            local _ph1 = strtrim("`_ph1'")
+            local _pwm = strtrim("`_pwm'")
+            local _phm = strtrim("`_phm'")
+            di as text "    PDF MediaBox  : " as result "`_pw1' x `_ph1' in (`_pwm' x `_phm' mm)"
+            local _emb_s   = cond("`pdf_emb'"   != "", "`pdf_emb'",   "(none)")
+            local _unemb_s = cond("`pdf_unemb'" != "", "`pdf_unemb'", "(none)")
+            di as text "    PDF fonts     : " as result "embedded(`n_pdf_emb'): `_emb_s'"
+            di as text "                    " as result "unembedded(`n_pdf_unemb', incl. Base-14 Type1): `_unemb_s'"
+            if `pdf_fs_ok' == 1 {
+                local _fmin : display %5.2f `pdf_min_pt'
+                local _fmax : display %5.2f `pdf_max_pt'
+                local _fmin = strtrim("`_fmin'")
+                local _fmax = strtrim("`_fmax'")
+                di as text "    PDF text size : " as result "raw min=`_fmin' pt, max=`_fmax' pt (`pdf_nspans' non-empty spans; Windows .NET stream readback)"
+            }
+            else {
+                di as text "    PDF text size : [UNCHECKED — `pdf_fs_reason']"
+            }
+        }
+        else if `pdf_exists' == 1 {
+            di as error "    PDF readback  : INVALID PDF file"
+        }
+        else {
+            di as text "    PDF readback  : [UNCHECKED — .pdf not found]"
+        }
+
+        if `gph_exists' == 1 & `gph_ok' == 1 {
+            local _ge = cond(`gph_editable' == 1, "LiveGPH (re-editable)", "`gph_type' (non-editable/asis)")
+            di as text "    GPH readback  : " as result "`_ge'"
+        }
+        else if `gph_exists' == 1 {
+            di as error "    GPH readback  : INVALID GPH file"
+        }
+        else {
+            di as text "    GPH readback  : [UNCHECKED — .gph not found]"
+        }
+        if `bw_exists' == 1 {
+            di as text "    B&W proof     : " as result `"`stemclean'_bw.png (present)"'
+        }
+    }
+    else {
+        di as text `"    (Not checked — pass using "file_stem" to inspect exported PNG/PDF/GPH files)"'
+    }
+
+    * --- Section 3: Scenario Scaling Estimates ---
+    di as result "[3] Scenario Scaling Estimates (user target: `pw_mm' mm / `min_pt' pt; demo benchmark, NOT a universal journal rule)"
+    if `scale_factor' < . {
+        local _sf : display %5.3f `scale_factor'
+        local _sf = strtrim("`_sf'")
+        di as text "    Scale factor  : " as result "`_sf'" as text " (from `src_w_src' -> `pw_mm' mm)"
+        if `png_prtdpi' < . {
+            local _pd : display %5.1f `png_prtdpi'
+            local _pd = strtrim("`_pd'")
+            local _pds = cond(`png_prtdpi' < 250, "WARN (< 250)", "OK (>= 250)")
+            di as text "    PNG @ `pw_mm'mm   : " as result "`_pd' effective DPI [`_pds']"
+        }
+        if `scaled_min_pt' < . {
+            local _sm : display %5.2f `scaled_min_pt'
+            local _sm = strtrim("`_sm'")
+            local _sms = cond(`scaled_min_pt' < `min_pt', "WARN (< `min_pt' pt)", "OK (>= `min_pt' pt)")
+            di as text "    Font @ `pw_mm'mm  : " as result "`_sm' pt minimum non-empty PDF text [`_sms']"
+        }
+        else {
+            di as text "    Font @ `pw_mm'mm  : [UNCHECKED — PDF content stream font size unavailable]"
+        }
+    }
+    else {
+        di as text "    (Not computable — neither graph width nor PDF MediaBox available)"
+    }
+
+    * --- Section 4: Warnings, Unchecked Items & Summary ---
+    di as result "[4] Diagnostics Summary & Unchecked Items"
+    if `n_warn' > 0 {
+        di as error "    Warnings (`n_warn')  : `warning_items'"
+        di as text  `"   `warn_msgs'"'
+    }
+    else {
+        di as text  "    Warnings (0)  : none"
+    }
+    if `n_unch' > 0 {
+        di as text  "    Unchecked (`n_unch') : `unchecked_items'"
+        di as text  `"   `unchk_msgs'"'
+    }
+    else {
+        di as text  "    Unchecked (0) : none"
+    }
+    di as text "{hline 78}"
+
+    * 6. Structured r() returns (strictly read-only; n_processed = 0)
+    return local mode                  "check"
+    return local status                "`status'"
+    return local graph                 "`grname'"
+    return local graph_class           "`g_class'"
+    return local scheme                "`g_scheme'"
+    return local using_stem            `"`stemclean'"'
+    return local warning_items         "`warning_items'"
+    return local unchecked_items       "`unchecked_items'"
+    return local bar_gray_pair         "`bar_gray_pair'"
+    return local pdf_fonts_embedded    "`pdf_emb'"
+    return local pdf_fonts_unembedded  "`pdf_unemb'"
+    return local pdf_nonbase14_unemb   "`pdf_nonb14'"
+    return local gph_type              "`gph_type'"
+
+    return scalar n_warnings      = `n_warn'
+    return scalar n_unchecked     = `n_unch'
+    return scalar printwidth_mm   = `pw_mm'
+    return scalar minfontsize_pt  = `min_pt'
+    return scalar n_bar_series    = `n_bar_series'
+    return scalar n_processed     = 0
+    return scalar n_skipped       = 0
+    return scalar n_failed        = 0
+
+    if `decl_x'           < . return scalar declared_xsize       = `decl_x'
+    if `decl_y'           < . return scalar declared_ysize       = `decl_y'
+    if `bar_gray_1'       < . return scalar bar_gray_1           = `bar_gray_1'
+    if `bar_gray_2'       < . return scalar bar_gray_2           = `bar_gray_2'
+    if `bar_gray_3'       < . return scalar bar_gray_3           = `bar_gray_3'
+    if `bar_gray_min_gap' < . return scalar bar_gray_min_gap     = `bar_gray_min_gap'
+    if `png_w'            < . return scalar png_width_px         = `png_w'
+    if `png_h'            < . return scalar png_height_px        = `png_h'
+    if `png_phys'         < . return scalar png_phys_dpi         = `png_phys'
+    if `png_effdpi'       < . return scalar png_effective_dpi    = `png_effdpi'
+    if `png_prtdpi'       < . return scalar png_print_dpi        = `png_prtdpi'
+    if `pdf_w_in'         < . return scalar pdf_width_in         = `pdf_w_in'
+    if `pdf_h_in'         < . return scalar pdf_height_in        = `pdf_h_in'
+    if `pdf_w_mm'         < . return scalar pdf_width_mm         = `pdf_w_mm'
+    if `pdf_h_mm'         < . return scalar pdf_height_mm        = `pdf_h_mm'
+    if `n_pdf_emb'        < . return scalar n_pdf_fonts_embedded = `n_pdf_emb'
+    if `n_pdf_unemb'      < . return scalar n_pdf_fonts_unembedded = `n_pdf_unemb'
+    if `pdf_min_pt'       < . return scalar pdf_min_font_pt      = `pdf_min_pt'
+    if `pdf_max_pt'       < . return scalar pdf_max_font_pt      = `pdf_max_pt'
+    if `scale_factor'     < . return scalar scale_factor         = `scale_factor'
+    if `scaled_min_pt'    < . return scalar scaled_min_font_pt   = `scaled_min_pt'
+    if `gph_editable'     < . return scalar gph_editable         = `gph_editable'
 end
 
 * =============================================================================
@@ -3698,6 +4643,508 @@ void _figset_palette_derive(string scalar pal, string scalar barstyle)
     st_local("cie",   _figset_rgb_str(_figset_m_mix_rgb(ci_anc,  195, 0.55)))
     st_local("cibg2", _figset_rgb_str(_figset_m_mix_rgb(C[2, .], 215, 0.55)))
     st_local("cie2",  _figset_rgb_str(_figset_m_mix_rgb(C[2, .], 200, 0.50)))
+}
+
+// =============================================================================
+// Read-Only Diagnostic Helpers for `figset check` (AP-19)
+// Pure Mata for PNG/PDF/GPH metadata & bar grayscale; optional Windows .NET
+// DeflateStream script for exact PDF content-stream minimum text size.
+// =============================================================================
+void _figset_check_bar_grays(string scalar specs, string scalar pfx)
+{
+    string rowvector items, flds, rgb_toks
+    real rowvector grays, rgb, c1, eff
+    real scalar n, i, j, k, inten, opac, gap, mingap, pi, pj
+    string scalar glst
+
+    items = tokens(specs, "|")
+    grays = J(1, 0, .)
+    for (k = 1; k <= cols(items); k++) {
+        if (items[k] == "|" | strtrim(items[k]) == "") continue
+        flds = tokens(items[k], ";")
+        // flds = (rgb, ";", inten, ";", opac)
+        if (cols(flds) >= 5) {
+            rgb_toks = tokens(strtrim(flds[1]))
+            if (cols(rgb_toks) == 3) {
+                rgb = strtoreal(rgb_toks)
+                inten = strtoreal(flds[3])
+                opac  = strtoreal(flds[5])
+                if (missing(rgb) == 0 & inten < . & opac < .) {
+                    if (inten < 0) inten = 0
+                    if (inten > 100) inten = 100
+                    if (opac < 0) opac = 0
+                    if (opac > 100) opac = 100
+                    c1  = round(rgb :* (inten / 100.0) :+ 255.0 * (1.0 - inten / 100.0))
+                    eff = round(c1  :* (opac  / 100.0) :+ 255.0 * (1.0 - opac  / 100.0))
+                    grays = (grays, 0.299 * eff[1] + 0.587 * eff[2] + 0.114 * eff[3])
+                }
+            }
+        }
+    }
+
+    n = cols(grays)
+    if (n < 2) {
+        st_local(pfx + "_gray_min_gap", ".")
+        return
+    }
+    mingap = 9999
+    pi = 1
+    pj = 2
+    for (i = 1; i <= n; i++) {
+        for (j = i + 1; j <= n; j++) {
+            gap = abs(grays[i] - grays[j])
+            if (gap < mingap) {
+                mingap = gap
+                pi = i
+                pj = j
+            }
+        }
+    }
+    glst = ""
+    for (i = 1; i <= n; i++) {
+        if (i > 1) glst = glst + ", "
+        glst = glst + strtrim(strofreal(grays[i], "%8.2f"))
+    }
+    if (pfx == "bar") {
+        st_local("bar_gray_1", strtrim(strofreal(grays[1], "%10.4f")))
+        st_local("bar_gray_2", strtrim(strofreal(grays[2], "%10.4f")))
+        if (n >= 3) st_local("bar_gray_3", strtrim(strofreal(grays[3], "%10.4f")))
+        st_local("bar_gray_min_gap", strtrim(strofreal(mingap, "%10.4f")))
+        st_local("bar_gray_pair", "bar" + strofreal(pi) + "-bar" + strofreal(pj))
+        st_local("bar_gray_list", glst)
+    }
+    else {
+        st_local(pfx + "_gap", strtrim(strofreal(mingap, "%10.4f")))
+    }
+}
+
+void _figset_check_png_meta(string scalar pngpath)
+{
+    real scalar fh, clen, w, h, ppux, ppuy, unit, got_ihdr, got_phys, rc, nchunks
+    real rowvector sig, exp_sig
+    colvector C
+    string scalar ctype
+
+    st_local("png_ok", "0")
+    st_local("png_w", ".")
+    st_local("png_h", ".")
+    st_local("png_phys", ".")
+
+    fh = _fopen(pngpath, "r")
+    if (fh < 0) return
+
+    C = bufio()
+    bufbyteorder(C, 1)
+    sig = fbufget(C, fh, "%1bu", 1, 8)
+    exp_sig = (137, 80, 78, 71, 13, 10, 26, 10)
+    if (cols(sig) != 8 | sig != exp_sig) {
+        fclose(fh)
+        return
+    }
+
+    got_ihdr = 0
+    got_phys = 0
+    w = .
+    h = .
+    ppux = .
+    unit = .
+    nchunks = 0
+    while (nchunks < 200) {
+        nchunks = nchunks + 1
+        clen = fbufget(C, fh, "%4bu")
+        if (length(clen) == 0 | clen >= .) break
+        ctype = fread(fh, 4)
+        if (rows(ctype) == 0 | strlen(ctype) != 4) break
+
+        if (ctype == "IHDR" & clen >= 8) {
+            w = fbufget(C, fh, "%4bu")
+            h = fbufget(C, fh, "%4bu")
+            got_ihdr = 1
+            rc = _fseek(fh, clen - 8 + 4, 0)
+            if (rc < 0) break
+        }
+        else if (ctype == "pHYs" & clen == 9) {
+            ppux = fbufget(C, fh, "%4bu")
+            ppuy = fbufget(C, fh, "%4bu")
+            unit = fbufget(C, fh, "%1bu")
+            got_phys = 1
+            rc = _fseek(fh, 4, 0)
+            if (rc < 0) break
+        }
+        else if (ctype == "IEND") {
+            break
+        }
+        else {
+            rc = _fseek(fh, clen + 4, 0)
+            if (rc < 0) break
+        }
+        if (got_ihdr == 1 & got_phys == 1) break
+    }
+    fclose(fh)
+
+    if (got_ihdr == 1 & w > 0 & h > 0) {
+        st_local("png_ok", "1")
+        st_local("png_w", strofreal(w))
+        st_local("png_h", strofreal(h))
+        if (got_phys == 1 & unit == 1 & ppux > 0) {
+            st_local("png_phys", strtrim(strofreal(ppux * 0.0254, "%10.4f")))
+        }
+    }
+}
+
+real scalar _figset_is_pdf_base14(string scalar bf)
+{
+    return(bf == "Helvetica" | bf == "Helvetica-Bold" | bf == "Helvetica-Oblique" | bf == "Helvetica-BoldOblique" |
+           bf == "Times-Roman" | bf == "Times-Bold" | bf == "Times-Italic" | bf == "Times-BoldItalic" |
+           bf == "Courier" | bf == "Courier-Bold" | bf == "Courier-Oblique" | bf == "Courier-BoldOblique" |
+           bf == "Symbol" | bf == "ZapfDingbats")
+}
+
+void _figset_check_pdf_meta(string scalar pdfpath)
+{
+    real scalar fh, in_stream, cur_obj, in_font_dict, max_obj, fid, cid, fd, is_emb, i, k
+    real scalar mb_w, mb_h, got_mb, n_emb, n_unemb, n_nb14, n_pf, dup
+    string scalar line, tr, bf, s_emb, s_unemb, s_nb14
+    string colvector obj_bf
+    real colvector obj_desc, obj_fd, obj_ff, page_fids
+    string rowvector emb_list, unemb_list, nb14_list, toks
+
+    st_local("pdf_ok", "0")
+    st_local("pdf_w_pt", ".")
+    st_local("pdf_h_pt", ".")
+    st_local("pdf_emb", "")
+    st_local("pdf_unemb", "")
+    st_local("pdf_nonb14", "")
+    st_local("n_pdf_emb", ".")
+    st_local("n_pdf_unemb", ".")
+    st_local("n_pdf_nonb14", "0")
+
+    fh = _fopen(pdfpath, "r")
+    if (fh < 0) return
+
+    line = fget(fh)
+    if (rows(line) == 0 | strpos(line, "%PDF-") != 1) {
+        fclose(fh)
+        return
+    }
+
+    max_obj  = 256
+    obj_bf   = J(max_obj, 1, "")
+    obj_desc = J(max_obj, 1, 0)
+    obj_fd   = J(max_obj, 1, 0)
+    obj_ff   = J(max_obj, 1, 0)
+    page_fids = J(0, 1, 0)
+
+    in_stream = 0
+    cur_obj   = 0
+    in_font_dict = 0
+    got_mb    = 0
+    mb_w      = .
+    mb_h      = .
+
+    while ((line = fget(fh)) != J(0, 0, "")) {
+        tr = strtrim(subinstr(line, char(13), "", .))
+        if (in_stream == 1) {
+            if (tr == "endstream") {
+                in_stream = 0
+            }
+            else if (strlen(tr) >= 9 & substr(tr, -9, 9) == "endstream") {
+                in_stream = 0
+            }
+            continue
+        }
+        if (tr == "stream") {
+            in_stream = 1
+            continue
+        }
+        if (strlen(tr) >= 6 & substr(tr, -6, 6) == "stream" & tr != "endstream") {
+            if (strpos(tr, ">>stream") > 0 | tr == "stream") {
+                in_stream = 1
+                continue
+            }
+        }
+        if (ustrregexm(tr, "^([0-9]+)[ \t]+0[ \t]+obj\b")) {
+            cur_obj = strtoreal(ustrregexs(1))
+            in_font_dict = 0
+            if (cur_obj > max_obj & cur_obj <= 20000) {
+                obj_bf   = (obj_bf   \ J(cur_obj - max_obj + 128, 1, ""))
+                obj_desc = (obj_desc \ J(cur_obj - max_obj + 128, 1, 0))
+                obj_fd   = (obj_fd   \ J(cur_obj - max_obj + 128, 1, 0))
+                obj_ff   = (obj_ff   \ J(cur_obj - max_obj + 128, 1, 0))
+                max_obj  = rows(obj_bf)
+            }
+            continue
+        }
+        if (tr == "endobj") {
+            cur_obj = 0
+            in_font_dict = 0
+            continue
+        }
+
+        // First page MediaBox
+        if (got_mb == 0 & strpos(tr, "/MediaBox") > 0) {
+            if (ustrregexm(tr, "/MediaBox[ \t]*\[[ \t]*([0-9eE\.\+\-]+)[ \t]+([0-9eE\.\+\-]+)[ \t]+([0-9eE\.\+\-]+)[ \t]+([0-9eE\.\+\-]+)[ \t]*\]")) {
+                mb_w = strtoreal(ustrregexs(3)) - strtoreal(ustrregexs(1))
+                mb_h = strtoreal(ustrregexs(4)) - strtoreal(ustrregexs(2))
+                if (mb_w > 0 & mb_h > 0) got_mb = 1
+            }
+        }
+
+        // Page /Font << /F1 82 0 R ... >>
+        if (strpos(tr, "/Font") > 0 & strpos(tr, "<<") > 0) {
+            in_font_dict = 1
+        }
+        if (in_font_dict == 1) {
+            toks = tokens(tr)
+            for (k = 1; k <= cols(toks) - 3; k++) {
+                if (substr(toks[k], 1, 2) == "/F" & toks[k+2] == "0" & toks[k+3] == "R") {
+                    fid = strtoreal(toks[k+1])
+                    if (fid >= 1 & fid < .) {
+                        page_fids = (page_fids \ fid)
+                    }
+                }
+            }
+            if (strpos(tr, ">>") > 0) in_font_dict = 0
+        }
+
+        if (cur_obj >= 1 & cur_obj <= max_obj) {
+            if (strpos(tr, "/BaseFont") > 0) {
+                if (ustrregexm(tr, "/BaseFont[ \t]*/([^ \t\r\n/<>\[\]]+)")) {
+                    obj_bf[cur_obj] = ustrregexs(1)
+                }
+            }
+            if (strpos(tr, "/DescendantFonts") > 0) {
+                if (ustrregexm(tr, "/DescendantFonts[ \t]*\[[ \t]*([0-9]+)[ \t]+0[ \t]+R")) {
+                    obj_desc[cur_obj] = strtoreal(ustrregexs(1))
+                }
+            }
+            if (strpos(tr, "/FontDescriptor") > 0) {
+                if (ustrregexm(tr, "/FontDescriptor[ \t]+([0-9]+)[ \t]+0[ \t]+R")) {
+                    obj_fd[cur_obj] = strtoreal(ustrregexs(1))
+                }
+            }
+            if (strpos(tr, "/FontFile") > 0) {
+                if (ustrregexm(tr, "/FontFile[23]?[ \t]+[0-9]+[ \t]+0[ \t]+R")) {
+                    obj_ff[cur_obj] = 1
+                }
+            }
+        }
+    }
+    fclose(fh)
+
+    if (got_mb == 0) return
+
+    emb_list   = J(1, 0, "")
+    unemb_list = J(1, 0, "")
+    nb14_list  = J(1, 0, "")
+    n_pf = rows(page_fids)
+    for (i = 1; i <= n_pf; i++) {
+        fid = page_fids[i]
+        if (fid < 1 | fid > max_obj) continue
+        bf = obj_bf[fid]
+        if (bf == "") continue
+        is_emb = 0
+        cid = obj_desc[fid]
+        if (cid >= 1 & cid <= max_obj) {
+            fd = obj_fd[cid]
+            if (fd >= 1 & fd <= max_obj) {
+                if (obj_ff[fd] == 1) is_emb = 1
+            }
+        }
+        else {
+            fd = obj_fd[fid]
+            if (fd >= 1 & fd <= max_obj) {
+                if (obj_ff[fd] == 1) is_emb = 1
+            }
+        }
+
+        if (is_emb == 1) {
+            dup = 0
+            for (k = 1; k <= cols(emb_list); k++) {
+                if (emb_list[k] == bf) dup = 1
+            }
+            if (dup == 0) emb_list = (emb_list, bf)
+        }
+        else {
+            dup = 0
+            for (k = 1; k <= cols(unemb_list); k++) {
+                if (unemb_list[k] == bf) dup = 1
+            }
+            if (dup == 0) unemb_list = (unemb_list, bf)
+            if (!_figset_is_pdf_base14(bf)) {
+                dup = 0
+                for (k = 1; k <= cols(nb14_list); k++) {
+                    if (nb14_list[k] == bf) dup = 1
+                }
+                if (dup == 0) nb14_list = (nb14_list, bf)
+            }
+        }
+    }
+
+    n_emb   = cols(emb_list)
+    n_unemb = cols(unemb_list)
+    n_nb14  = cols(nb14_list)
+    s_emb   = (n_emb   > 0 ? invtokens(emb_list)   : "")
+    s_unemb = (n_unemb > 0 ? invtokens(unemb_list) : "")
+    s_nb14  = (n_nb14  > 0 ? invtokens(nb14_list)  : "")
+
+    st_local("pdf_ok", "1")
+    st_local("pdf_w_pt", strtrim(strofreal(mb_w, "%12.5f")))
+    st_local("pdf_h_pt", strtrim(strofreal(mb_h, "%12.5f")))
+    st_local("pdf_emb", s_emb)
+    st_local("pdf_unemb", s_unemb)
+    st_local("pdf_nonb14", s_nb14)
+    st_local("n_pdf_emb", strofreal(n_emb))
+    st_local("n_pdf_unemb", strofreal(n_unemb))
+    st_local("n_pdf_nonb14", strofreal(n_nb14))
+}
+
+void _figset_check_gph_meta(string scalar gphpath)
+{
+    real scalar fh
+    string scalar hdr
+
+    st_local("gph_ok", "0")
+    st_local("gph_type", "")
+    st_local("gph_editable", ".")
+
+    fh = _fopen(gphpath, "r")
+    if (fh < 0) return
+    hdr = fread(fh, 48)
+    fclose(fh)
+    if (rows(hdr) == 0 | strpos(hdr, "StataFileTM:") != 1) return
+
+    st_local("gph_ok", "1")
+    if (strpos(hdr, "LiveGPH") > 0) {
+        st_local("gph_type", "LiveGPH")
+        st_local("gph_editable", "1")
+    }
+    else if (strpos(hdr, "AsIs") > 0) {
+        st_local("gph_type", "AsIs")
+        st_local("gph_editable", "0")
+    }
+    else {
+        st_local("gph_type", "StataGPH")
+        st_local("gph_editable", "1")
+    }
+}
+
+void _figset_write_pdf_fs_ps1(string scalar ps1)
+{
+    real scalar fh
+    string scalar d
+    d = char(36)
+    fh = fopen(ps1, "w")
+    fput(fh, "param([string]" + d + "p, [string]" + d + "o)")
+    fput(fh, d + "ErrorActionPreference = 'Stop'")
+    fput(fh, "try {")
+    fput(fh, "  if (-not [System.IO.Path]::IsPathRooted(" + d + "p)) { " + d + "p = Join-Path (Get-Location).Path " + d + "p }")
+    fput(fh, "  if (-not [System.IO.Path]::IsPathRooted(" + d + "o)) { " + d + "o = Join-Path (Get-Location).Path " + d + "o }")
+    fput(fh, "  " + d + "bytes = [System.IO.File]::ReadAllBytes(" + d + "p)")
+    fput(fh, "  " + d + "lat = [System.Text.Encoding]::GetEncoding('ISO-8859-1')")
+    fput(fh, "  " + d + "txt = " + d + "lat.GetString(" + d + "bytes)")
+    fput(fh, "  " + d + "cids = @()")
+    fput(fh, "  if (" + d + "txt -match '/Contents\s+(\d+)\s+0\s+R') { " + d + "cids += [int]" + d + "Matches[1] }")
+    fput(fh, "  elseif (" + d + "txt -match '(?s)/Contents\s*\[([^\]]+)\]') {")
+    fput(fh, "    foreach (" + d + "m in [regex]::Matches(" + d + "Matches[1], '(\d+)\s+0\s+R')) { " + d + "cids += [int]" + d + "m.Groups[1].Value }")
+    fput(fh, "  }")
+    fput(fh, "  " + d + "sb = New-Object System.Text.StringBuilder")
+    fput(fh, "  foreach (" + d + "cid in " + d + "cids) {")
+    fput(fh, "    " + d + "m = [regex]::Match(" + d + "txt, '(?s)\b' + " + d + "cid + '\s+0\s+obj\s*<<(.*?)>>\s*stream\r?\n')")
+    fput(fh, "    if (-not " + d + "m.Success) { continue }")
+    fput(fh, "    " + d + "dict = " + d + "m.Groups[1].Value")
+    fput(fh, "    " + d + "st = [int](" + d + "m.Index + " + d + "m.Length)")
+    fput(fh, "    " + d + "en = [int]" + d + "txt.IndexOf('endstream', " + d + "st)")
+    fput(fh, "    if (" + d + "en -lt 0) { continue }")
+    fput(fh, "    " + d + "ln = [int](" + d + "en - " + d + "st)")
+    fput(fh, "    while (" + d + "ln -gt 0 -and (" + d + "bytes[" + d + "st+" + d + "ln-1] -eq 10 -or " + d + "bytes[" + d + "st+" + d + "ln-1] -eq 13)) { " + d + "ln-- }")
+    fput(fh, "    if (" + d + "dict -match '/FlateDecode') {")
+    fput(fh, "      " + d + "ms = [System.IO.MemoryStream]::new(" + d + "bytes, [int](" + d + "st + 2), [int](" + d + "ln - 2))")
+    fput(fh, "      " + d + "ds = [System.IO.Compression.DeflateStream]::new(" + d + "ms, [System.IO.Compression.CompressionMode]::Decompress)")
+    fput(fh, "      " + d + "sr = [System.IO.StreamReader]::new(" + d + "ds, " + d + "lat)")
+    fput(fh, "      [void]" + d + "sb.AppendLine(" + d + "sr.ReadToEnd())")
+    fput(fh, "      " + d + "sr.Close(); " + d + "ds.Close(); " + d + "ms.Close()")
+    fput(fh, "    } else {")
+    fput(fh, "      [void]" + d + "sb.AppendLine(" + d + "lat.GetString(" + d + "bytes, " + d + "st, " + d + "ln))")
+    fput(fh, "    }")
+    fput(fh, "  }")
+    fput(fh, "  " + d + "stk = New-Object System.Collections.Generic.Stack[double[]]")
+    fput(fh, "  " + d + "ctm = [double[]]@(1.0,0.0,0.0,1.0,0.0,0.0)")
+    fput(fh, "  " + d + "tm = [double[]]@(1.0,0.0,0.0,1.0,0.0,0.0)")
+    fput(fh, "  " + d + "inBT = " + d + "false; " + d + "tf = 0.0; " + d + "minPt = 1e9; " + d + "maxPt = 0.0; " + d + "nsp = 0")
+    fput(fh, "  foreach (" + d + "raw in (" + d + "sb.ToString() -split '\r?\n')) {")
+    fput(fh, "    " + d + "l = " + d + "raw.Trim(); if (" + d + "l.Length -eq 0) { continue }")
+    fput(fh, "    if (" + d + "l -eq 'q') { " + d + "stk.Push([double[]]" + d + "ctm.Clone()); continue }")
+    fput(fh, "    if (" + d + "l -eq 'Q') { if (" + d + "stk.Count -gt 0) { " + d + "ctm = " + d + "stk.Pop() }; continue }")
+    fput(fh, "    if (" + d + "l -match '^([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+cm$') {")
+    fput(fh, "      " + d + "a=[double]" + d + "Matches[1]; " + d + "b=[double]" + d + "Matches[2]; " + d + "c=[double]" + d + "Matches[3]; " + d + "dd=[double]" + d + "Matches[4]; " + d + "e=[double]" + d + "Matches[5]; " + d + "f=[double]" + d + "Matches[6]")
+    fput(fh, "      " + d + "ctm = [double[]]@((" + d + "a*" + d + "ctm[0]+" + d + "b*" + d + "ctm[2]),(" + d + "a*" + d + "ctm[1]+" + d + "b*" + d + "ctm[3]),(" + d + "c*" + d + "ctm[0]+" + d + "dd*" + d + "ctm[2]),(" + d + "c*" + d + "ctm[1]+" + d + "dd*" + d + "ctm[3]),(" + d + "e*" + d + "ctm[0]+" + d + "f*" + d + "ctm[2]+" + d + "ctm[4]),(" + d + "e*" + d + "ctm[1]+" + d + "f*" + d + "ctm[3]+" + d + "ctm[5]))")
+    fput(fh, "      continue }")
+    fput(fh, "    if (" + d + "l -eq 'BT') { " + d + "inBT = " + d + "true; " + d + "tm = [double[]]@(1.0,0.0,0.0,1.0,0.0,0.0); continue }")
+    fput(fh, "    if (" + d + "l -eq 'ET') { " + d + "inBT = " + d + "false; continue }")
+    fput(fh, "    if (" + d + "l -match '^/F\d+\s+([\d\.]+)\s+Tf$') { " + d + "tf = [double]" + d + "Matches[1]; continue }")
+    fput(fh, "    if (" + d + "inBT -and " + d + "l -match '^([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+([\d\.\-eE]+)\s+Tm$') {")
+    fput(fh, "      " + d + "tm = [double[]]@([double]" + d + "Matches[1],[double]" + d + "Matches[2],[double]" + d + "Matches[3],[double]" + d + "Matches[4],[double]" + d + "Matches[5],[double]" + d + "Matches[6]); continue }")
+    fput(fh, "    " + d + "hasNonEmpty = " + d + "false")
+    fput(fh, "    if (" + d + "inBT -and " + d + "l -match '^<([0-9A-Fa-f]+)>\s+Tj$') {")
+    fput(fh, "      " + d + "hx = " + d + "Matches[1]")
+    fput(fh, "      for (" + d + "i = 0; " + d + "i + 3 -lt " + d + "hx.Length; " + d + "i += 4) { if ([Convert]::ToInt32(" + d + "hx.Substring(" + d + "i,4),16) -ne 32) { " + d + "hasNonEmpty = " + d + "true; break } }")
+    fput(fh, "    } elseif (" + d + "inBT -and " + d + "l -match '^\((.*)\)\s+Tj$') {")
+    fput(fh, "      if (" + d + "Matches[1].Trim().Length -gt 0) { " + d + "hasNonEmpty = " + d + "true }")
+    fput(fh, "    } elseif (" + d + "inBT -and " + d + "l -match '^\[(.*)\]\s+TJ$') {")
+    fput(fh, "      if ([regex]::IsMatch(" + d + "Matches[1], '\([^\s\)]+\)|<[0-9A-Fa-f]{4,}>')) { " + d + "hasNonEmpty = " + d + "true }")
+    fput(fh, "    }")
+    fput(fh, "    if (" + d + "hasNonEmpty -and " + d + "tf -gt 0) {")
+    fput(fh, "      " + d + "vyx = " + d + "tm[2]*" + d + "ctm[0] + " + d + "tm[3]*" + d + "ctm[2]")
+    fput(fh, "      " + d + "vyy = " + d + "tm[2]*" + d + "ctm[1] + " + d + "tm[3]*" + d + "ctm[3]")
+    fput(fh, "      " + d + "pt = " + d + "tf * [Math]::Sqrt(" + d + "vyx*" + d + "vyx + " + d + "vyy*" + d + "vyy)")
+    fput(fh, "      if (" + d + "pt -gt 0.1) { " + d + "nsp++; if (" + d + "pt -lt " + d + "minPt) { " + d + "minPt = " + d + "pt }; if (" + d + "pt -gt " + d + "maxPt) { " + d + "maxPt = " + d + "pt } }")
+    fput(fh, "    }")
+    fput(fh, "  }")
+    fput(fh, "  if (" + d + "nsp -gt 0) {")
+    fput(fh, "    [System.IO.File]::WriteAllLines(" + d + "o, @('1', ([Math]::Round(" + d + "minPt,4)).ToString([System.Globalization.CultureInfo]::InvariantCulture), ([Math]::Round(" + d + "maxPt,4)).ToString([System.Globalization.CultureInfo]::InvariantCulture), " + d + "nsp.ToString()))")
+    fput(fh, "  } else {")
+    fput(fh, "    [System.IO.File]::WriteAllLines(" + d + "o, @('0', 'no non-empty text spans found in PDF content stream'))")
+    fput(fh, "  }")
+    fput(fh, "} catch {")
+    fput(fh, "  [System.IO.File]::WriteAllLines(" + d + "o, @('0', " + d + "_.Exception.Message))")
+    fput(fh, "}")
+    fclose(fh)
+}
+
+void _figset_read_pdf_fs_out(string scalar outpath)
+{
+    real scalar fh, ok
+    string scalar l1, l2, l3, l4
+
+    st_local("pdf_fs_ok", "0")
+    st_local("pdf_min_pt", ".")
+    st_local("pdf_max_pt", ".")
+    st_local("pdf_nspans", "0")
+    st_local("pdf_fs_reason", "")
+
+    fh = _fopen(outpath, "r")
+    if (fh < 0) {
+        st_local("pdf_fs_reason", "Windows .NET PDF stream helper did not produce output")
+        return
+    }
+    l1 = fget(fh)
+    l2 = fget(fh)
+    l3 = fget(fh)
+    l4 = fget(fh)
+    fclose(fh)
+
+    if (rows(l1) == 0) return
+    ok = strtoreal(strtrim(subinstr(l1, char(13), "", .)))
+    if (ok == 1 & rows(l2) > 0 & rows(l3) > 0 & rows(l4) > 0) {
+        st_local("pdf_fs_ok", "1")
+        st_local("pdf_min_pt", strtrim(subinstr(l2, char(13), "", .)))
+        st_local("pdf_max_pt", strtrim(subinstr(l3, char(13), "", .)))
+        st_local("pdf_nspans", strtrim(subinstr(l4, char(13), "", .)))
+    }
+    else if (rows(l2) > 0) {
+        st_local("pdf_fs_reason", strtrim(subinstr(l2, char(13), "", .)))
+    }
 }
 
 end

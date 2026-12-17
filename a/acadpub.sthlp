@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.3.0  16dec2026}{...}
+{* *! version 2.4.0  17dec2026}{...}
 {vieweralsosee "figset" "help figset"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "[G-2] set scheme" "help set_scheme"}{...}
@@ -7,7 +7,7 @@
 {viewerjumpto "Overview" "acadpub##overview"}{...}
 {viewerjumpto "Quick Switcher" "acadpub##switcher"}{...}
 {viewerjumpto "Acknowledgments & License" "acadpub##author"}{...}
-{right:{browse "https://github.com/probmetrics/stata-acadpub":acadpub v2.3.0 (GitHub)}}
+{right:{browse "https://github.com/probmetrics/stata-acadpub":acadpub v2.4.0 (GitHub)}}
 {hline}
 {title:Title}
 
@@ -37,10 +37,13 @@ rims, white-separated pie slices, and calibrated title/axis spacing.
 You can use the baseline theme directly via native Stata syntax
 ({stata set scheme acadpub}) or access all 8 audited palettes, 5 layout
 ratios, {cmd:markstyle(jewel|clean)}, {cmd:histstyle(default|crisp)},
+{cmd:barstyle(categorical|ladder|diverging|diverging_rev)},
+one-line presets ({cmd:preset(journal|journal_cn|slides|print)}),
 post-plot {cmd:polish} bottom-legend compaction & CJK centering, multi-line
-bilingual {bf:SimSun} + {bf:Times New Roman} font splitting, and atomic
-multi-format export (effective-DPI PNG pixel sizing + vector PDF/SVG/EPS) via
-{help figset}.
+bilingual {bf:SimSun} + {bf:Times New Roman} font splitting, atomic
+multi-format export ({cmd:png pdf svg eps gph}), Stata-style subcommands
+({cmd:figset set/polish/export/query/restore/colors}), and read-only
+publication diagnostics ({cmd:figset check}) via {help figset}.
 
 
 {marker switcher}{...}
@@ -95,8 +98,8 @@ Jann's {bf:grstyle}/{bf:palettes}/{bf:colrspace}, Masataka Okabe & Kei Ito's
 Color Universal Design (CUD), and Paul Tol's scientific color schemes.
 
 {p2colset 4 19 21 2}{...}
-{p2col :Version}{bf:acadpub} v2.3.0{p_end}
-{p2col :Release Date}16 Dec 2026{p_end}
+{p2col :Version}{bf:acadpub} v2.4.0{p_end}
+{p2col :Release Date}17 Dec 2026{p_end}
 {p2col :Components}{cmd:figset.ado}, {cmd:figset.sthlp},
 {cmd:scheme-acadpub.scheme}, {cmd:acadpub.sthlp}{p_end}
 {p2col :Repository}{browse "https://github.com/probmetrics/stata-acadpub":https://github.com/probmetrics/stata-acadpub}{p_end}

@@ -1,8 +1,8 @@
 v 3
-d 'ACADPUB': Publication-grade Stata graphics scheme (acadpub) and figset toolkit (v2.3.0)
+d 'ACADPUB': Publication-grade Stata graphics scheme (acadpub) and figset toolkit (v2.4.0)
 d
 d Author: probmetrics
-d Distribution-Date: 20261216
+d Distribution-Date: 20261217
 d Requires: Stata 16.0+
 d License: MIT
 d URL: https://github.com/probmetrics/stata-acadpub

@@ -1,8 +1,8 @@
 *! demo_acadpub.do
-* Self-contained quick showcase of scheme-acadpub + figset v2.3.0
+* Self-contained quick showcase of scheme-acadpub + figset v2.4.0
 clear all
 set more off
-set seed 20261216
+set seed 20261217
 
 capture mkdir "demo_out"
 
@@ -72,7 +72,8 @@ figset, polish font(simsun_times) mathitalic name(sub_for)
 graph combine sub_dom sub_for, cols(2) xsize(7.2) ysize(3.2) iscale(1.05) ///
     title("分样本散点与线性拟合对比 (N=74)") name(g_combine, replace)
 figset, polish font(simsun_times) mathitalic name(g_combine) ///
-    export("demo_out/fig3_cblind_combine") formats("png pdf") dpi(320) replace
+    export("demo_out/fig3_cblind_combine") formats("png pdf gph") dpi(320) replace
+figset check g_combine using "demo_out/fig3_cblind_combine", printwidth(160) minfontsize(7)
 
 * -----------------------------------------------------------------------------
 * 4. Reset back to factory classic baseline and inspect status
