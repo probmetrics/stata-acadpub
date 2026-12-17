@@ -1,4 +1,4 @@
-*! version 2.6.0  figset: Academic & Social Science Publication Graphics Setup, Palettes, Polish, Subcommands & Diagnostics
+*! version 2.7.0  figset: Academic & Social Science Publication Graphics Setup, Palettes, Polish, Subcommands & Diagnostics
 * Works seamlessly with scheme-acadpub.scheme (default) with zero external packages.
 * Author: probmetrics (Stata 16.0+ pure Stata + Mata)
 
@@ -68,7 +68,7 @@ program define figset, rclass
     syntax [, ///
         PRESET(string asis) ///
         STYLE(string asis) PALETTE(string asis) BARSTYLE(string asis) SPINES(string asis) ///
-        MARKSTYLE(string asis) HISTSTYLE(string asis) ///
+        MARKSTYLE(string asis) FILLSTYLE(string asis) HISTSTYLE(string asis) ///
         FONT(string asis) CNFONT(string asis) ENFONT(string asis) FONTSCOPE(string asis) ///
         EXPORTFORMATS(string asis) EXPORTDPI(string asis) ///
         POLISH PANELSTRIP FIXMARKERS LEGENDCOLS(string asis) LEGENDPOS(string asis) ///
@@ -114,6 +114,7 @@ program define figset, rclass
     local sup_barstyle   = (strlen(`"`barstyle'"') > 0)
     local sup_spines     = (strlen(`"`spines'"') > 0)
     local sup_markstyle  = (strlen(`"`markstyle'"') > 0)
+    local sup_fillstyle  = (strlen(`"`fillstyle'"') > 0)
     local sup_histstyle  = (strlen(`"`histstyle'"') > 0)
     local sup_font       = (strlen(`"`font'"') > 0)
     local sup_cnfont     = (strlen(`"`cnfont'"') > 0)
@@ -134,7 +135,7 @@ program define figset, rclass
     local sup_expdpi     = (strlen(`"`exportdpi'"') > 0)
 
     * Strip single outer quotes cleanly for scalar string options (NOT title/xtitle/ytitle)
-    foreach opt in preset style palette barstyle spines markstyle histstyle ///
+    foreach opt in preset style palette barstyle spines markstyle fillstyle histstyle ///
                    font cnfont enfont fontscope exportformats exportdpi ///
                    legendcols legendpos xsize ysize ///
                    name export formats dpi {
@@ -144,7 +145,7 @@ program define figset, rclass
     }
 
     * Reject explicitly supplied empty/blank scalar options before any mutation
-    foreach opt in preset style palette barstyle spines markstyle histstyle ///
+    foreach opt in preset style palette barstyle spines markstyle fillstyle histstyle ///
                    font cnfont enfont fontscope exportformats exportdpi ///
                    legendcols legendpos xsize ysize ///
                    name export formats dpi {
@@ -161,7 +162,7 @@ program define figset, rclass
     local has_clearcache = ("`clearcache'" != "")
     local n_session      = `has_query' + `has_reset' + `has_restore' + `has_clearcache'
 
-    local has_pre = (`sup_preset' | `sup_style' | `sup_palette' | `sup_barstyle' | `sup_spines' | `sup_markstyle' | `sup_histstyle')
+    local has_pre = (`sup_preset' | `sup_style' | `sup_palette' | `sup_barstyle' | `sup_spines' | `sup_markstyle' | `sup_fillstyle' | `sup_histstyle')
     local has_font_opt = (`sup_font' | `sup_cnfont' | `sup_enfont' | `sup_fontscope' | "`mathitalic'" != "" | "`nomathitalic'" != "")
     local has_exp_def  = (`sup_expfmts' | `sup_expdpi')
     local has_post_primary = ("`polish'" != "" | "`panelstrip'" != "" | "`fixmarkers'" != "" ///
@@ -242,6 +243,7 @@ program define figset, rclass
         local s_ba  = cond("$FIGSET_BARSTYLE"  != "", "$FIGSET_BARSTYLE",  "categorical")
         local s_sp  = cond("$FIGSET_SPINES"    != "", "$FIGSET_SPINES",    "open")
         local s_mk  = cond("$FIGSET_MARKSTYLE" != "", "$FIGSET_MARKSTYLE", "jewel")
+        local s_fl  = cond("$FIGSET_FILLSTYLE" != "", "$FIGSET_FILLSTYLE", "default")
         local s_hi  = cond("$FIGSET_HISTSTYLE" != "", "$FIGSET_HISTSTYLE", "default")
         local s_fn  = cond("$FIGSET_FONT"      != "", "$FIGSET_FONT",      "default")
         local s_cn  = cond("$FIGSET_CNFONT"    != "", "$FIGSET_CNFONT",    "SimSun")
@@ -260,6 +262,7 @@ program define figset, rclass
         di as text "  Barstyle      : " as result "`s_ba'" as text "  (categorical | ladder | diverging | diverging_rev)"
         di as text "  Spines        : " as result "`s_sp'" as text "  (open | box)"
         di as text "  Markstyle     : " as result "`s_mk'" as text "  (jewel | clean | contrast)"
+        di as text "  Fillstyle     : " as result "`s_fl'" as text "  (default | contrast)"
         di as text "  Histstyle     : " as result "`s_hi'" as text "  (default | crisp)"
         di as text "  Font          : " as result "`s_fn'" as text "  (CN=`s_cn', EN=`s_en', mixed=`s_mx', mathitalic=`s_mi', fontscope=`s_fs')"
         di as text "  Export default: " as result "formats(`s_ef') dpi(`s_ed')"
@@ -272,6 +275,7 @@ program define figset, rclass
         return local barstyle       "`s_ba'"
         return local spines         "`s_sp'"
         return local markstyle      "`s_mk'"
+        return local fillstyle      "`s_fl'"
         return local histstyle      "`s_hi'"
         return local font           "`s_fn'"
         return local fontscope      "`s_fs'"
@@ -307,6 +311,7 @@ program define figset, rclass
         global FIGSET_BARSTYLE       "categorical"
         global FIGSET_SPINES         "open"
         global FIGSET_MARKSTYLE      "jewel"
+        global FIGSET_FILLSTYLE      "default"
         global FIGSET_HISTSTYLE      "default"
         global FIGSET_FONT           "default"
         global FIGSET_CNFONT         "SimSun"
@@ -400,6 +405,7 @@ program define figset, rclass
     local pr_barstyle ""
     local pr_spines ""
     local pr_markstyle ""
+    local pr_fillstyle ""
     local pr_histstyle ""
     local pr_font ""
     local pr_mathit ""
@@ -413,6 +419,7 @@ program define figset, rclass
             local pr_barstyle  "categorical"
             local pr_spines    "open"
             local pr_markstyle "jewel"
+            local pr_fillstyle "default"
             local pr_histstyle "default"
             local pr_font      "arial_times"
             local pr_mathit    "1"
@@ -425,6 +432,7 @@ program define figset, rclass
             local pr_barstyle  "categorical"
             local pr_spines    "open"
             local pr_markstyle "jewel"
+            local pr_fillstyle "default"
             local pr_histstyle "default"
             local pr_font      "simsun_times"
             local pr_mathit    "1"
@@ -437,6 +445,7 @@ program define figset, rclass
             local pr_barstyle  "categorical"
             local pr_spines    "open"
             local pr_markstyle "jewel"
+            local pr_fillstyle "default"
             local pr_histstyle "default"
             local pr_font      "arial_times"
             local pr_mathit    "0"
@@ -449,6 +458,20 @@ program define figset, rclass
             local pr_barstyle  "ladder"
             local pr_spines    "open"
             local pr_markstyle "clean"
+            local pr_fillstyle "default"
+            local pr_histstyle "default"
+            local pr_font      "default"
+            local pr_mathit    "0"
+            local pr_expfmts   "png pdf"
+            local pr_expdpi    "450"
+        }
+        else if "`eff_preset'" == "contrast" {
+            local pr_style     "default"
+            local pr_palette   "classic"
+            local pr_barstyle  "categorical"
+            local pr_spines    "open"
+            local pr_markstyle "contrast"
+            local pr_fillstyle "contrast"
             local pr_histstyle "default"
             local pr_font      "default"
             local pr_mathit    "0"
@@ -456,7 +479,7 @@ program define figset, rclass
             local pr_expdpi    "450"
         }
         else {
-            di as error "figset error: preset() must be one of: journal, journal_cn, slides, print."
+            di as error "figset error: preset() must be one of: journal, journal_cn, slides, print, contrast."
             exit 198
         }
     }
@@ -591,6 +614,7 @@ program define figset, rclass
         local eff_barstyle  "categorical"
         local eff_spines    "open"
         local eff_markstyle "jewel"
+        local eff_fillstyle "default"
         local eff_histstyle "default"
         local has_pre = 1
     }
@@ -613,6 +637,7 @@ program define figset, rclass
         }
         local eff_spines    = cond(`sup_spines', `"`spines'"', cond(`sup_preset', "`pr_spines'", cond("$FIGSET_SPINES" != "", "$FIGSET_SPINES", "open")))
         local eff_markstyle = cond(`sup_markstyle', `"`markstyle'"', cond(`sup_preset', "`pr_markstyle'", cond("$FIGSET_MARKSTYLE" != "", "$FIGSET_MARKSTYLE", "jewel")))
+        local eff_fillstyle = cond(`sup_fillstyle', `"`fillstyle'"', cond(`sup_preset', "`pr_fillstyle'", cond("$FIGSET_FILLSTYLE" != "", "$FIGSET_FILLSTYLE", "default")))
         local eff_histstyle = cond(`sup_histstyle', `"`histstyle'"', cond(`sup_preset', "`pr_histstyle'", cond("$FIGSET_HISTSTYLE" != "", "$FIGSET_HISTSTYLE", "default")))
     }
 
@@ -622,6 +647,7 @@ program define figset, rclass
     local eff_barstyle  = lower(strtrim(`"`eff_barstyle'"'))
     local eff_spines    = lower(strtrim(`"`eff_spines'"'))
     local eff_markstyle = lower(strtrim(`"`eff_markstyle'"'))
+    local eff_fillstyle = lower(strtrim(`"`eff_fillstyle'"'))
     local eff_histstyle = lower(strtrim(`"`eff_histstyle'"'))
 
     * Validate enums BEFORE any mutation
@@ -646,6 +672,10 @@ program define figset, rclass
     }
     if !inlist("`eff_markstyle'", "jewel", "clean", "contrast") {
         di as error "figset error: markstyle() must be one of: jewel, clean, contrast."
+        exit 198
+    }
+    if !inlist("`eff_fillstyle'", "default", "contrast") {
+        di as error "figset error: fillstyle() must be one of: default, contrast."
         exit 198
     }
     if !inlist("`eff_histstyle'", "default", "crisp") {
@@ -831,7 +861,8 @@ program define figset, rclass
     * Apply scheme for pre-plot / bare call
     if `has_pre' {
         if "`eff_style'" == "default" & "`eff_palette'" == "classic" & "`eff_barstyle'" == "categorical" ///
-            & "`eff_spines'" == "open" & "`eff_markstyle'" == "jewel" & "`eff_histstyle'" == "default" {
+            & "`eff_spines'" == "open" & "`eff_markstyle'" == "jewel" & "`eff_fillstyle'" == "default" ///
+            & "`eff_histstyle'" == "default" {
             capture set scheme acadpub
             if _rc != 0 {
                 di as error "figset error: scheme-acadpub.scheme not found. Verify acadpub is installed (or placed in PLUS/s/)."
@@ -839,7 +870,7 @@ program define figset, rclass
             }
         }
         else {
-            _figset_build_apply_scheme "`eff_style'" "`eff_palette'" "`eff_barstyle'" "`eff_spines'" "`eff_markstyle'" "`eff_histstyle'"
+            _figset_build_apply_scheme "`eff_style'" "`eff_palette'" "`eff_barstyle'" "`eff_spines'" "`eff_markstyle'" "`eff_histstyle'" "`eff_fillstyle'"
         }
 
         global FIGSET_STYLE     "`eff_style'"
@@ -847,17 +878,18 @@ program define figset, rclass
         global FIGSET_BARSTYLE  "`eff_barstyle'"
         global FIGSET_SPINES    "`eff_spines'"
         global FIGSET_MARKSTYLE "`eff_markstyle'"
+        global FIGSET_FILLSTYLE "`eff_fillstyle'"
         global FIGSET_HISTSTYLE "`eff_histstyle'"
 
         if `sup_preset' {
             local _pr_ef_disp = cond("$FIGSET_EXPORT_FORMATS" != "", "$FIGSET_EXPORT_FORMATS", "png pdf")
             local _pr_ed_disp = cond("$FIGSET_EXPORT_DPI"     != "", "$FIGSET_EXPORT_DPI",     "450")
-            di as text "figset preset(`eff_preset') expanded -> " as result "style=`eff_style', palette=`eff_palette', barstyle=`eff_barstyle', spines=`eff_spines', markstyle=`eff_markstyle', histstyle=`eff_histstyle', font=$FIGSET_FONT (CN=$FIGSET_CNFONT, EN=$FIGSET_ENFONT), mathitalic=$FIGSET_MATHIT, exportformats(`_pr_ef_disp'), exportdpi(`_pr_ed_disp')"
+            di as text "figset preset(`eff_preset') expanded -> " as result "style=`eff_style', palette=`eff_palette', barstyle=`eff_barstyle', spines=`eff_spines', markstyle=`eff_markstyle', fillstyle=`eff_fillstyle', histstyle=`eff_histstyle', font=$FIGSET_FONT (CN=$FIGSET_CNFONT, EN=$FIGSET_ENFONT), mathitalic=$FIGSET_MATHIT, exportformats(`_pr_ef_disp'), exportdpi(`_pr_ed_disp')"
         }
         if !`has_post_primary' {
             local _ef_msg = cond("$FIGSET_EXPORT_FORMATS" != "", ", export_formats=$FIGSET_EXPORT_FORMATS", "")
             local _ed_msg = cond("$FIGSET_EXPORT_DPI"     != "", ", export_dpi=$FIGSET_EXPORT_DPI", "")
-            di as result "figset: active scheme=`c(scheme)' [style=`eff_style', palette=`eff_palette', barstyle=`eff_barstyle', spines=`eff_spines', mark=`eff_markstyle', hist=`eff_histstyle', font=$FIGSET_FONT`_ef_msg'`_ed_msg']"
+            di as result "figset: active scheme=`c(scheme)' [style=`eff_style', palette=`eff_palette', barstyle=`eff_barstyle', spines=`eff_spines', mark=`eff_markstyle', fill=`eff_fillstyle', hist=`eff_histstyle', font=$FIGSET_FONT`_ef_msg'`_ed_msg']"
         }
     }
     else if (`has_font_opt' | `has_exp_def') & !`has_post_primary' {
@@ -1229,6 +1261,7 @@ program define figset, rclass
     return local barstyle       "`eff_barstyle'"
     return local spines         "`eff_spines'"
     return local markstyle      "`eff_markstyle'"
+    return local fillstyle      "`eff_fillstyle'"
     return local histstyle      "`eff_histstyle'"
     return local font           "$FIGSET_FONT"
     return local fontscope      "`eff_fontscope'"
@@ -1279,7 +1312,7 @@ program define _figset_snapshot_session
 end
 
 program define _figset_clear_globals
-    foreach g in STYLE PALETTE BARSTYLE SPINES MARKSTYLE HISTSTYLE ///
+    foreach g in STYLE PALETTE BARSTYLE SPINES MARKSTYLE FILLSTYLE HISTSTYLE ///
                  FONT CNFONT ENFONT MIXED MATHIT FONTSCOPE ///
                  EXPORT_FORMATS EXPORT_DPI ///
                  ORIG_SAVED ORIG_SCHEME CACHE_ADOPATH DEVFONT_TOUCHED ///
@@ -1772,7 +1805,7 @@ program define _figset_get_cache_dir, rclass
         if strlen(`"`root'"') == 3 & substr(`"`root'"', 2, 1) == ":" continue, break
         local root = substr(`"`root'"', 1, strlen(`"`root'"') - 1)
     }
-    local cache_ver "v260"
+    local cache_ver "v270"
     local cdir `"`root'/acadpub_cache_`cache_ver'"'
     return local cache_dir `"`cdir'"'
     return local cache_ver "`cache_ver'"
@@ -1818,10 +1851,15 @@ program define _figset_clear_cache, rclass
 end
 
 program define _figset_build_apply_scheme
-    args style palette barstyle spines markstyle histstyle noapply
+    args style palette barstyle spines markstyle histstyle fillstyle noapply
 
     if "`markstyle'" == "" local markstyle "jewel"
     if "`histstyle'" == "" local histstyle "default"
+    if "`fillstyle'" == "noapply" & "`noapply'" == "" {
+        local noapply "noapply"
+        local fillstyle "default"
+    }
+    if "`fillstyle'" == "" local fillstyle "default"
 
     local st1 = substr("`style'", 1, 1)
     if "`style'" == "square" local st1 "q"
@@ -1831,13 +1869,15 @@ program define _figset_build_apply_scheme
     local m1  = substr("`markstyle'", 1, 1)
     if "`markstyle'" == "contrast" local m1 "k"
     local h1  = substr("`histstyle'", 1, 1)
-    local sname "_ap6_`st1'`b1'`sp1'`m1'`h1'_`palette'"
+    local fl1 ""
+    if "`fillstyle'" == "contrast" local fl1 "k"
+    local sname "_ap6_`st1'`b1'`sp1'`m1'`h1'`fl1'_`palette'"
 
     _figset_get_cache_dir
     local cachedir  `"`r(cache_dir)'"'
     local cache_ver "`r(cache_ver)'"
-    local cfg_sig   "`style'|`palette'|`barstyle'|`spines'|`markstyle'|`histstyle'"
-    local hdr_line  "* ACADPUB_SCHEME_HEADER ver=`cache_ver' name=`sname' cfg=`cfg_sig' lp=v260"
+    local cfg_sig   "`style'|`palette'|`barstyle'|`spines'|`markstyle'|`histstyle'|`fillstyle'"
+    local hdr_line  "* ACADPUB_SCHEME_HEADER ver=`cache_ver' name=`sname' cfg=`cfg_sig' lp=v270"
     local end_line  "* ACADPUB_SCHEME_END ver=`cache_ver' name=`sname'"
     local spath     `"`cachedir'/scheme-`sname'.scheme"'
 
@@ -1863,7 +1903,7 @@ program define _figset_build_apply_scheme
         }
 
         file write `fh' `"`hdr_line'"' _n
-        file write `fh' "* Auto-generated figset preset: `style' / `palette' / `barstyle' / `spines' / `markstyle' / `histstyle'" _n
+        file write `fh' "* Auto-generated figset preset: `style' / `palette' / `barstyle' / `spines' / `markstyle' / `fillstyle' / `histstyle'" _n
         file write `fh' "#include acadpub" _n _n
 
         * --- Layout style overrides (AP-04: NO duplicate linewidth writes here!) ---
@@ -1997,16 +2037,30 @@ program define _figset_build_apply_scheme
                 file write `fh' `"color p`j'markline "`mr`idx''%96""' _n
                 file write `fh' "linewidth p`j'mark 0.35" _n
             }
-            file write `fh' `"color p`j'box "`bx`idx''%76""' _n
-            file write `fh' `"color p`j'boxline "`mr`idx''""' _n
-            file write `fh' `"color p`j'boxmarkfill "`mf`idx''%58""' _n
-            file write `fh' `"color p`j'boxmarkline "`mr`idx''%88""' _n
-            file write `fh' "symbolsize p`j'box 0.88" _n
-            file write `fh' `"color p`j'pie "`pf`idx''""' _n
-            file write `fh' `"color p`j'area "`af`idx''%25""' _n
-            file write `fh' `"color p`j'arealine "`cj'""' _n
-            file write `fh' "linewidth p`j'area 0.46" _n
-            file write `fh' "linepattern p`j'area solid" _n
+            if "`fillstyle'" == "contrast" {
+                file write `fh' `"color p`j'box "`bxc_f_`idx''""' _n
+                file write `fh' `"color p`j'boxline "`bxc_l_`idx''""' _n
+                file write `fh' `"color p`j'boxmarkfill "`mcf_spec_`idx''""' _n
+                file write `fh' `"color p`j'boxmarkline "`mcr_spec_`idx''""' _n
+                file write `fh' "symbolsize p`j'box 0.94" _n
+                file write `fh' `"color p`j'pie "`pf`idx''""' _n
+                file write `fh' `"color p`j'area "`afc_f_`idx''""' _n
+                file write `fh' `"color p`j'arealine "`afc_l_`idx''""' _n
+                file write `fh' "linewidth p`j'area 0.48" _n
+                file write `fh' "linepattern p`j'area solid" _n
+            }
+            else {
+                file write `fh' `"color p`j'box "`bx`idx''%76""' _n
+                file write `fh' `"color p`j'boxline "`mr`idx''""' _n
+                file write `fh' `"color p`j'boxmarkfill "`mf`idx''%58""' _n
+                file write `fh' `"color p`j'boxmarkline "`mr`idx''%88""' _n
+                file write `fh' "symbolsize p`j'box 0.88" _n
+                file write `fh' `"color p`j'pie "`pf`idx''""' _n
+                file write `fh' `"color p`j'area "`af`idx''%25""' _n
+                file write `fh' `"color p`j'arealine "`cj'""' _n
+                file write `fh' "linewidth p`j'area 0.46" _n
+                file write `fh' "linepattern p`j'area solid" _n
+            }
         }
         if "`markstyle'" == "clean" {
             file write `fh' `"color pmarkfill "255 255 255%96""' _n
@@ -2033,9 +2087,17 @@ program define _figset_build_apply_scheme
         }
 
         file write `fh' `"intensity box full"' _n
-        file write `fh' `"color pboxline "`mr1'""' _n
-        file write `fh' `"linewidth pbox 0.30"' _n
-        file write `fh' `"linewidth pboxmark 0.24"' _n
+        if "`fillstyle'" == "contrast" {
+            file write `fh' `"color pbox "`bxc_f_1'""' _n
+            file write `fh' `"color pboxline "`bxc_l_1'""' _n
+            file write `fh' `"linewidth pbox 0.34"' _n
+            file write `fh' `"linewidth pboxmark 0.26"' _n
+        }
+        else {
+            file write `fh' `"color pboxline "`mr1'""' _n
+            file write `fh' `"linewidth pbox 0.30"' _n
+            file write `fh' `"linewidth pboxmark 0.24"' _n
+        }
         file write `fh' `"color ci_area "`cibg'%35""' _n
         file write `fh' `"color ci_arealine "`cie'%70""' _n
         file write `fh' "linewidth ci_area 0.24" _n
@@ -2123,11 +2185,12 @@ end
 * =============================================================================
 program define _figset_cmd_colors, rclass
     version 16.0
-    syntax [, PALETTE(string asis) BARSTYLE(string asis) MARKSTYLE(string asis)]
+    syntax [, PALETTE(string asis) BARSTYLE(string asis) MARKSTYLE(string asis) FILLSTYLE(string asis)]
 
     local sup_pal = (strlen(`"`palette'"') > 0)
     local sup_bs  = (strlen(`"`barstyle'"') > 0)
     local sup_mk  = (strlen(`"`markstyle'"') > 0)
+    local sup_fl  = (strlen(`"`fillstyle'"') > 0)
     if `sup_pal' {
         _figset_strip_outer palette "palette" `"`palette'"'
         if strtrim(`"`palette'"') == "" {
@@ -2146,6 +2209,13 @@ program define _figset_cmd_colors, rclass
         _figset_strip_outer markstyle "markstyle" `"`markstyle'"'
         if strtrim(`"`markstyle'"') == "" {
             di as error "figset error: markstyle() cannot be empty."
+            exit 198
+        }
+    }
+    if `sup_fl' {
+        _figset_strip_outer fillstyle "fillstyle" `"`fillstyle'"'
+        if strtrim(`"`fillstyle'"') == "" {
+            di as error "figset error: fillstyle() cannot be empty."
             exit 198
         }
     }
@@ -2190,11 +2260,25 @@ program define _figset_cmd_colors, rclass
         exit 198
     }
 
+    if `sup_fl' {
+        local eff_fl = lower(strtrim(`"`fillstyle'"'))
+    }
+    else if `sup_pal' {
+        local eff_fl "default"
+    }
+    else {
+        local eff_fl = cond("$FIGSET_FILLSTYLE" != "", "$FIGSET_FILLSTYLE", "default")
+    }
+    if !inlist("`eff_fl'", "default", "contrast") {
+        di as error "figset error: fillstyle() must be one of: default, contrast."
+        exit 198
+    }
+
     * Derive all 12 series & scheme fills in ONE read-only Mata call
     mata: _figset_palette_derive("`eff_pal'", "`eff_bs'")
 
     di as text "{hline 78}"
-    di as result "figset colors — palette=`eff_pal' | barstyle=`eff_bs' | markstyle=`eff_mk' (read-only; scheme unchanged)"
+    di as result "figset colors — palette=`eff_pal' | barstyle=`eff_bs' | markstyle=`eff_mk' | fillstyle=`eff_fl' (read-only; scheme unchanged)"
     di as text "  Base c#   : opaque RGB for lines, markers & outlines"
     di as text "  Bar bar#  : translucent bar fill (%86 chromatic / %88 mono ladder)"
     di as text "  CI  ci#   : translucent confidence-band fill (%35; scheme default ci_area below)"
@@ -2212,10 +2296,23 @@ program define _figset_cmd_colors, rclass
         return local c`j'        "`c`j''"
         return local bar`j'      "`bf_spec_`j''"
         return local barline`j'  "`br_spec_`j''"
-        return local box`j'      "`bx`j''%76"
-        return local boxline`j'  "`mr`j''"
+        if "`eff_fl'" == "contrast" {
+            return local box`j'      "`bxc_f_`j''"
+            return local boxline`j'  "`bxc_l_`j''"
+            return local area`j'     "`afc_f_`j''"
+            return local arealine`j' "`afc_l_`j''"
+            return local hist`j'     "`hfc_f_`j''"
+            return local histline`j' "`hfc_l_`j''"
+        }
+        else {
+            return local box`j'      "`bx`j''%76"
+            return local boxline`j'  "`mr`j''"
+            return local area`j'     "`af`j''%25"
+            return local arealine`j' "`c`j''"
+            return local hist`j'     "`bx`j''%58"
+            return local histline`j' "`mr`j''%88"
+        }
         return local pie`j'      "`pf`j''"
-        return local area`j'     "`af`j''%25"
         return local ci`j'       "`ci`j''%35"
         if "`eff_mk'" == "contrast" {
             return local mfill`j' "`mcf_spec_`j''"
@@ -2234,6 +2331,7 @@ program define _figset_cmd_colors, rclass
     return local palette       "`eff_pal'"
     return local barstyle      "`eff_bs'"
     return local markstyle     "`eff_mk'"
+    return local fillstyle     "`eff_fl'"
     return local ci_area       "`cibg'%35"
     return local ci_arealine   "`cie'%70"
     return local ci2_area      "`cibg2'%30"
@@ -2268,7 +2366,7 @@ program define _figset_cmd_set, rclass
     syntax [, ///
         PRESET(string asis) ///
         STYLE(string asis) PALETTE(string asis) BARSTYLE(string asis) SPINES(string asis) ///
-        MARKSTYLE(string asis) HISTSTYLE(string asis) ///
+        MARKSTYLE(string asis) FILLSTYLE(string asis) HISTSTYLE(string asis) ///
         FONT(string asis) CNFONT(string asis) ENFONT(string asis) FONTSCOPE(string asis) ///
         EXPORTFORMATS(string asis) EXPORTDPI(string asis) ///
         * ///
@@ -2436,16 +2534,18 @@ program define _figset_decode_ap6_scheme, rclass
 
     local rest = substr("`sname'", 6, .)
     local upos = strpos("`rest'", "_")
-    if `upos' != 6 exit
+    if !inlist(`upos', 6, 7) exit
 
-    local code = substr("`rest'", 1, 5)
-    local pal  = substr("`rest'", 7, .)
+    local clen = `upos' - 1
+    local code = substr("`rest'", 1, `clen')
+    local pal  = substr("`rest'", `upos' + 1, .)
 
     local st1 = substr("`code'", 1, 1)
     local b1  = substr("`code'", 2, 1)
     local sp1 = substr("`code'", 3, 1)
     local m1  = substr("`code'", 4, 1)
     local h1  = substr("`code'", 5, 1)
+    local fl1 = cond(`clen' == 6, substr("`code'", 6, 1), "")
 
     local d_st ""
     if "`st1'" == "d"      local d_st "default"
@@ -2478,13 +2578,19 @@ program define _figset_decode_ap6_scheme, rclass
     else if "`h1'" == "c" local d_hi "crisp"
     if "`d_hi'" == "" exit
 
+    local d_fl ""
+    if "`fl1'" == ""       local d_fl "default"
+    else if "`fl1'" == "k" local d_fl "contrast"
+    else if "`fl1'" == "d" local d_fl "default"
+    if "`d_fl'" == "" exit
+
     local valid_pals "classic cblind forest arctic sienna scarlet burgundy mono"
     local nw : word count `"`pal'"'
     local pal_ok : list pal in valid_pals
     if `nw' != 1 | !`pal_ok' exit
 
     * Exact round-trip check
-    local check "_ap6_`st1'`b1'`sp1'`m1'`h1'_`pal'"
+    local check "_ap6_`st1'`b1'`sp1'`m1'`h1'`fl1'_`pal'"
     if "`check'" != "`sname'" exit
 
     return scalar valid     = 1
@@ -2494,6 +2600,7 @@ program define _figset_decode_ap6_scheme, rclass
     return local spines     "`d_sp'"
     return local markstyle  "`d_mk'"
     return local histstyle  "`d_hi'"
+    return local fillstyle  "`d_fl'"
 end
 
 program define _figset_cmd_use, rclass
@@ -2572,7 +2679,8 @@ program define _figset_cmd_use, rclass
             local d_sp  "`r(spines)'"
             local d_mk  "`r(markstyle)'"
             local d_hi  "`r(histstyle)'"
-            _figset_build_apply_scheme "`d_st'" "`d_pal'" "`d_bs'" "`d_sp'" "`d_mk'" "`d_hi'" "noapply"
+            local d_fl  "`r(fillstyle)'"
+            _figset_build_apply_scheme "`d_st'" "`d_pal'" "`d_bs'" "`d_sp'" "`d_mk'" "`d_hi'" "`d_fl'" "noapply"
             local rebuilt = 1
         }
         else {
@@ -3407,7 +3515,7 @@ program define _figset_prepare_export_plan, rclass
         if _rc != 0 {
             _figset_decode_ap6_scheme "`g_scm'"
             if r(valid) == 1 {
-                _figset_build_apply_scheme "`r(style)'" "`r(palette)'" "`r(barstyle)'" "`r(spines)'" "`r(markstyle)'" "`r(histstyle)'" "noapply"
+                _figset_build_apply_scheme "`r(style)'" "`r(palette)'" "`r(barstyle)'" "`r(spines)'" "`r(markstyle)'" "`r(histstyle)'" "`r(fillstyle)'" "noapply"
                 capture findfile "scheme-`g_scm'.scheme"
             }
         }
@@ -5904,6 +6012,55 @@ string rowvector _figset_m_contrast_mark(real rowvector c_rgb, string scalar pal
     }
 }
 
+string rowvector _figset_m_contrast_fill(real rowvector c_rgb, string scalar pal, real scalar idx)
+{
+    real scalar dark_even, is_dark
+    real rowvector bf, bl, al, hf, hl
+
+    // Hue-faithful dark-vs-light contrast fills for boxplots (Delta L* ~ 36-51),
+    // solid-outline density areas (Delta L* ~ 20-29), and gentle overlaid histograms
+    // (Delta L* ~ 21-30), preserving each palette's native hue & luminance polarity.
+    // Returns 6-tuple: (box_fill, box_line, area_fill, area_line, hist_fill, hist_line).
+    if (pal == "classic"  & idx == 1) return(("150 198 238%68", "56 114 170",  "148 198 238%30", "60 118 176",  "146 194 234%56", "64 118 174%88"))
+    if (pal == "classic"  & idx == 2) return(("166 56 42%82",   "96 24 16",    "174 64 48%46",   "126 38 26",   "172 64 48%62",   "118 36 24%90"))
+    if (pal == "cblind"   & idx == 1) return(("14 86 152%82",   "0 48 96",     "14 86 152%46",   "0 64 124",    "18 96 164%60",   "0 58 114%90"))
+    if (pal == "cblind"   & idx == 2) return(("248 196 148%66", "198 112 36",  "248 196 148%30", "198 112 36",  "242 184 134%54", "186 102 28%88"))
+    if (pal == "forest"   & idx == 1) return(("18 90 56%82",    "6 52 30",     "18 90 56%46",    "10 66 38",    "26 106 66%60",   "14 70 42%90"))
+    if (pal == "forest"   & idx == 2) return(("242 204 164%66", "178 118 58",  "242 204 164%30", "178 118 58",  "230 176 122%54", "176 106 42%88"))
+    if (pal == "arctic"   & idx == 1) return(("156 218 236%64", "46 142 172",  "156 218 236%30", "46 142 172",  "144 210 230%54", "42 138 168%88"))
+    if (pal == "arctic"   & idx == 2) return(("54 66 86%84",    "26 36 52",    "54 66 86%46",    "34 46 66",    "62 74 96%60",    "34 46 66%90"))
+    if (pal == "sienna"   & idx == 1) return(("164 64 20%80",   "112 40 10",   "164 64 20%46",   "124 46 14",   "172 72 28%60",   "120 44 12%90"))
+    if (pal == "sienna"   & idx == 2) return(("212 206 198%68", "122 114 106", "212 206 198%30", "122 114 106", "204 198 190%54", "118 110 102%88"))
+    if (pal == "scarlet"  & idx == 1) return(("182 28 48%80",   "122 12 28",   "182 28 48%46",   "136 18 34",   "186 38 56%60",   "130 16 32%90"))
+    if (pal == "scarlet"  & idx == 2) return(("156 194 230%66", "72 118 168",  "156 194 230%30", "72 118 168",  "152 190 226%54", "68 114 164%88"))
+    if (pal == "burgundy" & idx == 1) return(("136 48 76%82",   "78 20 40",    "136 48 76%46",   "92 26 48",    "142 54 82%60",   "88 24 46%90"))
+    if (pal == "burgundy" & idx == 2) return(("208 216 226%68", "104 114 126", "208 216 226%30", "104 114 126", "198 206 216%54", "100 110 122%88"))
+    if (pal == "mono"     & idx == 1) return(("44 52 66%82",    "17 24 39",    "44 52 66%46",    "28 36 52",    "58 66 80%58",    "28 36 50%90"))
+    if (pal == "mono"     & idx == 2) return(("204 210 218%68", "94 104 116",  "204 210 218%30", "94 104 116",  "196 202 210%54", "94 104 116%88"))
+
+    dark_even = (pal == "classic" | pal == "arctic")
+    is_dark   = (dark_even ? (mod(idx, 2) == 0) : (mod(idx, 2) == 1))
+    if (is_dark) {
+        bf = _figset_m_mix_rgb(c_rgb, 0, 0.14)
+        bl = _figset_m_mix_rgb(c_rgb, 0, 0.42)
+        al = _figset_m_mix_rgb(c_rgb, 0, 0.30)
+        hf = _figset_m_mix_rgb(c_rgb, 255, 0.06)
+        hl = _figset_m_mix_rgb(c_rgb, 0, 0.28)
+        return((_figset_rgb_str(bf) + "%82", _figset_rgb_str(bl),
+                _figset_rgb_str(bf) + "%46", _figset_rgb_str(al),
+                _figset_rgb_str(hf) + "%60", _figset_rgb_str(hl) + "%90"))
+    }
+    else {
+        bf = _figset_m_mix_rgb(c_rgb, 255, 0.60)
+        bl = _figset_m_mix_rgb(c_rgb, 255, 0.12)
+        hf = _figset_m_mix_rgb(c_rgb, 255, 0.44)
+        hl = _figset_m_mix_rgb(c_rgb, 255, 0.08)
+        return((_figset_rgb_str(bf) + "%66", _figset_rgb_str(bl),
+                _figset_rgb_str(bf) + "%30", _figset_rgb_str(bl),
+                _figset_rgb_str(hf) + "%54", _figset_rgb_str(hl) + "%88"))
+    }
+}
+
 real matrix _figset_palette_base(string scalar pal)
 {
     if (pal == "classic") {
@@ -5953,7 +6110,7 @@ void _figset_palette_derive(string scalar pal, string scalar barstyle)
     real rowvector ci_anc, hf, hr, bf, br, bla4
     real scalar i, j, idx, m9
     string scalar js
-    string rowvector mc
+    string rowvector mc, fc
 
     C = _figset_palette_base(pal)
     BX     = J(12, 3, 0)
@@ -5970,6 +6127,13 @@ void _figset_palette_derive(string scalar pal, string scalar barstyle)
         mc = _figset_m_contrast_mark(C[i, .], pal, i)
         st_local("mcf_spec_" + js, mc[1])
         st_local("mcr_spec_" + js, mc[2])
+        fc = _figset_m_contrast_fill(C[i, .], pal, i)
+        st_local("bxc_f_" + js, fc[1])
+        st_local("bxc_l_" + js, fc[2])
+        st_local("afc_f_" + js, fc[3])
+        st_local("afc_l_" + js, fc[4])
+        st_local("hfc_f_" + js, fc[5])
+        st_local("hfc_l_" + js, fc[6])
 
         BX[i, .] = _figset_m_hsl_rgb(C[i, .], pal, "bar")
         st_local("bx" + js, _figset_rgb_str(BX[i, .]))

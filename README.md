@@ -3,24 +3,50 @@
 **Language / 语言**: **中文文档 (`README.md`)** | **[English Documentation (README_EN.md)](README_EN.md)**
 
 [![Stata](https://img.shields.io/badge/Stata-%3E%3D%2016.0-163E6C.svg)](#二安装方式--installation)
-[![Version](https://img.shields.io/badge/Version-2.6.0-3676AC.svg)](#一核心特性--key-features)
+[![Version](https://img.shields.io/badge/Version-2.7.0-3676AC.svg)](#一核心特性--key-features)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-3E7CB1.svg)](#一核心特性--key-features)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A83E2B.svg)](LICENSE)
 
-`acadpub` 是面向社会科学量化研究、经济学与多学科实证论文、数值模拟复现包（Replication Package）与学术汇报的 Stata 绘图主题与增强命令集，包含基础主题 [scheme-acadpub.scheme](s/scheme-acadpub.scheme) 与交互式控制命令 [figset.ado](f/figset.ado)。**零第三方依赖**，安装后即可在 Stata 16.0+（内置 `s2color` 兼容基线；已在 Windows Stata 18.0 完成全量实测，Stata 16/17 与 macOS/Linux 尚未实测）中直接启用。
+`acadpub` 是面向社会科学量化研究、经济学与多学科实证论文、数值模拟复现包（Replication Package）与学术汇报的 Stata 绘图主题与增强命令集，包含基础主题 [scheme-acadpub.scheme](s/scheme-acadpub.scheme) 与交互式控制命令 [figset.ado](f/figset.ado)。
 
-*Summary in English*: `acadpub` (`v2.6.0`) delivers a pure-white, open-spine publication Stata scheme for economics and quantitative social sciences alongside the `figset` command (unified `figset, ...` options and exact-spelling subcommands `figset set/polish/export/use/check/colors/query/restore`). All 8 audited 12-color base palettes exceed WCAG 3.0:1 non-text graphical contrast on `#FFFFFF` (lowest across all 8 sets is ~3.17, unrounded `3.168` on `arctic`), paired with translucent `jewel` scatters (`%74` fill + `%96` rim), `clean` rings, or high-contrast alternating bright/dark enlarged `markstyle(contrast)` markers (`ΔL* = 35.4–51.3` across all 8 palettes), `default`/`crisp` bar & histogram edges, `categorical`/`ladder`/`diverging`/`diverging_rev` bars (with print-calibrated `cblind` grayscale separation), series-rimmed boxplots with translucent outliers, slim 2D contour colorbars, readable default bar/marker/note labels (`>= 7 pt` at 160 mm), plot-centered legends adapting to target-graph aspect ratios & narrow plot regions (`graph combine`-safe), one-click `panelstrip` cool-gray full-width subplot header strips and `fixmarkers` 3D marker restoration (for `binscatter2`/`binsreg`/`rdplot` or flattened scatters), non-destructive multi-line mixed CJK/Times typography (covering titles, `by()` facet subtitles, `text()`, colorbar `ztitle`, and opt-in `fontscope(labels)` for Chinese category/custom ticks), cross-session LiveGPH reopening (`figset use` & optional `bundlescheme`), one-line presets (`journal`/`journal_cn`/`slides`/`print`), atomic multi-format export (`png pdf svg eps gph`), and strictly read-only publication diagnostics (`figset check` with `hbargraph_g` grayscale checks, body vs. super/subscript separation, CJK ideograph split detection, upscaling notice, and MediaBox edge-clipping detection).
+> **环境与依赖**：**零第三方依赖**，安装后即可在 Stata 16.0+（`s2color` 兼容基线）中直接启用；当前全部自动化回归与导出验证均在 **Windows Stata 18.0** 完成（Stata 16/17 与 macOS/Linux 尚未实机验证）。
+
+### Summary in English
+
+`acadpub` (`v2.7.0`) pairs a pure-white, open-spine publication Stata scheme with the zero-dependency `figset` command — supporting both unified `figset, ...` options and exact-spelling subcommands (`set`, `polish`, `export`, `use`, `check`, `colors`, `query`, `restore`).
+
+- **8 Audited Palettes & Unified Contrast**: All 8 12-color base palettes exceed WCAG `3.0:1` non-text contrast on `#FFFFFF` (lowest `3.168` on `arctic`). Pair them with translucent `jewel` scatters (`%74` fill + `%96` rim), hollow `clean` rings, high-contrast `markstyle(contrast)` markers (`ΔL* = 35.4–51.3`), or `fillstyle(contrast)` across grouped boxplots (`ΔL* = 35.2–51.7`), solid-outline overlaid density areas (`ΔL* = 20.4–28.9`), and gentle overlaid histograms (`ΔL* = 22.7–29.7`) — all enabled in one line via `preset(contrast)`.
+- **Print-Calibrated Bars, Heatmaps & One-Click Polish**: Ships `categorical` / `ladder` / `diverging` / `diverging_rev` bars (with grayscale-calibrated `cblind` bars), `default` / `crisp` histogram edges, slim 2D contour colorbars, one-click `panelstrip` cool-gray subplot headers, and `fixmarkers` 3D marker restoration for flattened third-party scatters (`binscatter2`, `binsreg`, `rdplot`).
+- **Smart Legend Centering & Bilingual Typography**: Reclaims excess CJK vertical-axis left whitespace, auto-centers plot-aligned legends across single and `graph combine` figures, and splits multi-line titles, `by()` facet subtitles, `text()`, colorbar `ztitle`, and opt-in `fontscope(labels)` ticks into `SimSun` + `Times New Roman` without modifying persistent device fonts.
+- **Presets, Portable LiveGPH & Read-Only Diagnostics**: Includes five presets (`journal`, `journal_cn`, `slides`, `print`, `contrast`), atomic multi-format export (`png pdf svg eps gph`), cross-session LiveGPH reopening (`figset use` & optional `bundlescheme`), and strictly read-only `figset check` publication audits.
 
 ---
 
 ## 一、核心特性 / Key Features
 
-1. **学术期刊冷暖对偶基线（默认 `classic`）**：采用定量社会科学与实证研究期刊经典的 **深海藏蓝 `#163E6C` × 暖陶红 `#A83E2B` × 钢天蓝 `#3676AC` × 哑光石板灰 `#7E8A98`** 冷暖对偶主色，自然区分基准估计与对照/稳健性序列，并扩展至 12–15 组高对比序列。
-2. **立体宝石散点 (`jewel`)、强明暗对比散点 (`contrast`)、一键还原 (`fixmarkers`) 与分歧柱图 (`barstyle`)**：全部 8 套主题默认采用 **宝石立体散点 (`markstyle(jewel)`)**（`%74` 浅透内芯 + `%96` 深化外框、`0.35` 线宽），支持白底空心 (`clean`) 与面向密集重叠散点/面板散点拟合的 **强明暗放大标记 (`markstyle(contrast)`)**（8 套配色前两组实测明度差 `ΔL* = 35.4–51.3`，如 `classic` 亮天蓝圆 × 深酒红三角，且完整兼容 `figset use` 冷打开与 `figset colors, markstyle(contrast)`）；`figset polish` 同步支持 `panelstrip`（一键给单图或 `graph combine`/`grc1leg2` 合图子图添加浅冷灰通栏标题条，保持外层总标题纯白无框）与 `fixmarkers`（一键修复被 `binscatter2`/`binsreg` 等第三方命令抹平的立体标记，严格跳过拟合线、柱体与 `msymbol(none)` 文本标注层，完整复现见 [examples/demo_v260_visual_globals.do](examples/demo_v260_visual_globals.do)）。直方图支持常规 `default` 边框与细线 `crisp` 模式；饼图配备纯白无外晕分割线；柱图支持 `categorical`（`cblind` 前三组实测灰度 `156.80 / 181.59 / 103.03`，最小差 `24.79`）、`ladder` 以及三分类语义分歧配色 `diverging` / `diverging_rev`（实测灰度差 `29.12`）。
-3. **黑白打印与色觉友好四重正交区分**：每条曲线同步绑定独立 **色相 + 线型 + 线宽 + 空/实心几何标记**，8 套基础配色 1–12 序列相对纯白画布的最小对比度全组最低约为 `3.17`（未舍入 `3.168`，均高于 WCAG 非文本 `3.0:1` 门槛）；`classic`/`arctic`/`sienna`/`scarlet`/`burgundy`/`mono` 在核心 1–4 序列同时保持灰度明度阶差 `min ΔL* >= 6.71`，`cblind` 在核心 1–4 序列的 Machado 色觉模拟最小色差为 `19.79`–`37.35`（1–12 序列降至 `1.65`–`5.31`，详见下表与 [tests/audit_palettes.do](tests/audit_palettes.do)）；Windows 下支持 `bwcheck` 输出灰度打印核验图。
-4. **目标图自适应图例居中、中文纵轴留白回收与 `graph combine` 保持**：图例相对绘图区居中对齐（`legend_span no`）且去边框；长脚注自动横跨整幅画布（`note_span yes`）并留足上下呼吸间距，避免挤压纵轴标题。针对 Stata 底层对中文长纵轴刻度高估字符宽（约 `1.87 em/字`）导致的左侧空余留白，`figset polish` 在图例排版前自动回收横向中文图（含 `coefplot`、`graph hbar`、`by()` 分面）的多余左空隙（幂等且随 `.gph` 持久保留，纯英文/数值轴零开销）。随后再依据**目标图自身声明宽高、长宽比与实际绘图区宽度（`plotregion1.xsize_ren`）**及既有位置（自动保留侧边/图内 `ring(0)` 单列布局，不受无关 `c(scheme)` 切换影响）自动估算列数并锁定精准 `specified_textwidth16`，实测单行与多行基准图 PDF 图例居中绝对偏移在 `0.28%`–`0.78%` 内且无裁切；先对各子图执行 `figset polish` 再 `graph combine`，居中效果完整保留，若遗漏子图润色，`polish` 与 `check` 均会只读提醒。
-5. **非侵入式多行混排、分面/盒箱/二维图深化与跨会话复开**：默认调用、安装自检与混排模式均**不修改用户的持久化 `graph set` 设备字体**。`font(simsun_times) mathitalic` 通过图内 SMCL 将单/多行标题、分面 `by()` 子标题、`text()` 注释、色条 `ztitle`、坐标轴标题、注释与图例拆分为 **宋体 + Times New Roman + 孤立变量斜体**，在主标题及 `by()` 分面子标题中均保持 `(a)–(h)` / `(A)–(H)` 与大写缩写正体、年份短破折号 `2010–2023` 无宽缝且中文 `——` 留在宋体，写回失败自动回滚；按需传入 `fontscope(labels)` 还可将分类轴及自定义中文刻度统一转为宋体（保持数字刻度原状与 `graph hbar` 精确坐标）。同步深化了 `by()` 浅冷灰通栏分面标题条（`#F4F6F9` 底 + `#DEE4EC` 细框，不影响普通无框副标题与 `text()`）、原生盒箱图（分系列描边与半透小离群点）、二维等高面纤细色条与清晰默认数值标注（常规画布缩至 160 mm 仍 `>= 7 pt`），并提供 `figset use`（跨会话复开动态主题 `.gph`）、可选 `bundlescheme`，以及零依赖 5×5 连续渐变热力图与双层 90%/95% 置信区间 `coefplot` 精修范式（见 [examples/demo_v250_features.do](examples/demo_v250_features.do)）。
-6. **20 类图型三段式基准验证（零私有数据依赖）**：基于 [stata-schemepack](https://github.com/asjadnaqvi/stata-schemepack) 12 类基准图型（Part 1 & Part 2）扩展纳入 8 类常见定量实证与政策评估高级图型（Part 3：分布聚束图、双组中位直方图、正负误差柱、设定对照柱、事件研究、多维系数误差棒、敏感性阶梯界、分组折线 CI）。配套全模拟数据脚本 [examples/render_showcase_boards.do](examples/render_showcase_boards.do) 全程由 Mata 向量化生成确定性模拟数据，不依赖任何私有论文数据。
+1. **学术期刊冷暖对偶基线（默认 `classic`）**
+   - 采用定量社会科学与实证期刊经典的 **深海藏蓝 `#163E6C` × 暖陶红 `#A83E2B` × 钢天蓝 `#3676AC` × 哑光石板灰 `#7E8A98`** 冷暖对偶主色，自然区分基准估计与对照/稳健性序列，并平滑扩展至 12–15 组高对比序列。
+
+2. **立体宝石散点、全图型明暗对比与分歧柱图**
+   - **标记层次 (`markstyle`)**：全部 8 套主题默认采用 `jewel` 立体散点（`%74` 浅透内芯 + `%96` 深化外框、`0.35` 线宽），并支持白底空心 `clean` 与面向重叠散点/面板拟合的同色系强明暗标记 `contrast`（前两组实测 `ΔL* = 35.4–51.3`）。
+   - **面域明暗对比 (`fillstyle(contrast)` / `preset(contrast)`)**：`v2.7.0` 将完全同源的明暗极性延展至全 8 套调色板的分组盒箱图（`graph box`，`ΔL* = 35.2–51.7`，同步匹配离群点）、全实线轮廓重叠密度面积图（`twoway area`，`ΔL* = 20.4–28.9`）以及柔对比叠加直方图接口（`figset colors, fillstyle(contrast)` 返回 `r(hist1..12)` / `r(histline1..12)`，`ΔL* = 22.7–29.7`）；一行 `preset(contrast)` 即可同步开启标记与面域对比，且完整支持 6 字符自描述方案冷重开与 `bundlescheme`（见 [examples/demo_v270_fillstyle_contrast.do](examples/demo_v270_fillstyle_contrast.do)）。
+   - **一键润色扩展 (`panelstrip` / `fixmarkers`)**：`panelstrip` 一键为单图或 `graph combine` / `grc1leg2` 子图添加浅冷灰通栏标题条（外层总标题保持纯白无框）；`fixmarkers` 一键恢复被 `binscatter2` / `binsreg` 抹平的立体标记，同时严格跳过拟合线、柱体与 `msymbol(none)` 文本层（见 [examples/demo_v260_visual_globals.do](examples/demo_v260_visual_globals.do)）。
+   - **柱图、直方图与饼图细节**：柱图支持 `categorical`（`cblind` 前三组实测灰度 `156.80 / 181.59 / 103.03`，最小差 `24.79`）、`ladder` 以及语义分歧色 `diverging` / `diverging_rev`（实测灰度差 `29.12`）；直方图支持 `default` 与细框 `crisp` 模式；饼图配备纯白无外晕分割线。
+
+3. **黑白打印与色觉友好四重正交区分**
+   - 每条曲线同步绑定独立 **色相 + 线型 + 线宽 + 空/实心几何标记**，8 套基础色 1–12 序列相对纯白画布的最小对比度全组最低为 `3.168`（均高于 WCAG 非文本 `3.0:1` 门槛）。
+   - `classic` / `arctic` / `sienna` / `scarlet` / `burgundy` / `mono` 在核心 1–4 序列同时保持灰度明度差 `min ΔL* >= 6.71`；`cblind` 核心 1–4 序列的 Machado 色觉模拟最小色差为 `19.79`–`37.35`（复算脚本见 [tests/audit_palettes.do](tests/audit_palettes.do)）；Windows 下支持 `bwcheck` 输出灰度打印核验图。
+
+4. **目标图自适应图例居中、中文纵轴留白回收与拼图保持**
+   - **画布与留白校准**：图例相对绘图区居中且无框（`legend_span no`）；长脚注横跨全画布（`note_span yes`）并保留上下间距。针对 Stata 对中文长纵轴刻度高估字符宽（约 `1.87 em/字`）导致的左侧空余，`figset polish` 在图例排版前自动回收横向中文图（含 `coefplot`、`graph hbar`、`by()` 分面）的多余左空隙，幂等且纯英文/数值轴零开销。
+   - **精准居中与 `graph combine` 兼容**：依据**目标图自身声明宽高、长宽比与实际绘图区宽度（`plotregion1.xsize_ren`）**自动估算列数并锁定 `specified_textwidth16`（自动保留侧边或图内 `ring(0)` 布局，不受无关 `c(scheme)` 切换影响），实测单行与多行基准图 PDF 图例偏移均在 `0.28%`–`0.78%` 内且无裁切；先对子图执行 `figset polish` 再 `graph combine` 即可完整保留居中，遗漏子图润色时 `polish` 与 `check` 均会只读提醒。
+
+5. **非侵入式多行中英混排、图表深化与跨会话复开**
+   - **零设备字体污染**：无参调用、安装自检与混排模式均不改动持久化 `graph set` 设备字体。`font(simsun_times) mathitalic` 通过图内 SMCL 将单/多行标题、`by()` 分面子标题、`text()` 注释、色条 `ztitle`、轴标题、图例与脚注拆分为 **宋体 + Times New Roman + 孤立变量斜体**，保持 `(a)–(h)` / `(A)–(H)` 与全大写缩写正体、年份短破折号 `2010–2023` 紧凑、中文 `——` 留在宋体，写回失败自动回滚。
+   - **分类轴与高级图型**：按需传入 `fontscope(labels)` 可将分类轴及自定义中文刻度统一转为宋体（保持数字刻度原状与 `graph hbar` 精确坐标）。同步深化 `by()` 浅冷灰分面标题条、原生盒箱图、二维等高面纤细色条与清晰默认数值标注（常规画布缩至 160 mm 仍 `>= 7 pt`），并提供 `figset use` 跨会话复开、可选 `bundlescheme`，以及 5×5 连续渐变热力图与双层 90%/95% CI `coefplot` 精修范式（见 [examples/demo_v250_features.do](examples/demo_v250_features.do)）。
+
+6. **20 类图型三段式基准验证（零私有数据依赖）**
+   - 在 [stata-schemepack](https://github.com/asjadnaqvi/stata-schemepack) 12 类基准图型（Part 1 & Part 2）基础上扩展 8 类常见实证与政策评估图型（Part 3：分布聚束图、双组中位直方图、正负误差柱、设定对照柱、事件研究、多维系数误差棒、敏感性阶梯界、分组折线 CI），由 [examples/render_showcase_boards.do](examples/render_showcase_boards.do) 全程通过 Mata 生成确定性模拟数据。
 
 ---
 
@@ -80,19 +106,29 @@ figset, query
 | :---: | :---: |
 | ![Stata原生stcolor与acadpub对比](figures/preview_before_after.png) | ![中英混排导出示例](figures/preview_mixed_polish.png) |
 
-**打印灰度校准柱图对照（`palette(cblind)` 最小灰度差 `24.79`、`barstyle(diverging)` 最小灰度差 `29.12`，右侧为 `bwcheck` 实测灰度核验图）**：
+#### 打印灰度校准柱图对照
+`palette(cblind)` 最小灰度差 `24.79`、`barstyle(diverging)` 最小灰度差 `29.12`；右侧为 `bwcheck` 实测灰度核验图。
 
 ![彩色与黑白灰度打印柱图对照](figures/preview_v240_bars_print.png)
 
-**`v2.5.0` 视觉深化对照（二维等高面纤细色条与混排 `ztitle`、原生盒箱图分系列描边与离群点、默认清晰标注与窄段外置；完整复现代码见 [examples/demo_v250_features.do](examples/demo_v250_features.do)）**：
+#### `v2.5.0` 视觉深化对照
+二维等高面纤细色条与混排 `ztitle`、原生盒箱图分系列描边与离群点、默认清晰标注与窄段外置（复现见 [examples/demo_v250_features.do](examples/demo_v250_features.do)）。
 
 ![v2.5.0 二维色条、盒箱图与清晰数值标注示例](figures/preview_v250_visual_upgrades.png)
 
-**`v2.6.0` 全局视觉扩展实拍（`markstyle(contrast)` 强明暗同色系标记、`panelstrip` 一键子图浅灰通栏标题条与 `fixmarkers` 一键立体化修复；完整复现代码见 [examples/demo_v260_visual_globals.do](examples/demo_v260_visual_globals.do)）**：
+#### `v2.6.0` 全局视觉扩展实拍
+`markstyle(contrast)` 强明暗同色系标记、`panelstrip` 一键子图浅灰通栏标题条与 `fixmarkers` 一键立体化修复（复现见 [examples/demo_v260_visual_globals.do](examples/demo_v260_visual_globals.do)）。
 
 | `markstyle(contrast)` + `panelstrip`（四套代表调色板） | `fixmarkers` 一键修复扁平散点标记（前后对照） |
 | :---: | :---: |
 | ![v2.6.0 强明暗对比标记与子图灰条](figures/preview_v260_contrast_4palettes.png) | ![v2.6.0 一键立体化修复前后对照](figures/preview_v260_fixmarkers_compare.png) |
+
+#### `v2.7.0` 全图型明暗对比扩展
+`fillstyle(contrast)` 与一行预设 `preset(contrast)`：零手动调色分组盒箱图、全实线重叠核密度面积图与柔对比叠加直方图（复现见 [examples/demo_v270_fillstyle_contrast.do](examples/demo_v270_fillstyle_contrast.do)）。
+
+| `preset(contrast)` 四调色板分组盒箱图（零手动调色） | `fillstyle(contrast)` 全实线重叠核密度与柔对比叠加直方图 |
+| :---: | :---: |
+| ![v2.7.0 分组盒箱图明暗对比](figures/preview_v270_box_contrast_4palettes.png) | ![v2.7.0 重叠密度与叠加直方图明暗对比](figures/preview_v270_area_hist_contrast.png) |
 
 ---
 
@@ -159,20 +195,25 @@ figset, query
 
 ---
 
-### 3. 全 8 套主题量化审计指标（基于 `f/figset.ado` 实际基础 RGB 复算，复算脚本见 [tests/audit_palettes.do](tests/audit_palettes.do)）
+### 3. 全 8 套主题量化审计指标
 
-| 代号 | 主题定位 | 核心色脉（序列 1–4） | 1–12 基础色白底最小对比度<br>`minCR`（未舍入 3 位） | 1–4 核心色最小明度差<br>`min ΔL*` | 1–4 核心色色觉模拟最小色差<br>`ΔE76 (D / P / T)` | 1–12 全序列色觉模拟最小色差<br>`ΔE76 (D / P / T)` |
+基于 `f/figset.ado` 实际基础 RGB 复算，完整脚本见 [tests/audit_palettes.do](tests/audit_palettes.do)。
+
+| 代号 | 主题定位与适用风格 | 核心色脉（1–4） | 对比度<br>1–12 | ΔL*<br>1–4 | ΔE76 (1–4)<br>D/P/T | ΔE76 (1–12)<br>D/P/T |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| **`classic`**（默认） | 经典学术基线 | **深海藏蓝 × 暖陶红 × 钢天蓝 × 石板灰** | `3.514` | `6.78` | `22.13 / 22.71 / 23.19` | `3.19 / 6.17 / 8.05` |
-| **`cblind`** | 高区分色觉友好 | **深钴蓝 × 亮橘橙 × 翠绿青 × 深炭灰** | `3.421` | `3.56` | `37.30 / 37.35 / 19.79` | `1.65 / 5.31 / 5.10` |
-| **`forest`** | 森松铜金 | **深松绿 × 复古铜金 × 皇室钴蓝 × 冷石灰** | `3.704` | `0.81` | `28.00 / 28.33 / 11.73` | `3.29 / 1.83 / 5.33` |
-| **`arctic`** | 极地冰川 | **极川青蓝 × 深石板灰 × 绯红珊瑚 × 银霜** | `3.168`（约 `3.17`） | `7.46` | `20.15 / 13.31 / 23.96` | `4.35 / 3.38 / 6.42` |
-| **`sienna`** | 暖陶琥珀 | **焦赭赤陶 × 暖石灰 × 石油深青 × 浓咖褐** | `3.311` | `8.18` | `28.21 / 21.24 / 32.32` | `3.20 / 3.05 / 6.42` |
-| **`scarlet`** | 朱绯墨黑 | **正漆朱红 × 冷钢蓝 × 炭墨黑 × 锡灰** | `3.314` | `6.71` | `27.52 / 22.91 / 26.33` | `4.04 / 3.82 / 4.03` |
-| **`burgundy`** | 勃艮第紫灰 | **勃艮第酒红 × 雾岩灰 × 梅子紫 × 深梅黑** | `3.236` | `7.58` | `20.55 / 11.30 / 18.79` | `3.57 / 2.12 / 3.85` |
-| **`mono`** | 黑白灰阶 | **曜石黑至银灰交错序列** | `3.587` | `11.15` | `11.17 / 11.14 / 11.21` | `2.15 / 1.99 / 2.09` |
+| **`classic`** | 学术期刊冷暖基线（默认） | 深海藏蓝 × 暖陶红 × 钢天蓝 × 石板灰 | `3.514` | `6.78` | `22.13/22.71/23.19` | `3.19/6.17/8.05` |
+| **`cblind`** | 扩展 Okabe-Ito 色觉友好 | 深钴蓝 × 亮橘橙 × 翠绿青 × 深炭灰 | `3.421` | `3.56` | `37.30/37.35/19.79` | `1.65/5.31/5.10` |
+| **`forest`** | 深松林绿与复古铜金 | 深松绿 × 复古铜金 × 皇室钴蓝 × 冷石灰 | `3.704` | `0.81` | `28.00/28.33/11.73` | `3.29/1.83/5.33` |
+| **`arctic`** | 极地冰川高冷对比 | 极川青蓝 × 深石板灰 × 绯红珊瑚 × 银霜 | `3.168` | `7.46` | `20.15/13.31/23.96` | `4.35/3.38/6.42` |
+| **`sienna`** | 暖陶赤赭财经风 | 焦赭赤陶 × 暖石灰 × 石油深青 × 浓咖褐 | `3.311` | `8.18` | `28.21/21.24/32.32` | `3.20/3.05/6.42` |
+| **`scarlet`** | 朱绯墨黑极简社论 | 正漆朱红 × 冷钢蓝 × 炭墨黑 × 锡灰 | `3.314` | `6.71` | `27.52/22.91/26.33` | `4.04/3.82/4.03` |
+| **`burgundy`** | 勃艮第酒红与雾岩灰 | 勃艮第酒红 × 雾岩灰 × 梅子紫 × 深梅黑 | `3.236` | `7.58` | `20.55/11.30/18.79` | `3.57/2.12/3.85` |
+| **`mono`** | 12 级纯黑白印刷灰阶 | 曜石黑至银灰交错序列 | `3.587` | `11.15` | `11.17/11.14/11.21` | `2.15/1.99/2.09` |
 
-> 注：上表针对**不透明基础色**（线条与标记主色），采用 W3C WCAG 2.2 相对亮度、IEC sRGB 转 D65 CIELAB 以及 Machado (2009) 强度 100 仿真矩阵（线性 RGB 变换 → 截断 `[0,1]` → sRGB 8 位量化 → D65 CIELAB 欧氏距离 `ΔE76`）计算；`cblind` 1–12 序列最近色对分别为 `5-10`（D）、`2-6`（P）、`1-11`（T）。**渲染阶段柱体实测说明**：半透明柱体（`%86`）与置信带（`%35`）叠加白底后的最终对比度与灰度需单独核验（由 [tests/audit_palettes.do](tests/audit_palettes.do) 与 [tests/verify_t3_artifacts.ps1](tests/verify_t3_artifacts.ps1) 复核，不可用基础色结果替代）：`cblind` 第 3 组柱体采用打印校准填充 `"5 113 91"%86`（渲染 `RGB(40,133,114)`，同时保留折线 `p3line` `"0 158 115"` 不变），使前三组柱体灰度达到 `156.80 / 181.59 / 103.03`（最小灰度差由原 `0.00` 增至 `24.79`，柱体合成色色觉模拟 `ΔE76` 为 `43.80 / 33.02 / 21.91`）；`barstyle(diverging)` 合成柱体灰度为 `97.72 / 202.93 / 126.36`（理论最小差 `28.65`、实测 PNG `29.12`，色觉模拟 `ΔE76` 为 `44.92 / 42.32 / 43.77`）。2–4 组数据建议优先使用核心色，更多序列应叠加不同线型、标记或直接标签；色觉模拟不能替代真实读者测试。
+> **审计口径与柱体实测说明**
+> - **基础色指标口径**：上表针对不透明线条与标记主色，采用 W3C WCAG 2.2 白底相对亮度对比度（`arctic` 最低未舍入 `3.168`，约 `3.17`）、IEC sRGB 转 D65 CIELAB 明度差（`ΔL*`）及 Machado (2009) 强度 100 色觉模拟（线性 RGB 变换 → 截断 `[0,1]` → 8 位量化 → `ΔE76`；`cblind` 1–12 最近色对为 `5-10` [D]、`2-6` [P]、`1-11` [T]）。
+> - **半透明柱体渲染实测**：半透明柱体（`%86`）与置信带（`%35`）叠加白底后的最终灰度由 [tests/audit_palettes.do](tests/audit_palettes.do) 与 [tests/verify_t3_artifacts.ps1](tests/verify_t3_artifacts.ps1) 独立采样复核。`cblind` 第 3 组柱体采用打印校准填充 `"5 113 91"%86`（渲染 `RGB(40,133,114)`，同时保留折线 `p3line` `"0 158 115"` 不变），前三组灰度达 `156.80 / 181.59 / 103.03`（最小差 `24.79`，柱体 CVD `ΔE76` 为 `43.80 / 33.02 / 21.91`）；`barstyle(diverging)` 合成柱体灰度为 `97.72 / 202.93 / 126.36`（理论最小差 `28.65`、实测 PNG `29.12`，CVD `ΔE76` 为 `44.92 / 42.32 / 43.77`）。
+> - **多序列建议**：2–4 组数据优先使用核心色，5 组及以上建议叠加不同线型、标记或直接标签；色觉模拟不能替代真实读者验证。
 
 ---
 
@@ -189,15 +230,16 @@ figset [, pre_plot_options font_options post_plot_options session_options]
 * Stata 风格子命令接口（共享同一内核，要求完整拼写子命令与选项）
 figset set [, preset(...) style(...) palette(...) font(...) exportformats(...) exportdpi(...)]
 figset polish [grname] [, legendcols(...) legendpos(...) title(...) font(...) ...]
-figset export [grname] using "file_stem" [, formats(...) dpi(...) replace|noreplace bwcheck strict]
+figset export [grname] using "file_stem" [, formats(...) dpi(...) replace|noreplace bundlescheme bwcheck strict]
+figset use "file.gph" [, name(grname) replace nodraw]
 figset check [grname] [using "file_stem"] [, printwidth(160) minfontsize(7) name(grname)]
-figset colors [, palette(name) barstyle(mode)]
+figset colors [, palette(name) barstyle(mode) markstyle(type) fillstyle(type)]
 figset query | restore | reset | clearcache
 ```
 
 `figset` 严格区分 **“绘前配置”** 与 **“绘后润色导出（`polish`）”** 两个阶段：
 
-1. **绘前设置阶段**：`figset [, pre_plot_options]`（或 `figset set, ...`）修改当前 Stata 图形主题（`acadpub` 或在版本化缓存目录 `c(tmpdir)/acadpub_cache_v240` 自动生成并校验的子主题 `_ap6_*`）及全局会话变量 `$FIGSET_*`，**只作用于之后新绘制的图形**（不会改变内存里已画好的旧图配色）。
+1. **绘前设置阶段**：`figset [, pre_plot_options]`（或 `figset set, ...`）修改当前 Stata 图形主题（`acadpub` 或在版本化缓存目录 `c(tmpdir)/acadpub_cache_v270` 自动生成并校验的子主题 `_ap6_*`）及全局会话变量 `$FIGSET_*`，**只作用于之后新绘制的图形**（不会改变内存里已画好的旧图配色）。
 2. **标准 Stata 绘图**：正常执行 `twoway`、`histogram`、`graph bar/hbar/box/pie`、`coefplot`、`binscatter` 等命令。
 3. **绘后润色与导出阶段**：执行 `figset, polish [font_options export(...)]` 对内存中的当前图（或 `name()` 指定图）依次完成五个步骤：
    - ① 若传入 `xsize()`/`ysize()` 或 `title()`/`xtitle()`/`ytitle()`，先就地更新尺寸与标题文本；
@@ -208,7 +250,7 @@ figset query | restore | reset | clearcache
 
 > **语法与状态持久化注意点**：
 > - **完整拼写选项与子命令**：`figset` 全部子命令与选项均须写出全称（例如 `figset set`、`palette(cblind)`、`polish`，不可简写为 `figset s`、`pal()` 或 `pol`）；歧义缩写与跨阶段混用参数（如在 `figset set` 中写 `polish`）一律报 `r(198)` 或 `r(101)` 且不修改任何会话状态。正式复现脚本可沿用完整选项写法，旧 `do` 文件无需改动。
-> - **空参数调用 vs 局部更新**：不带任何选项运行 `figset` 会**全面还原默认出厂基线**（关闭混排与 `mathitalic`）；若仅传入部分绘前选项（如 `figset, palette(cblind)`），则会**保留**此前已设定的字体、`style`、`spines`、`markstyle`、`histstyle`。例外规则：未显式指定 `barstyle()` 时，切换到 `palette(mono)` 会自动将 `barstyle` 切为 `ladder`，切回其他彩色方案时自动恢复 `categorical`。
+> - **空参数调用 vs 局部更新**：不带任何选项运行 `figset` 会**全面还原默认出厂基线**（关闭混排与 `mathitalic`）；若仅传入部分绘前选项（如 `figset, palette(cblind)`），则会**保留**此前已设定的字体、`style`、`spines`、`markstyle`、`fillstyle`、`histstyle`。例外规则：未显式指定 `barstyle()` 时，切换到 `palette(mono)` 会自动将 `barstyle` 切为 `ladder`，切回其他彩色方案时自动恢复 `categorical`。
 > - **混排字体粘滞**：若在绘前先执行了 `figset, font(simsun_times) mathitalic`（或 `font(arial_times) mathitalic`），后续每画完一张图直接运行 `figset, polish` 即可自动应用对应混排与数学斜体，无需重复写字体参数；退出混排模式可调用无参 `figset`、`figset, font(default)` 或 `figset, reset`。
 > - **单源调色板只读查询 (`figset colors`)**：需要手写 `rarea` 置信带、`rcap` 误差棒或自定义参考线时，直接执行 `figset colors, palette(classic)` 读取 `r(c1)`（不透明主色）、`r(bar1)`（半透明柱体 `%86`/`%88`）、`r(ci1)`（置信带 `%35`）与 `r(ci_area)`，全程只读，不改动当前主题、全局变量、设备字体、`e()` 或内存图形。
 > - **批量导出默认配置与原生 `gph`**：可在绘前显式设定 `figset, exportformats("png pdf gph") exportdpi(320)`，后续调用 `figset, polish export("out/fig1") replace` 即同步原子保存 PNG、PDF 与可再编辑 `.gph`；单次传入 `formats()` / `dpi()` 仅覆盖当次导出且不反写会话默认值（无 `export()` 时孤立传入 `formats()`/`dpi()` 仍报 `r(198)`）。
@@ -310,13 +352,16 @@ figset, polish font(arial_times) mathitalic name(comb) ///
     export("fig_combine_en") formats("png pdf") dpi(320) replace
 ```
 
-> 中文期刊拼图只需将上述 `title` / `xtitle` / `ytitle` / `legend` 替换为中文并改用 `font(simsun_times) mathitalic`（完整事件研究、直方图、分歧柱图、5×5 原生热力矩阵、盒箱图、窄段外置堆叠标注与版心合图示例见 [examples/demo_acadpub.do](examples/demo_acadpub.do)、[examples/demo_stage2_quality.do](examples/demo_stage2_quality.do) 与 [examples/demo_v250_features.do](examples/demo_v250_features.do)）。对于 `twoway ..., by(...)` 分面图，直接绘图后运行一次 `figset polish` 即可自动完成分面子标题与外层混排；横向长中文标签图（如 `graph hbar` 或横向 `coefplot`）若希望标题跨全画布居中，建议在绘图命令中显式加 `title("...", span)`（必要时配合 `legend(..., span)`），以在不破坏常规竖向图居中平衡的前提下改善长标签版面。随时可用 `figset query` 查看状态、`figset restore` 还原会话前配置或 `figset reset` 恢复 Stata 默认主题。
+> **合图与分面实用提示**
+> - **中文期刊拼图**：将上述文本替换为中文并改用 `font(simsun_times) mathitalic` 即可；事件研究、分歧柱图、5×5 热力矩阵、盒箱图与窄段外置堆叠标注示例见 [demo_acadpub.do](examples/demo_acadpub.do)、[demo_stage2_quality.do](examples/demo_stage2_quality.do)、[demo_v250_features.do](examples/demo_v250_features.do)、[demo_v260_visual_globals.do](examples/demo_v260_visual_globals.do) 与 [demo_v270_fillstyle_contrast.do](examples/demo_v270_fillstyle_contrast.do)。
+> - **分面与横向长标签**：`twoway ..., by(...)` 绘图后直接执行一次 `figset polish` 即可自动格式化分面子标题；横向长中文标签图（如 `graph hbar` 或横向 `coefplot`）若需标题跨全画布居中，在绘图命令中显式加 `title("...", span)`（必要时加 `legend(..., span)`）。
+> - **状态检查与还原**：随时可用 `figset query` 查看当前状态、`figset restore` 还原调用前配置，或 `figset reset` 恢复 Stata 内置默认主题。
 
 #### E. 版心宽度与合图可读性换算参考（基于 Windows Stata 18 PDF 实测）
 
 单靠提高 PNG 导出 DPI 只增加像素密度，不会放大图件在固定正文版宽中的实际文字尺寸。下表以 **160 毫米版心宽度与 7.0 pt 下限作为示范情景**（仅用于展示换算方法，不代表所有期刊的统一要求），对照不同画布和 `iscale()` 参数的实测 PDF 非空最小字号（换算公式：`实际字号 = 原始最小字号 × 目标版宽 / 原图宽度`）：
 
-| 图形与参数组合 | PDF 物理尺寸（宽 × 高） | 导出 PNG 像素（有效 DPI） | 原始最小字号及对象 | 等比缩至 160 mm 后字号 |
+| 图形与参数组合 | PDF 尺寸 | PNG 像素（有效 DPI） | 原始最小字号 | 缩至 160 mm 后 |
 | :--- | :---: | :---: | :---: | :---: |
 | 宽幅单图（`style(wide)`） | `6.80 × 3.30 in`（`172.7 mm`） | `2176 × 1056`（`320`） | `7.70 pt`（刻度） | `7.13 pt` |
 | 横排双图过大画布（`xsize(9.6) ysize(3.9) iscale(.83)`） | `9.60 × 3.90 in`（`243.8 mm`） | `2880 × 1170`（`300`） | `7.80 pt`（刻度） | `5.12 pt`（偏小） |
@@ -329,14 +374,14 @@ figset, polish font(arial_times) mathitalic name(comb) ///
 
 位图渲染效果不能直接推断矢量文件的字体嵌入状态。下表由隔离测试直接解析导出 PDF 字体字典与内容流、SVG 样式表及重开 `.gph` 得出：
 
-| 图形文字对象 | `polish` 是否混排改写 | PNG（位图） | PDF 实际字体与嵌入状态 | SVG 样式 | 重开 `.gph` |
+| 图形文字对象 | `polish` 改写 | PNG | PDF 实际字体与嵌入 | SVG | 重开 `.gph` |
 | :--- | :---: | :--- | :--- | :--- | :--- |
 | 标题、副标题、`by()` 分面子标题、轴标题、色条 `ztitle`、`text()` 注释、图例、脚注 | **默认改写** | 宋体 + Times 混排（含单字母斜体；`2010–2023` 无宽缝） | 中文：`HPDF*+SimSun`（**已嵌入 `/FontFile2`**）；ASCII 西文/数字：`Times-Roman/Bold/Italic`（Base-14 Type1，**未嵌入**）；`τ`/`×`/`−` 等非 WinAnsi 符号会回退至系统字体，若改用 `enfont("Georgia")` 则完整嵌入 TrueType 子集 | 显式写出 `'SimSun'` 与 `'Times New Roman'`（不嵌入，依赖阅读器字体） | 完整保留混排 SMCL 标签，可继续编辑 |
 | 分类轴 `over()` 与自定义非 ASCII 刻度 | **按需改写**<br>（`fontscope(labels)`） | 默认为系统回退；启用 `fontscope(labels)` 后转为宋体 + Times | 默认下中文落入 `HPDF*+DengXian`；启用 `fontscope(labels)` 后全部统一为 `HPDF*+SimSun`（**已嵌入**），且实测左轴脊线零漂移、`hbar` 柱心坐标不变 | 默认 `'Helvetica'`；启用 `fontscope(labels)` 后显式写宋体/西文 | 启用后随 LiveGPH 完整保留 |
 | 纯数字刻度、`blabel()`、`mlabel()` | 否（保留原状） | 无衬线数字 | `Helvetica`（Base-14 Type1，**未嵌入**） | `'Helvetica'` | 保留原状 |
 | `graph combine` 内嵌子图 | 拼图前子图各自改写 | 完整保留子图混排结果 | 与单图一致；若子图未先润色，`polish` 与 `check` 均只读提示 | 与单图一致 | 完整保留，外层与子图均可再编辑 |
 
-#### G. 新旧接口对照、跨会话复开、四套预设、第三方互操作与只读诊断 (`v2.5.0`)
+#### G. 新旧接口对照、跨会话复开、五套预设、第三方互操作与只读诊断 (`v2.7.0`)
 
 1. **新旧写法等价对照与状态继承**：子命令与既有 `figset, ...` 共用同一内核，产生完全等价的主题、图形与导出文件：
 
@@ -351,12 +396,13 @@ figset, polish font(arial_times) mathitalic name(comb) ///
 
 2. **可选场景预设 (`preset()`)**：支持在 `figset, preset(...)` 或 `figset set, preset(...)` 中调用，每次自动打印完整展开配置，不修改持久化设备字体，且同次显式传入的任何选项始终优先覆盖预设值：
 
-| 预设名 | `style` | `palette` / `barstyle` | `markstyle` | `font` / `mathitalic` | 默认导出 `exportformats` / `exportdpi` |
+| 预设名 | `style` | `palette` / `barstyle` | `markstyle` / `fillstyle` | `font` / `mathitalic` | 默认导出 |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| `journal` | `default` | `classic` / `categorical` | `jewel` | `arial_times` / 开 | `"png pdf"` @ `450` |
-| `journal_cn` | `wide` | `classic` / `categorical` | `jewel` | `simsun_times` / 开 | `"png pdf gph"` @ `320` |
-| `slides` | `slides` | `classic` / `categorical` | `jewel` | `arial_times` / 关 | `"png pdf"` @ `300` |
-| `print` | `default` | `mono` / `ladder` | `clean` | `default` / 关 | `"png pdf"` @ `450` |
+| `journal` | `default` | `classic` / `categorical` | `jewel` / `default` | `arial_times` / 开 | `"png pdf"` @ `450` |
+| `journal_cn` | `wide` | `classic` / `categorical` | `jewel` / `default` | `simsun_times` / 开 | `"png pdf gph"` @ `320` |
+| `slides` | `slides` | `classic` / `categorical` | `jewel` / `default` | `arial_times` / 关 | `"png pdf"` @ `300` |
+| `print` | `default` | `mono` / `ladder` | `clean` / `default` | `default` / 关 | `"png pdf"` @ `450` |
+| `contrast` | `default` | `classic` / `categorical` | `contrast` / `contrast` | `default` / 关 | `"png pdf"` @ `450` |
 
 3. **只读出版诊断 (`figset check`)**：
 
@@ -369,17 +415,22 @@ figset export g1 using "out/fig1", replace
 figset check g1 using "out/fig1", printwidth(160) minfontsize(7)
 ```
 
-- 诊断输出严格分四块展示：① 内存图声明尺寸、图例状态、竖向/横向柱图（`bargraph_g` 与 `hbargraph_g`）实际填充灰度差（`< 15` 时告警 `bar_grayscale_collision`）及 `combinegraph_g` 未润色子图巡检；② 磁盘文件读回（跨平台纯 Mata 解析 PNG `IHDR`/`pHYs`/有效 DPI、PDF `MediaBox` 与兼容紧凑字典的嵌入/未嵌入字体清单、GPH `LiveGPH` 头；Windows 下可选调用临时 `.NET DeflateStream` 脚本实现正文与上下标字号分离及对象溯源、汉字级字体分裂识别并排除 Base-14 符号回退、以及 `MediaBox` 四边文字裁切检测）；③ 在用户指定 `printwidth()` 毫米与 `minfontsize()` pt 下的缩放估算（当 `scale_factor > 1.02` 时显式提示 `[UPSCALING]` 放大情景）；④ 明确列出所有无法检查的项目，缺文件或无内容流解析能力时返回 `r(status) == "unchecked"`（有告警时返回 `"warn"`），绝不伪装通过。
+诊断输出严格分四块展示：
+
+1. **内存图属性与灰度巡检**：汇报声明尺寸、图例状态、竖向/横向柱图（`bargraph_g` 与 `hbargraph_g`）实际填充灰度差（`< 15` 时告警 `bar_grayscale_collision`）及 `combinegraph_g` 未润色子图巡检。
+2. **导出文件只读核验**：跨平台纯 Mata 解析 PNG `IHDR`/`pHYs`/有效 DPI、PDF `MediaBox` 与兼容紧凑字典的嵌入/未嵌入字体清单、GPH `LiveGPH` 头；Windows 下可选调用临时 `.NET DeflateStream` 脚本分离正文与上下标字号并溯源对象、识别汉字级字体分裂（排除 Base-14 符号回退）及检测 `MediaBox` 四边文字裁切。
+3. **指定版宽缩放估算**：按用户传入的 `printwidth()` 毫米与 `minfontsize()` pt 换算成图字号；当 `scale_factor > 1.02` 时显式提示 `[UPSCALING]` 放大情景。
+4. **未检查项如实汇总**：缺文件或平台缺少内容流解析能力时明确列出 `unchecked_items` 并返回 `r(status) == "unchecked"`（有告警时返回 `"warn"`），绝不伪装通过。
 
 4. **第三方社区命令配色互操作指南（零运行依赖，可选独立验证）**：
 
 | 常见外部绘图包 | 与 `acadpub` 配色协作方式 | 说明 |
 | :--- | :--- | :--- |
 | `coefplot` | 直接绘制，自动继承当前活跃调色板 | 中文系数标签建议配合 `figset polish, fontscope(labels)` 统一为宋体 |
-| `binscatter2` | 先 `figset colors, palette(cblind)`，再传 `colors("`r(c1)'" "`r(c2)'" "`r(c3)'")` | 覆盖该包默认硬编码色，实测 RGB 误差为 0 |
-| `binsreg` | 先 `figset colors, palette(cblind)`，再传复合引号 `bycolors(`""`r(c1)'""' `""`r(c2)'""' `""`r(c3)'""')` | 适配 `binsreg` 复合引号解析规则，实测精确命中规范 RGB |
+| `binscatter2` | 先 `figset colors, palette(classic)`，传 `colors("`r(c1)'" "`r(c2)'" "`r(c3)'")`，绘后执行 `figset polish, fixmarkers` | 覆盖默认硬编码色（RGB 误差为 0）并一键恢复 3D 立体标记；推荐配 `legend(order(...))` 去掉 `grp=` 前缀 |
+| `binsreg` | 先 `figset colors, palette(cblind)`，传 `bycolors(`""`r(c1)'""' `""`r(c2)'""' `""`r(c3)'""')`，绘后执行 `figset polish, fixmarkers` | 适配复合引号解析规则，精确命中规范 RGB 并一键恢复立体标记 |
 | `binscatter` (7.02) | `binscatter y x, by(grp) savedata("tmp") replace`，再导入 `tmp.csv` 用原生 `twoway` 绘制 `x_by1/y_by1...` | 旧版 `binscatter` 拒绝 RGB 三元组参数；经原生 `twoway` 重绘可完整保留配色与 `jewel` 散点 |
-| `grc1leg2` | 先逐一 `figset polish` 各子图，再 `grc1leg2 ..., legendfrom(...)`，最后对外层合图执行 `figset polish` | 自动适配外层共享底端图例居中与宽幅键宽 |
+| `grc1leg2` | 先逐一 `figset polish` 各子图，再 `grc1leg2 ..., legendfrom(...)`，最后对外层合图执行 `figset polish, panelstrip` | 自动适配外层共享底端图例居中、宽幅键宽与统一子图浅灰标题条 |
 
 > **跨版本与跨平台实测范围说明**：本版本全部自动化回归测试与 PDF/像素验证均在 **Windows Stata 18.0** 完成；**Stata 16.0 / 17.0、macOS / Linux 以及 SVG / EPS 边缘场景**尚未开展实机回归，后续如具备环境将补充实测记录。
 
@@ -389,18 +440,20 @@ figset check g1 using "out/fig1", printwidth(160) minfontsize(7)
 
 | 选项 | 默认值与可选参数 | 适用阶段与功能说明 |
 | :--- | :--- | :--- |
-| `preset(name)` | 可选：`journal` \| `journal_cn`<br>`slides` \| `print` | **绘前**：展开常用组合配置并打印完整参数（不修改持久化设备字体）；同次显式指定的其他选项始终优先覆盖预设。 |
+| `preset(name)` | 可选：`journal` \| `journal_cn`<br>`slides` \| `print` \| `contrast` | **绘前**：展开常用组合配置并打印完整参数（不修改持久化设备字体）；`contrast` 一键同时启用 `markstyle(contrast)` 与 `fillstyle(contrast)`；同次显式指定的其他选项始终优先覆盖预设。 |
 | `style(name)` | 默认：`default`<br>可选：`compact` \| `wide` \| `square` \| `slides` | **绘前**：控制画幅尺寸与字号基线：`default`（`5.55×3.60`）、`compact`（`4.45×3.35`，适配拼图子面板）、`wide`（`6.80×3.30`，自动加长图例线长并扩列距）、`square`（`4.20×4.20`）与 `slides`（`7.20×4.50` 加粗投屏）。 |
 | `palette(name)` | 默认：`classic`<br>`cblind` \| `forest`（别名 `oxford`） \| `arctic`<br>`sienna` \| `scarlet` \| `burgundy` \| `mono` | **绘前**：切换 8 套审计配色；自动派生浅透内芯、深化边框、纯白分割饼图及四重打印区分。 |
 | `barstyle(mode)` | 彩色默认：`categorical`<br>`mono` 默认：`ladder`<br>可选：`diverging` \| `diverging_rev` | **绘前**：`categorical` 保持全图型组色一致；`ladder` 启用深浅阶梯（`mono` 为 9 级灰阶，彩色为 1–4 渐变）；`diverging` / `diverging_rev` 提供“改善/中间/恶化”深蓝-浅灰-陶红三分类分歧色（灰度差 `28.65`–`29.12`，三类色觉模拟 `ΔE76 > 42`）。 |
 | `spines(type)` | 默认：`open` \| 可选：`box` | **绘前**：`open` 去除上右框线并配 `#EAECEF` 淡实线水平网格；`box` 启用四边细框并隐藏主辅助网格。 |
-| `markstyle(type)` | 默认：`jewel` \| 可选：`clean` | **绘前**：`jewel`（默认）为 `%74` 半透内芯 + `%96` 深色 `0.35` 边框立体散点；`clean` 为高亮白心（`"255 255 255%96"`）配高饱和 `0.44` 边框。 |
+| `markstyle(type)` | 默认：`jewel`<br>可选：`clean` \| `contrast` | **绘前**：`jewel`（默认）为 `%74` 半透内芯 + `%96` 深色 `0.35` 边框立体散点；`clean` 为高亮白心（`"255 255 255%96"`）配高饱和 `0.44` 边框；`contrast` 为全 8 套配色同色系强明暗对比放大标记（`ΔL* = 35.4–51.3`）。 |
+| `fillstyle(type)` | 默认：`default` \| 可选：`contrast` | **绘前**：`default` 保持既有填充与 5 字符 `_ap6_*` 编码；`contrast` 同步开启 8 套配色同源明暗填充——分组盒箱图（`ΔL* = 35.2–51.7`）、全实线轮廓重叠密度面积图（`ΔL* = 20.4–28.9`）以及 `figset colors` 柔对比叠加直方图令牌 `r(hist1..12)` / `r(histline1..12)`（`ΔL* = 22.7–29.7`）。 |
 | `histstyle(type)` | 默认：`default` \| 可选：`crisp` | **绘前**：控制直方图与柱图边框粗细；`default` 为 `0.40`/`0.28`，`crisp` 切为极细线框（`0.12`/`0.14`），适合 50–200+ 窄箱聚束直方图。 |
 | `font(name)` | 默认：`default`（Stata 原生）<br>混排：`simsun_times`（`mixed`/`cn_en`） \| `arial_times`（`sans_serif`）<br>设备：`dengxian` \| `yahei` \| `simsun` \| 任意字体名 | **字体**：`default` 保持 Stata 原生字体不变；`simsun_times` / `arial_times` 开启宋体（或 Arial）+ Times 混排，可在 `polish` 或绘前粘滞生效；`dengxian`/`yahei`/`simsun` 直接绑定 Stata 设备级字体。 |
 | `cnfont()`<br>`enfont()` | 默认：`SimSun` / `Times New Roman`<br>可传入任意系统已安装字体名 | **字体**：分别自定义中文与西文/数字字体，显式指定任一项即自动开启混排拆词模式。 |
 | `mathitalic`<br>`nomathitalic` | 默认关闭（粘滞开关选项） | **字体**：`mathitalic` 混排时自动将孤立单字母（`t`、`x`、`N`）及希腊字母设斜体，同时保留 `(a)–(h)` / `(A)–(H)` 加粗分图号与 `ATE`/`DID`/`CI` 等全大写缩写正体；短破折号 `–` 留在西文段、中文 `——` 留在中文段；`nomathitalic` 关闭斜体开关。 |
 | `fontscope(mode)` | 默认：`titles`<br>可选：`labels` | **字体（绘前或绘后均可）**：`titles` 覆盖标题、分面子标题、轴标题、色条 `ztitle`、`text()`、图例与脚注；按需启用 `labels` 可将分类轴与自定义非 ASCII 刻度统一为中文字体，保持数字刻度原状与 `hbar` 精确坐标，失败自动回滚。 |
 | `polish` | 绘后按需调用 | **绘后**：执行中文纵轴多余左留白自动回收、底端图例智能分列、宽幅线长缩放、中文图例精准居中、无刻度/分类轴间距保护、混排字体拆分及可选导出。 |
+| `panelstrip`<br>`fixmarkers` | 绘后开关选项（可单用或随 `polish` 调用） | **绘后**：`panelstrip` 为单图或 `graph combine` / `grc1leg2` 内嵌子图添加浅冷灰通栏标题条（外层总标题保持纯白无框）；`fixmarkers` 一键为扁平单色散点层（如 `binscatter2`/`binsreg`）恢复立体 `jewel`/`contrast`/`clean` 标记并跳过非散点与无标记标注层。 |
 | `autolegend`<br>`noautolegend` | `polish` 时默认自动启用图例排版 | **绘后**：`noautolegend` 在混排或导出时保留手工设定的 `legend(cols(...) ...)` 行列排列；单独调用 `autolegend` 则仅排版图例不改动字体与轴间距。 |
 | `legendcols(#)`<br>`legendpos(pos)` | 整型列数 / 方位名（`bottom`/`top`/`right`/`left` 或 `1–12` 钟点数字） | **绘后**：强行指定图例列数或图例位置（`cols >= 4` 时自动紧凑排列），并继续保留宽度修正与中文居中。 |
 | `title()`<br>`xtitle()` \| `ytitle()` | 默认沿用原图标题<br>支持单行或多引号多行字符串 | **绘后**：无需重跑绘图命令，直接在内存中替换主标题或坐标轴标题（写回失败自动回滚原文并中止导出）。 |
@@ -408,7 +461,7 @@ figset check g1 using "out/fig1", printwidth(160) minfontsize(7)
 | `exportformats()`<br>`exportdpi(#)` | 默认：`"png pdf"` @ `450` DPI<br>格式：`png` \| `pdf` \| `svg` \| `eps` \| `gph` | **绘前/会话**：显式设置后续 `export()` 的默认格式与 DPI（如 `exportformats("png pdf gph") exportdpi(320)`）；单次 `formats()`/`dpi()` 优先且不反写默认值；无参 `figset` / `reset` / `restore` 还原出厂默认。 |
 | `export(stem)`<br>`formats()` \| `dpi(#)`<br>`bundlescheme` | 继承会话默认（出厂 `"png pdf"` @ `450`）<br>格式：`png` \| `pdf` \| `svg` \| `eps` \| `gph` | **导出**：自动剔除后缀（含 `.gph`）并去重格式，通过同目录临时文件原子导出与校验（失败回滚；`gph` 走 `graph save`，位图/矢量走 `graph export`）；附加 `bundlescheme` 可随 `.gph` 复制当前动态主题文件便于独立分发。PNG 像素宽按 `round(声明图宽 × DPI)` 计算并在写入前校验 `8..16000` 像素范围（反映声明宽度下的**有效 DPI**；PNG 文件内 `pHYs` 元数据保持 Stata 默认约 96 DPI，矢量 PDF 保持声明物理尺寸）。 |
 | `figset use` | `"file.gph"`<br>`name()` \| `replace` \| `nodraw` | **跨会话复开**：读取 `.gph` 头部的动态主题名（`_ap6_*`），若当前缓存缺失则自动重建再调用 `graph use`（兼容 `name(g1) replace` 与 `name(g1, replace)`），防止跨会话打开退化为 `s2color`。 |
-| `figset colors` | 可选 `palette()` / `barstyle()` | **只读查询**：统一数据源查询任意主题的 1–12 基础色 `r(c#)`、柱体 `r(bar#)`、置信带 `r(ci#)`/`r(ci_area)`、标记 `r(mfill#)`/`r(mrim#)` 与直方图配色，不修改任何会话状态或图形。 |
+| `figset colors` | 可选 `palette()` / `barstyle()`<br>`markstyle()` / `fillstyle()` | **只读查询**：统一数据源查询任意主题的 1–12 基础色 `r(c#)`、柱体 `r(bar#)`、盒箱 `r(box#)`/`r(boxline#)`、面积 `r(area#)`/`r(arealine#)`、叠加直方图 `r(hist#)`/`r(histline#)`、置信带 `r(ci#)`/`r(ci_area)` 与标记 `r(mfill#)`/`r(mrim#)`，不修改任何会话状态或图形。 |
 | `figset check` | `[grname] [using "stem"]`<br>`printwidth(160)` \| `minfontsize(7)` | **只读诊断**：分四块汇报内存图声明值、竖/横柱图灰度差与未润色合图子图、PNG/PDF/GPH 文件读回（Windows 可选解析正文与上下标字号分离、对象溯源、汉字级字体分裂及 `MediaBox` 四边裁切）、指定版宽缩放与放大提示及未检查项；绝不改图、不写设备或覆盖文件。 |
 | `replace` / `noreplace`<br>`strict` | 覆盖与严格失败开关 | **导出/校验**：`replace` 显式允许覆盖，`noreplace` 遇已存在目标直接报错保护旧文件（过渡期省略二者保持兼容并提示）；`strict` 将自动优化或灰度预览失败提升为非零错误并阻断导出。 |
 | `bwcheck` | 默认关闭（开关选项，需含 `png`） | **导出**：Windows 下随 PNG 导出用每次调用独立的临时脚本生成 `<stem>_bw.png` 感知亮度灰度图（`0.299R + 0.587G + 0.114B`）；缺 PNG 或非 Windows 明确报告跳过，失败绝不冒用旧文件。 |
@@ -423,7 +476,7 @@ figset check g1 using "out/fig1", printwidth(160) minfontsize(7)
 ```text
 stata-acadpub/
 ├── stata.toc                        # Stata net install 包目录索引
-├── acadpub.pkg                      # Stata net install 文件清单（v2.5.0）
+├── acadpub.pkg                      # Stata net install 文件清单（v2.7.0）
 ├── install_local.do                 # 合作者解压后离线一键安装脚本
 ├── README.md                        # 中文使用、对比与设计指南（本文件）
 ├── README_EN.md                     # 面向国际用户的完整英文指南
@@ -432,14 +485,16 @@ stata-acadpub/
 ├── a/
 │   └── acadpub.sthlp                # help acadpub 主包交互式帮助卡片
 ├── f/
-│   ├── figset.ado                   # figset 主程序（v2.5.0）
+│   ├── figset.ado                   # figset 主程序（v2.7.0）
 │   └── figset.sthlp                 # help figset 完整帮助手册
 ├── s/
-│   └── scheme-acadpub.scheme        # 默认出版级图形主题文件（v2.5.0）
+│   └── scheme-acadpub.scheme        # 默认出版级图形主题文件（v2.7.0）
 ├── examples/
 │   ├── demo_acadpub.do              # 开箱入门、拼图工作流与只读核查演示脚本
 │   ├── demo_stage2_quality.do       # 分歧柱图、极小占比外置标注与版心合图校准示例
 │   ├── demo_v250_features.do        # 二维等高/5×5热力矩阵、盒箱图、清晰标注与跨会话复开示例
+│   ├── demo_v260_visual_globals.do  # 强明暗标记、子图浅灰通栏标题条与扁平散点一键立体化示例
+│   ├── demo_v270_fillstyle_contrast.do # 分组盒箱图、全实线重叠密度与柔对比叠加直方图示例
 │   └── render_showcase_boards.do    # 全 8 套配色三段式 20 图纯模拟看板生成脚本（Mata）
 ├── tests/                           # 零外部依赖隔离回归套件（调色板审计、文本/导出/出版质量/性能/第三方互操作核验）
 └── figures/                         # README 基准对比、视觉深化示例与全 8 主题三段式高清看板

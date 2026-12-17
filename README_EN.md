@@ -3,22 +3,41 @@
 **中文说明 / Language**: **[中文文档 (README.md)](README.md)** | **English Documentation (`README_EN.md`)**
 
 [![Stata](https://img.shields.io/badge/Stata-%3E%3D%2016.0-163E6C.svg)](#2-installation)
-[![Version](https://img.shields.io/badge/Version-2.6.0-3676AC.svg)](#1-key-features)
+[![Version](https://img.shields.io/badge/Version-2.7.0-3676AC.svg)](#1-key-features)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-3E7CB1.svg)](#1-key-features)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A83E2B.svg)](LICENSE)
 
-`acadpub` (`v2.6.0`) delivers a pure-white, open-spine publication Stata graphics scheme ([scheme-acadpub.scheme](s/scheme-acadpub.scheme)) paired with the interactive [figset.ado](f/figset.ado) configuration, preset, legend-layout, multi-line bilingual typography, cross-session LiveGPH loader (`figset use`), atomic multi-format export (`png pdf svg eps gph`), Stata-style subcommand, and read-only publication diagnostic utility. It has **zero third-party package dependencies** and runs out of the box across empirical social sciences (economics, political science, sociology, public policy, management, and quantitative research), replication packages, and academic presentations on Stata 16.0+ (`s2color`-compatible base; verified on Windows Stata 18.0; Stata 16/17 and macOS/Linux not yet tested).
+`acadpub` (`v2.7.0`) pairs a pure-white, open-spine publication Stata graphics scheme ([scheme-acadpub.scheme](s/scheme-acadpub.scheme)) with the interactive [figset.ado](f/figset.ado) toolkit — covering curated palettes, one-line presets, target-aware legend centering, multi-line bilingual typography, cross-session LiveGPH reopening (`figset use`), atomic multi-format export, Stata-style subcommands, and read-only publication diagnostics.
+
+> **Compatibility & Dependencies**: **Zero third-party package dependencies**; runs out of the box on Stata 16.0+ (`s2color`-compatible base) across economics, political science, sociology, public policy, management, replication packages, and academic presentations. Full automated regression and PDF/pixel checks are verified on **Windows Stata 18.0** (Stata 16/17 and macOS/Linux have not yet been tested on target platforms).
 
 ---
 
 ## 1. Key Features
 
-1. **Journal Warm/Cool Baseline (`classic` default)**: Anchored on deep navy (`#163E6C`) × warm terracotta (`#A83E2B`) × steel sky blue (`#3676AC`) × cool slate (`#7E8A98`), extending cleanly across 12–15 distinct series.
-2. **3D Translucent `jewel` Scatters, High-Contrast `contrast` Markers, `panelstrip` / `fixmarkers` & Semantic `diverging` Bars**: All 8 curated themes default to `markstyle(jewel)` (`%74` translucent mineral fill + `%96` crisp darker rim, width `0.35`), with hollow white-centered `markstyle(clean)` rings and enlarged alternating bright-vs-dark `markstyle(contrast)` markers (`ΔL* = 35.4–51.3` across all 8 palettes, e.g., luminous sky-blue circles vs. deep burgundy triangles on `classic`; full `figset use` LiveGPH and `figset colors, markstyle(contrast)` support). `figset polish` adds one-click `panelstrip` (cool-gray `#F4F6F9` full-width subplot header strips on single subplots or `graph combine`/`grc1leg2` subpanels while keeping outer combined titles borderless) and `fixmarkers` (restoring 3D `jewel`/`contrast`/`clean` depth on scatter layers flattened by `binscatter2`/`binsreg`/`rdplot` while strictly skipping lines, bars, and `msymbol(none)` text layers; reproducible script in [examples/demo_v260_visual_globals.do](examples/demo_v260_visual_globals.do)). Histograms support balanced `default` (`0.40`) or hairline `histstyle(crisp)` (`0.12`); pie charts render crisp white centered dividers; bar charts support `categorical` (`cblind` bars 1–3 grayscale `156.80 / 181.59 / 103.03`, min gap `24.79`), `ladder`, and 3-class semantic `diverging` / `diverging_rev` (grayscale gap `29.12`, CVD `ΔE76 > 42`).
-3. **WCAG Graphical Contrast & Multi-Way Print Distinction**: All 8 base palettes exceed the WCAG `3.0:1` non-text contrast threshold against `#FFFFFF` across all 12 series (lowest across all 8 palettes is ~`3.17`, unrounded `3.168` on `arctic`; `classic`, `arctic`, `sienna`, `scarlet`, `burgundy`, and `mono` also preserve core 1–4 grayscale luminance spacing `min ΔL* >= 6.71`, while `cblind` achieves Machado severity-100 CVD `min ΔE76` of `19.79`–`37.35` on series 1–4 and `1.65`–`5.31` on 1–12; reproducible audit in [tests/audit_palettes.do](tests/audit_palettes.do)), combined with distinct dash patterns, line weights, filled/hollow symbols, and Windows `bwcheck` grayscale proofing.
-4. **Target-Graph Legend Centering, CJK Axis Whitespace Reclamation & `graph combine` Preservation**: Legends align strictly to the plot region (`legend_span no`) without frames, while multi-line footnotes span the full canvas (`note_span yes`) with clean top clearance so long notes never crowd the y-axis title. Before laying out the legend, `figset polish` automatically compensates Stata's UTF-8 width over-allocation (~`1.87 em`/char) on vertical axes carrying Chinese category/coefficient labels (`coefplot`, `graph hbar`, `by()` facets), reclaiming dead left whitespace idempotently with zero overhead on ASCII/numeric axes. It then reads the **target graph's own declared dimensions, aspect ratio, and actual plot width (`plotregion1.xsize_ren`)**, detects pre-placed side or inside `ring(0)` legends (preserving 1-column placement when `legendpos()` is omitted, immune to unrelated session `c(scheme)` switches), scales key lengths on wide (`xsize >= 6.4` & aspect `>= 1.85`: `1.60x`) and slide (`aspect < 1.85`: `1.12x`) canvases, locks compact `specified_textwidth16` widths after `.legend.repositionkeys` (measured single-line and multi-line PDF legend offsets `0.28%`–`0.78%` with zero clipping), protects `noticks`/category axis clearance (`textgap(1.65)`), preserves subplot centering when subplots are pre-polished before `graph combine`, and emits read-only notices if unpolished subplots are detected.
-5. **Non-Destructive Multi-Line Typography, Refined Facets/Boxplots/2D Contours & Portable LiveGPH**: Leaves persistent `graph set` device fonts untouched under bare `figset`, mixed-font modes, and `install_local.do`. `font(simsun_times) mathitalic` splits single- and multi-line titles, `by()` facet subtitles, notes, axis titles, `text()` annotations, colorbar `ztitle`, and legend labels via in-graph SMCL into **SimSun + Times New Roman** with italics on isolated single-letter variables and Greek symbols while preserving blank lines, subscripts/superscripts, author emphasis, upright `(a)–(h)` / `(A)–(H)` panel tags (in both main titles and `by()` facet subtitles), uppercase acronyms (`ATE`, `DID`), compact numeric en-dashes (`2010–2023`), and Chinese em-dashes (`——`), with atomic rollback on failure. Opt-in `fontscope(labels)` unifies non-ASCII categorical/custom axis labels in `SimSun` with zero left-spine drift and exact `hbar` coordinate preservation. Pairs with subtle cool-gray `by()` facet header strips (`#F4F6F9` fill + `#DEE4EC` hairline outline, keeping standalone subtitles and `text()` borderless), series-rimmed `graph box` styling and airy translucent outliers, slim 2D contour colorbars, crisp `>= 7 pt` default labels at 160 mm, cross-session `figset use` (plus optional `bundlescheme`), and publication recipes for 5×5 continuous-gradient heatmaps and nested 90%/95% CI `coefplot` layouts in [examples/demo_v250_features.do](examples/demo_v250_features.do).
-6. **20-Panel 3-Part Showcase across All 8 Themes (Self-Contained Simulation)**: Combines the 12 [`stata-schemepack`](https://github.com/asjadnaqvi/stata-schemepack) benchmark graphs (`Part 1` & `Part 2`) with an 8-panel empirical research & policy-evaluation gallery (`Part 3`, 100% pure-Stata + vectorized Mata simulation in [examples/render_showcase_boards.do](examples/render_showcase_boards.do) with zero private external data dependencies).
+1. **Journal Warm/Cool Baseline (`classic` default)**
+   - Anchored on deep navy (`#163E6C`) × warm terracotta (`#A83E2B`) × steel sky blue (`#3676AC`) × cool slate (`#7E8A98`), extending cleanly across 12–15 distinct series.
+
+2. **3D Translucent Markers, Unified Hue-Faithful Contrast & Semantic Bars**
+   - **Marker depth (`markstyle`)**: All 8 curated themes default to `jewel` (`%74` translucent mineral fill + `%96` crisp darker rim, width `0.35`), alongside hollow white-centered `clean` rings and enlarged alternating bright-vs-dark `contrast` markers (`ΔL* = 35.4–51.3` across all 8 palettes).
+   - **Fill contrast (`fillstyle(contrast)` / `preset(contrast)`)**: `v2.7.0` extends the exact same hue-faithful dark-vs-light polarity across all 8 palettes to grouped `graph box` (`ΔL* = 35.2–51.7` with matching outlier markers), solid-outline overlaid `twoway area` (`ΔL* = 20.4–28.9`), and gentle overlaid histogram tokens (`r(hist1..12)` / `r(histline1..12)`, `ΔL* = 22.7–29.7` via `figset colors`). Enable both marker and fill contrast in one line via `preset(contrast)`, with full 6-character self-describing `figset use` and `bundlescheme` support (see [examples/demo_v270_fillstyle_contrast.do](examples/demo_v270_fillstyle_contrast.do)).
+   - **One-click polish helpers (`panelstrip` / `fixmarkers`)**: `panelstrip` styles single or embedded `graph combine` / `grc1leg2` subplot titles into `#F4F6F9` cool-gray full-width header strips while keeping outer combined titles borderless; `fixmarkers` restores 3D `jewel` / `contrast` / `clean` markers on flattened scatter layers (`binscatter2`, `binsreg`, `rdplot`) while strictly skipping lines, bars, and `msymbol(none)` text layers (see [examples/demo_v260_visual_globals.do](examples/demo_v260_visual_globals.do)).
+   - **Bars, histograms & pies**: Supports `categorical` (`cblind` bars 1–3 grayscale `156.80 / 181.59 / 103.03`, min gap `24.79`), `ladder`, and 3-class semantic `diverging` / `diverging_rev` bars (grayscale gap `29.12`, CVD `ΔE76 > 42`), balanced `default` or hairline `crisp` histogram borders, and white-divided pie charts.
+
+3. **WCAG Graphical Contrast & Multi-Way Print Distinction**
+   - All 8 base palettes exceed the WCAG `3.0:1` non-text contrast threshold against `#FFFFFF` across all 12 series (lowest `3.168` on `arctic`), paired with distinct dash patterns, line weights, filled/hollow symbols, and Windows `bwcheck` grayscale proofing.
+   - `classic`, `arctic`, `sienna`, `scarlet`, `burgundy`, and `mono` preserve core 1–4 luminance separation (`min ΔL* >= 6.71`), while `cblind` achieves Machado severity-100 CVD `min ΔE76` of `19.79`–`37.35` on series 1–4 (reproducible audit in [tests/audit_palettes.do](tests/audit_palettes.do)).
+
+4. **Target-Graph Legend Centering, CJK Axis Whitespace Reclamation & `graph combine` Preservation**
+   - **Canvas alignment & CJK axis fix**: Plot-aligned borderless legends (`legend_span no`) pair with full-width footnotes (`note_span yes`) that never crowd y-axis titles. Before legend layout, `figset polish` compensates Stata's UTF-8 width over-allocation (~`1.87 em`/char) on vertical axes carrying Chinese category/coefficient labels (`coefplot`, `graph hbar`, `by()` facets), reclaiming dead left whitespace idempotently with zero overhead on ASCII/numeric axes.
+   - **Exact centering & subplot retention**: Reads the **target graph's own declared dimensions, aspect ratio, and actual plot width (`plotregion1.xsize_ren`)**, preserves pre-placed side/inside `ring(0)` legends (immune to unrelated `c(scheme)` switches), scales key widths on wide (`1.60x`) and slide (`1.12x`) canvases, and locks compact `specified_textwidth16` widths after `.legend.repositionkeys` (measured single- and multi-line PDF offsets `0.28%`–`0.78%`, zero clipping). Pre-polishing subplots before `graph combine` preserves centering across panels, and unpolished subplots trigger a read-only reminder.
+
+5. **Non-Destructive Multi-Line Typography, Refined Chart Types & Portable LiveGPH**
+   - **Zero device-font pollution**: Leaves persistent `graph set` device fonts untouched under bare `figset`, mixed-font modes, and `install_local.do`. `font(simsun_times) mathitalic` splits single- and multi-line titles, `by()` facet subtitles, notes, axis titles, `text()`, colorbar `ztitle`, and legend labels via in-graph SMCL into **SimSun + Times New Roman** with italics on isolated variables while keeping `(a)–(h)` / `(A)–(H)` tags and uppercase acronyms (`ATE`, `DID`) upright, compact en-dashes (`2010–2023`), and Chinese `——` intact — with atomic rollback on failure.
+   - **Labels, heatmaps & cross-session `.gph`**: Opt-in `fontscope(labels)` unifies non-ASCII categorical/custom ticks in `SimSun` with zero left-spine shift and exact `hbar` coordinates. Ships cool-gray `by()` facet headers, series-rimmed boxplots, slim 2D contour colorbars, `>= 7 pt` default labels at 160 mm, cross-session `figset use` (plus optional `bundlescheme`), and 5×5 continuous-gradient heatmap + nested 90%/95% CI `coefplot` recipes (see [examples/demo_v250_features.do](examples/demo_v250_features.do)).
+
+6. **20-Panel 3-Part Showcase across All 8 Themes (Self-Contained Simulation)**
+   - Combines the 12 [`stata-schemepack`](https://github.com/asjadnaqvi/stata-schemepack) benchmark graphs (`Part 1` & `Part 2`) with an 8-panel empirical research & policy-evaluation gallery (`Part 3`), generated deterministically in pure Mata by [examples/render_showcase_boards.do](examples/render_showcase_boards.do) with zero external data dependencies.
 
 ---
 
@@ -78,19 +97,29 @@ figset, query
 | :---: | :---: |
 | ![Stata native vs acadpub](figures/preview_before_after.png) | ![Mixed typography export](figures/preview_mixed_polish.png) |
 
-**Print-Calibrated Bars: Color vs. B&W Grayscale Proof (`palette(cblind)` min gray gap `24.79`, `barstyle(diverging)` min gray gap `29.12`; right column rendered directly via `bwcheck`)**:
+#### Print-Calibrated Bars: Color vs. B&W Grayscale Proof
+`palette(cblind)` min gray gap `24.79`; `barstyle(diverging)` min gray gap `29.12`; right column rendered directly via `bwcheck`.
 
 ![Print-Calibrated Bars Color vs B&W Proof](figures/preview_v240_bars_print.png)
 
-**`v2.5.0` Visual Upgrades (slim 2D contour colorbar with mixed-font `ztitle`, series-rimmed `graph box` with translucent outliers, and crisp `>= 7 pt` stacked-bar labels with external narrow-slice annotation; reproducible script in [examples/demo_v250_features.do](examples/demo_v250_features.do))**:
+#### `v2.5.0` Visual Upgrades
+Slim 2D contour colorbar with mixed-font `ztitle`, series-rimmed `graph box` with translucent outliers, and crisp `>= 7 pt` stacked-bar labels (see [examples/demo_v250_features.do](examples/demo_v250_features.do)).
 
 ![v2.5.0 2D Contour, Boxplot, and Crisp Label Showcase](figures/preview_v250_visual_upgrades.png)
 
-**`v2.6.0` Global Visual Upgrades (`markstyle(contrast)` hue-faithful dark-vs-light markers, one-click `panelstrip` cool-gray subplot header strips, and `fixmarkers` 3D marker restoration; reproducible script in [examples/demo_v260_visual_globals.do](examples/demo_v260_visual_globals.do))**:
+#### `v2.6.0` Global Visual Upgrades
+`markstyle(contrast)` hue-faithful dark-vs-light markers, one-click `panelstrip` cool-gray subplot headers, and `fixmarkers` 3D marker restoration (see [examples/demo_v260_visual_globals.do](examples/demo_v260_visual_globals.do)).
 
 | `markstyle(contrast)` + `panelstrip` (4 Palettes) | `fixmarkers` Flattened Scatter Restoration (Before / After) |
 | :---: | :---: |
 | ![v2.6.0 Contrast Markers and Panel Strips](figures/preview_v260_contrast_4palettes.png) | ![v2.6.0 Fixmarkers Before and After](figures/preview_v260_fixmarkers_compare.png) |
+
+#### `v2.7.0` Contrast Fill Extension
+`fillstyle(contrast)` & one-line `preset(contrast)`: zero-manual-RGB grouped boxplots, solid-outline overlaid density areas, and gentle-contrast overlaid histograms (see [examples/demo_v270_fillstyle_contrast.do](examples/demo_v270_fillstyle_contrast.do)).
+
+| `preset(contrast)` 4-Palette Grouped Boxplots | `fillstyle(contrast)` Solid-Outline Density Areas & Gentle Histograms |
+| :---: | :---: |
+| ![v2.7.0 Grouped Boxplot Contrast Showcase](figures/preview_v270_box_contrast_4palettes.png) | ![v2.7.0 Overlaid Density Area and Histogram Contrast Showcase](figures/preview_v270_area_hist_contrast.png) |
 
 ---
 
@@ -157,20 +186,25 @@ Each theme is independently rendered across three readable boards (Parts 1–2 f
 
 ---
 
-### 3. Quantitative Palette Audit (Reproducible Script: [tests/audit_palettes.do](tests/audit_palettes.do))
+### 3. Quantitative Palette Audit
 
-| Theme | Role | Core Signature (Series 1–4) | Min CR (1–12 base)<br>(vs. `#FFFFFF`) | `min ΔL*`<br>(Series 1–4) | CVD `min ΔE76` (1–4)<br>(D / P / T) | CVD `min ΔE76` (1–12)<br>(D / P / T) |
+Computed directly from the base RGB definitions in `f/figset.ado`; reproducible script in [tests/audit_palettes.do](tests/audit_palettes.do).
+
+| Palette | Visual Role & Positioning | Core Signature (1–4) | Min CR<br>(1–12) | ΔL*<br>(1–4) | ΔE76 (1–4)<br>D/P/T | ΔE76 (1–12)<br>D/P/T |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| **`classic`** (default) | Academic Baseline | **Deep Navy × Terracotta × Steel Sky × Slate** | `3.514` | `6.78` | `22.13 / 22.71 / 23.19` | `3.19 / 6.17 / 8.05` |
-| **`cblind`** | Multi-Hue CVD-Friendly | **Cobalt Blue × Vermilion × Sea-Teal × Charcoal** | `3.421` | `3.56` | `37.30 / 37.35 / 19.79` | `1.65 / 5.31 / 5.10` |
-| **`forest`** | Botanical Pine | **Pine Green × Antique Copper × Royal Blue × Slate** | `3.704` | `0.81` | `28.00 / 28.33 / 11.73` | `3.29 / 1.83 / 5.33` |
-| **`arctic`** | Crisp Cold Contrast | **Glacier Cyan × Deep Slate × Crimson Focal × Frost** | `3.168` (~`3.17`) | `7.46` | `20.15 / 13.31 / 23.96` | `4.35 / 3.38 / 6.42` |
-| **`sienna`** | Warm Earthy Finance | **Burnt Sienna × Limestone × Petrol-Teal × Umber** | `3.311` | `8.18` | `28.21 / 21.24 / 32.32` | `3.20 / 3.05 / 6.42` |
-| **`scarlet`** | Minimalist Editorial | **Lacquer Crimson × Steel Blue × Charcoal × Pewter** | `3.314` | `6.71` | `27.52 / 22.91 / 26.33` | `4.04 / 3.82 / 4.03` |
-| **`burgundy`** | Editorial Wine | **Burgundy Wine × Fog Pewter × Dusty Plum × Ink** | `3.236` | `7.58` | `20.55 / 11.30 / 18.79` | `3.57 / 2.12 / 3.85` |
-| **`mono`** | Monochrome Print | **Obsidian-to-Silver Grayscale** | `3.587` | `11.15` | `11.17 / 11.14 / 11.21` | `2.15 / 1.99 / 2.09` |
+| **`classic`** | Default Academic Journal Baseline | Deep Navy × Terracotta × Steel Sky × Slate | `3.514` | `6.78` | `22.13/22.71/23.19` | `3.19/6.17/8.05` |
+| **`cblind`** | Extended Okabe-Ito CVD-Friendly | Cobalt Blue × Vermilion × Sea-Teal × Charcoal | `3.421` | `3.56` | `37.30/37.35/19.79` | `1.65/5.31/5.10` |
+| **`forest`** | Botanical Pine & Antique Copper | Pine Green × Antique Copper × Royal Blue × Slate | `3.704` | `0.81` | `28.00/28.33/11.73` | `3.29/1.83/5.33` |
+| **`arctic`** | Crisp Polar Cold Contrast | Glacier Cyan × Deep Slate × Crimson Focal × Frost | `3.168` | `7.46` | `20.15/13.31/23.96` | `4.35/3.38/6.42` |
+| **`sienna`** | Warm Earthy Finance & Policy | Burnt Sienna × Limestone × Petrol-Teal × Umber | `3.311` | `8.18` | `28.21/21.24/32.32` | `3.20/3.05/6.42` |
+| **`scarlet`** | Minimalist Editorial Crimson | Lacquer Crimson × Steel Blue × Charcoal × Pewter | `3.314` | `6.71` | `27.52/22.91/26.33` | `4.04/3.82/4.03` |
+| **`burgundy`** | Editorial Wine & Fog Pewter | Burgundy Wine × Fog Pewter × Dusty Plum × Ink | `3.236` | `7.58` | `20.55/11.30/18.79` | `3.57/2.12/3.85` |
+| **`mono`** | 12-Step Monochrome Print | Obsidian-to-Silver Grayscale | `3.587` | `11.15` | `11.17/11.14/11.21` | `2.15/1.99/2.09` |
 
-> Note: Metrics above apply to **opaque base series colors** (W3C WCAG 2.2 relative luminance, IEC sRGB-to-D65 CIELAB, and Machado 2009 severity=100 simulation quantized to 8-bit sRGB prior to Euclidean `ΔE76`; nearest 1–12 pairs for `cblind` are `5-10` [D], `2-6` [P], and `1-11` [T]). **Rendering-stage bar audit**: translucent bar fills (`%86`) and CI bands (`%35`) composited over white are verified separately by [tests/audit_palettes.do](tests/audit_palettes.do) and pixel sampling in [tests/verify_t3_artifacts.ps1](tests/verify_t3_artifacts.ps1): `cblind` bar series 3 uses print-calibrated fill `"5 113 91"%86` (rendered `RGB(40,133,114)`, keeping `p3line` `"0 158 115"` unchanged), separating bars 1–3 to grayscale `156.80 / 181.59 / 103.03` (min gap `24.79` vs `0.00` in v2.3.0; rendered bar CVD `ΔE76` `43.80 / 33.02 / 21.91`); `barstyle(diverging)` bars render at grayscale `97.72 / 202.93 / 126.36` (min gap `28.65` theoretical / `29.12` measured PNG; CVD `ΔE76` `44.92 / 42.32 / 43.77`). Prefer core series 1–4 for 2–4 groups and pair additional series with dash patterns, markers, or direct labels. CVD simulations do not replace testing with real readers.
+> **Audit Methodology & Rendering-Stage Notes**
+> - **Base-color metrics**: Apply to opaque line/marker base colors using W3C WCAG 2.2 contrast against `#FFFFFF` (lowest unrounded `3.168`, ~`3.17`, on `arctic`), IEC sRGB-to-D65 CIELAB lightness gap (`ΔL*`), and Machado (2009) severity-100 CVD simulation quantized to 8-bit sRGB prior to `ΔE76` (nearest 1–12 pairs for `cblind`: `5-10` [D], `2-6` [P], `1-11` [T]).
+> - **Rendering-stage bar audit**: Translucent bar fills (`%86`) and CI bands (`%35`) composited over white are verified independently by [tests/audit_palettes.do](tests/audit_palettes.do) and pixel sampling in [tests/verify_t3_artifacts.ps1](tests/verify_t3_artifacts.ps1). `cblind` bar series 3 uses print-calibrated fill `"5 113 91"%86` (rendered `RGB(40,133,114)`, leaving `p3line` `"0 158 115"` unchanged), separating bars 1–3 to grayscale `156.80 / 181.59 / 103.03` (min gap `24.79`, rendered bar CVD `ΔE76` `43.80 / 33.02 / 21.91`). `barstyle(diverging)` renders at grayscale `97.72 / 202.93 / 126.36` (min gap `28.65` theoretical / `29.12` measured PNG; CVD `ΔE76` `44.92 / 42.32 / 43.77`).
+> - **Multi-series practice**: Prefer core series 1–4 for 2–4 groups and combine additional series with dash patterns, markers, or direct labels; CVD simulations do not replace testing with real readers.
 
 ---
 
@@ -187,15 +221,16 @@ figset [, pre_plot_options font_options post_plot_options session_options]
 * Stata-style subcommands (shared core; full subcommand & option spelling required)
 figset set [, preset(...) style(...) palette(...) font(...) exportformats(...) exportdpi(...)]
 figset polish [grname] [, legendcols(...) legendpos(...) title(...) font(...) ...]
-figset export [grname] using "file_stem" [, formats(...) dpi(...) replace|noreplace bwcheck strict]
+figset export [grname] using "file_stem" [, formats(...) dpi(...) replace|noreplace bundlescheme bwcheck strict]
+figset use "file.gph" [, name(grname) replace nodraw]
 figset check [grname] [using "file_stem"] [, printwidth(160) minfontsize(7) name(grname)]
-figset colors [, palette(name) barstyle(mode)]
+figset colors [, palette(name) barstyle(mode) markstyle(type) fillstyle(type)]
 figset query | restore | reset | clearcache
 ```
 
 `figset` strictly separates **pre-plot scheme configuration** from **post-plot `polish` & export editing**:
 
-1. **Pre-plot**: `figset [, pre_plot_options]` (or `figset set, ...`) selects the scheme (`acadpub` or verified cached `_ap6_*` child scheme in `c(tmpdir)/acadpub_cache_v240`), optional explicit device font, and sticky session globals `$FIGSET_*`. It governs graphs drawn **after** the call (never alters colors of already-drawn graphs in memory).
+1. **Pre-plot**: `figset [, pre_plot_options]` (or `figset set, ...`) selects the scheme (`acadpub` or verified cached `_ap6_*` child scheme in `c(tmpdir)/acadpub_cache_v270`), optional explicit device font, and sticky session globals `$FIGSET_*`. It governs graphs drawn **after** the call (never alters colors of already-drawn graphs in memory).
 2. **Plot**: Run `twoway`, `histogram`, `graph bar/hbar/box/pie`, `coefplot`, `binscatter`, etc.
 3. **Post-plot**: `figset, polish [font_options export(...)]` executes five ordered steps on the active graph (or `name()`):
    - Applies optional `xsize()`/`ysize()` and `title()`/`xtitle()`/`ytitle()` overrides;
@@ -206,7 +241,7 @@ figset query | restore | reset | clearcache
 
 > **Key usage notes**:
 > - **Full subcommand & option spelling**: All subcommand and option names in `figset` must be spelled out in full (e.g., `figset set`, `palette(cblind)`, `polish` — not abbreviated forms like `figset s`, `pal()`, or `pol`). Ambiguous abbreviations and cross-phase option mixing are rejected with `r(198)` / `r(101)` and zero state mutation; existing scripts using `figset, ...` continue to run unmodified.
-> - **Bare `figset` vs partial calls**: Calling `figset` with **no arguments** resets all pre-plot options and clears `FIGSET_MIXED`/`FIGSET_MATHIT`; calling partial options such as `figset, palette(cblind)` preserves your active `style`, `spines`, `markstyle`, `histstyle`, and sticky fonts (note: switching `palette(mono)` without `barstyle()` selects `barstyle(ladder)`, while any chromatic `palette()` defaults back to `barstyle(categorical)`).
+> - **Bare `figset` vs partial calls**: Calling `figset` with **no arguments** resets all pre-plot options and clears `FIGSET_MIXED`/`FIGSET_MATHIT`; calling partial options such as `figset, palette(cblind)` preserves your active `style`, `spines`, `markstyle`, `fillstyle`, `histstyle`, and sticky fonts (note: switching `palette(mono)` without `barstyle()` selects `barstyle(ladder)`, while any chromatic `palette()` defaults back to `barstyle(categorical)`).
 > - **Sticky fonts**: Setting `figset, font(arial_times) mathitalic` (or `font(simsun_times) mathitalic`) once before plotting allows subsequent `figset, polish` calls to apply font formatting and math italics automatically until cleared by bare `figset`, `figset, font(default)`, or `figset, reset`.
 > - **Read-only palette query (`figset colors`)**: Reuse canonical colors in custom `rarea` CI bands, `rcap` error bars, or reference lines via `figset colors, palette(classic)` (`r(c1)` opaque base RGB, `r(bar1)` `%86`/`%88` translucent bar fill, `r(ci1)` `%35` CI band fill, `r(ci_area)` scheme default) without modifying `c(scheme)`, globals, device fonts, `e()`, or graphs.
 > - **Session export defaults & native `gph`**: Set explicit batch defaults with `figset, exportformats("png pdf gph") exportdpi(320)`; subsequent `export()` calls inherit them atomically (`gph` via `graph save`), while per-call `formats()`/`dpi()` override once without writing back (orphan `formats()`/`dpi()` without `export()` still raises `r(198)`).
@@ -305,13 +340,16 @@ figset, polish font(arial_times) mathitalic name(comb) ///
     export("fig_combine_en") formats("png pdf") dpi(320) replace
 ```
 
-> For Chinese/bilingual panels, swap the labels to Chinese and use `font(simsun_times) mathitalic` (see [examples/demo_acadpub.do](examples/demo_acadpub.do), [examples/demo_stage2_quality.do](examples/demo_stage2_quality.do), and [examples/demo_v250_features.do](examples/demo_v250_features.do) for diverging bars, native 5×5 quantile heatmaps, upgraded boxplots, hybrid stacked-bar labels, and print-width-calibrated `graph combine` recipes). For `twoway ..., by(...)` facets, simply run `figset polish` directly—facet subtitles are formatted automatically. For horizontal charts with long left-axis labels (such as `graph hbar` or horizontal `coefplot`), `acadpub` intentionally keeps `title_span no` by default so regular vertical charts remain centered over their plot region; add native `title("...", span)` (and optionally `legend(..., span)`) when canvas-centered headings are desired. Use `figset query` to inspect state, `figset restore` to revert pre-`figset` settings, or `figset reset` to restore native Stata defaults.
+> **Multi-Panel & Facet Tips**
+> - **Bilingual panels & full recipes**: Swap labels to Chinese and use `font(simsun_times) mathitalic`; see [demo_acadpub.do](examples/demo_acadpub.do), [demo_stage2_quality.do](examples/demo_stage2_quality.do), [demo_v250_features.do](examples/demo_v250_features.do), [demo_v260_visual_globals.do](examples/demo_v260_visual_globals.do), and [demo_v270_fillstyle_contrast.do](examples/demo_v270_fillstyle_contrast.do) for diverging bars, 5×5 heatmaps, boxplots, contrast areas, and calibrated combines.
+> - **Facets & wide horizontal labels**: Run `figset polish` directly after `twoway ..., by(...)` to format facet subtitles automatically. On horizontal charts with long left-axis labels (`graph hbar`, horizontal `coefplot`), `acadpub` keeps `title_span no` by default for vertical-chart balance; add `title("...", span)` (and optionally `legend(..., span)`) when canvas-centered headings are preferred.
+> - **Session inspection & rollback**: Use `figset query` to inspect active state, `figset restore` to revert pre-`figset` settings, or `figset reset` to restore native Stata defaults.
 
 #### E. Print-Width Readability Calibration for `graph combine` (Measured on Windows Stata 18 PDF)
 
 Raising PNG DPI increases pixel density only—it does not enlarge text at a fixed manuscript print width. Using **160 mm text width and 7.0 pt as an illustrative example only** (not a universal journal standard), the table below reports measured minimum non-empty PDF font sizes (`scaled_pt = raw_min_pt × target_width / pdf_width`):
 
-| Layout & Options | PDF Physical Size | PNG Pixels (Effective DPI) | Raw Min Font Size | Scaled @ 160 mm |
+| Layout & Options | PDF Size | PNG Pixels (Eff. DPI) | Raw Min Font | @ 160 mm |
 | :--- | :---: | :---: | :---: | :---: |
 | Single wide (`style(wide)`) | `6.80 × 3.30 in` (`172.7 mm`) | `2176 × 1056` (`320`) | `7.70 pt` (tick) | `7.13 pt` |
 | Oversized 2-panel (`xsize(9.6) ysize(3.9) iscale(.83)`) | `9.60 × 3.90 in` (`243.8 mm`) | `2880 × 1170` (`300`) | `7.80 pt` (tick) | `5.12 pt` (too small) |
@@ -322,14 +360,14 @@ Raising PNG DPI increases pixel density only—it does not enlarge text at a fix
 
 Bitmap rendering cannot establish vector PDF font embedding. Measured directly from exported PDF font dictionaries, content streams, SVG styles, and reloaded `.gph` files:
 
-| Graph Text Object | Rewritten by `polish`? | PNG (Raster) | PDF Actual Font & Embedding | SVG Style | Reloaded `.gph` |
+| Graph Text Object | `polish` Rewrite | PNG | PDF Font & Embedding | SVG | Reloaded `.gph` |
 | :--- | :---: | :--- | :--- | :--- | :--- |
 | Title, subtitle, `by()` facet subtitles, axis titles, colorbar `ztitle`, `text()`, legend, note | **Yes (default)** | SimSun + Times (math italics; compact `2010–2023`) | CJK: `HPDF*+SimSun` (**embedded `/FontFile2`**); ASCII Latin/digits: `Times-Roman/Bold/Italic` (Base-14 Type1, **not embedded**); non-WinAnsi symbols (`τ`, `×`, `−`) fall back to system fonts unless `enfont("Georgia")` is set | Explicit `'SimSun'` and `'Times New Roman'` (not embedded; viewer fonts required) | Preserves SMCL tags intact; editable |
 | Category axes (`over()`) & custom non-ASCII ticks | **Opt-in**<br>(`fontscope(labels)`) | OS fallback by default; SimSun + Times with `fontscope(labels)` | Default CJK falls back to `HPDF*+DengXian`; with `fontscope(labels)` unifies into `HPDF*+SimSun` (**embedded**) with zero left-spine shift and exact `hbar` coordinates | `'Helvetica'` by default; explicit CJK/Latin when opted in | Preserved intact inside LiveGPH |
 | Numeric axis ticks, `blabel(bar)`, `mlabel()` | No (left intact) | Sans-serif digits | `Helvetica` (Base-14 Type1, **not embedded**) | `'Helvetica'` | Preserved intact |
 | Embedded subplots in `graph combine` | Pre-polished before combining | Preserves pre-polished styling | Matches single graph; `polish` and `check` warn read-only if subplots were not pre-polished | Matches single graph | Preserved & editable |
 
-#### G. Legacy vs. Subcommand Equivalence, Portable LiveGPH, Presets, Third-Party Interop & Read-Only Diagnostics (`v2.5.0`)
+#### G. Legacy vs. Subcommand Equivalence, Portable LiveGPH, Presets, Third-Party Interop & Read-Only Diagnostics (`v2.7.0`)
 
 1. **Subcommand Equivalence & State Inheritance**: Subcommands share the single `figset` core and produce identical schemes, graph objects, exported deliverables, and `r()` results:
 
@@ -344,12 +382,13 @@ Bitmap rendering cannot establish vector PDF font embedding. Measured directly f
 
 2. **Curated Presets (`preset()`)**: Available in both `figset, preset(...)` and `figset set, preset(...)`. Every call prints the full expanded configuration, never writes persistent device fonts, and lets any explicit option in the same call override the preset:
 
-| Preset | `style` | `palette` / `barstyle` | `markstyle` | `font` / `mathitalic` | Default `exportformats` / `exportdpi` |
+| Preset | `style` | `palette` / `barstyle` | `markstyle` / `fillstyle` | `font` / `mathitalic` | Default Export |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| `journal` | `default` | `classic` / `categorical` | `jewel` | `arial_times` / on | `"png pdf"` @ `450` |
-| `journal_cn` | `wide` | `classic` / `categorical` | `jewel` | `simsun_times` / on | `"png pdf gph"` @ `320` |
-| `slides` | `slides` | `classic` / `categorical` | `jewel` | `arial_times` / off | `"png pdf"` @ `300` |
-| `print` | `default` | `mono` / `ladder` | `clean` | `default` / off | `"png pdf"` @ `450` |
+| `journal` | `default` | `classic` / `categorical` | `jewel` / `default` | `arial_times` / on | `"png pdf"` @ `450` |
+| `journal_cn` | `wide` | `classic` / `categorical` | `jewel` / `default` | `simsun_times` / on | `"png pdf gph"` @ `320` |
+| `slides` | `slides` | `classic` / `categorical` | `jewel` / `default` | `arial_times` / off | `"png pdf"` @ `300` |
+| `print` | `default` | `mono` / `ladder` | `clean` / `default` | `default` / off | `"png pdf"` @ `450` |
+| `contrast` | `default` | `classic` / `categorical` | `contrast` / `contrast` | `default` / off | `"png pdf"` @ `450` |
 
 3. **Strictly Read-Only Publication Diagnostics (`figset check`)**:
 
@@ -362,17 +401,22 @@ figset export g1 using "out/fig1", replace
 figset check g1 using "out/fig1", printwidth(160) minfontsize(7)
 ```
 
-- Output is strictly divided into four blocks: (1) declared in-memory graph properties, actual multi-series bar grayscale separation across both `bargraph_g` and `hbargraph_g` (warns `bar_grayscale_collision` when `< 15`), and `combinegraph_g` unpolished-subplot inspection; (2) exported disk-file readback (cross-platform pure Mata PNG `IHDR`/`pHYs`/effective DPI, PDF `/MediaBox` & compact-dictionary-safe embedded vs. unembedded `/Font` inventory, GPH `LiveGPH` header; plus Windows-only optional `.NET DeflateStream` PDF stream diagnostics separating body vs. super/subscript min font sizes with font & text attribution, ideograph-level CJK font-split detection excluding Base-14 symbol fallbacks, and MediaBox edge-clipping detection); (3) scenario scaling estimates at user-specified `printwidth()` mm / `minfontsize()` pt with an explicit `[UPSCALING]` banner when `scale_factor > 1.02` (illustrative target, not a universal journal rule); and (4) explicit `unchecked_items`. When files or platform stream capabilities are unavailable, `r(status)` returns `"unchecked"` (or `"warn"` if warnings exist) and never falsely returns `"ok"`.
+Diagnostic output is structured into four clear blocks:
+
+1. **In-memory graph & grayscale checks**: Reports declared dimensions, legend status, actual multi-series bar grayscale separation across both `bargraph_g` and `hbargraph_g` (warns `bar_grayscale_collision` when `< 15`), and `combinegraph_g` unpolished-subplot scans.
+2. **Exported disk-file readback**: Cross-platform pure Mata reads PNG `IHDR` / `pHYs` / effective DPI, PDF `/MediaBox` & compact-dictionary-safe embedded vs. unembedded `/Font` lists, and GPH `LiveGPH` headers; on Windows, an optional temporary `.NET DeflateStream` script adds body vs. super/subscript min font separation with text attribution, ideograph-level CJK font-split detection (excluding Base-14 symbol fallbacks), and MediaBox edge-clipping detection.
+3. **Print-width scaling estimates**: Projects font sizes to user-supplied `printwidth()` mm / `minfontsize()` pt, flagging `[UPSCALING]` whenever `scale_factor > 1.02` (illustrative target, not a universal journal rule).
+4. **Honest unchecked reporting**: Explicitly lists `unchecked_items` and returns `r(status) == "unchecked"` (or `"warn"` when warnings exist) whenever files or stream parsers are unavailable — never falsely returning `"ok"`.
 
 4. **Third-Party Community Package Interoperability (Zero Runtime Dependency)**:
 
 | Community Package | Recommended Color & Polish Workflow | Notes |
 | :--- | :--- | :--- |
 | `coefplot` | Plot directly; inherits active `acadpub` palette automatically | Pair with `figset polish, fontscope(labels)` to unify Chinese coefficient labels in `SimSun` |
-| `binscatter2` | Query `figset colors, palette(cblind)` and pass `colors("`r(c1)'" "`r(c2)'" "`r(c3)'")` | Overrides hardcoded defaults with exact canonical RGB match |
-| `binsreg` | Query `figset colors, palette(cblind)` and pass `bycolors(`""`r(c1)'""' `""`r(c2)'""' `""`r(c3)'""')` | Matches `binsreg` compound-quote parser with exact RGB parity |
+| `binscatter2` | Query `figset colors, palette(classic)`, pass `colors("`r(c1)'" "`r(c2)'" "`r(c3)'")`, then run `figset polish, fixmarkers` | Overrides hardcoded defaults (exact RGB match) and restores 3D markers; add `legend(order(...))` to drop `grp=` prefixes |
+| `binsreg` | Query `figset colors, palette(cblind)`, pass `bycolors(`""`r(c1)'""' `""`r(c2)'""' `""`r(c3)'""')`, then run `figset polish, fixmarkers` | Matches `binsreg` compound-quote parser with exact RGB parity and restores 3D markers |
 | `binscatter` (7.02) | Run `binscatter y x, by(grp) savedata("tmp") replace`, import `tmp.csv`, and plot `x_by1/y_by1...` via native `twoway` | Older `binscatter` rejects RGB triples in `colors()`; native `twoway` preserves palette and `jewel` markers |
-| `grc1leg2` | Polish each subplot first, combine with `grc1leg2 ..., legendfrom(...)`, then polish the outer figure | Automatically centers the shared bottom legend with target-canvas key scaling |
+| `grc1leg2` | Polish each subplot first, combine with `grc1leg2 ..., legendfrom(...)`, then run `figset polish, panelstrip` on the combined figure | Automatically centers the shared bottom legend with target-canvas key scaling and cool-gray subplot headers |
 
 > **Verified vs. Untested Environments**: Full automated regression and PDF/pixel verification have been completed on **Windows Stata 18.0** only. **Stata 16.0 / 17.0, macOS / Linux, and SVG / EPS edge cases** have not yet been tested directly on target platforms.
 
@@ -382,18 +426,20 @@ figset check g1 using "out/fig1", printwidth(160) minfontsize(7)
 
 | Option | Default & Allowed Values | Phase & Description |
 | :--- | :--- | :--- |
-| `preset(name)` | `journal` \| `journal_cn`<br>`slides` \| `print` | **Pre-plot**: Expands curated defaults and prints the full expanded config (never alters persistent device fonts); explicit options always override. |
+| `preset(name)` | `journal` \| `journal_cn`<br>`slides` \| `print` \| `contrast` | **Pre-plot**: Expands curated defaults and prints the full expanded config (never alters persistent device fonts); `contrast` enables both `markstyle(contrast)` and `fillstyle(contrast)` in one line; explicit options always override. |
 | `style(name)` | Default: `default`<br>`compact` \| `wide` \| `square` \| `slides` | **Pre-plot**: Presets canvas size and font scale (`default` `5.55×3.60`, `compact` `4.45×3.35` for subplots, `wide` `6.80×3.30` with automatic legend key widening, `square` `4.20×4.20`, `slides` `7.20×4.50` bold). |
 | `palette(name)` | Default: `classic`<br>`cblind` \| `forest` (`oxford`) \| `arctic`<br>`sienna` \| `scarlet` \| `burgundy` \| `mono` | **Pre-plot**: Switches among 8 audited palettes with translucent fills, darker borders, white pie dividers, and orthogonal line/marker differentiation. |
 | `barstyle(mode)` | Color default: `categorical`<br>`mono` default: `ladder`<br>Optional: `diverging` \| `diverging_rev` | **Pre-plot**: `categorical` aligns bar colors with scatter/box series; `ladder` uses dark-to-light shade steps (`mono` 9-step gray / color 1–4 ramp); `diverging` / `diverging_rev` provides a 3-class semantic deep blue / light neutral gray / terracotta triad (grayscale gap `28.65`–`29.12`, CVD `ΔE76 > 42`). |
 | `spines(type)` | Default: `open` \| Optional: `box` | **Pre-plot**: `open` removes top/right axes with `#EAECEF` solid horizontal grid; `box` draws a 4-sided closed frame with major grids off. |
-| `markstyle(type)` | Default: `jewel` \| Optional: `clean` | **Pre-plot**: `jewel` pairs `%74` translucent inner fills with `%96` dark `0.35` rims; `clean` fills interiors with crisp white (`%96`) and `0.44` saturated rims. |
+| `markstyle(type)` | Default: `jewel`<br>Optional: `clean` \| `contrast` | **Pre-plot**: `jewel` pairs `%74` translucent inner fills with `%96` dark `0.35` rims; `clean` fills interiors with crisp white (`%96`) and `0.44` saturated rims; `contrast` enlarges markers with hue-faithful dark-vs-light contrast across all 8 palettes (`ΔL* = 35.4–51.3`). |
+| `fillstyle(type)` | Default: `default` \| Optional: `contrast` | **Pre-plot**: `default` preserves legacy fills & 5-char `_ap6_*` codes; `contrast` applies hue-faithful dark-vs-light fills across all 8 palettes to grouped `graph box` (`ΔL* = 35.2–51.7`), strictly solid-outline overlaid `twoway area` (`ΔL* = 20.4–28.9`), and gentle overlaid histogram tokens `r(hist1..12)` / `r(histline1..12)` (`ΔL* = 22.7–29.7`) via `figset colors`. |
 | `histstyle(type)` | Default: `default` \| Optional: `crisp` | **Pre-plot**: Sets histogram/bar stroke width (`0.40`/`0.28` standard vs `0.12`/`0.14` hairline edges in `crisp` for dense 50–200+ bin bunching charts). |
 | `font(name)` | Default: `default` (Stata native)<br>`simsun_times` (`mixed`/`cn_en`) \| `arial_times` (`sans_serif`)<br>`dengxian` \| `yahei` \| `simsun` \| OS font | **Typography**: Keeps native device fonts at `default`; `simsun_times` / `arial_times` enable bilingual script splitting; `dengxian`/`yahei`/`simsun` bind device-level Stata fonts. |
 | `cnfont()`<br>`enfont()` | Default: `SimSun` / `Times New Roman`<br>Any installed font family name | **Typography**: Overrides the CJK or Latin/numeric/Greek font family and automatically activates mixed-script splitting (`FIGSET_MIXED=1`). |
 | `mathitalic`<br>`nomathitalic` | Off by default (sticky toggle) | **Typography**: `mathitalic` italicizes isolated single Latin & Greek variables (`t`, `x`, `τ`) while keeping panel tags `(a)–(h)` / `(A)–(H)` and uppercase acronyms (`ATE`, `DID`) upright, compact en-dashes `–` in Latin runs, and `——` in CJK runs; `nomathitalic` clears it. |
 | `fontscope(mode)` | Default: `titles`<br>Optional: `labels` | **Typography (pre- or post-plot)**: `titles` covers titles, facet subtitles, axis titles, colorbar `ztitle`, `text()`, legend, and notes; opt-in `labels` additionally converts non-ASCII categorical/custom axis ticks while keeping numeric ticks and exact `hbar` coordinates intact with atomic rollback. |
 | `polish` | Post-plot master pass | **Post-plot**: Reclaims excess CJK vertical-axis left whitespace, runs smart bottom legend layout & CJK centering, wide key boost, `noticks`/category gap protection, active mixed-font splitting, and optional export. |
+| `panelstrip`<br>`fixmarkers` | Post-plot toggles (standalone or with `polish`) | **Post-plot**: `panelstrip` applies cool-gray full-width header strips to single or embedded `graph combine`/`grc1leg2` subplot titles (leaving outer combined titles white); `fixmarkers` restores 3D `jewel`/`contrast`/`clean` markers on flattened scatter layers (`binscatter2`/`binsreg`) while skipping non-marker and `msymbol(none)` layers. |
 | `autolegend`<br>`noautolegend` | On automatically under `polish` | **Post-plot**: `noautolegend` preserves manual `legend(cols(...))` during mixed-font polishing/export; `autolegend` alone updates legend columns/centering without touching fonts. |
 | `legendcols(#)`<br>`legendpos(pos)` | Column integer / clock pos (`bottom`, `top`, `right`, `left`, or `1–12`) | **Post-plot**: Locks column count or legend position explicitly while preserving CJK legend width compaction and centering. |
 | `title()`<br>`xtitle()` \| `ytitle()` | Keeps existing text<br>Single- or multi-line string | **Post-plot**: Overrides title or axis titles directly in memory without re-running the plot command (rolls back and halts export on write failure). |
@@ -401,7 +447,7 @@ figset check g1 using "out/fig1", printwidth(160) minfontsize(7)
 | `exportformats()`<br>`exportdpi(#)` | Default: `"png pdf"` @ `450` DPI<br>Formats: `png` \| `pdf` \| `svg` \| `eps` \| `gph` | **Pre-plot/Session**: Sets explicit defaults inherited by subsequent `export()` calls; per-call `formats()`/`dpi()` override without write-back; cleared by bare `figset`, `reset`, or `restore`. |
 | `export(stem)`<br>`formats()` \| `dpi(#)`<br>`bundlescheme` | Inherits session defaults (`"png pdf"` @ `450`)<br>Formats: `png` \| `pdf` \| `svg` \| `eps` \| `gph` | **Export**: Strips extensions (incl. `.gph`), deduplicates formats, and writes atomically via same-directory temp files with rollback (`gph` via `graph save`, raster/vector via `graph export`); optional `bundlescheme` copies the active dynamic `.scheme` beside `.gph`. PNG width is `round(declared_xsize * dpi)` (pre-checked against `8..16,000` px), giving effective DPI at declared width while Stata keeps PNG `pHYs` metadata at ~96 DPI; vector PDF preserves declared physical inches. |
 | `figset use` | `"file.gph"`<br>`name()` \| `replace` \| `nodraw` | **Cross-session loader**: Reads `.gph` scheme header, regenerates any missing `_ap6_*` child scheme into cache, and opens via `graph use` without `s2color` fallback (accepts both `name(g1) replace` and `name(g1, replace)`). |
-| `figset colors` | Optional `palette()` / `barstyle()` | **Read-only query**: Returns canonical 1–12 base RGBs `r(c#)`, translucent bar fills `r(bar#)`, CI fills `r(ci#)`/`r(ci_area)`, jewel markers `r(mfill#)`/`r(mrim#)`, and histogram specs without mutating state or graphs. |
+| `figset colors` | Optional `palette()` / `barstyle()`<br>`markstyle()` / `fillstyle()` | **Read-only query**: Returns canonical 1–12 base RGBs `r(c#)`, bar fills `r(bar#)`, box fills `r(box#)`/`r(boxline#)`, area fills `r(area#)`/`r(arealine#)`, overlaid histogram fills `r(hist#)`/`r(histline#)`, CI fills `r(ci#)`/`r(ci_area)`, and marker specs `r(mfill#)`/`r(mrim#)` without mutating state or graphs. |
 | `figset check` | `[grname] [using "stem"]`<br>`printwidth(160)` \| `minfontsize(7)` | **Read-only diagnostics**: Reports declared properties, `bargraph_g`/`hbargraph_g` grayscale separation, unpolished `graph combine` subplots, PNG/PDF/GPH readback (plus Windows optional `.NET` body vs. script min font size, attribution, CJK ideograph split, and MediaBox clipping), scenario scaling with upscaling notice, and explicit `unchecked_items`. |
 | `replace` / `noreplace`<br>`strict` | Overwrite & strict-failure toggles | **Export/Validation**: `replace` explicitly permits overwriting; `noreplace` aborts with `r(602)` if any target exists (omitting both keeps backward compatibility with a transitional notice). `strict` upgrades automatic `polish`/`bwcheck` failures to non-zero errors blocking export. |
 | `bwcheck` | Off by default (toggle, requires `png`) | **Export**: On Windows alongside PNG export, renders grayscale proof `<stem>_bw.png` (`0.299R + 0.587G + 0.114B`) via an isolated per-call temp script; reports skipped when PNG is absent or on non-Windows, and never mistakes stale files for success. |
@@ -416,7 +462,7 @@ figset check g1 using "out/fig1", printwidth(160) minfontsize(7)
 ```text
 stata-acadpub/
 ├── stata.toc                        # Stata net install table of contents
-├── acadpub.pkg                      # Stata net install package manifest (v2.5.0)
+├── acadpub.pkg                      # Stata net install package manifest (v2.7.0)
 ├── install_local.do                 # Offline installer for unzipped collaboration bundles
 ├── README.md                        # Chinese guide (中文使用与设计指南)
 ├── README_EN.md                     # English guide (this document)
@@ -425,14 +471,16 @@ stata-acadpub/
 ├── a/
 │   └── acadpub.sthlp                # help acadpub interactive quick switcher
 ├── f/
-│   ├── figset.ado                   # Main figset command (v2.5.0)
+│   ├── figset.ado                   # Main figset command (v2.7.0)
 │   └── figset.sthlp                 # Full help figset reference manual
 ├── s/
-│   └── scheme-acadpub.scheme        # Base publication scheme file (v2.5.0)
+│   └── scheme-acadpub.scheme        # Base publication scheme file (v2.7.0)
 ├── examples/
 │   ├── demo_acadpub.do              # Quick starter, graph combine & read-only check workflow
 │   ├── demo_stage2_quality.do       # Diverging bars, tiny-segment labeling & print-width combine recipes
 │   ├── demo_v250_features.do        # 2D contour/5x5 heatmap, boxplots, crisp labels & figset use showcase
+│   ├── demo_v260_visual_globals.do  # High-contrast markers, panelstrip headers & fixmarkers restoration
+│   ├── demo_v270_fillstyle_contrast.do # Contrast boxplots, solid-outline density areas & gentle histograms
 │   └── render_showcase_boards.do    # Pure-Mata deterministic generator for all 24 showcase boards
 ├── tests/                           # Zero-dependency isolated regression suites (palettes, text, export, quality, perf, interop)
 └── figures/                         # Native contrast preview, visual upgrades & all 8 themes (3-part showcase boards)

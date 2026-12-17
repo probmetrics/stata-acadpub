@@ -331,7 +331,7 @@ _t2_assert `=(`"`r(fontface)'"' == "Georgia" & `"`r(fontfacesans)'"' == "Georgia
 quietly graph set svg
 _t2_assert `=(`"`r(fontface)'"' == "Georgia" & `"`r(fontfacesans)'"' == "Georgia")' "AP-02 restore reverts svg back to Georgia"
 
-mata: st_local("still_in", strofreal(t2_path_in_adopath("tests/out/t2/cache_root/acadpub_cache_v260", c("adopath"), c("os"))))
+mata: st_local("still_in", strofreal(t2_path_in_adopath("tests/out/t2/cache_root/acadpub_cache_v270", c("adopath"), c("os"))))
 _t2_assert `=(`still_in' == 0)' "AP-02 restore removes package-added cache adopath"
 
 * A7. Consecutive second restore changes nothing
@@ -571,7 +571,7 @@ di as text _n "--- Part D: AP-06 cache integrity, adopath safety & clearcache --
 mata:
 ap = c("adopath")
 st_local("pos_base", strofreal(strpos(strlower(ap), "base")))
-st_local("pos_cache", strofreal(strpos(strlower(ap), "acadpub_cache_v260")))
+st_local("pos_cache", strofreal(strpos(strlower(ap), "acadpub_cache_v270")))
 st_local("root_in_ado", strofreal(t2_path_in_adopath("tests/out/t2/cache_root", ap, c("os"))))
 end
 _t2_assert `=(`pos_cache' > `pos_base' & `pos_base' > 0)' "AP-06 cache dir appended AFTER BASE (not prepended)"
@@ -591,16 +591,16 @@ mata: st_local("rebuilt_dups", strofreal(t2_check_scheme_dups(st_local("target_c
 _t2_assert `=(`rebuilt_ok' == 1 & `rebuilt_dups' == 0)' "AP-06 truncated/corrupted cache file auto-detected & rebuilt"
 
 tempname fh_usr
-file open `fh_usr' using "tests/out/t2/cache_root/acadpub_cache_v260/unrelated_keep.txt", write replace
+file open `fh_usr' using "tests/out/t2/cache_root/acadpub_cache_v270/unrelated_keep.txt", write replace
 file write `fh_usr' "keep me" _n
 file close `fh_usr'
 
 figset, clearcache
 local nclr = r(n_cleared)
 _t2_assert `=(`nclr' >= 1)' "AP-06 clearcache cleared verified scheme files (`nclr')"
-capture confirm file "tests/out/t2/cache_root/acadpub_cache_v260/unrelated_keep.txt"
+capture confirm file "tests/out/t2/cache_root/acadpub_cache_v270/unrelated_keep.txt"
 _t2_assert `=(_rc == 0)' "AP-06 clearcache did NOT touch unrelated file"
-capture erase "tests/out/t2/cache_root/acadpub_cache_v260/unrelated_keep.txt"
+capture erase "tests/out/t2/cache_root/acadpub_cache_v270/unrelated_keep.txt"
 
 global FIGSET_CACHE_ROOT "Z:/nonexistent_readonly_drive_xyz/sub"
 capture noisily figset, style(wide) palette(arctic)

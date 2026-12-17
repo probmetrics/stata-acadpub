@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.6.0  17dec2026}{...}
+{* *! version 2.7.0  17dec2026}{...}
 {vieweralsosee "acadpub" "help acadpub"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "[G-2] graph set" "help graph_set"}{...}
@@ -13,7 +13,7 @@
 {viewerjumpto "Examples" "figset##examples"}{...}
 {viewerjumpto "Technical Remarks" "figset##remarks"}{...}
 {viewerjumpto "Author" "figset##author"}{...}
-{right:package {bf:acadpub} v2.6.0 ({browse "https://github.com/probmetrics/stata-acadpub":GitHub})}
+{right:package {bf:acadpub} v2.7.0 ({browse "https://github.com/probmetrics/stata-acadpub":GitHub})}
 {hline}
 {title:Title}
 
@@ -55,7 +55,7 @@ diagnostics{p_end}
 {opt printwidth(real)} {opt minfontsize(real)} {opt name(grname)}]
 
 {p 8 15 2}
-{cmd:figset colors} [{cmd:,} {opt palette(string)} {opt barstyle(string)} {opt markstyle(string)}]
+{cmd:figset colors} [{cmd:,} {opt palette(string)} {opt barstyle(string)} {opt markstyle(string)} {opt fillstyle(string)}]
 
 {p 8 15 2}
 {cmd:figset} {c -(}{cmd:query}|{cmd:restore}|{cmd:reset}|{cmd:clearcache}{c )-}
@@ -65,7 +65,8 @@ diagnostics{p_end}
 {synoptline}
 {synopt:{opt preset(string)}}expand curated defaults before explicit options
 (explicit options always take precedence; never writes persistent device
-fonts): {bf:journal}, {bf:journal_cn}, {bf:slides}, or {bf:print}{p_end}
+fonts): {bf:journal}, {bf:journal_cn}, {bf:slides}, {bf:print}, or
+{bf:contrast}{p_end}
 {synopt:{opt style(string)}}canvas size & weight preset:
 {bf:default} (5.55x3.60 in), {bf:compact} (4.45x3.35),
 {bf:wide} (6.80x3.30), {bf:square} (4.20x4.20),
@@ -85,9 +86,16 @@ major grids off){p_end}
 (default: %74 translucent fill + %96 dark rim, width 0.35),
 {bf:clean} (white-centered %96 fill + saturated 0.44 outline), or
 {bf:contrast} (enlarged markers with strong alternating bright-vs-dark luminance
-contrast across all 8 palettes, e.g. bright sky-blue circles vs. deep burgundy
+contrast across all 8 palettes, e.g. bright sky-blue circles vs. deep terracotta
 triangles on {bf:classic}; ideal for overlapping scatter clouds and multi-panel
 scatter comparisons){p_end}
+{synopt:{opt fillstyle(string)}}box, area & overlaid-histogram fill contrast
+mode: {bf:default} (standard scheme fills; preserves 5-char {cmd:_ap6_*} codes)
+or {bf:contrast} (hue-faithful dark-vs-light contrast across all 8 palettes:
+grouped {cmd:graph box} with Delta L* = 35.2-51.7 & matching outlier markers,
+overlaid {cmd:twoway area} with Delta L* = 20.4-28.9 & strictly solid outlines,
+and gentle overlaid histogram tokens {cmd:r(hist1..12)} / {cmd:r(histline1..12)}
+with Delta L* = 22.7-29.7 via {cmd:figset colors}){p_end}
 {synopt:{opt histstyle(string)}}histogram/bar edge thickness:
 {bf:default} (0.40 hist / 0.28 bar) or {bf:crisp} (0.12 hist / 0.14 bar
 hairline edges for dense multi-bin histograms){p_end}
@@ -239,11 +247,11 @@ multi-line bilingual text splitting, and atomic multi-format export.
 Calling bare {cmd:figset} (no options) restores the package baseline
 ({cmd:scheme=acadpub}, {cmd:style=default}, {cmd:palette=classic},
 {cmd:barstyle=categorical}, {cmd:spines=open}, {cmd:markstyle=jewel},
-{cmd:histstyle=default}, {cmd:font=default}, and resets mixed/math-italic
+{cmd:fillstyle=default}, {cmd:histstyle=default}, {cmd:font=default}, and resets mixed/math-italic
 toggles to off) without altering persistent {cmd:graph set} device fonts.
 Whenever non-baseline combinations are chosen, {cmd:figset} deterministically
 synthesizes, validates, and caches a versioned child scheme named
-{cmd:_ap6_<codes>_<palette>.scheme} in {cmd:c(tmpdir)/acadpub_cache_v250}
+{cmd:_ap6_<codes>_<palette>.scheme} in {cmd:c(tmpdir)/acadpub_cache_v270}
 inheriting from {bf:acadpub}, appends that dedicated directory via
 {cmd:adopath +}, and never calls {cmd:discard} -- so stored estimation
 results ({cmd:e()}) and other in-memory graphs remain untouched. {cmd:figset}
@@ -265,7 +273,7 @@ facets, and {cmd:graph combine}:
 
 {pstd}
 Pre-plot options ({opt style()}, {opt palette()}, {opt barstyle()},
-{opt spines()}, {opt markstyle()}, {opt histstyle()}) apply to graphs drawn
+{opt spines()}, {opt markstyle()}, {opt fillstyle()}, {opt histstyle()}) apply to graphs drawn
 {bf:after} {cmd:figset}; post-plot options ({opt polish}, {opt legendcols()},
 {opt export()}, etc.) edit a graph {bf:already in memory}. Always follow the
 order:
@@ -292,7 +300,7 @@ recommended.
 {cmd:FIGSET_MATHIT}).{p_end}
 {p 8 12 2}{bf:Partial pre-plot update (e.g.,} {cmd:figset, palette(cblind)}{bf:):}
 Updates only {cmd:palette} while preserving your current {cmd:style},
-{cmd:spines}, {cmd:markstyle}, {cmd:histstyle}, and sticky font settings.
+{cmd:spines}, {cmd:markstyle}, {cmd:fillstyle}, {cmd:histstyle}, and sticky font settings.
 {it:Automatic} {cmd:barstyle} {it:rule:} if you switch {cmd:palette()} without
 passing {opt barstyle()}, {cmd:palette(mono)} automatically activates
 {cmd:barstyle(ladder)}, whereas any chromatic palette restores
@@ -400,7 +408,7 @@ wide-margin horizontal charts when canvas-centered titles are desired.
 
 {pstd}
 {bf:Cross-session LiveGPH} ({cmd:figset use} / {opt bundlescheme}): Dynamic
-child schemes ({cmd:_ap6_*}) are cached in {cmd:c(tmpdir)/acadpub_cache_v260}.
+child schemes ({cmd:_ap6_*}) are cached in {cmd:c(tmpdir)/acadpub_cache_v270}.
 When exporting {cmd:formats(... gph)} from a dynamic scheme, {cmd:figset}
 prints a portability note without cluttering your output folder. To reopen that
 {cmd:.gph} in a fresh Stata session or on another machine with {bf:acadpub}
@@ -484,7 +492,7 @@ automatically before calling {cmd:graph use}).{p_end}
 {p 8 12 2}{cmd:figset query} / {cmd:restore} / {cmd:reset} / {cmd:clearcache}
 {hline 1} equivalent to {cmd:figset, query} / {cmd:restore} / {cmd:reset} /
 {cmd:clearcache} (reject extra arguments or options).{p_end}
-{p 8 12 2}{cmd:figset colors [, palette() barstyle()]} and
+{p 8 12 2}{cmd:figset colors [, palette() barstyle() markstyle() fillstyle()]} and
 {cmd:figset check [grname] [using "stem"] [, printwidth() minfontsize()]}
 {hline 1} strictly read-only inspection commands (zero writes to scheme, globals,
 device fonts, {cmd:adopath}, {cmd:e()}, graphs, or files).{p_end}
@@ -496,10 +504,11 @@ device fonts, {cmd:adopath}, {cmd:e()}, graphs, or files).{p_end}
 never touches persistent device fonts, and always yields to any explicit
 option supplied in the same call:
 
-{p 8 12 2}{bf:journal} {hline 1} {cmd:style(default) palette(classic) barstyle(categorical) spines(open) markstyle(jewel) histstyle(default) font(arial_times) mathitalic exportformats("png pdf") exportdpi(450)}.{p_end}
-{p 8 12 2}{bf:journal_cn} {hline 1} {cmd:style(wide) palette(classic) barstyle(categorical) spines(open) markstyle(jewel) histstyle(default) font(simsun_times) mathitalic exportformats("png pdf gph") exportdpi(320)}.{p_end}
-{p 8 12 2}{bf:slides} {hline 1} {cmd:style(slides) palette(classic) barstyle(categorical) spines(open) markstyle(jewel) histstyle(default) font(arial_times) nomathitalic exportformats("png pdf") exportdpi(300)}.{p_end}
-{p 8 12 2}{bf:print} {hline 1} {cmd:style(default) palette(mono) barstyle(ladder) spines(open) markstyle(clean) histstyle(default) font(default) nomathitalic exportformats("png pdf") exportdpi(450)}.{p_end}
+{p 8 12 2}{bf:journal} {hline 1} {cmd:style(default) palette(classic) barstyle(categorical) spines(open) markstyle(jewel) fillstyle(default) histstyle(default) font(arial_times) mathitalic exportformats("png pdf") exportdpi(450)}.{p_end}
+{p 8 12 2}{bf:journal_cn} {hline 1} {cmd:style(wide) palette(classic) barstyle(categorical) spines(open) markstyle(jewel) fillstyle(default) histstyle(default) font(simsun_times) mathitalic exportformats("png pdf gph") exportdpi(320)}.{p_end}
+{p 8 12 2}{bf:slides} {hline 1} {cmd:style(slides) palette(classic) barstyle(categorical) spines(open) markstyle(jewel) fillstyle(default) histstyle(default) font(arial_times) nomathitalic exportformats("png pdf") exportdpi(300)}.{p_end}
+{p 8 12 2}{bf:print} {hline 1} {cmd:style(default) palette(mono) barstyle(ladder) spines(open) markstyle(clean) fillstyle(default) histstyle(default) font(default) nomathitalic exportformats("png pdf") exportdpi(450)}.{p_end}
+{p 8 12 2}{bf:contrast} {hline 1} {cmd:style(default) palette(classic) barstyle(categorical) spines(open) markstyle(contrast) fillstyle(contrast) histstyle(default) font(default) nomathitalic exportformats("png pdf") exportdpi(450)}.{p_end}
 
 {pstd}
 {cmd:figset check [grname] [using "file_stem"] [, printwidth(160) minfontsize(7) name(grname)]}
@@ -589,6 +598,27 @@ dense overlapping clusters clearly separated.{p_end}
 ({cmd:255 255 255%96} interior, saturated series-color {cmd:0.44} outline,
 uniform {cmd:symbolsize 1.24}), suited for extremely high-N scatter clouds or
 clean open markers.{p_end}
+{p 8 12 2}{bf:contrast} {hline 1} Enlarged markers ({cmd:1.54/1.50/1.46/1.52})
+with hue-faithful alternating bright-vs-dark luminance contrast across all 8
+palettes (fill {it:Delta L*} 35.4-51.3), pairing deep rich dark fills with airy
+luminous tints and softened mid-light rims for crisp separation in color and B&W.{p_end}
+
+{phang}
+{opt fillstyle(string)} controls filled-region contrast across {cmd:graph box},
+overlaid {cmd:twoway area} / {cmd:rarea}, and multi-group overlaid histogram
+tokens returned by {cmd:figset colors}:
+
+{p 8 12 2}{bf:default} {hline 1} (Default) Standard {bf:acadpub} box, area,
+and histogram fills; preserves 5-character {cmd:_ap6_*} scheme codes.{p_end}
+{p 8 12 2}{bf:contrast} {hline 1} Extends the exact same hue-faithful
+dark-vs-light polarity across all 8 palettes: grouped {cmd:graph box}
+({it:Delta L*} 35.2-51.7 with matching dark/light outlier markers), overlaid
+{cmd:twoway area} ({it:Delta L*} 20.4-28.9 with strictly {cmd:solid} outlines
+and {cmd:0.48} linewidth), and gentle overlaid histogram tokens
+{cmd:r(hist1..12)} / {cmd:r(histline1..12)} ({it:Delta L*} 22.7-29.7). Combine
+with {cmd:preset(contrast)} to enable both {cmd:markstyle(contrast)} and
+{cmd:fillstyle(contrast)} in one line (see
+{cmd:examples/demo_v270_fillstyle_contrast.do}).{p_end}
 
 {phang}
 {opt histstyle(string)} controls histogram and bar border weights:
@@ -863,14 +893,17 @@ applicable) {cmd:r(dpi)}, {cmd:r(effective_dpi)}, {cmd:r(png_width)},
 {cmd:r(xsize)}, {cmd:r(ysize)}, {cmd:r(restored)}, {cmd:r(n_cleared)};
 macros {cmd:r(mode)}, {cmd:r(graph)}, {cmd:r(scheme)}, {cmd:r(style)},
 {cmd:r(palette)}, {cmd:r(barstyle)}, {cmd:r(spines)}, {cmd:r(markstyle)},
-{cmd:r(histstyle)}, {cmd:r(font)}, {cmd:r(preset)} (when preset used),
+{cmd:r(fillstyle)}, {cmd:r(histstyle)}, {cmd:r(font)}, {cmd:r(preset)} (when preset used),
 {cmd:r(export_formats)}, {cmd:r(processed_objs)}, {cmd:r(skipped_objs)},
 {cmd:r(failed_objs)}, {cmd:r(exported_files)}, and {cmd:r(bwcheck_status)},
 plus scalar {cmd:r(export_dpi)}. Under {cmd:figset colors}, {cmd:r()}
-additionally returns {cmd:r(n_colors)}, {cmd:r(c1)}-{cmd:r(c12)} (opaque base
+additionally returns {cmd:r(n_colors)}, {cmd:r(fillstyle)}, {cmd:r(c1)}-{cmd:r(c12)} (opaque base
 RGB), {cmd:r(bar1)}-{cmd:r(bar12)}, {cmd:r(barline1)}-{cmd:r(barline12)},
+{cmd:r(box1)}-{cmd:r(box12)}, {cmd:r(boxline1)}-{cmd:r(boxline12)},
 {cmd:r(ci1)}-{cmd:r(ci12)}, {cmd:r(mfill1)}-{cmd:r(mfill12)},
 {cmd:r(mrim1)}-{cmd:r(mrim12)}, {cmd:r(area1)}-{cmd:r(area12)},
+{cmd:r(arealine1)}-{cmd:r(arealine12)}, {cmd:r(hist1)}-{cmd:r(hist12)},
+{cmd:r(histline1)}-{cmd:r(histline12)},
 {cmd:r(ci_area)}, {cmd:r(ci_arealine)}, {cmd:r(ci2_area)},
 {cmd:r(hist_fill)}, {cmd:r(hist_rim)}, {cmd:r(contour_begin)}, and
 {cmd:r(contour_end)}. Under {cmd:figset check}, {cmd:r()} returns
@@ -937,7 +970,7 @@ Jann's {bf:grstyle}/{bf:palettes}/{bf:colrspace}, Masataka Okabe & Kei Ito's
 CUD, and Paul Tol's scientific color schemes.
 
 {pstd}
-Package {bf:acadpub} ({cmd:figset} and scheme {bf:acadpub}) v2.6.0, MIT
+Package {bf:acadpub} ({cmd:figset} and scheme {bf:acadpub}) v2.7.0, MIT
 License.{break}
 Maintainer: {browse "https://github.com/probmetrics":probmetrics}{break}
 Repository:
