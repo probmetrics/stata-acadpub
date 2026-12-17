@@ -78,6 +78,10 @@ figset, query
 | :---: | :---: |
 | ![Stata native vs acadpub](figures/preview_before_after.png) | ![Mixed typography export](figures/preview_mixed_polish.png) |
 
+**Print-Calibrated Bars: Color vs. B&W Grayscale Proof (`palette(cblind)` min gray gap `24.79`, `barstyle(diverging)` min gray gap `29.12`; right column rendered directly via `bwcheck`)**:
+
+![v2.4.0 Print-Calibrated Bars Color vs B&W Proof](figures/preview_v240_bars_print.png)
+
 ---
 
 ### 2. All 8 Themes across 20 Chart Types (3-Part High-Resolution Showcase)

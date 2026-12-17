@@ -1,5 +1,5 @@
 *! render_showcase_boards.do
-* Self-contained 3-Part Showcase Gallery generator for acadpub (v2.3.0+)
+* Self-contained 3-Part Showcase Gallery generator for acadpub (v2.4.0+)
 * - Parts 1-2 (Panels 1-12): public stata-schemepack benchmark data (with Mata offline fallback)
 * - Part 3 (Panels 13-20): 100% pure-Stata + Mata deterministic simulation (zero private files)
 *
@@ -18,6 +18,14 @@ capture mkdir "`outdir'"
 
 clear
 graph drop _all
+local _sb_orig_scm "`c(scheme)'"
+local _sb_added_local = 0
+capture confirm file "f/figset.ado"
+if _rc == 0 {
+    adopath ++ "f"
+    adopath ++ "s"
+    local _sb_added_local = 1
+}
 discard
 capture mata: mata drop _sb_sim_schemepack() _sb_sim_p13() _sb_sim_p14() _sb_sim_p15() _sb_sim_p16() _sb_sim_p17() _sb_sim_p18() _sb_sim_p19() _sb_sim_p20()
 set more off
@@ -478,5 +486,14 @@ foreach spec in ///
         di as text ">>> Rendering `num' `pal' (parts=`req_parts') ..."
         _render_showcase_theme "`num'" "`pal'" "`desc'" "`ddir'" "`outdir'" "`req_parts'"
     }
+}
+graph drop _all
+capture quietly figset restore
+if "`_sb_orig_scm'" != "" & "`c(scheme)'" != "`_sb_orig_scm'" {
+    capture set scheme `_sb_orig_scm'
+}
+if `_sb_added_local' == 1 {
+    capture quietly adopath - "f"
+    capture quietly adopath - "s"
 }
 di "=== SHOWCASE_RENDER_OK (parts=`req_parts', pals=`req_pals') ==="

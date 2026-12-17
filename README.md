@@ -80,6 +80,10 @@ figset, query
 | :---: | :---: |
 | ![Stata原生stcolor与acadpub对比](figures/preview_before_after.png) | ![中英混排导出示例](figures/preview_mixed_polish.png) |
 
+**打印灰度校准柱图对照（`palette(cblind)` 候选 6A 最小灰度差 `24.79`、`barstyle(diverging)` 最小灰度差 `29.12`，右侧为 `bwcheck` 实测灰度核验图）**：
+
+![v2.4.0 彩色与黑白灰度打印柱图对照](figures/preview_v240_bars_print.png)
+
 ---
 
 ### 2. 全量 8 套主题 × 20 类代表图型（三段式独立高清展板）
