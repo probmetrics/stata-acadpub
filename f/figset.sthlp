@@ -405,8 +405,12 @@ labels in {bf:SimSun} and keep {bf:(a)-(h)} facet tags upright. For nested
 and dual-color faceted {cmd:|| _skip} layouts, see
 {cmd:examples/demo_v250_features.do}.{p_end}
 {p 8 12 2}- {cmd:binscatter2}: hardcodes default series colors unless supplied;
-query {cmd:figset colors, palette(cblind)} and pass quoted RGB strings via
-{cmd:colors("`r(c1)'" "`r(c2)'" "`r(c3)'")}.{p_end}
+query {cmd:figset colors, palette(classic)} (or {cmd:cblind}) and pass quoted
+RGB strings via {cmd:colors("`r(c1)'" "`r(c2)'" "`r(c3)'")}, add explicit
+{cmd:legend(order(1 "..." 2 "..." 3 "...") rows(1))} to drop {cmd:by()} variable
+prefixes (such as {cmd:grp=}), and optionally restore 3D {cmd:jewel} marker
+fill/rim depth using {cmd:r(mfill#)} and {cmd:r(mrim#)} (see
+{cmd:examples/demo_v250_features.do}).{p_end}
 {p 8 12 2}- {cmd:binsreg}: pass compound-quoted RGB strings via
 {cmd:bycolors(`""`r(c1)'""' `""`r(c2)'""' `""`r(c3)'""')}.{p_end}
 {p 8 12 2}- {cmd:binscatter} (7.02): older versions reject RGB triples inside
@@ -417,7 +421,11 @@ to retain exact palette colors, distinct named line patterns, and translucent
 {cmd:jewel} markers.{p_end}
 {p 8 12 2}- {cmd:grc1leg2}: polish each subplot first, combine with
 {cmd:grc1leg2 ..., legendfrom(...)}, then call {cmd:figset polish} on the
-combined figure to center the shared bottom legend.{p_end}
+combined figure to center the shared bottom legend. For overlapping scatter
+clouds, pairing high-luminance cool markers with low-luminance warm markers,
+fitted trend lines, and cool-gray full-width subplot title boxes
+({cmd:fcolor("244 246 249") lcolor("222 228 236") lwidth(0.18) box bexpand})
+keeps dual-panel layouts crisp (see {cmd:examples/demo_v250_features.do}).{p_end}
 
 {pstd}
 {bf:2D heatmaps, boxplots & stacked-bar labels}: {bf:acadpub} ships slim

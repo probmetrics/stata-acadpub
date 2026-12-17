@@ -312,6 +312,112 @@ if _rc == 0 {
     figset export v25_cp_by using "demo_out/v250_coefplot_by", formats(png pdf) dpi(320) replace
 }
 
+* =============================================================================
+* Optional Bonus Recipe C (skipped cleanly if binscatter2 is not installed):
+* Grouped binscatter2 with classic academic triad, clean legend (no "grp="),
+* restored 3D jewel markers via figset colors r(mfill#)/r(mrim#), and distinct
+* solid / dash / shortdash fitted line hierarchy
+* =============================================================================
+capture which binscatter2
+if _rc == 0 {
+    clear
+    set seed 202509
+    set obs 450
+    gen grp = 1 + mod(_n - 1, 3)
+    label define v25_bs2_gl 1 "东部样本" 2 "中部样本" 3 "西部样本"
+    label values grp v25_bs2_gl
+    gen x = rnormal()
+    gen z = rnormal()
+    gen y = 1.2*x + 0.5*z + (grp == 1)*0.8 - (grp == 3)*0.6 + rnormal(0, 1.0)
+
+    figset set, style(wide) palette(classic) spines(open) font(simsun_times) mathitalic
+    figset colors, palette(classic)
+    local c1  "`r(c1)'"
+    local c2  "`r(c2)'"
+    local c3  "`r(c3)'"
+    local mf1 "`r(mfill1)'"
+    local mf2 "`r(mfill2)'"
+    local mf3 "`r(mfill3)'"
+    local mr1 "`r(mrim1)'"
+    local mr2 "`r(mrim2)'"
+    local mr3 "`r(mrim3)'"
+
+    binscatter2 y x, by(grp) colors("`c1'" "`c2'" "`c3'") ///
+        msymbols(O T S) ///
+        xlabel(-2(1)2, grid glcolor("239 242 246") glwidth(0.16)) ///
+        ylabel(-2(2)4, grid glcolor("239 242 246") glwidth(0.16)) ///
+        legend(order(1 "东部样本" 2 "中部样本" 3 "西部样本") rows(1)) ///
+        title("分组分箱散点与线性拟合（classic 配色与立体标记）") ///
+        xtitle("解释变量 x") ytitle("结果变量 y") ///
+        xsize(6.8) ysize(3.7) ///
+        name(v25_bs2_jewel, replace)
+
+    * Restore 3D jewel marker depth (r(mfill#) carries %74, r(mrim#) carries %96)
+    gr_edit .plotregion1.plot1.style.editstyle marker(fillcolor("`mf1'") linestyle(color("`mr1'") width(0.42)) size(1.65)) editcopy
+    gr_edit .plotregion1.plot2.style.editstyle marker(fillcolor("`mf2'") linestyle(color("`mr2'") width(0.42)) size(1.70)) editcopy
+    gr_edit .plotregion1.plot3.style.editstyle marker(fillcolor("`mf3'") linestyle(color("`mr3'") width(0.42)) size(1.55)) editcopy
+    gr_edit .plotregion1.plot4.style.editstyle line(pattern(solid)     width(0.56)) editcopy
+    gr_edit .plotregion1.plot5.style.editstyle line(pattern(dash)      width(0.52)) editcopy
+    gr_edit .plotregion1.plot6.style.editstyle line(pattern(shortdash) width(0.52)) editcopy
+
+    figset polish v25_bs2_jewel
+    figset export v25_bs2_jewel using "demo_out/v250_binscatter2_jewel", formats(png pdf) dpi(320) replace
+}
+
+* =============================================================================
+* Optional Bonus Recipe D (skipped cleanly if grc1leg2 is not installed):
+* Dual-panel shared-legend scatter + linear fit with strong light-vs-dark
+* luminance contrast (luminous sky-blue circles vs deep burgundy triangles),
+* enlarged 3D markers, and unified cool-gray full-width subplot header strips
+* =============================================================================
+capture which grc1leg2
+if _rc == 0 {
+    clear
+    set seed 202509
+    set obs 450
+    gen grp = 1 + mod(_n - 1, 3)
+    gen x = rnormal()
+    gen z = rnormal()
+    gen y = 1.2*x + 0.5*z + (grp == 1)*0.8 - (grp == 3)*0.6 + rnormal(0, 1.0)
+
+    figset set, style(compact) palette(classic) spines(open) font(simsun_times) mathitalic
+
+    twoway ///
+        (scatter y x if grp==1, msymbol(O) msize(1.62) mfcolor("122 188 238%62") mlcolor("48 118 180%90") mlwidth(0.32)) ///
+        (scatter y x if grp==2, msymbol(T) msize(1.58) mfcolor("148 38 30%76")   mlcolor("92 20 16%96")   mlwidth(0.32)) ///
+        (lfit y x if grp==1, lcolor("38 110 176") lwidth(0.58) lpattern(solid)) ///
+        (lfit y x if grp==2, lcolor("132 32 24")  lwidth(0.56) lpattern(dash)), ///
+        yline(0, lcolor("100 116 139%45") lwidth(0.22) lpattern(dot)) ///
+        xlabel(-2(1)3, grid glcolor("239 242 246") glwidth(0.16)) ///
+        ylabel(-4(2)4, grid glcolor("239 242 246") glwidth(0.16)) ///
+        title("(a) 核心解释变量与结果（2015–2018）", size(3.35) fcolor("244 246 249") lcolor("222 228 236") lwidth(0.18) box bexpand margin(t=1.2 b=1.2)) ///
+        xtitle("解释变量 x") ytitle("结果变量 y") ///
+        legend(order(1 "东部样本" 3 "东部拟合" 2 "中部样本" 4 "中部拟合") rows(1)) ///
+        name(v25_grc_p1, replace) nodraw
+    figset polish v25_grc_p1
+
+    twoway ///
+        (scatter y z if grp==1, msymbol(O) msize(1.62) mfcolor("122 188 238%62") mlcolor("48 118 180%90") mlwidth(0.32)) ///
+        (scatter y z if grp==2, msymbol(T) msize(1.58) mfcolor("148 38 30%76")   mlcolor("92 20 16%96")   mlwidth(0.32)) ///
+        (lfit y z if grp==1, lcolor("38 110 176") lwidth(0.58) lpattern(solid)) ///
+        (lfit y z if grp==2, lcolor("132 32 24")  lwidth(0.56) lpattern(dash)), ///
+        yline(0, lcolor("100 116 139%45") lwidth(0.22) lpattern(dot)) ///
+        xlabel(-3(2)3, grid glcolor("239 242 246") glwidth(0.16)) ///
+        ylabel(-4(2)4, grid glcolor("239 242 246") glwidth(0.16)) ///
+        title("(b) 控制变量与结果（2019–2023）", size(3.35) fcolor("244 246 249") lcolor("222 228 236") lwidth(0.18) box bexpand margin(t=1.2 b=1.2)) ///
+        xtitle("控制变量 z") ytitle("") ///
+        legend(order(1 "东部样本" 3 "东部拟合" 2 "中部样本" 4 "中部拟合") rows(1)) ///
+        name(v25_grc_p2, replace) nodraw
+    figset polish v25_grc_p2
+
+    grc1leg2 v25_grc_p1 v25_grc_p2, cols(2) legendfrom(v25_grc_p1) position(6) xsize(7.4) ysize(3.85) ///
+        imargin(small) ///
+        title("分组散点分布与线性拟合趋势（双面板共享图例）") ///
+        name(v25_grc_comb, replace)
+    figset polish v25_grc_comb, legendcols(4)
+    figset export v25_grc_comb using "demo_out/v250_grc1leg2_scatter", formats(png pdf) dpi(320) replace
+}
+
 graph drop _all
 capture quietly figset restore
 if "`_orig_scm'" != "" & "`c(scheme)'" != "`_orig_scm'" {
