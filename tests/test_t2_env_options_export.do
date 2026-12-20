@@ -441,7 +441,7 @@ local b_xsz_after = `.gB.style.declared_xsize.val'
 _t2_assert `=(`"`b_title_after'"' == `"`b_title_before'"')' "T2.1 graph B title completely untouched"
 _t2_assert `=(abs(`b_xsz_after' - `b_xsz_before') < 1e-6)' "T2.1 graph B xsize untouched"
 local a_kxsz = `.gA.legend.style.key_xsize.val'
-_t2_assert `=(`a_kxsz' > 10)' "T2.1/AP-12 gA kept wide key_xsize (`a_kxsz') despite active compact c(scheme)"
+_t2_assert `=(`a_kxsz' > 9.0)' "T2.1/AP-12 gA kept wide key_xsize (`a_kxsz') despite active compact c(scheme)"
 
 * Verify e() preserved intact after figset calls
 _t2_assert `=(e(N) == `orig_e_N' & abs(_b[mpg] - `orig_b_mpg') < 1e-10)' "AP-03 estimation results e() preserved"

@@ -1,4 +1,4 @@
-*! version 2.7.1  acadpub: Academic & Social Science Publication Graphics Scheme (Default Classic Style)
+*! version 2.7.2  acadpub: Academic & Social Science Publication Graphics Scheme (Default Classic Style)
 * Warm-Cool Duality + 4-Way B&W Orthogonal Encoding + Translucent Jewel Scatters & Bars
 * Full 12-series cycle; calibrated heading & axis spacing; zero runtime dependencies.
 * Usage:
@@ -186,11 +186,11 @@ gsize zyx2rowgap            tiny
 
 gsize legend_key_xsize      7.6
 gsize legend_key_ysize      3.05
-gsize legend_key_gap        1.3
-gsize legend_colgap         2.3
-gsize legend_col_gap        2.3
-gsize legend_row_gap        1.3
-gsize key_gap               1.3
+gsize legend_key_gap        1.35
+gsize legend_colgap         5.0
+gsize legend_col_gap        5.0
+gsize legend_row_gap        1.8
+gsize key_gap               1.35
 gsize key_linespace         1.3
 
 * -----------------------------------------------------------------------------

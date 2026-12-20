@@ -3,7 +3,7 @@
 **Language / 语言**: **中文文档 (`README.md`)** | **[English Documentation (README_EN.md)](README_EN.md)**
 
 [![Stata](https://img.shields.io/badge/Stata-%3E%3D%2016.0-163E6C.svg)](#二安装方式--installation)
-[![Version](https://img.shields.io/badge/Version-2.7.1-3676AC.svg)](#一核心特性--key-features)
+[![Version](https://img.shields.io/badge/Version-2.7.2-3676AC.svg)](#一核心特性--key-features)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-3E7CB1.svg)](#一核心特性--key-features)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A83E2B.svg)](LICENSE)
 
@@ -13,7 +13,7 @@
 
 ### Summary in English
 
-`acadpub` (`v2.7.1`) pairs a pure-white, open-spine publication Stata scheme with the zero-dependency `figset` command — supporting both unified `figset, ...` options and exact-spelling subcommands (`set`, `polish`, `export`, `use`, `check`, `colors`, `query`, `restore`).
+`acadpub` (`v2.7.2`) pairs a pure-white, open-spine publication Stata scheme with the zero-dependency `figset` command — supporting both unified `figset, ...` options and exact-spelling subcommands (`set`, `polish`, `export`, `use`, `check`, `colors`, `query`, `restore`).
 
 - **8 Audited Palettes & Unified Contrast**: All 8 12-color base palettes exceed WCAG `3.0:1` non-text contrast on `#FFFFFF` (lowest `3.168` on `arctic`). Pair them with translucent `jewel` scatters (`%74` fill + `%96` rim), hollow `clean` rings, high-contrast `markstyle(contrast)` markers (`ΔL* = 35.4–51.3`), or `fillstyle(contrast)` across grouped boxplots (`ΔL* = 35.2–51.7`), solid-outline overlaid density areas (`ΔL* = 20.4–28.9`), and gentle overlaid histograms (`ΔL* = 22.7–29.7`) — all enabled in one line via `preset(contrast)`.
 - **Print-Calibrated Bars, Heatmaps & One-Click Polish**: Ships `categorical` / `ladder` / `diverging` / `diverging_rev` bars (with grayscale-calibrated `cblind` bars), `default` / `crisp` histogram edges, slim 2D contour colorbars, one-click `panelstrip` cool-gray subplot headers, and `fixmarkers` 3D marker restoration for flattened third-party scatters (`binscatter2`, `binsreg`, `rdplot`).
@@ -243,7 +243,7 @@ figset query | restore | reset | clearcache
 2. **标准 Stata 绘图**：正常执行 `twoway`、`histogram`、`graph bar/hbar/box/pie`、`coefplot`、`binscatter` 等命令。
 3. **绘后润色与导出阶段**：执行 `figset, polish [font_options export(...)]` 对内存中的当前图（或 `name()` 指定图）依次完成五个步骤：
    - ① 若传入 `xsize()`/`ysize()` 或 `title()`/`xtitle()`/`ytitle()`，先就地更新尺寸与标题文本；
-   - ② 除非显式传入 `noautolegend`，按**目标图自身声明宽高**、现有图例位置（保留预设侧置或 `ring(0)` 图内单列布局）与每条标签最长可见行在 `gm` 单位下自动估算列数（宽幅画布按 `1.60x` 拉长符号线，`slides` 按 `1.12x`，且不受后续无关 `c(scheme)` 切换影响）；调用 `.legend.repositionkeys` 后再将精确 `specified_textwidth16` 写回含中文标签，消除中文图例右侧虚高留白并严格居中；
+   - ② 除非显式传入 `noautolegend`，按**目标图自身声明宽高**、现有图例位置（保留预设侧置或 `ring(0)` 图内单列布局）与每条标签最长可见行在 `gm` 单位下自动估算列数（宽幅画布按 `1.25x` 适度拉长符号线，`slides` 按 `1.12x`，2 列图例按实际标签占宽自适应放宽 `col_gap`/`row_gap` 而长标签与 3 列及以上保持紧凑，且不受后续无关 `c(scheme)` 切换影响）；调用 `.legend.repositionkeys` 后再将精确 `specified_textwidth16` 写回含中文标签，消除中文图例右侧虚高留白并严格居中；
    - ③ 为条形/箱线分类轴以及 `twoway ..., xlabel(..., noticks)` 轴补全 `textgap(1.65)` 防贴边保护；
    - ④ 仅在图例宽度锁死**之后**，按需对单行及多行文本执行中英/数学混排拆词（`{fontface ...}` 与 `{it:...}`），保留空行与作者手工格式，不破坏图例居中；
    - ⑤ 若传入 `export()`，按精确像素宽度 `round(图宽 * DPI)` 经同目录临时文件原子导出多种格式并校验（Windows 下含 `png` 时支持 `bwcheck`）。
@@ -381,7 +381,7 @@ figset, polish font(arial_times) mathitalic name(comb) ///
 | 纯数字刻度、`blabel()`、`mlabel()` | 否（保留原状） | 无衬线数字 | `Helvetica`（Base-14 Type1，**未嵌入**） | `'Helvetica'` | 保留原状 |
 | `graph combine` 内嵌子图 | 拼图前子图各自改写 | 完整保留子图混排结果 | 与单图一致；若子图未先润色，`polish` 与 `check` 均只读提示 | 与单图一致 | 完整保留，外层与子图均可再编辑 |
 
-#### G. 新旧接口对照、跨会话复开、五套预设、第三方互操作与只读诊断 (`v2.7.1`)
+#### G. 新旧接口对照、跨会话复开、五套预设、第三方互操作与只读诊断 (`v2.7.2`)
 
 1. **新旧写法等价对照与状态继承**：子命令与既有 `figset, ...` 共用同一内核，产生完全等价的主题、图形与导出文件：
 
@@ -478,20 +478,20 @@ figset check g1 using "out/fig1", printwidth(160) minfontsize(7)
 ```text
 stata-acadpub/
 ├── stata.toc                        # Stata net install 包目录索引
-├── acadpub.pkg                      # Stata net install 文件清单（v2.7.1）
+├── acadpub.pkg                      # Stata net install 文件清单（v2.7.2）
 ├── install_local.do                 # 合作者解压后离线一键安装脚本
 ├── README.md                        # 中文使用、对比与设计指南（本文件）
 ├── README_EN.md                     # 面向国际用户的完整英文指南
-├── CHANGELOG.md                     # v2.0.0–v2.7.1 版本变更日志
+├── CHANGELOG.md                     # v2.0.0–v2.7.2 版本变更日志
 ├── LICENSE                          # MIT License (Copyright (c) 2026 probmetrics)
 ├── .gitignore
 ├── a/
 │   └── acadpub.sthlp                # help acadpub 主包交互式帮助卡片
 ├── f/
-│   ├── figset.ado                   # figset 主程序（v2.7.1）
+│   ├── figset.ado                   # figset 主程序（v2.7.2）
 │   └── figset.sthlp                 # help figset 完整帮助手册
 ├── s/
-│   └── scheme-acadpub.scheme        # 默认出版级图形主题文件（v2.7.1）
+│   └── scheme-acadpub.scheme        # 默认出版级图形主题文件（v2.7.2）
 ├── examples/
 │   ├── demo_acadpub.do              # 开箱入门、拼图工作流与只读核查演示脚本
 │   ├── demo_stage2_quality.do       # 分歧柱图、极小占比外置标注与版心合图校准示例

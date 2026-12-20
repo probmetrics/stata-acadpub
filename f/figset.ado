@@ -1,4 +1,4 @@
-*! version 2.7.1  figset: Academic & Social Science Publication Graphics Setup, Palettes, Polish, Subcommands & Diagnostics
+*! version 2.7.2  figset: Academic & Social Science Publication Graphics Setup, Palettes, Polish, Subcommands & Diagnostics
 * Works seamlessly with scheme-acadpub.scheme (default) with zero external packages.
 * Author: probmetrics (Stata 16.0+ pure Stata + Mata)
 
@@ -1677,35 +1677,62 @@ program define _figset_polish_legend, rclass
     }
     local key_gms = strtrim("`key_gms'")
 
+    * Compute 2-column label width summary (c1_max + c2_max) for content-aware 2-col gap scaling
+    local _c1_max = 0
+    local _c2_max = 0
+    local _ki = 0
+    foreach _kg of local key_gms {
+        local ++_ki
+        if mod(`_ki', 2) == 1 {
+            if `_kg' > `_c1_max' local _c1_max = `_kg'
+        }
+        else {
+            if `_kg' > `_c2_max' local _c2_max = `_kg'
+        }
+    }
+
     * Base key & gap geometry before wide/slides scaling
     local rows   = 0
     local cols   = 2
-    local cgap   = 2.3
+    local cgap   = 5.5
+    local rgap   = 1.8
     local ksize  = 7.6
     local kysize = 3.05
-    local kgap   = 1.3
+    local kgap   = 1.35
 
     if `forcecols' > 0 {
         local cols = `forcecols'
         if `cols' >= 4 {
             local cgap   = 1.8
+            local rgap   = 1.5
             local ksize  = 6.6
             local kysize = 2.95
             local kgap   = 1.2
+        }
+        else if `cols' == 3 {
+            local cgap   = cond(`nkeys' >= 5, 2.0, 2.1)
+            local rgap   = 1.5
+            local ksize  = cond(`nkeys' >= 5, 7.0, 7.4)
+            local kysize = cond(`nkeys' >= 5, 3.00, 3.05)
+            local kgap   = cond(`nkeys' >= 5, 1.25, 1.3)
+        }
+        else if `cols' == 2 & `nkeys' >= 3 {
+            local ksize  = 7.4
         }
     }
     else if `is_side_pos' | `is_inside_pos' {
         local cols   = 1
         local cgap   = 2.0
+        local rgap   = 1.4
         local ksize  = 7.0
         local kysize = 3.00
         local kgap   = 1.25
     }
     else {
         * Choose optimal horizontal column count using actual target-graph available gm-width & key/gap geometry
-        local k_eff_base = cond(`_ep_w', round(7.4 * 1.60, 0.1), cond(`_ep_s', round(7.4 * 1.12, 0.1), 7.4))
-        local kg_eff     = cond(`_ep_w', 1.55, 1.30)
-        local cg_eff     = cond(`_ep_w', 3.00, 2.20)
+        local k_eff_base = cond(`_ep_w', round(7.4 * 1.25, 0.1), cond(`_ep_s', round(7.4 * 1.12, 0.1), 7.4))
+        local kg_eff     = cond(`_ep_w', 1.45, 1.35)
+        local cg_eff     = cond(`_ep_w', 4.50, 3.00)
         local _auto_cols = 1
         local _auto_rows = 0
         mata: _figset_choose_legend_cols(`nkeys', st_local("key_gms"), `avail_gm', `k_eff_base', `kg_eff', `cg_eff')
@@ -1713,39 +1740,95 @@ program define _figset_polish_legend, rclass
         local rows = `_auto_rows'
         if `cols' >= 4 {
             local cgap   = 1.8
+            local rgap   = 1.5
             local ksize  = 6.6
             local kysize = 2.95
             local kgap   = 1.2
         }
         else if `nkeys' == 3 & `cols' == 3 {
             local cgap   = 2.1
+            local rgap   = 1.5
             local ksize  = 7.4
             local kysize = 3.05
             local kgap   = 1.3
         }
         else if `nkeys' >= 5 {
-            local cgap   = cond(`cols' == 2, 2.3, 2.0)
+            local cgap   = cond(`cols' == 2, 5.5, 2.0)
+            local rgap   = cond(`cols' == 2, 1.8, 1.5)
             local ksize  = cond(`cols' == 2, 7.4, 7.0)
             local kysize = 3.00
-            local kgap   = 1.25
+            local kgap   = cond(`cols' == 2, 1.35, 1.25)
         }
         else if `nkeys' >= 3 {
-            local cgap   = 2.3
+            local cgap   = 5.5
+            local rgap   = 1.8
             local ksize  = 7.4
             local kysize = 3.05
-            local kgap   = 1.3
+            local kgap   = 1.35
         }
     }
 
     if `_ep_w' & !`is_side_pos' & !`is_inside_pos' {
-        local ksize = round(`ksize' * 1.60, 0.1)
-        local kysize = round(`kysize' + 0.25, 0.05)
-        local cgap = round(`cgap' + 0.8, 0.1)
-        local kgap = round(`kgap' + 0.25, 0.05)
+        local ksize  = round(`ksize' * 1.25, 0.1)
+        local kysize = round(`kysize' + 0.20, 0.05)
+        local kgap   = round(`kgap' + 0.10, 0.05)
+        if `cols' >= 3 {
+            local cgap = round(`cgap' + 0.8, 0.1)
+        }
     }
     else if `_ep_s' & !`is_side_pos' & !`is_inside_pos' {
-        local ksize = round(`ksize' * 1.12, 0.1)
+        local ksize  = round(`ksize' * 1.12, 0.1)
         local kysize = round(`kysize' + 0.15, 0.05)
+    }
+
+    * Content-aware 2-column gap calibration (short 2-col gets breathing room; long 2-col stays cohesive)
+    if `cols' == 2 & `nkeys' >= 2 & !`is_side_pos' & !`is_inside_pos' {
+        local _w2_base   = `_c1_max' + `_c2_max' + 2 * (`ksize' + `kgap')
+        local _used_frac = `_w2_base' / max(`avail_gm', 1)
+        local _slack2    = max(0, `avail_gm' - `_w2_base')
+        if `_ep_w' {
+            if `nkeys' == 2 {
+                if `_used_frac' <= 0.50 {
+                    local cgap = 4.5
+                }
+                else if `_used_frac' >= 0.68 {
+                    local cgap = 2.8
+                }
+                else {
+                    local cgap = round(4.5 - (4.5 - 2.8) * (`_used_frac' - 0.50) / 0.18, 0.1)
+                }
+                local rgap = 1.8
+            }
+            else {
+                if `_used_frac' <= 0.36 {
+                    local cgap = 12.0
+                    local rgap = 2.4
+                }
+                else if `_used_frac' >= 0.43 {
+                    local cgap = 3.6
+                    local rgap = 1.6
+                }
+                else {
+                    local _t   = (`_used_frac' - 0.36) / 0.07
+                    local cgap = round(12.0 - (12.0 - 3.6) * `_t', 0.1)
+                    local rgap = round(2.4 - (2.4 - 1.6) * `_t', 0.1)
+                }
+            }
+            local cgap = min(`cgap', max(2.6, round(`_slack2' * 0.35, 0.1)))
+        }
+        else {
+            if `_used_frac' <= 0.55 {
+                local cgap = 5.5
+            }
+            else if `_used_frac' >= 0.72 {
+                local cgap = 2.6
+            }
+            else {
+                local cgap = round(5.5 - (5.5 - 2.6) * (`_used_frac' - 0.55) / 0.17, 0.1)
+            }
+            local rgap = 1.8
+            local cgap = min(`cgap', max(2.0, round(`_slack2' * 0.45, 0.1)))
+        }
     }
 
     if `rows' > 0 {
@@ -1762,7 +1845,7 @@ program define _figset_polish_legend, rclass
         exit
     }
 
-    capture gr_edit .legend.style.editstyle col_gap(`cgap') key_xsize(`ksize') key_ysize(`kysize') key_gap(`kgap') editcopy
+    capture gr_edit .legend.style.editstyle col_gap(`cgap') row_gap(`rgap') key_xsize(`ksize') key_ysize(`kysize') key_gap(`kgap') editcopy
     local _rc2 = _rc
     if `_rc2' != 0 {
         return local status "failed"
@@ -1877,7 +1960,7 @@ program define _figset_build_apply_scheme
     local cachedir  `"`r(cache_dir)'"'
     local cache_ver "`r(cache_ver)'"
     local cfg_sig   "`style'|`palette'|`barstyle'|`spines'|`markstyle'|`histstyle'|`fillstyle'"
-    local hdr_line  "* ACADPUB_SCHEME_HEADER ver=`cache_ver' name=`sname' cfg=`cfg_sig' lp=v270"
+    local hdr_line  "* ACADPUB_SCHEME_HEADER ver=`cache_ver' name=`sname' cfg=`cfg_sig' lp=v272"
     local end_line  "* ACADPUB_SCHEME_END ver=`cache_ver' name=`sname'"
     local spath     `"`cachedir'/scheme-`sname'.scheme"'
 
@@ -1924,11 +2007,12 @@ program define _figset_build_apply_scheme
             file write `fh' "graphsize x 6.80" _n
             file write `fh' "graphsize y 3.30" _n
             file write `fh' "gsize key_label 3.48" _n
-            file write `fh' "gsize legend_key_xsize 11.8" _n
-            file write `fh' "gsize legend_key_ysize 3.30" _n
-            file write `fh' "gsize legend_key_gap 1.55" _n
-            file write `fh' "gsize legend_colgap 3.0" _n
-            file write `fh' "gsize legend_col_gap 3.0" _n
+            file write `fh' "gsize legend_key_xsize 9.3" _n
+            file write `fh' "gsize legend_key_ysize 3.25" _n
+            file write `fh' "gsize legend_key_gap 1.45" _n
+            file write `fh' "gsize legend_colgap 5.5" _n
+            file write `fh' "gsize legend_col_gap 5.5" _n
+            file write `fh' "gsize legend_row_gap 1.8" _n
             file write `fh' "gsize axis_title_gap 0.75" _n
         }
         else if "`style'" == "square" {

@@ -5,6 +5,20 @@ Verification scope: unless explicitly stated otherwise, automated regression sui
 
 ---
 
+## [2.7.2] — 2026-12-20
+
+### Changed
+- **Content-aware 2-column legend spacing (`col_gap` & `row_gap`) and balanced `wide` key widths**:
+  - Updated `_figset_center_legend` in `f/figset.ado` to calibrate 2-column legend spacing according to actual label occupancy while preserving strict plot-region centering and keeping 3+-column multi-key legends compact:
+    - **Standard / compact / square / slides 2-column legends**: airy `col_gap = 5.5` and `row_gap = 1.8` for short/normal labels (e.g., 2-item boxplots, density areas, and histograms), tapering smoothly down to `2.6` for long labels.
+    - **Wide short `2×2` legends** (e.g., bilingual scatter + fit examples): generous `col_gap = 12.0` and `row_gap = 2.4` when 2-column content occupancy `<= 36%` of available width, tapering cleanly to compact `col_gap = 3.6`, `row_gap = 1.6` for long bilingual `2×2` labels (`>= 43%`).
+    - **Wide 2-item `1×2` legends**: balanced `col_gap = 4.5`, `row_gap = 1.8`.
+    - **Wide `key_xsize` calibration**: adjusted wide key-slot multiplier from `1.60x` (`11.8 gm`) to `1.25x` (`9.3 gm` / `9.5 gm`), eliminating oversized dot-to-text gaps on mixed scatter+line legends; added `row_gap()` writeback in `polish` and bumped scheme header stamp (`lp=v272`) for automatic in-place cache refresh inside `acadpub_cache_v270`.
+  - Updated static baseline defaults in `s/scheme-acadpub.scheme` (`legend_colgap 5.0`, `legend_row_gap 1.8`, `legend_key_gap 1.35`) so unpolished 2-column legends also breathe cleanly.
+  - Added 6 adaptive legend spacing regression assertions to `tests/test_v250_stage2.do` (all **13/13** suites passing on Windows + Stata 18.0), updated `f/figset.sthlp` / `README.md` / `README_EN.md`, and refreshed `figures/preview_example_en.png`, `figures/preview_example_cn.png`, `figures/preview_v270_box_contrast_4palettes.png`, and `figures/preview_v270_area_hist_contrast.png`.
+
+---
+
 ## [2.7.1] — 2026-12-17
 
 ### Added

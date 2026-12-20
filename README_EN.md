@@ -3,11 +3,11 @@
 **中文说明 / Language**: **[中文文档 (README.md)](README.md)** | **English Documentation (`README_EN.md`)**
 
 [![Stata](https://img.shields.io/badge/Stata-%3E%3D%2016.0-163E6C.svg)](#2-installation)
-[![Version](https://img.shields.io/badge/Version-2.7.1-3676AC.svg)](#1-key-features)
+[![Version](https://img.shields.io/badge/Version-2.7.2-3676AC.svg)](#1-key-features)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-3E7CB1.svg)](#1-key-features)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A83E2B.svg)](LICENSE)
 
-`acadpub` (`v2.7.1`) pairs a pure-white, open-spine publication Stata graphics scheme ([scheme-acadpub.scheme](s/scheme-acadpub.scheme)) with the interactive [figset.ado](f/figset.ado) toolkit — covering curated palettes, one-line presets, target-aware legend centering, multi-line bilingual typography, cross-session LiveGPH reopening (`figset use`), atomic multi-format export, Stata-style subcommands, and read-only publication diagnostics.
+`acadpub` (`v2.7.2`) pairs a pure-white, open-spine publication Stata graphics scheme ([scheme-acadpub.scheme](s/scheme-acadpub.scheme)) with the interactive [figset.ado](f/figset.ado) toolkit — covering curated palettes, one-line presets, target-aware legend centering, multi-line bilingual typography, cross-session LiveGPH reopening (`figset use`), atomic multi-format export, Stata-style subcommands, and read-only publication diagnostics.
 
 > **Compatibility & Dependencies**: **Zero third-party package dependencies**; runs out of the box on Stata 16.0+ (`s2color`-compatible base) across economics, political science, sociology, public policy, management, replication packages, and academic presentations. Full automated regression and PDF/pixel checks are verified on **Windows Stata 18.0** (Stata 16/17 and macOS/Linux have not yet been tested on target platforms).
 
@@ -234,7 +234,7 @@ figset query | restore | reset | clearcache
 2. **Plot**: Run `twoway`, `histogram`, `graph bar/hbar/box/pie`, `coefplot`, `binscatter`, etc.
 3. **Post-plot**: `figset, polish [font_options export(...)]` executes five ordered steps on the active graph (or `name()`):
    - Applies optional `xsize()`/`ysize()` and `title()`/`xtitle()`/`ytitle()` overrides;
-   - Reads the **target graph's own dimensions** and existing legend position (preserving pre-placed side/inside `ring(0)` 1-col layout unless `legendpos()` is passed, immune to unrelated `c(scheme)` switches), estimates bottom legend columns in Stata `gm` units from each label's longest visible line, scales `key_xsize`/`col_gap` on wide (`1.60x`) and slide (`1.12x`) canvases, runs `.legend.repositionkeys`, and **then** writes calibrated `specified_textwidth16` onto CJK/wide labels so legends center strictly on the plot region;
+   - Reads the **target graph's own dimensions** and existing legend position (preserving pre-placed side/inside `ring(0)` 1-col layout unless `legendpos()` is passed, immune to unrelated `c(scheme)` switches), estimates bottom legend columns in Stata `gm` units from each label's longest visible line, scales `key_xsize` on wide (`1.25x`) and slide (`1.12x`) canvases with content-aware 2-column `col_gap`/`row_gap` spacing (airy on short 2-item and short wide 2×2 legends, compact on long 2-column and 3+-column legends), runs `.legend.repositionkeys`, and **then** writes calibrated `specified_textwidth16` onto CJK/wide labels so legends center strictly on the plot region;
    - Enforces `textgap(1.65)` clearance on category axes (`grpaxis`, `supaxis`, `varaxis`) and `twoway ..., xlabel(..., noticks)` axes;
    - Splits single- and multi-line textboxes into mixed font spans when `font(simsun_times|arial_times)`, `cnfont()`, `enfont()`, or sticky `FIGSET_MIXED=1` is active (preserving blank lines and author SMCL emphasis, running *after* legend width locking so `{fontface}` tags never disturb centering);
    - Atomically exports exact-DPI raster/vector deliverables via `export()` with rollback on failure (and optional Windows `bwcheck`).
@@ -367,7 +367,7 @@ Bitmap rendering cannot establish vector PDF font embedding. Measured directly f
 | Numeric axis ticks, `blabel(bar)`, `mlabel()` | No (left intact) | Sans-serif digits | `Helvetica` (Base-14 Type1, **not embedded**) | `'Helvetica'` | Preserved intact |
 | Embedded subplots in `graph combine` | Pre-polished before combining | Preserves pre-polished styling | Matches single graph; `polish` and `check` warn read-only if subplots were not pre-polished | Matches single graph | Preserved & editable |
 
-#### G. Legacy vs. Subcommand Equivalence, Portable LiveGPH, Presets, Third-Party Interop & Read-Only Diagnostics (`v2.7.1`)
+#### G. Legacy vs. Subcommand Equivalence, Portable LiveGPH, Presets, Third-Party Interop & Read-Only Diagnostics (`v2.7.2`)
 
 1. **Subcommand Equivalence & State Inheritance**: Subcommands share the single `figset` core and produce identical schemes, graph objects, exported deliverables, and `r()` results:
 
@@ -464,20 +464,20 @@ Diagnostic output is structured into four clear blocks:
 ```text
 stata-acadpub/
 ├── stata.toc                        # Stata net install table of contents
-├── acadpub.pkg                      # Stata net install package manifest (v2.7.1)
+├── acadpub.pkg                      # Stata net install package manifest (v2.7.2)
 ├── install_local.do                 # Offline installer for unzipped collaboration bundles
 ├── README.md                        # Chinese guide (中文使用与设计指南)
 ├── README_EN.md                     # English guide (this document)
-├── CHANGELOG.md                     # Release history (v2.0.0–v2.7.1)
+├── CHANGELOG.md                     # Release history (v2.0.0–v2.7.2)
 ├── LICENSE                          # MIT License (Copyright (c) 2026 probmetrics)
 ├── .gitignore
 ├── a/
 │   └── acadpub.sthlp                # help acadpub interactive quick switcher
 ├── f/
-│   ├── figset.ado                   # Main figset command (v2.7.1)
+│   ├── figset.ado                   # Main figset command (v2.7.2)
 │   └── figset.sthlp                 # Full help figset reference manual
 ├── s/
-│   └── scheme-acadpub.scheme        # Base publication scheme file (v2.7.1)
+│   └── scheme-acadpub.scheme        # Base publication scheme file (v2.7.2)
 ├── examples/
 │   ├── demo_acadpub.do              # Quick starter, graph combine & read-only check workflow
 │   ├── demo_stage2_quality.do       # Diverging bars, tiny-segment labeling & print-width combine recipes

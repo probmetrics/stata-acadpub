@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.7.1  17dec2026}{...}
+{* *! version 2.7.2  20dec2026}{...}
 {vieweralsosee "acadpub" "help acadpub"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "[G-2] graph set" "help graph_set"}{...}
@@ -13,7 +13,7 @@
 {viewerjumpto "Examples" "figset##examples"}{...}
 {viewerjumpto "Technical Remarks" "figset##remarks"}{...}
 {viewerjumpto "Author" "figset##author"}{...}
-{right:package {bf:acadpub} v2.7.1 ({browse "https://github.com/probmetrics/stata-acadpub":GitHub})}
+{right:package {bf:acadpub} v2.7.2 ({browse "https://github.com/probmetrics/stata-acadpub":GitHub})}
 {hline}
 {title:Title}
 
@@ -329,9 +329,12 @@ pre-placed side/inside legends without forcing bottom layout unless
 {opt legendpos()} is given). Compute bottom legend columns in Stata {cmd:gm}
 units from each label's longest visible line and actual key width -- immune to
 unrelated {cmd:c(scheme)} switches and bounded by narrow plot regions on
-long-label horizontal charts. Scale {cmd:key_xsize} by 1.60x on wide canvases
+long-label horizontal charts. Scale {cmd:key_xsize} by 1.25x on wide canvases
 ({cmd:xsize >= 6.4} and aspect {cmd:>= 1.85}) and 1.12x on slide canvases
-({cmd:xsize >= 6.4} and aspect {cmd:< 1.85}). Call {cmd:.legend.repositionkeys},
+({cmd:xsize >= 6.4} and aspect {cmd:< 1.85}), and adapt 2-column {cmd:col_gap}
+and {cmd:row_gap} to actual label occupancy (airy spacing for short 2-item and
+short wide 2x2 legends, compact spacing for long 2-column and 3+-column
+legends). Call {cmd:.legend.repositionkeys},
 {bf:then} write compact {cmd:specified_textwidth16} onto labels containing
 non-ASCII glyphs so Chinese/mixed legends stay centered on the plot region.{p_end}
 {p 8 12 2}Step 3 {hline 1} Inspect category axes ({cmd:grpaxis}, {cmd:supaxis},
@@ -550,9 +553,10 @@ ticks ({cmd:heading 4.00}, {cmd:axis_title 3.60}, {cmd:tick_label 3.35},
 {cmd:graph combine}.{p_end}
 {p 8 12 2}{bf:wide} {hline 1} 6.80 x 3.30 in (3060 px at 450 DPI), suited
 for 15+ period event studies or long time series; automatically enlarges
-legend line-key widths ({cmd:legend_key_xsize 11.8},
-{cmd:legend_key_ysize 3.30}, {cmd:legend_colgap 3.0}) both natively and
-during {cmd:polish} ({cmd:1.60x}).{p_end}
+legend line-key widths ({cmd:legend_key_xsize 9.3},
+{cmd:legend_key_ysize 3.25}, {cmd:legend_colgap 5.5}, {cmd:legend_row_gap 1.8})
+both natively and during {cmd:polish} ({cmd:1.25x} with content-aware 2-column
+spacing).{p_end}
 {p 8 12 2}{bf:square} {hline 1} 4.20 x 4.20 in ({cmd:axis_title_gap 0.72}),
 suited for scatter parity plots, ROC/policy boundaries, and 2D maps.{p_end}
 {p 8 12 2}{bf:slides} {hline 1} 7.20 x 4.50 in, bolder curve widths
@@ -978,7 +982,7 @@ Jann's {bf:grstyle}/{bf:palettes}/{bf:colrspace}, Masataka Okabe & Kei Ito's
 CUD, and Paul Tol's scientific color schemes.
 
 {pstd}
-Package {bf:acadpub} ({cmd:figset} and scheme {bf:acadpub}) v2.7.1, MIT
+Package {bf:acadpub} ({cmd:figset} and scheme {bf:acadpub}) v2.7.2, MIT
 License.{break}
 Maintainer: {browse "https://github.com/probmetrics":probmetrics}{break}
 Repository:

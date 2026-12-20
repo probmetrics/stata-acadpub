@@ -436,7 +436,7 @@ twoway (scatter price mpg if foreign==0) (scatter price mpg if foreign==1), ///
     legend(label(1 "国产组") label(2 "进口组")) xsize(7.2) ysize(3.5) name(g_a2, replace)
 figset polish g_a2
 local kx_a2 = `.g_a2.legend.style.key_xsize.val'
-_s2_assert `=(abs(`kx_a2' - 12.2) < 0.15)' "AP-26: 7.2x3.5 (aspect=2.06) uses wide key_xsize=12.2 (got `kx_a2')"
+_s2_assert `=(abs(`kx_a2' - 9.5) < 0.15)' "AP-26: 7.2x3.5 (aspect=2.06) uses wide key_xsize=9.5 (got `kx_a2')"
 
 * 5c. 7.2 x 4.5 (aspect = 1.60 < 1.85, x>=7.0 -> slides!)
 twoway (scatter price mpg if foreign==0) (scatter price mpg if foreign==1), ///
@@ -481,6 +481,57 @@ if `has_cp' {
     _s2_assert `=(`nr_cols' <= 2 & `nr_tgap' < -30 & `nr_xren' > `nr_xren_pre')' "AP-26/CJK-axis: left bloat compensated (title_gap=`nr_tgap', xren `nr_xren_pre'->`nr_xren') and 3 ultra-long items wrapped (cols=`nr_cols')"
     figset export g_narrow using "`outdir'/s2_ap26_narrow_leg", formats(png pdf) replace
 }
+
+* 5e. Adaptive 2-column legend spacing regression (short default 2-item, short wide 2x2, long wide 2x2, wide 2-item, 3-item/5-item compact)
+sysuse auto, clear
+figset
+figset, style(default) palette(classic)
+twoway (scatter price weight if !foreign) (scatter price weight if foreign), ///
+    legend(order(1 "处理组" 2 "对照组")) name(g_lg_d2, replace) nodraw
+figset polish g_lg_d2, font(simsun_times)
+local cg_d2 = `.g_lg_d2.legend.style.col_gap.gmval'
+local rg_d2 = `.g_lg_d2.legend.style.row_gap.gmval'
+_s2_assert `=(abs(`cg_d2' - 5.5) < 0.05 & abs(`rg_d2' - 1.8) < 0.05)' "Adaptive legend: default 2-item short uses col_gap=5.5, row_gap=1.8 (got `cg_d2', `rg_d2')"
+
+figset, style(wide) palette(classic)
+twoway (scatter price weight if !foreign) (scatter price weight if foreign) ///
+       (lfit price weight if !foreign) (lfit price weight if foreign), ///
+    legend(order(1 "国产车" 2 "进口车" 3 "国产拟合" 4 "进口拟合")) name(g_lg_w4s, replace) nodraw
+figset polish g_lg_w4s, font(simsun_times)
+local cg_w4s = `.g_lg_w4s.legend.style.col_gap.gmval'
+local rg_w4s = `.g_lg_w4s.legend.style.row_gap.gmval'
+local kx_w4s = `.g_lg_w4s.legend.style.key_xsize.gmval'
+_s2_assert `=(abs(`cg_w4s' - 12.0) < 0.05 & abs(`rg_w4s' - 2.4) < 0.05 & abs(`kx_w4s' - 9.3) < 0.1)' "Adaptive legend: wide short 2x2 CN uses col_gap=12.0, row_gap=2.4, key_x=9.3 (got `cg_w4s', `rg_w4s', `kx_w4s')"
+
+twoway (scatter price weight if !foreign) (scatter price weight if foreign) ///
+       (lfit price weight if !foreign) (lfit price weight if foreign), ///
+    legend(order(1 "Domestic" 2 "Foreign" 3 "Domestic fit" 4 "Foreign fit")) name(g_lg_w4en, replace) nodraw
+figset polish g_lg_w4en, font(arial_times)
+local cg_w4en = `.g_lg_w4en.legend.style.col_gap.gmval'
+local rg_w4en = `.g_lg_w4en.legend.style.row_gap.gmval'
+_s2_assert `=(abs(`cg_w4en' - 12.0) < 0.05 & abs(`rg_w4en' - 2.4) < 0.05)' "Adaptive legend: wide short 2x2 EN uses col_gap=12.0, row_gap=2.4 (got `cg_w4en', `rg_w4en')"
+
+twoway (scatter price weight if !foreign) (scatter price weight if foreign) ///
+       (lfit price weight if !foreign) (lfit price weight if foreign), ///
+    legend(order(1 "基准估计 DID" 2 "传统均值 Base" 3 "加权稳健 Robust" 4 "安慰剂组 Placebo")) name(g_lg_w4l, replace) nodraw
+figset polish g_lg_w4l, font(simsun_times)
+local cg_w4l = `.g_lg_w4l.legend.style.col_gap.gmval'
+local rg_w4l = `.g_lg_w4l.legend.style.row_gap.gmval'
+_s2_assert `=(abs(`cg_w4l' - 3.6) < 0.05 & abs(`rg_w4l' - 1.6) < 0.05)' "Adaptive legend: wide long bilingual 2x2 stays compact col_gap=3.6, row_gap=1.6 (got `cg_w4l', `rg_w4l')"
+
+twoway (scatter price weight if !foreign) (scatter price weight if foreign), ///
+    legend(order(1 "处理组" 2 "对照组")) name(g_lg_w2, replace) nodraw
+figset polish g_lg_w2, font(simsun_times)
+local cg_w2 = `.g_lg_w2.legend.style.col_gap.gmval'
+_s2_assert `=(abs(`cg_w2' - 4.5) < 0.05)' "Adaptive legend: wide 2-item stays balanced col_gap=4.5 (got `cg_w2')"
+
+figset
+twoway (lfit price weight if !foreign) (lfit price weight if foreign) (lfit price weight), ///
+    legend(order(1 "东部地区" 2 "中部地区" 3 "西部地区")) name(g_lg_d3, replace) nodraw
+figset polish g_lg_d3, font(simsun_times)
+local cg_d3 = `.g_lg_d3.legend.style.col_gap.gmval'
+_s2_assert `=(abs(`cg_d3' - 2.1) < 0.05)' "Adaptive legend: default 3-item stays compact col_gap=2.1 (got `cg_d3')"
+graph drop g_lg_d2 g_lg_w4s g_lg_w4en g_lg_w4l g_lg_w2 g_lg_d3
 
 * =============================================================================
 * BLOCK 6: AP-27 & T8b — combinegraph_g read-only unpolished-subplot scan

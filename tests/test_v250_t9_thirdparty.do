@@ -315,8 +315,8 @@ else {
     local grc_rc = _rc
     local grc_l1 `"`.g_t9_grc.legend.plotregion1.label[1].text[1]'"'
     local grc_kx = `.g_t9_grc.legend.style.key_xsize.val'
-    * 4-column bottom legend base key_xsize=6.6 * 1.60 (wide aspect 7.4/3.85=1.92 >= 1.85) = 10.6
-    _t9_assert `=(`grc_rc' == 0 & strpos(`"`grc_l1'"', "{fontface SimSun:") > 0 & abs(`grc_kx' - 10.6) < 0.2)' "T9.5: grc1leg2 shared legend polished cleanly & 7.4x3.85 uses wide 4-col key_xsize (`grc_kx')"
+    * 4-column bottom legend base key_xsize=6.6 * 1.25 (wide aspect 7.4/3.85=1.92 >= 1.85) = 8.3
+    _t9_assert `=(`grc_rc' == 0 & strpos(`"`grc_l1'"', "{fontface SimSun:") > 0 & abs(`grc_kx' - 8.3) < 0.2)' "T9.5: grc1leg2 shared legend polished cleanly & 7.4x3.85 uses wide 4-col key_xsize (`grc_kx')"
     figset export g_t9_grc using "`outdir'/t9_grc1leg2", formats(png pdf) replace
 }
 
