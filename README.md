@@ -32,8 +32,8 @@
 2. **白缝柱图、区间误差棒、半透明置信带与明暗对比样式**
    - **跨命令统一的白缝柱图**：`bar`、`hbar`、`rbar`、`twoway bar` 全部采用 `%88`（`cblind` 为 `%86`）柔和填充配 `0.18` 白色分缝——白底单柱显得干净利落，纵向与横向堆叠柱图各层之间分隔清晰；全 8 套主题前三组柱体与 `diverging` 三分类分歧色均同时通过 Rec.601 灰度差（`>= 21.8`）与 CIE `L*` 感知明度差（`>= 8.4`）双门槛，`mono` 采用 9 级宽域灰阶并在浅灰柱（灰度 `> 190`）自动加印深灰细边，防止融入白底。
    - **同色细实线误差棒与可选半透明置信带（`v3.2.0`）**：全 8 套主题 15 组序列的 `twoway rcap`/`rspike`（`pstyle(p1)`–`pstyle(p15)`）默认呈现同色 `%72` 细实线（`0.22`，`compact` `0.20`，`slides` `0.28`），无底色即可一行绘出清爽的区间图；如需叠加置信区间阴影带，可按需显式加入无外框 `%20` 浅色带 `(rarea ..., sort pstyle(ci))` / `pstyle(ci2)`（`slides` `%24`，全 16 条主次置信带打印着墨比例均控制在 `10.2%–18.1%` 之间）。
-   - **散点标记 (`markstyle`) 与填充明暗对比 (`fillstyle(contrast)`)**：全部 8 套主题默认采用 `jewel` 半透明散点（`%76` 浅透内芯 + `%94` `0.20` 细边），并支持白底空心 `clean` 与同色系强明暗标记 `contrast`（全 8 套 `ΔL* = 36.2–51.3`）；`fillstyle(contrast)` 与一行预设 `preset(contrast)` 将同色系明暗对比扩展至分组盒箱图（`ΔL* = 36.1–51.7`）、全实线轮廓重叠密度面积图（`ΔL* = 20.6–28.9`）与柔对比叠加直方图（`ΔL* = 22.7–29.7`，见 [examples/demo_v270_fillstyle_contrast.do](examples/demo_v270_fillstyle_contrast.do)）。
-   - **常用绘后润色开关（`barbase` / 合图外框字号校准 / `panelstrip` / `fixmarkers`）**：`barbase` 一键将 `twoway bar`/`rbar`/直方图贴齐 X 轴，消除底部悬空缝；多行大画布 `graph combine`（如 2×2 `8.4×6.2 in`）经 `figset polish` 自动校准外层 `title`/`note` 字号，避免底部脚注比子图标题更大；可选 `panelstrip` 为子图添加浅灰通栏标题条（默认关闭，外层总标题始终纯白无框）；`fixmarkers` 一键为 `binscatter2`/`binsreg` 扁平散点恢复立体标记；`figset colors` 同步提供 `r(shade)`、`r(refline)`、`r(baseline)`、`r(ink)`、`r(muted_text)` 与群聚密柱选项宏 `r(hist_baropt)`（完整范例见 [examples/demo_v320_empirical_polish.do](examples/demo_v320_empirical_polish.do)）。
+   - **散点标记 (`markstyle`) 与填充明暗对比 (`fillstyle(contrast)`)**：全部 8 套主题默认采用 `jewel` 半透明散点（`%76` 浅透内芯 + `%94` `0.20` 细边），并支持白底空心 `clean` 与同色系明暗对比标记 `contrast`（全 8 套 `ΔL* = 36.2–51.3`）；`fillstyle(contrast)` 与预设 `preset(contrast)` 将同色系明暗对比扩展至分组盒箱图（`ΔL* = 36.1–51.7`）、实线轮廓重叠核密度图（`ΔL* = 20.6–28.9`）与叠加直方图（`ΔL* = 22.7–29.7`，见 [examples/demo_v270_fillstyle_contrast.do](examples/demo_v270_fillstyle_contrast.do)）。
+   - **常用绘后润色开关（`barbase` / 合图外框字号校准 / `panelstrip` / `fixmarkers`）**：`barbase` 将 `twoway bar`/`rbar`/直方图贴齐 X 轴，消除底部悬空缝；多行大画布 `graph combine`（如 2×2 `8.4×6.2 in`）经 `figset polish` 自动校准外层 `title`/`note` 字号，避免底部脚注比子图标题更大；可选 `panelstrip` 为子图添加浅灰通栏标题条（默认关闭，外层总标题始终纯白无框）；`fixmarkers` 为 `binscatter2`/`binsreg` 纯色扁平散点恢复带描边的散点样式；`figset colors` 同步提供 `r(shade)`、`r(refline)`、`r(baseline)`、`r(ink)`、`r(muted_text)` 与群聚密柱选项宏 `r(hist_baropt)`（完整范例见 [examples/demo_v320_empirical_polish.do](examples/demo_v320_empirical_polish.do)）。
 
 3. **黑白打印与色觉友好四重正交区分**
    - 每条曲线同步绑定独立 **色相 + 线型 + 线宽 + 空/实心几何标记**，8 套基础色 1–12 序列相对纯白画布的最小对比度全组最低为 `3.168`（均高于 WCAG 非文本 `3.0:1` 门槛）。
@@ -108,41 +108,41 @@ figset, query
 | :---: | :---: |
 | ![Stata原生stcolor与acadfig对比](figures/preview_before_after.png) | ![中英混排导出示例](figures/preview_mixed_polish.png) |
 
-#### 全 8 套配色统一版式与白缝堆叠柱总览
+#### 全 8 套配色堆叠柱状图总览
 全 8 套配色统一采用浅石板灰坐标轴（`#4B5563`）、打印清晰的浅灰水平网格（`#E4E8EE`）和 `0.18` 白色柱间分缝，均通过黑白灰度双门槛校验；`mono` 浅灰柱自动加印深灰细边，防止融入白底。
 
-![全 8 套配色统一版式与白缝堆叠柱总览](figures/preview_v310_all8_cohesion.png)
+![全 8 套配色堆叠柱状图总览](figures/preview_v310_all8_cohesion.png)
 
-#### 常见实证图型：纵向白缝堆叠柱与动态事件研究双子图
+#### 常见实证图型：纵向堆叠柱状图与动态事件研究双子图
 基于默认 `classic` 配色（无需手写柱色，搭配无外框 `%20` 半透明置信带 `pstyle(ci)` / `pstyle(ci2)` 与可选 `panelstrip` 浅灰子图标题条），完整复现脚本见 [examples/demo_v310_editorial.do](examples/demo_v310_editorial.do) 与 [examples/demo_v320_empirical_polish.do](examples/demo_v320_empirical_polish.do)。
 
-| 纵向 100% 白缝堆叠柱状图（原生白缝 + 清晰段内数值） | 动态事件研究双子图（半透明置信带 + 细误差棒） |
+| 纵向 100% 堆叠柱状图（白色分缝 + 清晰段内数值） | 动态事件研究双子图（半透明置信带 + 误差棒） |
 | :---: | :---: |
-| ![纵向白缝堆叠柱状图示例](figures/preview_v310_stacked_bar.png) | ![动态事件研究图双子图示例](figures/preview_v310_event_study.png) |
+| ![纵向堆叠柱状图示例](figures/preview_v310_stacked_bar.png) | ![动态事件研究图双子图示例](figures/preview_v310_event_study.png) |
 
 #### 打印灰度校准柱图对照
 `palette(cblind)` 最小灰度差 `35.99`（`ΔL* = 11.7`）、`barstyle(diverging)` 最小灰度差 `35.42`（`ΔL* = 11.6`）；右侧为 `bwcheck` 实测灰度核验图。
 
 ![彩色与黑白灰度打印柱图对照](figures/preview_v240_bars_print.png)
 
-#### 进阶图型示例（二维等高面、盒箱图与数值标注）
-二维等高面纤细色条与混排 `ztitle`、原生盒箱图分系列描边与离群点、默认清晰数值标注与窄段外置（复现见 [examples/demo_v250_features.do](examples/demo_v250_features.do)）。
+#### 进阶图型示例（二维等高面、盒箱图与堆叠柱标注）
+二维等高面色条与混排 `ztitle`、分组盒箱图与离群点、堆叠柱状图清晰数值标注（复现见 [examples/demo_v250_features.do](examples/demo_v250_features.do)）。
 
-![二维色条、盒箱图与清晰数值标注示例](figures/preview_v250_visual_upgrades.png)
+![二维等高面、盒箱图与堆叠柱标注示例](figures/preview_v250_visual_upgrades.png)
 
-#### 强明暗对比散点、子图标题条与第三方散点修复
-`markstyle(contrast)` 同色系明暗对比散点、可选 `panelstrip` 浅灰通栏标题条与 `fixmarkers` 立体标记恢复（复现见 [examples/demo_v260_visual_globals.do](examples/demo_v260_visual_globals.do)）。
+#### 分组散点明暗对比、子图标题条与第三方散点修复
+`markstyle(contrast)` 同色系明暗对比散点、可选 `panelstrip` 浅灰通栏标题条与 `fixmarkers` 散点描边样式修复（复现见 [examples/demo_v260_visual_globals.do](examples/demo_v260_visual_globals.do)）。
 
-| `markstyle(contrast)` + `panelstrip`（四套代表配色） | `fixmarkers` 修复扁平散点标记（前后对照） |
+| `markstyle(contrast)` + `panelstrip`（四套代表配色） | `fixmarkers` 散点标记样式修复对照 |
 | :---: | :---: |
-| ![强明暗对比标记与子图灰条](figures/preview_v260_contrast_4palettes.png) | ![立体标记恢复前后对照](figures/preview_v260_fixmarkers_compare.png) |
+| ![分组散点明暗对比与子图标题条](figures/preview_v260_contrast_4palettes.png) | ![散点标记样式修复对照](figures/preview_v260_fixmarkers_compare.png) |
 
-#### 分组盒箱图、重叠密度与直方图明暗对比
-`fillstyle(contrast)` 与一行预设 `preset(contrast)`：免手调色分组盒箱图、全实线重叠核密度面积图与柔对比叠加直方图（复现见 [examples/demo_v270_fillstyle_contrast.do](examples/demo_v270_fillstyle_contrast.do)）。
+#### 分组盒箱图、重叠核密度与叠加直方图明暗对比
+`fillstyle(contrast)` 与预设 `preset(contrast)`：免手调色分组盒箱图、实线轮廓重叠核密度图与叠加直方图（复现见 [examples/demo_v270_fillstyle_contrast.do](examples/demo_v270_fillstyle_contrast.do)）。
 
-| `preset(contrast)` 四调色板分组盒箱图（零手动调色） | `fillstyle(contrast)` 全实线重叠核密度与柔对比叠加直方图 |
+| `preset(contrast)` 四配色分组盒箱图 | `fillstyle(contrast)` 重叠核密度图与叠加直方图 |
 | :---: | :---: |
-| ![v2.7.0 分组盒箱图明暗对比](figures/preview_v270_box_contrast_4palettes.png) | ![v2.7.0 重叠密度与叠加直方图明暗对比](figures/preview_v270_area_hist_contrast.png) |
+| ![分组盒箱图明暗对比样式](figures/preview_v270_box_contrast_4palettes.png) | ![重叠核密度图与叠加直方图样式](figures/preview_v270_area_hist_contrast.png) |
 
 ---
 
@@ -392,7 +392,7 @@ figset, polish font(arial_times) mathitalic name(comb) ///
 ```
 
 > **合图与分面实用提示**
-> - **中文期刊拼图**：将上述文本替换为中文并改用 `font(simsun_times) mathitalic` 即可；事件研究、分歧柱图、5×5 热力矩阵、盒箱图与窄段外置堆叠标注示例见 [demo_acadfig.do](examples/demo_acadfig.do)、[demo_stage2_quality.do](examples/demo_stage2_quality.do)、[demo_v250_features.do](examples/demo_v250_features.do)、[demo_v260_visual_globals.do](examples/demo_v260_visual_globals.do) 与 [demo_v270_fillstyle_contrast.do](examples/demo_v270_fillstyle_contrast.do)。
+> - **中文期刊拼图**：将上述文本替换为中文并改用 `font(simsun_times) mathitalic` 即可；事件研究、三分类对比柱图、5×5 热力图、盒箱图与堆叠柱标注示例见 [demo_acadfig.do](examples/demo_acadfig.do)、[demo_stage2_quality.do](examples/demo_stage2_quality.do)、[demo_v250_features.do](examples/demo_v250_features.do)、[demo_v260_visual_globals.do](examples/demo_v260_visual_globals.do) 与 [demo_v270_fillstyle_contrast.do](examples/demo_v270_fillstyle_contrast.do)。
 > - **分面与横向长标签**：`twoway ..., by(...)` 绘图后直接执行一次 `figset polish` 即可自动格式化分面子标题；横向长中文标签图（如 `graph hbar` 或横向 `coefplot`）若需标题跨全画布居中，在绘图命令中显式加 `title("...", span)`（必要时加 `legend(..., span)`）。
 > - **状态检查与还原**：随时可用 `figset query` 查看当前状态、`figset restore` 还原调用前配置，或 `figset reset` 恢复 Stata 内置默认主题。
 
@@ -466,8 +466,8 @@ figset check g1 using "out/fig1", printwidth(160) minfontsize(7)
 | 常见外部绘图包 | 与 `acadfig` 配色协作方式 | 说明 |
 | :--- | :--- | :--- |
 | `coefplot` | 直接绘制，自动继承当前活跃调色板 | 中文系数标签建议配合 `figset polish, fontscope(labels)` 统一为宋体 |
-| `binscatter2` | 先 `figset colors, palette(classic)`，传 `colors("`r(c1)'" "`r(c2)'" "`r(c3)'")`，绘后执行 `figset polish, fixmarkers` | 覆盖默认硬编码色（RGB 误差为 0）并一键恢复 3D 立体标记；推荐配 `legend(order(...))` 去掉 `grp=` 前缀 |
-| `binsreg` | 先 `figset colors, palette(cblind)`，传 `bycolors(`""`r(c1)'""' `""`r(c2)'""' `""`r(c3)'""')`，绘后执行 `figset polish, fixmarkers` | 适配复合引号解析规则，精确命中规范 RGB 并一键恢复立体标记 |
+| `binscatter2` | 先 `figset colors, palette(classic)`，传 `colors("`r(c1)'" "`r(c2)'" "`r(c3)'")`，绘后执行 `figset polish, fixmarkers` | 覆盖默认硬编码色（RGB 误差为 0）并恢复带描边的散点标记；推荐配 `legend(order(...))` 去掉 `grp=` 前缀 |
+| `binsreg` | 先 `figset colors, palette(cblind)`，传 `bycolors(`""`r(c1)'""' `""`r(c2)'""' `""`r(c3)'""')`，绘后执行 `figset polish, fixmarkers` | 适配复合引号解析规则，精确命中规范 RGB 并恢复带描边的散点标记 |
 | `binscatter` (7.02) | `binscatter y x, by(grp) savedata("tmp") replace`，再导入 `tmp.csv` 用原生 `twoway` 绘制 `x_by1/y_by1...` | 旧版 `binscatter` 拒绝 RGB 三元组参数；经原生 `twoway` 重绘可完整保留配色与 `jewel` 散点 |
 | `grc1leg2` | 先逐一 `figset polish` 各子图，再 `grc1leg2 ..., legendfrom(...)`，最后对外层合图执行 `figset polish, panelstrip` | 自动适配外层共享底端图例居中、宽幅键宽与统一子图浅灰标题条 |
 
@@ -481,13 +481,13 @@ figset check g1 using "out/fig1", printwidth(160) minfontsize(7)
 
 | 选项 | 默认值与可选参数 | 适用阶段与功能说明 |
 | :--- | :--- | :--- |
-| `preset(name)` | 可选：`journal` \| `journal_cn`<br>`slides` \| `print` \| `contrast` | **绘前**：展开常用组合配置并打印完整参数（不修改持久化设备字体）；`contrast` 一键同时启用 `markstyle(contrast)` 与 `fillstyle(contrast)`；同次显式指定的其他选项始终优先覆盖预设。 |
+| `preset(name)` | 可选：`journal` \| `journal_cn`<br>`slides` \| `print` \| `contrast` | **绘前**：展开常用组合配置并打印完整参数（不修改持久化设备字体）；`contrast` 同时启用 `markstyle(contrast)` 与 `fillstyle(contrast)`；同次显式指定的其他选项始终优先覆盖预设。 |
 | `style(name)` | 默认：`default`<br>可选：`compact` \| `wide` \| `square` \| `slides` | **绘前**：控制画幅尺寸与字号基线：`default`（`5.55×3.60`）、`compact`（`4.45×3.35`，适配拼图子面板）、`wide`（`6.80×3.30`，自动加长图例线长并扩列距）、`square`（`4.20×4.20`）与 `slides`（`7.20×4.50` 加粗投屏）。 |
 | `palette(name)` | 默认：`classic`<br>`cblind` \| `forest`（别名 `oxford`） \| `arctic`<br>`sienna` \| `scarlet` \| `burgundy` \| `mono` | **绘前**：切换 8 套审计配色；自动派生浅透内芯、深化边框、纯白分割饼图及四重打印区分。 |
 | `barstyle(mode)` | 彩色默认：`categorical`<br>`mono` 默认：`ladder`<br>可选：`diverging` \| `diverging_rev` | **绘前**：统一覆盖 `bar`/`hbar`/`rbar`/`twoway bar` 与 `0.18` 白色分缝：`categorical` 采用全 8 套双门槛校验柱色；`ladder` 启用深浅阶梯（`mono` 为 9 级宽域灰阶且浅柱自动加印深灰细边，彩色为 1–4 渐变）；`diverging` / `diverging_rev` 提供“改善/中性/恶化”三分类分歧色（Rec.601 差 `35.42`、`ΔL* = 11.6`，CVD `36.6 / 34.1 / 39.5`）。 |
 | `spines(type)` | 默认：`open` \| 可选：`box` | **绘前**：`open` 去除上右框线，配 `#4B5563` `0.18` 坐标轴与 `#E4E8EE` `0.18` 打印安全实线水平网格；`box` 启用 `#4B5563` `0.18` 四边细框（`slides` `#374151` `0.22`）并隐藏主辅助网格。 |
 | `markstyle(type)` | 默认：`jewel`<br>可选：`clean` \| `contrast` | **绘前**：`jewel`（默认）为 `%76` 轻盈半透内芯 + `%94` 细深框（`0.20` / `slides` `0.24`）；`clean` 为高亮白心（`%96`）配饱和 `0.36` 边框（`slides` `0.40`）；`contrast` 为全 8 套配色同色系强明暗对比放大标记（`ΔL* = 36.2–51.3`）。 |
-| `fillstyle(type)` | 默认：`default` \| 可选：`contrast` | **绘前**：`default` 保持轻盈盒箱/面积填充（`%72` / `%20`）与 5 字符 `_af6_*` 编码；`contrast` 同步开启 8 套配色同源明暗填充——分组盒箱图（`ΔL* = 36.1–51.7`）、全实线轮廓重叠密度面积图（`ΔL* = 20.6–28.9`）以及 `figset colors` 柔对比叠加直方图令牌 `r(hist1..12)` / `r(histline1..12)`（`ΔL* = 22.7–29.7`）。 |
+| `fillstyle(type)` | 默认：`default` \| 可选：`contrast` | **绘前**：`default` 保持浅透盒箱/面积填充（`%72` / `%20`）与 5 字符 `_af6_*` 编码；`contrast` 同步开启 8 套配色同源明暗填充——分组盒箱图（`ΔL* = 36.1–51.7`）、实线轮廓重叠核密度图（`ΔL* = 20.6–28.9`）以及 `figset colors` 叠加直方图配色返回值 `r(hist1..12)` / `r(histline1..12)`（`ΔL* = 22.7–29.7`）。 |
 | `histstyle(type)` | 默认：`default` \| 可选：`crisp` | **绘前**：控制直方图与柱图边框粗细；`default` 为轻盈 `0.14`/`0.18`（`slides` `0.18`/`0.20`），`crisp` 切为极细线框（`0.10`/`0.14`），适合 50–200+ 窄箱聚束直方图。 |
 | `font(name)` | 默认：`default`（Stata 原生）<br>混排：`simsun_times`（`mixed`/`cn_en`） \| `arial_times`（`sans_serif`）<br>设备：`dengxian` \| `yahei` \| `simsun` \| 任意字体名 | **字体**：`default` 保持 Stata 原生字体不变；`simsun_times` / `arial_times` 开启宋体（或 Arial）+ Times 混排，可在 `polish` 或绘前粘滞生效；`dengxian`/`yahei`/`simsun` 直接绑定 Stata 设备级字体。 |
 | `cnfont()`<br>`enfont()` | 默认：`SimSun` / `Times New Roman`<br>可传入任意系统已安装字体名 | **字体**：分别自定义中文与西文/数字字体，显式指定任一项即自动开启混排拆词模式。 |
@@ -495,7 +495,7 @@ figset check g1 using "out/fig1", printwidth(160) minfontsize(7)
 | `fontscope(mode)` | 默认：`titles`<br>可选：`labels` | **字体（绘前或绘后均可）**：`titles` 覆盖标题、分面子标题、轴标题、色条 `ztitle`、`text()`、图例与脚注；按需启用 `labels` 可将分类轴与自定义非 ASCII 刻度统一为中文字体，保持数字刻度原状与 `hbar` 精确坐标，失败自动回滚。 |
 | `polish` | 绘后按需调用 | **绘后**：执行中文纵轴多余左留白自动回收、底端图例智能分列、宽幅线长缩放、中文图例精准居中、无刻度/分类轴间距保护、多行大画布 `combine` 外层标题/脚注字号层级校准（`min(x,y) > 4.2 in` 时生效，幂等且尊重手工 `size()`）、混排字体拆分及可选导出。 |
 | `barbase` | 绘后开关选项（可单用或随 `polish` 调用） | **绘后**：将 `plotregion1` 底边距清零使 `twoway bar` / `rbar` / 直方图紧贴 X 轴（保留上左右边距）；用于 `combinegraph_g` 时仅作用于含柱图/直方图的子面板。 |
-| `panelstrip`<br>`fixmarkers` | 绘后开关选项（可单用或随 `polish` 调用） | **绘后**：`panelstrip`（默认关闭）为单图或 `graph combine` / `grc1leg2` 内嵌子图添加浅冷灰通栏标题条（外层总标题保持纯白无框）；`fixmarkers` 一键为扁平单色散点（如 `binscatter2`/`binsreg`）恢复立体 `jewel`/`contrast`/`clean` 标记，并跳过非散点与无标记标注层。 |
+| `panelstrip`<br>`fixmarkers` | 绘后开关选项（可单用或随 `polish` 调用） | **绘后**：`panelstrip`（默认关闭）为单图或 `graph combine` / `grc1leg2` 内嵌子图添加浅冷灰通栏标题条（外层总标题保持纯白无框）；`fixmarkers` 为纯色扁平散点（如 `binscatter2`/`binsreg`）恢复带描边的 `jewel`/`contrast`/`clean` 标记，并跳过非散点与无标记标注层。 |
 | `autolegend`<br>`noautolegend` | `polish` 时默认自动启用图例排版 | **绘后**：`noautolegend` 在混排或导出时保留手工设定的 `legend(cols(...) ...)` 行列排列；单独调用 `autolegend` 则仅排版图例不改动字体与轴间距。 |
 | `legendcols(#)`<br>`legendpos(pos)` | 整型列数 / 方位名（`bottom`/`top`/`right`/`left` 或 `1–12` 钟点数字） | **绘后**：强行指定图例列数或图例位置（`cols >= 4` 时自动紧凑排列），并继续保留宽度修正与中文居中。 |
 | `title()`<br>`xtitle()` \| `ytitle()` | 默认沿用原图标题<br>支持单行或多引号多行字符串 | **绘后**：无需重跑绘图命令，直接在内存中替换主标题或坐标轴标题（写回失败自动回滚原文并中止导出）。 |
@@ -536,13 +536,13 @@ acadfig-stata/
 │   ├── demo_acadfig.do              # 开箱入门、拼图工作流与只读核查演示脚本
 │   ├── demo_stage2_quality.do       # 分歧柱图、极小占比外置标注与版心合图校准示例
 │   ├── demo_v250_features.do        # 二维等高/5×5热力矩阵、盒箱图、清晰标注与跨会话复开示例
-│   ├── demo_v260_visual_globals.do  # 强明暗标记、子图浅灰通栏标题条与扁平散点恢复立体标记示例
-│   ├── demo_v270_fillstyle_contrast.do # 分组盒箱图、全实线重叠密度与柔对比叠加直方图示例
-│   ├── demo_v310_editorial.do       # 纵向白缝堆叠柱图与动态事件研究双子图示例
-│   ├── demo_v320_empirical_polish.do # 无底色纯 rcap 区间、2×2 合图外框字号校准、barbase 群聚直方图与中文分类堆叠柱示例
+│   ├── demo_v260_visual_globals.do  # 明暗对比散点、子图浅灰标题条与第三方散点样式修复示例
+│   ├── demo_v270_fillstyle_contrast.do # 分组盒箱图、重叠核密度图与叠加直方图示例
+│   ├── demo_v310_editorial.do       # 纵向堆叠柱状图与动态事件研究双子图示例
+│   ├── demo_v320_empirical_polish.do # 纯 rcap 误差棒区间、2×2 合图外框字号校准、barbase 群聚直方图与中文分类堆叠柱示例
 │   └── render_showcase_boards.do    # 全 8 套配色三段式 20 图纯模拟看板生成脚本（Mata）
 ├── tests/                           # 零外部依赖隔离回归套件（总控 run_all_tests.do + 调色板/文本/SVG-EPS/出版质量/性能/第三方互操作核验）
-└── figures/                         # README 基准对比、视觉深化示例与全 8 主题三段式高清看板
+└── figures/                         # README 基准对比、进阶图型示例与全 8 套配色三段式展板
 ```
 
 ---

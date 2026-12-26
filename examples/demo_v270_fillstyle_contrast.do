@@ -47,7 +47,7 @@ kdensity score if grp == 2, generate(kx2 kd2) n(160) nograph
 * 1. 4-Palette Grouped Boxplot Showcase — preset(contrast) + panelstrip
 * =============================================================================
 local bpals "classic burgundy forest mono"
-local btits `""(a) classic（浅蓝 × 暖陶深盒）" "(b) burgundy（深酒红 × 浅银灰）" "(c) forest（深松绿 × 浅暖铜）" "(d) mono（深黑曜 × 浅银灰）""'
+local btits `""(a) classic（浅蓝 × 陶红）" "(b) burgundy（酒红 × 浅灰）" "(c) forest（深绿 × 浅铜）" "(d) mono（深灰 × 浅灰）""'
 forvalues i = 1/4 {
     local pal : word `i' of `bpals'
     local tit : word `i' of `btits'
@@ -63,7 +63,7 @@ forvalues i = 1/4 {
 
 graph combine v27_bx1 v27_bx2 v27_bx3 v27_bx4, cols(2) ///
     xsize(9.4) ysize(6.5) iscale(0.56) imargin(small) ///
-    title("v2.7.0 分组盒箱图明暗对比（preset(contrast) + panelstrip，零手动调色）") ///
+    title("分组盒箱图明暗对比样式（preset(contrast) + panelstrip）") ///
     name(v27_box_4pal, replace)
 figset polish v27_box_4pal, panelstrip
 figset export v27_box_4pal using "demo_out/v270_box_contrast_4palettes", formats(png pdf) dpi(280) bwcheck replace
@@ -79,7 +79,7 @@ twoway ///
     xlabel(20(20)100, grid glcolor("239 242 246") glwidth(0.16)) ///
     ylabel(0(0.01)0.045, format(%4.2f) grid glcolor("239 242 246") glwidth(0.16)) ///
     xtitle("综合得分") ytitle("核密度") ///
-    title("(a) classic 重叠核密度（全实线轮廓）") ///
+    title("(a) classic 重叠核密度（实线轮廓）") ///
     legend(order(1 "处理组" 2 "对照组") rows(1)) ///
     name(v27_ar1, replace) nodraw
 figset polish v27_ar1, legendcols(2)
@@ -92,7 +92,7 @@ twoway ///
     xlabel(20(20)100, grid glcolor("239 242 246") glwidth(0.16)) ///
     ylabel(0(0.01)0.045, format(%4.2f) grid glcolor("239 242 246") glwidth(0.16)) ///
     xtitle("综合得分") ytitle("核密度") ///
-    title("(b) arctic 重叠核密度（全实线轮廓）") ///
+    title("(b) arctic 重叠核密度（实线轮廓）") ///
     legend(order(1 "处理组" 2 "对照组") rows(1)) ///
     name(v27_ar2, replace) nodraw
 figset polish v27_ar2, legendcols(2)
@@ -110,7 +110,7 @@ twoway ///
     xlabel(20(20)100, grid glcolor("239 242 246") glwidth(0.16)) ///
     ylabel(0(0.01)0.045, format(%4.2f) grid glcolor("239 242 246") glwidth(0.16)) ///
     xtitle("综合得分") ytitle("频率密度") ///
-    title("(c) forest 柔对比叠加直方图") ///
+    title("(c) forest 叠加直方图") ///
     legend(order(1 "处理组" 2 "对照组") rows(1)) ///
     name(v27_hs1, replace) nodraw
 figset polish v27_hs1, legendcols(2)
@@ -128,14 +128,14 @@ twoway ///
     xlabel(20(20)100, grid glcolor("239 242 246") glwidth(0.16)) ///
     ylabel(0(0.01)0.045, format(%4.2f) grid glcolor("239 242 246") glwidth(0.16)) ///
     xtitle("综合得分") ytitle("频率密度") ///
-    title("(d) burgundy 柔对比叠加直方图") ///
+    title("(d) burgundy 叠加直方图") ///
     legend(order(1 "处理组" 2 "对照组") rows(1)) ///
     name(v27_hs2, replace) nodraw
 figset polish v27_hs2, legendcols(2)
 
 graph combine v27_ar1 v27_ar2 v27_hs1 v27_hs2, cols(2) ///
     xsize(9.4) ysize(6.5) iscale(0.56) imargin(small) ///
-    title("v2.7.0 重叠密度面积图与柔对比叠加直方图（fillstyle(contrast)）") ///
+    title("重叠核密度图与叠加直方图样式（fillstyle(contrast)）") ///
     name(v27_area_hist, replace)
 figset polish v27_area_hist, panelstrip
 figset export v27_area_hist using "demo_out/v270_area_hist_contrast", formats(png pdf) dpi(280) bwcheck replace

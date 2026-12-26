@@ -1,5 +1,5 @@
 *! demo_acadfig.do
-* Self-contained quick showcase of scheme-acadfig + figset v3.1.0
+* Self-contained quick showcase of scheme-acadfig + figset v3.2.0
 clear all
 set more off
 set seed 20261217

@@ -40,7 +40,7 @@ graph bar (asis) s1 s2 s3, over(yr, gap(85)) stack ///
     blabel(bar, position(center) format(%4.1f) size(small)) ///
     ylabel(0(25)100) yscale(range(0 103)) ///
     ytitle("构成占比 (%)") ///
-    title("纵向白缝堆叠柱图：结构占比演变 (2018–2023)") ///
+    title("纵向堆叠柱状图：结构占比演变 (2018–2023)") ///
     legend(order(1 "基础项" 2 "调节项" 3 "边际项") rows(1)) ///
     name(v31_stack, replace) nodraw
 figset polish v31_stack, xsize(5.8) ysize(4.5) legendcols(3)
@@ -78,13 +78,13 @@ figset set, style(compact) palette(classic) font(simsun_times) mathitalic
 * Note: pstyle(ci) uses linewidth(none) — never pass lcolor(none) to rarea!
 twoway ///
     (rarea lo1 hi1 t, sort pstyle(ci)) ///
-    (rcap lo1 hi1 t, lcolor("`c1'%72") lwidth(0.22) msize(small)) ///
+    (rcap lo1 hi1 t, pstyle(p1)) ///
     (connected b1 t, sort pstyle(p1)), ///
     yline(0, lcolor("148 163 184") lpattern(solid) lwidth(0.20)) ///
     xline(-1, lcolor("`c1'%60") lpattern(shortdash) lwidth(0.22)) ///
     xlabel(-4(1)4) ylabel(-0.04(0.04)0.12, format(%4.2f)) ///
     ytitle("对数产出响应") xtitle("") ///
-    title("(a) 无框雾带 + 细帽误差线（北欧石油蓝，pstyle(ci)）") ///
+    title("(a) 半透明置信带加误差棒（深青，pstyle(ci)）") ///
     legend(order(3 "政策效应估计" 1 "95% 置信区间") rows(1)) ///
     name(v31_es_a, replace) nodraw
 figset polish v31_es_a, legendcols(2)
@@ -97,14 +97,14 @@ twoway ///
     xline(-1, lcolor("`c2'%60") lpattern(shortdash) lwidth(0.22)) ///
     xlabel(-4(1)4) ylabel(-0.04(0.04)0.12, format(%4.2f)) ///
     ytitle("对数利润响应") xtitle("相对政策实施期数 t") ///
-    title("(b) 纯无框置信雾带风格（暖陶红，pstyle(ci2)）") ///
+    title("(b) 纯半透明置信带（陶红，pstyle(ci2)）") ///
     legend(order(2 "政策效应估计" 1 "95% 置信区间") rows(1)) ///
     name(v31_es_b, replace) nodraw
 figset polish v31_es_b, legendcols(2)
 
 graph combine v31_es_a v31_es_b, cols(1) ///
     xsize(5.8) ysize(5.2) iscale(0.74) imargin(tiny) ///
-    title("动态事件研究图：无框置信雾带双风格对照") ///
+    title("动态事件研究图：置信带与误差棒样式对照") ///
     name(v31_es_comb, replace)
 figset polish v31_es_comb, panelstrip
 figset export v31_es_comb using "demo_out/preview_v310_event_study", ///

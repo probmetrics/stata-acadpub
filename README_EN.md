@@ -99,41 +99,41 @@ figset, query
 | :---: | :---: |
 | ![Stata native vs acadfig](figures/preview_before_after.png) | ![Mixed typography export](figures/preview_mixed_polish.png) |
 
-#### `v3.1.0` Cross-Theme Airy Cohesion & White-Seam Stacked Bar Showcase
-All 8 themes sharing the unified Layer 1 editorial skeleton (`#4B5563` axes, `#E4E8EE` print-safe grids, `0.18` pure-white dividers, dual Rec.601 & CIE `L*` grayscale gates, and slate edge protection on pale `mono` bars).
+#### All 8 Palettes — Stacked Bar Overview
+All 8 themes share the same clean layout (`#4B5563` axes, `#E4E8EE` print-safe horizontal grids, `0.18` pure-white dividers, dual Rec.601 & CIE `L*` grayscale checks, and slate edge protection on pale `mono` bars).
 
-![acadfig v3.1.0 All-8 Themes Airy Editorial Cohesion Overview](figures/preview_v310_all8_cohesion.png)
+![All-8 Palettes Stacked Bar Overview](figures/preview_v310_all8_cohesion.png)
 
-#### `v3.1.0` Signature Empirical Charts: Vertical White-Seam Stacked Bar & Dual-Panel Event Study
-Rendered directly under default `classic` with zero manual bar overrides, borderless `%20` CI clouds (`pstyle(ci)` / `pstyle(ci2)`), and `panelstrip` subplot headers (full reproducible script in [examples/demo_v310_editorial.do](examples/demo_v310_editorial.do)).
+#### Empirical Research Charts: Vertical Stacked Bar & Dual-Panel Event Study
+Rendered directly under default `classic` with zero manual bar overrides, borderless `%20` CI bands (`pstyle(ci)` / `pstyle(ci2)`), same-color `rcap` whiskers (`pstyle(p1)`), and opt-in `panelstrip` subplot headers (full reproducible scripts in [examples/demo_v310_editorial.do](examples/demo_v310_editorial.do) and [examples/demo_v320_empirical_polish.do](examples/demo_v320_empirical_polish.do)).
 
-| Vertical 100% White-Seam Stacked Bar (Native Dividers & Labels) | Dual-Panel Dynamic Event Study (CI Cloud + Error Caps vs. Pure Cloud) |
+| Vertical 100% Stacked Bar (White Dividers & Centered Labels) | Dual-Panel Dynamic Event Study (CI Band + Error Bars vs. CI Band Only) |
 | :---: | :---: |
-| ![v3.1.0 Vertical White-Seam Stacked Bar Showcase](figures/preview_v310_stacked_bar.png) | ![v3.1.0 Dual-Panel Dynamic Event Study Showcase](figures/preview_v310_event_study.png) |
+| ![Vertical Stacked Bar Showcase](figures/preview_v310_stacked_bar.png) | ![Dual-Panel Dynamic Event Study Showcase](figures/preview_v310_event_study.png) |
 
 #### Print-Calibrated Bars: Color vs. B&W Grayscale Proof
 `palette(cblind)` min gray gap `35.99` (`ΔL* = 11.7`); `barstyle(diverging)` min gray gap `35.42` (`ΔL* = 11.6`); right column rendered directly via `bwcheck`.
 
 ![Print-Calibrated Bars Color vs B&W Proof](figures/preview_v240_bars_print.png)
 
-#### `v2.5.0` Visual Upgrades
-Slim 2D contour colorbar with mixed-font `ztitle`, series-rimmed `graph box` with translucent outliers, and crisp `>= 7 pt` stacked-bar labels (see [examples/demo_v250_features.do](examples/demo_v250_features.do)).
+#### Advanced Chart Types (2D Contour, Boxplots & Stacked-Bar Labels)
+2D contour colorbar with mixed-font `ztitle`, series-rimmed `graph box` with translucent outliers, and crisp `>= 7 pt` stacked-bar labels (see [examples/demo_v250_features.do](examples/demo_v250_features.do)).
 
-![v2.5.0 2D Contour, Boxplot, and Crisp Label Showcase](figures/preview_v250_visual_upgrades.png)
+![2D Contour, Boxplot, and Stacked-Bar Label Showcase](figures/preview_v250_visual_upgrades.png)
 
-#### `v2.6.0` Global Visual Upgrades
-`markstyle(contrast)` hue-faithful dark-vs-light markers, one-click `panelstrip` cool-gray subplot headers, and `fixmarkers` 3D marker restoration (see [examples/demo_v260_visual_globals.do](examples/demo_v260_visual_globals.do)).
+#### High-Contrast Scatter Markers, Subplot Headers & Scatter Restoration
+`markstyle(contrast)` hue-faithful dark-vs-light markers, opt-in `panelstrip` cool-gray subplot headers, and `fixmarkers` marker restoration (see [examples/demo_v260_visual_globals.do](examples/demo_v260_visual_globals.do)).
 
 | `markstyle(contrast)` + `panelstrip` (4 Palettes) | `fixmarkers` Flattened Scatter Restoration (Before / After) |
 | :---: | :---: |
-| ![v2.6.0 Contrast Markers and Panel Strips](figures/preview_v260_contrast_4palettes.png) | ![v2.6.0 Fixmarkers Before and After](figures/preview_v260_fixmarkers_compare.png) |
+| ![Contrast Markers and Panel Strips](figures/preview_v260_contrast_4palettes.png) | ![Fixmarkers Before and After](figures/preview_v260_fixmarkers_compare.png) |
 
-#### `v2.7.0` Contrast Fill Extension
-`fillstyle(contrast)` & one-line `preset(contrast)`: zero-manual-RGB grouped boxplots, solid-outline overlaid density areas, and gentle-contrast overlaid histograms (see [examples/demo_v270_fillstyle_contrast.do](examples/demo_v270_fillstyle_contrast.do)).
+#### Contrast Fills for Grouped Boxplots, Overlaid Densities & Histograms
+`fillstyle(contrast)` & `preset(contrast)`: zero-manual-RGB grouped boxplots, solid-outline overlaid density areas, and overlaid histograms (see [examples/demo_v270_fillstyle_contrast.do](examples/demo_v270_fillstyle_contrast.do)).
 
-| `preset(contrast)` 4-Palette Grouped Boxplots | `fillstyle(contrast)` Solid-Outline Density Areas & Gentle Histograms |
+| `preset(contrast)` 4-Palette Grouped Boxplots | `fillstyle(contrast)` Overlaid Density Areas & Histograms |
 | :---: | :---: |
-| ![v2.7.0 Grouped Boxplot Contrast Showcase](figures/preview_v270_box_contrast_4palettes.png) | ![v2.7.0 Overlaid Density Area and Histogram Contrast Showcase](figures/preview_v270_area_hist_contrast.png) |
+| ![Grouped Boxplot Contrast Showcase](figures/preview_v270_box_contrast_4palettes.png) | ![Overlaid Density Area and Histogram Contrast Showcase](figures/preview_v270_area_hist_contrast.png) |
 
 ---
 

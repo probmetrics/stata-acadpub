@@ -49,7 +49,7 @@ twoway ///
     (connected b_med N, sort pstyle(p2) lpattern(dash) msymbol(T)), ///
     xlabel(20 25 30 35 40 42) ylabel(60(10)100) yscale(range(58 101)) xscale(range(19 43.4)) ///
     xtitle("缴费年限（年）") ytitle("15年价值占各年限价值比例 (%)") ///
-    title("(a) 默认无底色区间（纯 rcap + pstyle(p1/p2)）") ///
+    title("(a) 无底色误差棒区间（rcap + pstyle(p1/p2)）") ///
     legend(order(2 "净APW占比（P10–P90）" 4 "待遇现值占比（P10–P90）") rows(1)) ///
     name(v32_q_clean, replace) nodraw
 figset polish v32_q_clean, legendcols(2)
@@ -64,13 +64,13 @@ twoway ///
     (connected b_med N, sort pstyle(p2) lpattern(dash) msymbol(T)), ///
     xlabel(20 25 30 35 40 42) ylabel(60(10)100) yscale(range(58 101)) xscale(range(19 43.4)) ///
     xtitle("缴费年限（年）") ytitle("15年价值占各年限价值比例 (%)") ///
-    title("(b) 可选雾带叠加（显式加 rarea）") ///
+    title("(b) 叠加半透明置信带（显式加 rarea）") ///
     legend(order(3 "净APW占比（P10–P90）" 6 "待遇现值占比（P10–P90）") rows(1)) ///
     name(v32_q_shade, replace) nodraw
 figset polish v32_q_shade, legendcols(2)
 
 graph combine v32_q_clean v32_q_shade, cols(2) xsize(8.6) ysize(3.9) iscale(0.88) imargin(small) ///
-    title("v3.2.0 区间呈现：默认无底色同色细帽 vs. 可选雾带叠加") ///
+    title("置信区间样式对照：纯误差棒 vs. 叠加半透明置信带") ///
     name(v32_fig1, replace)
 figset polish v32_fig1
 figset export v32_fig1 using "`outdir'/v32_fig1_ci_clean_vs_shade", formats(png pdf) dpi(320) replace
@@ -124,7 +124,7 @@ twoway (rcap d_lo d_hi q, pstyle(p2)) (connected d_m q, sort pstyle(p2) lpattern
 figset polish v32_22d
 
 graph combine v32_22a v32_22b v32_22c v32_22d, cols(2) xsize(8.4) ysize(6.2) iscale(0.68) imargin(small) ///
-    title("财政覆盖缺口五分位与制度参数（v3.2.0 无底色区间 + 外框字号校准）") ///
+    title("财政覆盖缺口五分位与制度参数（2×2 合图外框字号校准）") ///
     note("注：纵轴与财政覆盖缺口均剔除省份—年份均值；误差棒为 95% 置信区间。") ///
     name(v32_fig2, replace)
 figset polish v32_fig2
@@ -160,7 +160,7 @@ twoway ///
     xline(10.0, lcolor("`c2'") lpattern(dash) lwidth(0.30)) ///
     xlabel(4(2)16) ylabel(0(250)1000) yscale(range(0 1090)) ///
     xtitle("应纳税所得额（万元）") ytitle("企业数量（个）") ///
-    title("v3.2.0 群聚直方图（r(hist_baropt) + barbase 贴零轴）") ///
+    title("群聚直方图示例（r(hist_baropt) 与 barbase 贴零轴）") ///
     legend(order(2 "实际分布" 3 "反事实分布" 1 "排除区间") rows(1)) ///
     name(v32_fig3, replace) nodraw
 figset polish v32_fig3, xsize(6.2) ysize(4.1) legendcols(3) barbase
@@ -210,7 +210,7 @@ twoway ///
     xlabel(1 "最低档" 2 "25%档位" 3 "中间档" 4 "75%档位" 5 "最高档", noticks) ///
     ylabel(0(1)4) yscale(range(0 4.15)) xscale(range(0.45 5.55)) ///
     xtitle("") ytitle("精算财富构成（2023年不变价万元）") ///
-    title("v3.2.0 堆叠柱（preset(journal_cn) 自动中文刻度 + pstyle 白缝 + barbase）") ///
+    title("堆叠柱状图示例（preset(journal_cn) 与 barbase 贴零轴）") ///
     legend(order(1 "基础养老金财富" 2 "补贴财富" 3 "自缴精算净值") rows(1)) ///
     name(v32_fig4, replace) nodraw
 figset polish v32_fig4, xsize(6.2) ysize(4.2) legendcols(3) barbase

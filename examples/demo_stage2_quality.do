@@ -31,7 +31,7 @@ figset
 figset, style(wide) palette(cblind)
 graph bar (asis) s1 s2 s3, over(grp) ///
     blabel(bar, format(%4.1f) size(small)) ///
-    ytitle("构成占比 (%)") title("分组柱图示例（cblind 打印灰度校准）") ///
+    ytitle("构成占比 (%)") title("分组柱状图示例（cblind 黑白打印校准）") ///
     legend(order(1 "类型一 (蓝)" 2 "类型二 (橙)" 3 "类型三 (深青绿)")) ///
     name(ex_cblind_bar, replace)
 figset, polish name(ex_cblind_bar) font(simsun_times) ///
@@ -43,7 +43,7 @@ figset, polish name(ex_cblind_bar) font(simsun_times) ///
 figset, style(wide) palette(classic) barstyle(diverging)
 graph bar (asis) s1 s2 s3, over(grp) ///
     blabel(bar, format(%4.1f) size(small)) ///
-    ytitle("占比 (%)") title("三分类语义分歧柱图（barstyle(diverging)）") ///
+    ytitle("占比 (%)") title("三分类对比柱状图（barstyle(diverging)）") ///
     legend(order(1 "改善 (深蓝)" 2 "中间状态 (浅灰)" 3 "恶化 (陶红)")) ///
     name(ex_div_bar, replace)
 figset, polish name(ex_div_bar) font(simsun_times) ///

@@ -46,7 +46,7 @@ twoway contour z y x, ccuts(1.6(0.2)2.6) ///
     xlabel(1(1)5) ylabel(1(1)5) zlabel(1.6(0.2)2.6, format(%3.1f)) ///
     xtitle("财政缺口分位指数 G") ytitle("抚养负担分位指数 A") ///
     ztitle("均衡指标中位数（APW）") ///
-    title("(a) 二维等高面与纤细色条") ///
+    title("(a) 二维等高面与色条") ///
     name(v25_p1_contour, replace)
 figset polish v25_p1_contour
 
@@ -157,7 +157,7 @@ figset polish v25_hm_cb
 graph combine v25_hm_main v25_hm_cb, rows(1) imargin(0 0 0 0) ///
     graphregion(margin(l=1.0 r=1.0 t=1.5 b=1.5)) ///
     xsize(6.2) ysize(3.9) iscale(1.0) ///
-    title("零依赖原生 5×5 连续渐变热力矩阵") ///
+    title("原生 5×5 连续渐变热力图") ///
     name(v25_heatmap5x5, replace)
 figset polish v25_heatmap5x5
 figset export v25_heatmap5x5 using "demo_out/v250_heatmap5x5", formats(png pdf) dpi(320) replace
@@ -176,7 +176,7 @@ gen double y_b = 96 - 1.4 * grp + rnormal(0, 2.8) + (runiform() < 0.04) * rnorma
 figset set, style(default) palette(classic) spines(open) font(simsun_times) mathitalic
 graph box y_a y_b, over(grp) ///
     ytitle("现值比例 (%)") ///
-    title("(b) 原生盒箱图分层描边与离群点") ///
+    title("(b) 分组盒箱图与离群点") ///
     legend(order(1 "基准待遇现值" 2 "净精算现值")) ///
     name(v25_p2_box, replace)
 figset polish v25_p2_box
@@ -215,7 +215,7 @@ twoway ///
     xlabel(2018(1)2023) ylabel(0(0.5)3.0, format(%3.1f)) ///
     xscale(range(2017.4 2023.6)) yscale(range(0 3.05)) ///
     xtitle("观测年份（2018–2023）") ytitle("精算财富构成（万元）") ///
-    title("(c) 默认清晰数值标注与窄段外置") ///
+    title("(c) 堆叠柱状图数值标注") ///
     legend(order(1 "基础部分" 2 "补贴部分" 3 "自缴部分") rows(1)) ///
     name(v25_p3_stack, replace)
 figset polish v25_p3_stack
@@ -225,7 +225,7 @@ figset polish v25_p3_stack
 * =============================================================================
 graph combine v25_p1_contour v25_p2_box v25_p3_stack, cols(3) ///
     xsize(15.2) ysize(4.5) iscale(0.72) ///
-    title("acadfig 视觉深化示例：二维色条、盒箱层次与清晰数值标注") ///
+    title("acadfig 进阶图型示例：二维等高面、盒箱图与堆叠柱标注") ///
     name(v25_preview, replace)
 figset polish v25_preview
 if `"`preview_png'"' != "" {
@@ -350,7 +350,7 @@ if _rc == 0 {
         xlabel(-2(1)2, grid glcolor("239 242 246") glwidth(0.16)) ///
         ylabel(-2(2)4, grid glcolor("239 242 246") glwidth(0.16)) ///
         legend(order(1 "东部样本" 2 "中部样本" 3 "西部样本") rows(1)) ///
-        title("分组分箱散点与线性拟合（classic 配色与立体标记）") ///
+        title("分组分箱散点与线性拟合（classic 配色）") ///
         xtitle("解释变量 x") ytitle("结果变量 y") ///
         xsize(6.8) ysize(3.7) ///
         name(v25_bs2_jewel, replace)

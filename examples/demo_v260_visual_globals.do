@@ -39,7 +39,7 @@ save "`sim'", replace
 * 1. Zero-Dependency 4-Palette Showcase of markstyle(contrast) + panelstrip
 * =============================================================================
 local pnames "classic cblind forest mono"
-local ptits  `""(a) classic（亮天蓝 × 暖陶红）" "(b) cblind（深钴蓝 × 亮朱橘）" "(c) forest（深松绿 × 亮浅铜）" "(d) mono（深黑曜 × 亮银灰）""'
+local ptits  `""(a) classic（浅蓝 × 陶红）" "(b) cblind（深蓝 × 浅橙）" "(c) forest（深绿 × 浅铜）" "(d) mono（深灰 × 浅灰）""'
 local plab1  `""东部样本" "东部样本" "东部样本" "东部样本""'
 local plab2  `""中部样本" "中部样本" "中部样本" "中部样本""'
 forvalues i = 1/4 {
@@ -62,13 +62,13 @@ forvalues i = 1/4 {
 
 graph combine v26_cp1 v26_cp2 v26_cp3 v26_cp4, cols(2) ///
     xsize(9.4) ysize(6.5) iscale(0.56) imargin(small) ///
-    title("v2.6.0 强明暗对比标记与一键子图灰条（markstyle(contrast) + panelstrip）") ///
+    title("分组散点图明暗对比与子图标题条（markstyle(contrast) + panelstrip）") ///
     name(v26_contrast_4pal, replace)
 figset polish v26_contrast_4pal, panelstrip
 figset export v26_contrast_4pal using "demo_out/v260_contrast_4palettes", formats(png pdf) dpi(280) replace
 
 local p2names "arctic sienna scarlet burgundy"
-local p2tits  `""(e) arctic（亮冰青 × 深峡湾灰蓝）" "(f) sienna（焦赭棕 × 亮石灰岩）" "(g) scarlet（朱漆红 × 亮钢蓝）" "(h) burgundy（酒红 × 亮雾银灰）""'
+local p2tits  `""(e) arctic（浅青 × 深灰）" "(f) sienna（赤陶 × 浅灰）" "(g) scarlet（朱红 × 浅蓝）" "(h) burgundy（酒红 × 浅灰）""'
 forvalues i = 1/4 {
     local pal : word `i' of `p2names'
     local tit : word `i' of `p2tits'
@@ -89,7 +89,7 @@ forvalues i = 1/4 {
 
 graph combine v26_c2_1 v26_c2_2 v26_c2_3 v26_c2_4, cols(2) ///
     xsize(9.4) ysize(6.5) iscale(0.56) imargin(small) ///
-    title("v2.6.0 其余四套调色板同色系明暗对比（arctic / sienna / scarlet / burgundy）") ///
+    title("其余四套配色散点明暗对比（arctic / sienna / scarlet / burgundy）") ///
     name(v26_contrast_other4, replace)
 figset polish v26_contrast_other4, panelstrip
 figset export v26_contrast_other4 using "demo_out/v260_contrast_other4", formats(png pdf) dpi(280) replace
@@ -105,7 +105,7 @@ twoway ///
     (lfit y x if grp==2, pstyle(p2line)), ///
     xlabel(-2(1)3, grid glcolor("239 242 246") glwidth(0.16)) ///
     ylabel(-4(2)4, grid glcolor("239 242 246") glwidth(0.16)) ///
-    title("(a) 外部包扁平单色点（修复前）") xtitle("解释变量 x") ytitle("结果变量 y") ///
+    title("(a) 默认纯色散点（修复前）") xtitle("解释变量 x") ytitle("结果变量 y") ///
     legend(order(1 "东部样本" 2 "中部样本") rows(1)) ///
     name(v26_fm_pre, replace) nodraw
 figset polish v26_fm_pre, panelstrip
@@ -117,14 +117,14 @@ twoway ///
     (lfit y x if grp==2, pstyle(p2line)), ///
     xlabel(-2(1)3, grid glcolor("239 242 246") glwidth(0.16)) ///
     ylabel(-4(2)4, grid glcolor("239 242 246") glwidth(0.16)) ///
-    title("(b) 一行 fixmarkers 恢复立体标记（修复后）") xtitle("解释变量 x") ytitle("") ///
+    title("(b) 启用 fixmarkers 后（修复后）") xtitle("解释变量 x") ytitle("") ///
     legend(order(1 "东部样本" 2 "中部样本") rows(1)) ///
     name(v26_fm_post, replace) nodraw
 figset polish v26_fm_post, panelstrip fixmarkers
 
 graph combine v26_fm_pre v26_fm_post, cols(2) ///
     xsize(7.4) ysize(3.85) imargin(small) ///
-    title("v2.6.0 一键修复扁平散点标记（figset polish, fixmarkers）") ///
+    title("散点标记样式修复对照（figset polish, fixmarkers）") ///
     name(v26_fm_compare, replace)
 figset polish v26_fm_compare
 figset export v26_fm_compare using "demo_out/v260_fixmarkers_compare", formats(png pdf) dpi(280) replace
@@ -177,7 +177,7 @@ if _rc == 0 {
         xlabel(-2(1)2, grid glcolor("239 242 246") glwidth(0.16)) ///
         ylabel(-2(2)4, grid glcolor("239 242 246") glwidth(0.16)) ///
         legend(order(1 "东部样本" 2 "中部样本" 3 "西部样本") rows(1)) ///
-        title("分组分箱散点拟合（binscatter2 + fixmarkers 一键立体化）") ///
+        title("分组分箱散点拟合（binscatter2 + fixmarkers）") ///
         xtitle("解释变量 x") ytitle("结果变量 y") xsize(6.8) ysize(3.7) ///
         name(v26_bs2, replace)
     figset polish v26_bs2, fixmarkers
@@ -194,7 +194,7 @@ if _rc == 0 {
     local c3 "`r(c3)'"
     binsreg y x, by(grp) nbins(12) bycolors(`""`c1'""' `""`c2'""' `""`c3'""') ///
         legend(order(1 "东部样本" 2 "中部样本" 3 "西部样本") rows(1)) ///
-        title("非参分箱散点图（binsreg + fixmarkers 一键立体化）") ///
+        title("非参分箱散点图（binsreg + fixmarkers）") ///
         xtitle("解释变量 x") ytitle("结果变量 y") xsize(6.8) ysize(3.7) ///
         name(v26_br, replace)
     figset polish v26_br, fixmarkers
