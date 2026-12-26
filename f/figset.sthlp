@@ -1,6 +1,6 @@
 {smcl}
-{* *! version 2.7.2  20dec2026}{...}
-{vieweralsosee "acadpub" "help acadpub"}{...}
+{* *! version 3.0.0  26dec2026}{...}
+{vieweralsosee "acadfig" "help acadfig"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "[G-2] graph set" "help graph_set"}{...}
 {vieweralsosee "[G-2] graph combine" "help graph_combine"}{...}
@@ -13,7 +13,7 @@
 {viewerjumpto "Examples" "figset##examples"}{...}
 {viewerjumpto "Technical Remarks" "figset##remarks"}{...}
 {viewerjumpto "Author" "figset##author"}{...}
-{right:package {bf:acadpub} v2.7.2 ({browse "https://github.com/probmetrics/stata-acadpub":GitHub})}
+{right:package {bf:acadfig} v3.0.0 ({browse "https://github.com/probmetrics/acadfig-stata":GitHub})}
 {hline}
 {title:Title}
 
@@ -90,7 +90,7 @@ contrast across all 8 palettes, e.g. bright sky-blue circles vs. deep terracotta
 triangles on {bf:classic}; ideal for overlapping scatter clouds and multi-panel
 scatter comparisons){p_end}
 {synopt:{opt fillstyle(string)}}box, area & overlaid-histogram fill contrast
-mode: {bf:default} (standard scheme fills; preserves 5-char {cmd:_ap6_*} codes)
+mode: {bf:default} (standard scheme fills; preserves 5-char {cmd:_af6_*} codes)
 or {bf:contrast} (hue-faithful dark-vs-light contrast across all 8 palettes:
 grouped {cmd:graph box} with Delta L* = 35.2-51.7 & matching outlier markers,
 overlaid {cmd:twoway area} with Delta L* = 20.4-28.9 & strictly solid outlines,
@@ -179,7 +179,7 @@ targets; {opt noreplace} aborts before writing if any target exists. In this
 transitional release, omitting both permits backward-compatible overwrites
 with a notice{p_end}
 {synopt:{opt bundlescheme}}optional with {cmd:gph} export: copy the active
-generated child scheme ({cmd:scheme-_ap6_*.scheme}) beside the exported
+generated child scheme ({cmd:scheme-_af6_*.scheme}) beside the exported
 {cmd:.gph} file for self-contained cold-session sharing (omitted by default to
 keep output folders clean; use {cmd:figset use} to reopen dynamically){p_end}
 {synopt:{opt bwcheck}}Windows only: when {bf:png} is exported, also render
@@ -206,7 +206,7 @@ base colors ({cmd:r(c1)}-{cmd:r(c12)}), translucent bar fills
 {cmd:r(ci_area)}), and jewel marker/area/histogram specs without modifying
 active scheme, globals, device fonts, {cmd:e()}, or graphs{p_end}
 {synopt:{cmd:figset use}}cross-session LiveGPH loader: inspects the saved
-{cmd:.gph} scheme header, regenerates any missing dynamic {cmd:_ap6_*} child
+{cmd:.gph} scheme header, regenerates any missing dynamic {cmd:_af6_*} child
 scheme in cache, and opens the graph via {cmd:graph use} without falling back
 to {cmd:s2color}{p_end}
 {synopt:{cmd:figset check}}strictly read-only publication diagnostics:
@@ -234,7 +234,7 @@ Stata 16/17 and macOS/Linux not yet tested); zero third-party packages.
 {title:Description}
 
 {pstd}
-{cmd:figset} pairs with {help acadpub:scheme-acadpub.scheme} to provide a
+{cmd:figset} pairs with {help acadfig:scheme-acadfig.scheme} to provide a
 complete, zero-dependency publication workflow across quantitative social
 sciences and empirical research. It enforces pure-white open-spine canvases,
 plot-area centered borderless bottom legends, four-way B&W orthogonal
@@ -245,14 +245,14 @@ multi-line bilingual text splitting, and atomic multi-format export.
 
 {pstd}
 Calling bare {cmd:figset} (no options) restores the package baseline
-({cmd:scheme=acadpub}, {cmd:style=default}, {cmd:palette=classic},
+({cmd:scheme=acadfig}, {cmd:style=default}, {cmd:palette=classic},
 {cmd:barstyle=categorical}, {cmd:spines=open}, {cmd:markstyle=jewel},
 {cmd:fillstyle=default}, {cmd:histstyle=default}, {cmd:font=default}, and resets mixed/math-italic
 toggles to off) without altering persistent {cmd:graph set} device fonts.
 Whenever non-baseline combinations are chosen, {cmd:figset} deterministically
 synthesizes, validates, and caches a versioned child scheme named
-{cmd:_ap6_<codes>_<palette>.scheme} in {cmd:c(tmpdir)/acadpub_cache_v270}
-inheriting from {bf:acadpub}, appends that dedicated directory via
+{cmd:_af6_<codes>_<palette>.scheme} in {cmd:c(tmpdir)/acadfig_cache_v300}
+inheriting from {bf:acadfig}, appends that dedicated directory via
 {cmd:adopath +}, and never calls {cmd:discard} -- so stored estimation
 results ({cmd:e()}) and other in-memory graphs remain untouched. {cmd:figset}
 is {cmd:rclass} and returns structured execution counts and paths in
@@ -401,7 +401,7 @@ with very long left-axis labels (such as 14-19 Chinese characters on
 {cmd:figset polish} automatically compensates Stata's UTF-8 {cmd::_length}
 over-allocation (~1.87 em per CJK character vs. 1.00 em actual glyph width)
 before legend layout so excess empty left margin is reclaimed (idempotent,
-LiveGPH-persistent, and zero-overhead on ASCII/numeric axes). {bf:acadpub}
+LiveGPH-persistent, and zero-overhead on ASCII/numeric axes). {bf:acadfig}
 intentionally keeps {cmd:yesno title_span no} by default so standard vertical
 single-Y charts remain centered over their plot region; add native
 {cmd:title("...", span)} (and optionally {cmd:legend(..., span)}) on
@@ -411,13 +411,13 @@ wide-margin horizontal charts when canvas-centered titles are desired.
 
 {pstd}
 {bf:Cross-session LiveGPH} ({cmd:figset use} / {opt bundlescheme}): Dynamic
-child schemes ({cmd:_ap6_*}) are cached in {cmd:c(tmpdir)/acadpub_cache_v270}.
+child schemes ({cmd:_af6_*}) are cached in {cmd:c(tmpdir)/acadfig_cache_v300}.
 When exporting {cmd:formats(... gph)} from a dynamic scheme, {cmd:figset}
 prints a portability note without cluttering your output folder. To reopen that
-{cmd:.gph} in a fresh Stata session or on another machine with {bf:acadpub}
+{cmd:.gph} in a fresh Stata session or on another machine with {bf:acadfig}
 installed, run {cmd:figset use "path/fig.gph", name(g1) replace} (or
 Stata's native {cmd:name(g1, replace)} syntax) -- it reads
-the embedded scheme name, regenerates any missing {cmd:_ap6_*} scheme into the
+the embedded scheme name, regenerates any missing {cmd:_af6_*} scheme into the
 cache, and opens the graph cleanly with zero {cmd:s2color} fallback. If sharing
 a standalone {cmd:.gph} with collaborators, pass {opt bundlescheme} to
 {cmd:figset export} to copy the active {cmd:.scheme} alongside the {cmd:.gph}.
@@ -425,7 +425,7 @@ a standalone {cmd:.gph} with collaborators, pass {opt bundlescheme} to
 {pstd}
 {bf:Third-party plotting packages} (zero runtime dependency; optional community
 packages tested independently):{p_end}
-{p 8 12 2}- {cmd:coefplot}: automatically inherits the active {bf:acadpub}
+{p 8 12 2}- {cmd:coefplot}: automatically inherits the active {bf:acadfig}
 palette, scheme weights, and cool-gray {cmd:by()} facet header strips; pair
 with {cmd:figset polish, fontscope(labels)} to unify Chinese coefficient
 labels in {bf:SimSun} and keep {bf:(a)-(h)} facet tags upright. For nested
@@ -458,7 +458,7 @@ bottom legend and apply unified cool-gray full-width subplot header strips
 (see {cmd:examples/demo_v260_visual_globals.do}).{p_end}
 
 {pstd}
-{bf:2D heatmaps, boxplots & stacked-bar labels}: {bf:acadpub} ships slim
+{bf:2D heatmaps, boxplots & stacked-bar labels}: {bf:acadfig} ships slim
 {cmd:clegend} colorbars ({cmd:clegend_width 4.0}) with widened cool-blue
 contour ramps and mixed-font {cmd:ztitle}, series-rimmed {cmd:graph box}
 outlines with airy translucent outliers ({cmd:symbolsize 0.88}), and enlarged
@@ -490,7 +490,7 @@ changing pre-plot scheme state; rejects pre-plot/export options).{p_end}
 (inherits session {opt exportformats()}/{opt exportdpi()} when omitted; single-call
 overrides never write back).{p_end}
 {p 8 12 2}{cmd:figset use "fig1.gph", name(g1) replace} {hline 1}
-cross-session LiveGPH opener (reconstructs missing dynamic {cmd:_ap6_*} schemes
+cross-session LiveGPH opener (reconstructs missing dynamic {cmd:_af6_*} schemes
 automatically before calling {cmd:graph use}).{p_end}
 {p 8 12 2}{cmd:figset query} / {cmd:restore} / {cmd:reset} / {cmd:clearcache}
 {hline 1} equivalent to {cmd:figset, query} / {cmd:restore} / {cmd:reset} /
@@ -612,8 +612,8 @@ luminous tints and softened mid-light rims for crisp separation in color and B&W
 overlaid {cmd:twoway area} / {cmd:rarea}, and multi-group overlaid histogram
 tokens returned by {cmd:figset colors}:
 
-{p 8 12 2}{bf:default} {hline 1} (Default) Standard {bf:acadpub} box, area,
-and histogram fills; preserves 5-character {cmd:_ap6_*} scheme codes.{p_end}
+{p 8 12 2}{bf:default} {hline 1} (Default) Standard {bf:acadfig} box, area,
+and histogram fills; preserves 5-character {cmd:_af6_*} scheme codes.{p_end}
 {p 8 12 2}{bf:contrast} {hline 1} Extends the exact same hue-faithful
 dark-vs-light polarity across all 8 palettes: grouped {cmd:graph box}
 ({it:Delta L*} 35.2-51.7 with matching dark/light outlier markers), overlaid
@@ -967,12 +967,18 @@ console/batch mode even when an explicit device font is requested.{p_end}
 {pstd}
 4. {it:Replication-package bundling}: For coauthor-safe reproducibility
 without altering global {cmd:PLUS}, copy {cmd:a/}, {cmd:f/}, and {cmd:s/}
-into e.g. {cmd:code/stata-acadpub/} and call
-{cmd:adopath ++ "code/stata-acadpub"} before {cmd:figset}.
+into e.g. {cmd:code/acadfig-stata/} and call
+{cmd:adopath ++ "code/acadfig-stata"} before {cmd:figset}.
 
 
 {marker author}{...}
-{title:Acknowledgments, Author & License}
+{title:AcadPub Suite, Acknowledgments, Author & License}
+
+{pstd}
+{bf:acadfig} ({cmd:acadfig-stata}, formerly {cmd:acadpub} in v2.x) is the Stata
+graphics module of the {bf:AcadPub Suite} academic publishing workflow alongside
+{bf:acadpaper} (LaTeX/LyX manuscript templates) and {bf:acadtalk-beamer}
+(Beamer slide templates).
 
 {pstd}
 Inspired by Asjad Naqvi's
@@ -982,8 +988,8 @@ Jann's {bf:grstyle}/{bf:palettes}/{bf:colrspace}, Masataka Okabe & Kei Ito's
 CUD, and Paul Tol's scientific color schemes.
 
 {pstd}
-Package {bf:acadpub} ({cmd:figset} and scheme {bf:acadpub}) v2.7.2, MIT
+Package {bf:acadfig} ({cmd:figset} and scheme {bf:acadfig}) v3.0.0, MIT
 License.{break}
 Maintainer: {browse "https://github.com/probmetrics":probmetrics}{break}
 Repository:
-{browse "https://github.com/probmetrics/stata-acadpub":https://github.com/probmetrics/stata-acadpub}{p_end}
+{browse "https://github.com/probmetrics/acadfig-stata":https://github.com/probmetrics/acadfig-stata}{p_end}

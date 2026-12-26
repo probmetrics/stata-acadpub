@@ -6,7 +6,7 @@ clear all
 set more off
 
 di as text _n "################################################################"
-di as result "stata-acadpub Stage 3 Regression Runner (AP-14, AP-15, AP-16, T4)"
+di as result "acadfig-stata Stage 3 Regression Runner (AP-14, AP-15, AP-16, T4)"
 di as text "Stata " c(stata_version) " | OS: " c(os) " | Machine: " c(machine_type)
 di as text "Date: " c(current_date) " " c(current_time)
 di as text "################################################################"

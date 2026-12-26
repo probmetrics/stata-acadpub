@@ -1,20 +1,20 @@
 {smcl}
-{* *! version 2.7.2  20dec2026}{...}
+{* *! version 3.0.0  26dec2026}{...}
 {vieweralsosee "figset" "help figset"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "[G-2] set scheme" "help set_scheme"}{...}
 {vieweralsosee "[G-2] graph combine" "help graph_combine"}{...}
-{viewerjumpto "Overview" "acadpub##overview"}{...}
-{viewerjumpto "Quick Switcher" "acadpub##switcher"}{...}
-{viewerjumpto "Acknowledgments & License" "acadpub##author"}{...}
-{right:{browse "https://github.com/probmetrics/stata-acadpub":acadpub v2.7.2 (GitHub)}}
+{viewerjumpto "Overview" "acadfig##overview"}{...}
+{viewerjumpto "Quick Switcher" "acadfig##switcher"}{...}
+{viewerjumpto "AcadPub Suite & License" "acadfig##author"}{...}
+{right:{browse "https://github.com/probmetrics/acadfig-stata":acadfig v3.0.0 (GitHub)}}
 {hline}
 {title:Title}
 
 {phang}
-{bf:acadpub} {hline 2} Publication-grade Stata graphics scheme
-({bf:scheme-acadpub.scheme}) and interactive {help figset} toolkit
-for social sciences and empirical research{p_end}
+{bf:acadfig} {hline 2} Publication-grade Stata graphics scheme
+({bf:scheme-acadfig.scheme}) and interactive {help figset} toolkit
+for social sciences and empirical research (part of {bf:AcadPub Suite}){p_end}
 
 
 {marker overview}{...}
@@ -24,20 +24,21 @@ for social sciences and empirical research{p_end}
 {it:Requirements: Stata 16.0 or higher (s2color-compatible; verified on Windows Stata 18.0; Stata 16/17 and macOS/Linux not yet tested). Zero third-party dependencies.}
 
 {pstd}
-{bf:acadpub} provides a publication-ready default Stata graphics scheme paired
-with the {help figset} control command. Designed across quantitative social
-sciences and empirical research (including economics, political science,
-sociology, management, public policy, education, and demography), it
-establishes pure-white open-spine canvases, plot-centered borderless bottom
-legends, four-way B&W orthogonal line/marker differentiation across 12+
-series, translucent {cmd:jewel} scatter markers and bars with darker crisp
-rims, series-rimmed boxplots with airy translucent outliers, slim 2D contour
-colorbars, readable default bar/note/marker labels (>= 7 pt at 160 mm),
-white-separated pie slices, and calibrated title/axis/note spacing.
+{bf:acadfig} (formerly {bf:acadpub} in {cmd:v2.x}) provides a publication-ready
+default Stata graphics scheme paired with the {help figset} control command.
+Designed across quantitative social sciences and empirical research (including
+economics, political science, sociology, management, public policy, education,
+and demography), it establishes pure-white open-spine canvases, plot-centered
+borderless bottom legends with content-aware 2-column spacing, four-way B&W
+orthogonal line/marker differentiation across 12+ series, translucent
+{cmd:jewel} scatter markers and bars with darker crisp rims, series-rimmed
+boxplots with airy translucent outliers, slim 2D contour colorbars, readable
+default bar/note/marker labels (>= 7 pt at 160 mm), white-separated pie slices,
+and calibrated title/axis/note spacing.
 
 {pstd}
 You can use the baseline theme directly via native Stata syntax
-({stata set scheme acadpub}) or access all 8 audited palettes, 5 layout
+({stata set scheme acadfig}) or access all 8 audited palettes, 5 layout
 ratios, {cmd:markstyle(jewel|clean|contrast)}, {cmd:fillstyle(default|contrast)},
 {cmd:histstyle(default|crisp)},
 {cmd:barstyle(categorical|ladder|diverging|diverging_rev)},
@@ -86,7 +87,7 @@ publication diagnostics ({cmd:figset check}) via {help figset}.
 
 {pstd}4. Typical 2-step & {cmd:graph combine} usage:{p_end}
 {phang2}Pre-plot options ({cmd:style()}, {cmd:palette()}, {cmd:markstyle()},
-{cmd:histstyle()}, etc.) affect subsequent graphs; post-plot
+{cmd:fillstyle()}, {cmd:histstyle()}, etc.) affect subsequent graphs; post-plot
 {cmd:figset, polish} formats bottom legends, protects
 {cmd:noticks}/category gaps, splits mixed CJK/Latin fonts, and exports. For
 {cmd:graph combine}, use {cmd:figset, style(compact)} and run
@@ -96,7 +97,13 @@ spelled in full): {help figset}.{p_end}
 
 
 {marker author}{...}
-{title:Acknowledgments & License}
+{title:AcadPub Suite, Acknowledgments & License}
+
+{pstd}
+{bf:acadfig} ({cmd:acadfig-stata}) is the Stata graphics component of the
+{bf:AcadPub Suite} academic publishing workflow alongside {bf:acadpaper}
+(LaTeX/LyX manuscript templates) and {bf:acadtalk-beamer} (Beamer academic
+slide decks).
 
 {pstd}
 Inspired by Asjad Naqvi's
@@ -106,10 +113,11 @@ Jann's {bf:grstyle}/{bf:palettes}/{bf:colrspace}, Masataka Okabe & Kei Ito's
 Color Universal Design (CUD), and Paul Tol's scientific color schemes.
 
 {p2colset 4 19 21 2}{...}
-{p2col :Version}{bf:acadpub} v2.7.2{p_end}
-{p2col :Release Date}20 Dec 2026{p_end}
+{p2col :Version}{bf:acadfig} v3.0.0{p_end}
+{p2col :Release Date}26 Dec 2026{p_end}
+{p2col :Suite}AcadPub Suite ({cmd:acadpaper} · {cmd:acadtalk-beamer} · {cmd:acadfig-stata}){p_end}
 {p2col :Components}{cmd:figset.ado}, {cmd:figset.sthlp},
-{cmd:scheme-acadpub.scheme}, {cmd:acadpub.sthlp}{p_end}
-{p2col :Repository}{browse "https://github.com/probmetrics/stata-acadpub":https://github.com/probmetrics/stata-acadpub}{p_end}
+{cmd:scheme-acadfig.scheme}, {cmd:acadfig.sthlp}{p_end}
+{p2col :Repository}{browse "https://github.com/probmetrics/acadfig-stata":https://github.com/probmetrics/acadfig-stata}{p_end}
 {p2col :License}MIT{p_end}
 {p2colreset}{...}

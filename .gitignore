@@ -9,6 +9,7 @@ scheme-_ep2_*.scheme
 scheme-_ep5_*.scheme
 scheme-_ap5_*.scheme
 scheme-_ap6_*.scheme
+scheme-_af6_*.scheme
 demo_out/
 tests/out/
 tests/tmp/

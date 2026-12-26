@@ -10,7 +10,7 @@ if _rc != 0 {
 }
 
 di as result _n "======================================================================"
-di as result "ACADPUB STAGE 4 RUNNER — AP-18 + AP-19"
+di as result "ACADFIG STAGE 4 RUNNER — AP-18 + AP-19"
 di as result "Stata `c(stata_version)' | OS `c(os)' | `c(current_date)' `c(current_time)'"
 di as result "======================================================================"
 

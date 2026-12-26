@@ -2,7 +2,7 @@
 * test_v260_visual_globals.do — Isolated Verification Suite for v2.6.0
 * Tests the 3 globalized visual capabilities:
 *   (A) markstyle(contrast): alternating bright/dark enlarged 3D markers across
-*       all 8 palettes, non-colliding _ap6_*k* scheme code, figset colors,
+*       all 8 palettes, non-colliding _af6_*k* scheme code, figset colors,
 *       and cold LiveGPH `figset use` round-trip
 *   (B) panelstrip: one-click cool-gray full-width subplot header strips on
 *       single graphs, graph combine, grc1leg2, idempotency, skip, and fail-abort
@@ -16,11 +16,11 @@ clear all
 set more off
 set graphics off
 
-adopath ++ "D:/GitHub/stata-acadpub/f"
-adopath ++ "D:/GitHub/stata-acadpub/s"
+adopath ++ "f"
+adopath ++ "s"
 
-local outdir "D:/GitHub/stata-acadpub/tests/out/v26"
-capture mkdir "D:/GitHub/stata-acadpub/tests/out"
+local outdir "tests/out/v26"
+capture mkdir "tests/out"
 capture mkdir "`outdir'"
 
 global V26_PASS = 0
@@ -78,7 +78,7 @@ end
 
 capture quietly figset restore
 if substr("`c(scheme)'", 1, 3) == "_ap" {
-    set scheme acadpub
+    set scheme acadfig
 }
 local host_scheme "`c(scheme)'"
 quietly graph set pdf
@@ -99,7 +99,7 @@ figset set, style(default) palette(classic) markstyle(clean)
 local scm_clean "`c(scheme)'"
 figset set, style(default) palette(classic) markstyle(contrast)
 local scm_contrast "`c(scheme)'"
-_v26_assert `=("`scm_clean'" == "_ap6_dcocd_classic" & "`scm_contrast'" == "_ap6_dcokd_classic" & "`scm_clean'" != "`scm_contrast'")' ///
+_v26_assert `=("`scm_clean'" == "_af6_dcocd_classic" & "`scm_contrast'" == "_af6_dcokd_classic" & "`scm_clean'" != "`scm_contrast'")' ///
     "A1: markstyle(contrast) uses non-colliding code 'k' (`scm_contrast') vs clean 'c' (`scm_clean')"
 
 figset, query
@@ -194,7 +194,7 @@ _v26_assert `=("`c_fc1'" == "136 190 236" & "`c_lc1'" == "64 122 178" & abs(`c_s
 _v26_assert `=("`c_ln1'" == "22 62 108" & "`c_ln2'" == "168 62 43")' ///
     "A8: markstyle(contrast) preserves palette line colors (`c_ln1' / `c_ln2')"
 
-* Cold LiveGPH round-trip for _ap6_*k* scheme via figset use
+* Cold LiveGPH round-trip for _af6_*k* scheme via figset use
 figset export g_con1 using "`outdir'/v26_contrast_live", formats(gph) replace
 figset clearcache
 figset restore
@@ -203,7 +203,7 @@ figset use "`outdir'/v26_contrast_live.gph", name(g_con1_reopen) replace nodraw
 local rc_use = _rc
 local re_fc1 "`.g_con1_reopen.plotregion1.plot1.style.marker.fillcolor.rgb'"
 _v26_assert `=(`rc_use' == 0 & "`c(scheme)'" == "`scm_before_use'" & "`re_fc1'" == "136 190 236")' ///
-    "A9: cold figset use decodes _ap6_*k* contrast scheme without mutating c(scheme) (`re_fc1')"
+    "A9: cold figset use decodes _af6_*k* contrast scheme without mutating c(scheme) (`re_fc1')"
 
 * =============================================================================
 * Part B: panelstrip — Single, Combined, grc1leg2, Idempotency, Skip & Failure

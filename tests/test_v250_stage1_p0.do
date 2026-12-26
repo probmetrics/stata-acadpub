@@ -48,7 +48,7 @@ di as result _n "=== [AP-20] Long Chinese note()/caption() & margin note ==="
 sysuse auto, clear
 keep if _n <= 24
 
-* Clear any stale v250 cache first so newly generated schemes inherit updated acadpub
+* Clear any stale v250 cache first so newly generated schemes inherit updated acadfig
 capture quietly figset clearcache
 
 figset set, style(wide) palette(classic) font(simsun_times) mathitalic exportformats("png pdf") exportdpi(320)

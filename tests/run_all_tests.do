@@ -1,5 +1,5 @@
 * =============================================================================
-* run_all_tests.do — Master Isolated Regression Runner for acadpub / figset
+* run_all_tests.do — Master Isolated Regression Runner for acadfig / figset
 *
 * Usage (run from repository root containing f/figset.ado):
 *   do tests/run_all_tests.do          // Run all 13 Stata verification suites
@@ -46,7 +46,7 @@ local n_fail = 0
 local t_all_start = clock("`c(current_date)' `c(current_time)'", "DMYhms")
 
 di as text _n "{hline 76}"
-di as result "acadpub / figset MASTER TEST RUNNER (mode=`mode', suites=`n_total')"
+di as result "acadfig / figset MASTER TEST RUNNER (mode=`mode', suites=`n_total')"
 di as result "Environment: Stata `c(stata_version)' | OS `c(os)' | `c(current_date)' `c(current_time)'"
 di as text "{hline 76}"
 

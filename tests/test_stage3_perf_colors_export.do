@@ -2,7 +2,7 @@
 * Covers:
 *   AP-14: Active/non-active graph display skipping, same-name redraws, multi-graph
 *          switching isolation, nodraw handling, and pure-export target accuracy
-*   AP-15: Unified palette sync check (static s/scheme-acadpub.scheme vs dynamic classic),
+*   AP-15: Unified palette sync check (static s/scheme-acadfig.scheme vs dynamic classic),
 *          all 8 palettes + oxford alias + diverging/ladder item-by-item parity,
 *          read-only `figset colors` guarantee (zero mutation to scheme/globals/e()/graphs),
 *          real CI band + point estimate + reference line plot using r(ci1)/r(c1)/r(c2)
@@ -212,16 +212,16 @@ graph drop s3_gA s3_gB s3_dup s3_nd
 * =============================================================================
 di as text _n "--- Part 2 (AP-15): Static vs dynamic parity, 8 palettes & read-only figset colors ---"
 
-* 2a. Static s/scheme-acadpub.scheme vs dynamically generated classic/categorical scheme
+* 2a. Static s/scheme-acadfig.scheme vs dynamically generated classic/categorical scheme
 quietly figset, style(wide) palette(classic) barstyle(categorical)
 quietly findfile "scheme-`c(scheme)'.scheme"
 local dyn_classic `"`r(fn)'"'
-quietly findfile "scheme-acadpub.scheme"
+quietly findfile "scheme-acadfig.scheme"
 local sta_classic `"`r(fn)'"'
 local s3_nchk = 0
 local s3_ndiff = 0
 mata: s3_compare_schemes(st_local("sta_classic"), st_local("dyn_classic"))
-_s3_assert `=(`s3_nchk' >= 150 & `s3_ndiff' == 0)' "AP-15 static scheme-acadpub.scheme matches dynamic classic on all `s3_nchk' overlapping color keys (0 diffs)"
+_s3_assert `=(`s3_nchk' >= 150 & `s3_ndiff' == 0)' "AP-15 static scheme-acadfig.scheme matches dynamic classic on all `s3_nchk' overlapping color keys (0 diffs)"
 
 * 2b. All 8 palettes + oxford alias + diverging/ladder item-by-item check against generated schemes
 foreach pal in classic cblind forest arctic sienna scarlet burgundy mono {

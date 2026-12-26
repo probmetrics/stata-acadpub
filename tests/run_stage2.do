@@ -9,7 +9,7 @@ clear all
 set more off
 
 di as text _n "################################################################"
-di as result "stata-acadpub Stage 2 Regression Runner"
+di as result "acadfig-stata Stage 2 Regression Runner"
 di as text "Stata " c(stata_version) " | OS: " c(os) " | Machine: " c(machine_type)
 di as text "Date: " c(current_date) " " c(current_time)
 di as text "################################################################"

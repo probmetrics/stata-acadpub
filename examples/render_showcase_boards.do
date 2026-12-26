@@ -1,5 +1,5 @@
 *! render_showcase_boards.do
-* Self-contained 3-Part Showcase Gallery generator for acadpub (v2.5.0+)
+* Self-contained 3-Part Showcase Gallery generator for acadfig (v3.0.0)
 * - Parts 1-2 (Panels 1-12): public stata-schemepack benchmark data (with Mata offline fallback)
 * - Part 3 (Panels 13-20): 100% pure-Stata + Mata deterministic simulation (zero private files)
 *
@@ -33,7 +33,7 @@ set more off
 local tmp "`c(tmpdir)'"
 local tmp : subinstr local tmp "\" "/", all
 if substr("`tmp'", -1, 1) == "/" local tmp = substr("`tmp'", 1, strlen("`tmp'") - 1)
-local ddir "`tmp'/acadpub_cache"
+local ddir "`tmp'/acadfig_cache"
 
 * -----------------------------------------------------------------------------
 * Compiled Mata simulation helpers (zero private data, single-pass vectorized)

@@ -9,11 +9,11 @@ clear all
 set more off
 set graphics off
 
-adopath ++ "D:/GitHub/stata-acadpub/f"
-adopath ++ "D:/GitHub/stata-acadpub/s"
+adopath ++ "f"
+adopath ++ "s"
 
-local outdir "D:/GitHub/stata-acadpub/tests/out/v25_t9"
-capture mkdir "D:/GitHub/stata-acadpub/tests/out"
+local outdir "tests/out/v25_t9"
+capture mkdir "tests/out"
 capture mkdir "`outdir'"
 
 global T9_PASS = 0
@@ -58,7 +58,7 @@ end
 
 capture quietly figset restore
 if substr("`c(scheme)'", 1, 3) == "_ap" {
-    set scheme acadpub
+    set scheme acadfig
 }
 local host_scheme "`c(scheme)'"
 quietly graph set pdf

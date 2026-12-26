@@ -14,11 +14,11 @@ clear all
 set more off
 set graphics off
 
-adopath ++ "D:/GitHub/stata-acadpub/f"
-adopath ++ "D:/GitHub/stata-acadpub/s"
+adopath ++ "f"
+adopath ++ "s"
 
-local outdir "D:/GitHub/stata-acadpub/tests/out/v25_stage3"
-capture mkdir "D:/GitHub/stata-acadpub/tests/out"
+local outdir "tests/out/v25_stage3"
+capture mkdir "tests/out"
 capture mkdir "`outdir'"
 
 global S3_PASS = 0

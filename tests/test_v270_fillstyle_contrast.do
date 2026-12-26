@@ -1,7 +1,7 @@
 * =============================================================================
 * test_v270_fillstyle_contrast.do — Isolated Verification Suite for v2.7.0
 * Tests:
-*   (A) fillstyle(default | contrast): 6-char _ap6_*k_* scheme encoding without
+*   (A) fillstyle(default | contrast): 6-char _af6_*k_* scheme encoding without
 *       breaking 5-char legacy codes, query/reset/restore/inheritance, strict
 *       validation & cross-phase rejection (zero state leak)
 *   (B) preset(contrast): full expansion, legacy equivalence, explicit override
@@ -12,7 +12,7 @@
 *   (D) Real rendered graph readback: graph box, twoway area (strictly solid
 *       outline check!), and overlaid twoway histogram with bwcheck export
 *   (E) Cold LiveGPH `figset use` round-trip & `bundlescheme` for BOTH 6-char
-*       (`_ap6_*k_*`) and 5-char (`_ap6_*_*`) dynamic schemes
+*       (`_af6_*k_*`) and 5-char (`_af6_*_*`) dynamic schemes
 *   (F) Session hygiene & e() preservation
 *
 * Pure Stata 16.0+ & Mata; zero third-party packages; run from repo root.
@@ -40,7 +40,7 @@ capture mkdir "`outdir'"
 foreach f in ///
     "`outdir'/v27_hist_forest.png" "`outdir'/v27_hist_forest.pdf" "`outdir'/v27_hist_forest_bw.png" ///
     "`outdir'/v27_area_6char.gph" "`outdir'/v27_area_6char_bnd.gph" ///
-    "`outdir'/scheme-_ap6_dcokdk_classic.scheme" "`outdir'/v27_scat_5char.gph" {
+    "`outdir'/scheme-_af6_dcokdk_classic.scheme" "`outdir'/v27_scat_5char.gph" {
     capture erase `"`f'"'
 }
 
@@ -121,15 +121,15 @@ di as text "{hline 74}"
 di as text _n "--- Part A: fillstyle(default | contrast) ---"
 
 figset
-_v27_assert `=("`c(scheme)'" == "acadpub" & "$FIGSET_FILLSTYLE" == "default" & "`r(fillstyle)'" == "default")' ///
-    "A1a: bare figset uses static acadpub baseline with fillstyle=default"
+_v27_assert `=("`c(scheme)'" == "acadfig" & "$FIGSET_FILLSTYLE" == "default" & "`r(fillstyle)'" == "default")' ///
+    "A1a: bare figset uses static acadfig baseline with fillstyle=default"
 
 figset set, style(wide) palette(classic) markstyle(jewel) fillstyle(default)
 local scm_5w "`c(scheme)'"
 figset set, style(default) palette(classic) markstyle(contrast) fillstyle(default)
 local scm_5k "`c(scheme)'"
-_v27_assert `=("`scm_5w'" == "_ap6_wcojd_classic" & "`scm_5k'" == "_ap6_dcokd_classic")' ///
-    "A1b: fillstyle(default) preserves exact 5-char _ap6_* codes (`scm_5w', `scm_5k')"
+_v27_assert `=("`scm_5w'" == "_af6_wcojd_classic" & "`scm_5k'" == "_af6_dcokd_classic")' ///
+    "A1b: fillstyle(default) preserves exact 5-char _af6_* codes (`scm_5w', `scm_5k')"
 
 figset set, style(default) palette(classic) markstyle(jewel) fillstyle(contrast)
 local scm_6jk "`c(scheme)'"
@@ -137,7 +137,7 @@ figset set, style(default) palette(classic) markstyle(contrast) fillstyle(contra
 local scm_6kk "`c(scheme)'"
 figset set, style(default) palette(burgundy) markstyle(contrast) fillstyle(contrast)
 local scm_6bg "`c(scheme)'"
-_v27_assert `=("`scm_6jk'" == "_ap6_dcojdk_classic" & "`scm_6kk'" == "_ap6_dcokdk_classic" & "`scm_6bg'" == "_ap6_dcokdk_burgundy" & strlen("`scm_6bg'") <= 22)' ///
+_v27_assert `=("`scm_6jk'" == "_af6_dcojdk_classic" & "`scm_6kk'" == "_af6_dcokdk_classic" & "`scm_6bg'" == "_af6_dcokdk_burgundy" & strlen("`scm_6bg'") <= 22)' ///
     "A2: fillstyle(contrast) emits non-colliding 6-char codes (`scm_6jk', `scm_6kk', `scm_6bg')"
 
 figset query
@@ -145,7 +145,7 @@ _v27_assert `=("`r(fillstyle)'" == "contrast" & "`r(markstyle)'" == "contrast" &
     "A3a: figset query reports fillstyle=contrast accurately"
 
 figset set, palette(forest)
-_v27_assert `=("`c(scheme)'" == "_ap6_dcokdk_forest" & "$FIGSET_FILLSTYLE" == "contrast" & "$FIGSET_MARKSTYLE" == "contrast")' ///
+_v27_assert `=("`c(scheme)'" == "_af6_dcokdk_forest" & "$FIGSET_FILLSTYLE" == "contrast" & "$FIGSET_MARKSTYLE" == "contrast")' ///
     "A3b: switching palette inherits active fillstyle(contrast) (`c(scheme)')"
 
 * Upfront validation rejects invalid / empty / cross-phase fillstyle with zero mutation
@@ -185,7 +185,7 @@ di as text _n "--- Part B: preset(contrast) ---"
 
 figset set, preset(contrast)
 local _ok_b1 = ("`r(preset)'" == "contrast" ///
-    & "`c(scheme)'" == "_ap6_dcokdk_classic" ///
+    & "`c(scheme)'" == "_af6_dcokdk_classic" ///
     & "$FIGSET_STYLE" == "default" ///
     & "$FIGSET_PALETTE" == "classic" ///
     & "$FIGSET_BARSTYLE" == "categorical" ///
@@ -197,15 +197,15 @@ local _ok_b1 = ("`r(preset)'" == "contrast" ///
     & "$FIGSET_MATHIT" == "0" ///
     & "$FIGSET_EXPORT_FORMATS" == "png pdf" ///
     & "$FIGSET_EXPORT_DPI" == "450")
-_v27_assert `_ok_b1' "B1: figset set, preset(contrast) expands all fields & activates _ap6_dcokdk_classic"
+_v27_assert `_ok_b1' "B1: figset set, preset(contrast) expands all fields & activates _af6_dcokdk_classic"
 
 figset restore
 figset, preset(contrast)
-_v27_assert `=("`r(preset)'" == "contrast" & "`c(scheme)'" == "_ap6_dcokdk_classic" & "$FIGSET_FILLSTYLE" == "contrast" & "$FIGSET_MARKSTYLE" == "contrast")' ///
+_v27_assert `=("`r(preset)'" == "contrast" & "`c(scheme)'" == "_af6_dcokdk_classic" & "$FIGSET_FILLSTYLE" == "contrast" & "$FIGSET_MARKSTYLE" == "contrast")' ///
     "B2: legacy figset, preset(contrast) matches figset set, preset(contrast)"
 
 figset set, preset(contrast) palette(burgundy) style(wide) font(simsun_times) mathitalic exportdpi(320)
-local _ok_b3 = ("`c(scheme)'" == "_ap6_wcokdk_burgundy" ///
+local _ok_b3 = ("`c(scheme)'" == "_af6_wcokdk_burgundy" ///
     & "$FIGSET_STYLE" == "wide" & "$FIGSET_PALETTE" == "burgundy" ///
     & "$FIGSET_MARKSTYLE" == "contrast" & "$FIGSET_FILLSTYLE" == "contrast" ///
     & "$FIGSET_FONT" == "simsun_times" & "$FIGSET_MATHIT" == "1" & "$FIGSET_EXPORT_DPI" == "320")
@@ -215,16 +215,16 @@ figset set, preset(contrast) fillstyle(default)
 local scm_b4a "`c(scheme)'"
 figset set, preset(journal_cn) fillstyle(contrast)
 local scm_b4b "`c(scheme)'"
-_v27_assert `=("`scm_b4a'" == "_ap6_dcokd_classic" & "`scm_b4b'" == "_ap6_wcojdk_classic")' ///
+_v27_assert `=("`scm_b4a'" == "_af6_dcokd_classic" & "`scm_b4b'" == "_af6_wcojdk_classic")' ///
     "B4: orthogonal overrides work both ways (`scm_b4a', `scm_b4b')"
 
 figset set, preset(contrast)
 figset set, preset(journal)
-_v27_assert `=("`c(scheme)'" == "acadpub" & "$FIGSET_MARKSTYLE" == "jewel" & "$FIGSET_FILLSTYLE" == "default")' ///
+_v27_assert `=("`c(scheme)'" == "acadfig" & "$FIGSET_MARKSTYLE" == "jewel" & "$FIGSET_FILLSTYLE" == "default")' ///
     "B5: switching preset(contrast) -> preset(journal) resets both markstyle and fillstyle"
 
 figset set, preset(contrast) palette(mono)
-_v27_assert `=("`c(scheme)'" == "_ap6_dlokdk_mono" & "$FIGSET_BARSTYLE" == "ladder" & "$FIGSET_FILLSTYLE" == "contrast")' ///
+_v27_assert `=("`c(scheme)'" == "_af6_dlokdk_mono" & "$FIGSET_BARSTYLE" == "ladder" & "$FIGSET_FILLSTYLE" == "contrast")' ///
     "B6: preset(contrast) palette(mono) auto-selects barstyle(ladder) (`c(scheme)')"
 
 quietly graph set pdf
@@ -343,7 +343,7 @@ local box_c1  "`.g_v27_box.barstyles[1].area.shadestyle.color.rgb'"
 local box_c2  "`.g_v27_box.barstyles[2].area.shadestyle.color.rgb'"
 local box_l1  "`.g_v27_box.barstyles[1].area.linestyle.color.rgb'"
 local box_l2  "`.g_v27_box.barstyles[2].area.linestyle.color.rgb'"
-local _ok_d1 = ("`box_scm'" == "_ap6_dcokdk_classic" ///
+local _ok_d1 = ("`box_scm'" == "_af6_dcokdk_classic" ///
     & "`box_c1'" == "150 198 238" & "`box_c2'" == "166 56 42" ///
     & "`box_l1'" == "56 114 170"  & "`box_l2'" == "96 24 16")
 _v27_assert `_ok_d1' "D1: graph box renders exact contrast fills/lines (c1=`box_c1', c2=`box_c2', l1=`box_l1', l2=`box_l2')"
@@ -360,7 +360,7 @@ local a_c1   "`.g_v27_area.plotregion1.plot1.style.area.shadestyle.color.rgb'"
 local a_c2   "`.g_v27_area.plotregion1.plot2.style.area.shadestyle.color.rgb'"
 local a_l1   "`.g_v27_area.plotregion1.plot1.style.area.linestyle.color.rgb'"
 local a_l2   "`.g_v27_area.plotregion1.plot2.style.area.linestyle.color.rgb'"
-local _ok_d2 = ("`a_scm'" == "_ap6_dcokdk_classic" ///
+local _ok_d2 = ("`a_scm'" == "_af6_dcokdk_classic" ///
     & "`a_pat1'" == "solid" & "`a_pat2'" == "solid" ///
     & "`a_c1'" == "148 198 238" & "`a_c2'" == "174 64 48" ///
     & "`a_l1'" == "60 118 176"  & "`a_l2'" == "126 38 26")
@@ -395,14 +395,14 @@ _v27_assert `=(`e_png' == 1 & `e_pdf' == 1 & `e_bw' == 1)' ///
 * =============================================================================
 di as text _n "--- Part E: Cold LiveGPH Round-Trip & bundlescheme ---"
 
-* E1. Export 6-char _ap6_dcokdk_classic LiveGPH (plain + bundlescheme)
+* E1. Export 6-char _af6_dcokdk_classic LiveGPH (plain + bundlescheme)
 figset export g_v27_area using "`outdir'/v27_area_6char", formats(gph) replace
 figset export g_v27_area using "`outdir'/v27_area_6char_bnd", formats(gph) bundlescheme replace
-capture confirm file "`outdir'/scheme-_ap6_dcokdk_classic.scheme"
+capture confirm file "`outdir'/scheme-_af6_dcokdk_classic.scheme"
 local bnd_ok = (_rc == 0)
-_v27_assert `=(`bnd_ok' == 1)' "E1: bundlescheme copies 6-char scheme-_ap6_dcokdk_classic.scheme beside .gph"
+_v27_assert `=(`bnd_ok' == 1)' "E1: bundlescheme copies 6-char scheme-_af6_dcokdk_classic.scheme beside .gph"
 
-* Export 5-char _ap6_dcokd_classic LiveGPH for backward-compat check
+* Export 5-char _af6_dcokd_classic LiveGPH for backward-compat check
 figset set, style(default) palette(classic) markstyle(contrast) fillstyle(default)
 twoway scatter val reg, name(g_v27_5c, replace) nodraw
 figset export g_v27_5c using "`outdir'/v27_scat_5char", formats(gph) replace
@@ -420,14 +420,14 @@ local r6_gsc "`r(gph_scheme)'"
 local r6_act "`r(scheme)'"
 local r6_pat1 "`.g_v27_re6.plotregion1.plot1.style.area.linestyle.pattern.stylename'"
 local r6_pat2 "`.g_v27_re6.plotregion1.plot2.style.area.linestyle.pattern.stylename'"
-local _ok_e2 = (`r6_reb' == 1 & "`r6_gsc'" == "_ap6_dcokdk_classic" & "`r6_act'" == "_ap6_dcokdk_classic" ///
+local _ok_e2 = (`r6_reb' == 1 & "`r6_gsc'" == "_af6_dcokdk_classic" & "`r6_act'" == "_af6_dcokdk_classic" ///
     & "`c(scheme)'" == "`cold_scm'" & "`r6_pat1'" == "solid" & "`r6_pat2'" == "solid")
-_v27_assert `_ok_e2' "E2: cold figset use rebuilds 6-char _ap6_dcokdk_classic without changing c(scheme) (solid=`r6_pat1'/`r6_pat2')"
+_v27_assert `_ok_e2' "E2: cold figset use rebuilds 6-char _af6_dcokdk_classic without changing c(scheme) (solid=`r6_pat1'/`r6_pat2')"
 
 * E3. Cold reopen 5-char LiveGPH via figset use (backward compatibility)
 figset use "`outdir'/v27_scat_5char.gph", name(g_v27_re5, replace) nodraw
-local _ok_e3 = (r(rebuilt_scheme) == 1 & "`r(gph_scheme)'" == "_ap6_dcokd_classic" & "`r(scheme)'" == "_ap6_dcokd_classic" & "`c(scheme)'" == "`cold_scm'")
-_v27_assert `_ok_e3' "E3: cold figset use retains 100% compatibility with 5-char _ap6_dcokd_classic"
+local _ok_e3 = (r(rebuilt_scheme) == 1 & "`r(gph_scheme)'" == "_af6_dcokd_classic" & "`r(scheme)'" == "_af6_dcokd_classic" & "`c(scheme)'" == "`cold_scm'")
+_v27_assert `_ok_e3' "E3: cold figset use retains 100% compatibility with 5-char _af6_dcokd_classic"
 
 restore
 

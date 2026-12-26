@@ -1,5 +1,5 @@
 *! demo_v250_features.do
-* Self-contained v2.5.0 visual & workflow showcase for scheme-acadpub + figset
+* Self-contained v2.5.0 visual & workflow showcase for scheme-acadfig + figset
 * Pure Stata 16.0+ & Mata; zero third-party dependencies; zero private data.
 * Demonstrates:
 *   (1) AP-32: Refined 2D contour & slim clegend colorbar + mixed-font ztitle,
@@ -225,7 +225,7 @@ figset polish v25_p3_stack
 * =============================================================================
 graph combine v25_p1_contour v25_p2_box v25_p3_stack, cols(3) ///
     xsize(15.2) ysize(4.5) iscale(0.72) ///
-    title("acadpub v2.5.0 视觉深化示例：二维色条、盒箱层次与清晰数值标注") ///
+    title("acadfig 视觉深化示例：二维色条、盒箱层次与清晰数值标注") ///
     name(v25_preview, replace)
 figset polish v25_preview
 if `"`preview_png'"' != "" {

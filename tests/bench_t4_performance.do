@@ -24,11 +24,11 @@ capture mkdir "tests/out/t4/cache_`tag'"
 
 adopath ++ "f"
 adopath ++ "s"
-* Isolate from any prior acadpub_cache_* entry lingering on adopath in the same session
+* Isolate from any prior acadfig_cache_* entry lingering on adopath in the same session
 mata:
 _adop = tokens(c("adopath"), ";")
 for (_i = 1; _i <= cols(_adop); _i++) {
-    if (strpos(strlower(_adop[_i]), "acadpub_cache") > 0) {
+    if (strpos(strlower(_adop[_i]), "acadfig_cache") > 0) {
         stata(`"capture quietly adopath - ""' + _adop[_i] + `"""')
     }
 }
@@ -142,7 +142,7 @@ forvalues it = 1/`NTOT' {
     quietly timer list 1
     local t1 = r(t1)
 
-    * Stage 2: cache_hit (switch to acadpub -> re-apply cached wide + forest)
+    * Stage 2: cache_hit (switch to acadfig -> re-apply cached wide + forest)
     quietly figset
     timer clear 2
     timer on 2

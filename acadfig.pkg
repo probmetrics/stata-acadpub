@@ -1,0 +1,13 @@
+v 3
+d 'ACADFIG': Publication-grade Stata graphics scheme (acadfig) and figset toolkit (v3.0.0)
+d
+d Author: probmetrics (Part of AcadPub Suite)
+d Distribution-Date: 20261226
+d Requires: Stata 16.0+
+d License: MIT
+d URL: https://github.com/probmetrics/acadfig-stata
+d
+f a/acadfig.sthlp
+f f/figset.ado
+f f/figset.sthlp
+f s/scheme-acadfig.scheme

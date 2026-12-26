@@ -15,11 +15,11 @@ clear all
 set more off
 set graphics off
 
-adopath ++ "D:/GitHub/stata-acadpub/f"
-adopath ++ "D:/GitHub/stata-acadpub/s"
+adopath ++ "f"
+adopath ++ "s"
 
-local outdir "D:/GitHub/stata-acadpub/tests/out/v25_stage2"
-capture mkdir "D:/GitHub/stata-acadpub/tests/out"
+local outdir "tests/out/v25_stage2"
+capture mkdir "tests/out"
 capture mkdir "`outdir'"
 
 global S2_PASS = 0
@@ -40,7 +40,7 @@ end
 * Isolate from any lingering dynamic _ap* scheme from an interactive prior command
 capture quietly figset restore
 if substr("`c(scheme)'", 1, 3) == "_ap" {
-    set scheme acadpub
+    set scheme acadfig
 }
 
 * Snapshot host state before test
@@ -119,23 +119,23 @@ capture figset export g_tb using "`outdir'/s2_t8_err", formats(png pdf) bundlesc
 _s2_assert `=(_rc == 198)' "AP-23: bundlescheme without gph in formats() rejected (rc=198)"
 
 * Clean any leftover bundled scheme in outdir first
-capture erase "`outdir'/scheme-_ap6_wcojd_classic.scheme"
+capture erase "`outdir'/scheme-_af6_wcojd_classic.scheme"
 
 * Export GPH without bundlescheme -> NO extra scheme file written!
 figset export g_tb using "`outdir'/s2_t8_nobundle", formats(gph) replace
 local exp_rc = _rc
 capture confirm file "`outdir'/s2_t8_nobundle.gph"
 local gph_exists = (_rc == 0)
-capture confirm file "`outdir'/scheme-_ap6_wcojd_classic.scheme"
+capture confirm file "`outdir'/scheme-_af6_wcojd_classic.scheme"
 local scm_absent = (_rc != 0)
 _s2_assert `=(`exp_rc' == 0 & `gph_exists' == 1 & `scm_absent' == 1)' "AP-23: default GPH export leaves outdir clean (no extra .scheme)"
 
 * Export GPH WITH bundlescheme -> bundled scheme written!
 figset export g_tb using "`outdir'/s2_t8_bundled", formats(gph) bundlescheme replace
 local b_rc = _rc
-capture confirm file "`outdir'/scheme-_ap6_wcojd_classic.scheme"
+capture confirm file "`outdir'/scheme-_af6_wcojd_classic.scheme"
 local scm_present = (_rc == 0)
-_s2_assert `=(`b_rc' == 0 & `scm_present' == 1)' "AP-23: bundlescheme writes scheme-_ap6_wcojd_classic.scheme alongside GPH"
+_s2_assert `=(`b_rc' == 0 & `scm_present' == 1)' "AP-23: bundlescheme writes scheme-_af6_wcojd_classic.scheme alongside GPH"
 
 * noreplace protects existing bundled scheme
 capture figset export g_tb using "`outdir'/s2_t8_bundled2", formats(gph) bundlescheme noreplace
@@ -152,7 +152,7 @@ local rb_gph_gone = (_rc != 0)
 _s2_assert `=(`rb_rc' == 603 & `rb_gph_gone' == 1)' "AP-23: failed scheme commit rolls back staged .gph cleanly"
 
 * Erase bundled scheme from outdir + restore + clearcache -> simulate fresh cold session!
-capture erase "`outdir'/scheme-_ap6_wcojd_classic.scheme"
+capture erase "`outdir'/scheme-_af6_wcojd_classic.scheme"
 graph drop _all
 figset restore
 figset clearcache
@@ -166,17 +166,17 @@ local u_rebuilt = r(rebuilt_scheme)
 local u_scm "`r(scheme)'"
 local obj_scm "`.g_reopen._scheme.scheme_name'"
 local post_use_scm "`c(scheme)'"
-_s2_assert `=(`u_rc' == 0 & `u_rebuilt' == 1 & "`u_scm'" == "_ap6_wcojd_classic" & "`obj_scm'" == "_ap6_wcojd_classic")' "AP-23: figset use rebuilt _ap6_wcojd_classic in cold session with zero s2color degradation"
+_s2_assert `=(`u_rc' == 0 & `u_rebuilt' == 1 & "`u_scm'" == "_af6_wcojd_classic" & "`obj_scm'" == "_af6_wcojd_classic")' "AP-23: figset use rebuilt _af6_wcojd_classic in cold session with zero s2color degradation"
 _s2_assert `=("`post_use_scm'" == "`host_scheme'")' "AP-23: figset use left active session c(scheme) untouched (`post_use_scm')"
 
-* Static acadpub GPH test
-set scheme acadpub
+* Static acadfig GPH test
+set scheme acadfig
 sysuse auto, clear
 twoway scatter price mpg, name(g_stat, replace) nodraw
 graph save g_stat "`outdir'/s2_t8_static.gph", replace
 set scheme `host_scheme'
 figset use "`outdir'/s2_t8_static.gph", name(g_stat_re) replace nodraw
-_s2_assert `=(_rc == 0 & r(rebuilt_scheme) == 0 & "`r(scheme)'" == "acadpub")' "AP-23: figset use opens static acadpub GPH cleanly (rebuilt=0)"
+_s2_assert `=(_rc == 0 & r(rebuilt_scheme) == 0 & "`r(scheme)'" == "acadfig")' "AP-23: figset use opens static acadfig GPH cleanly (rebuilt=0)"
 
 * Error handling on figset use
 capture figset use "`outdir'/does_not_exist.gph"
@@ -881,7 +881,7 @@ figset export g_ln34 using "`outdir'/s2_ap34_longnote", formats(png pdf) replace
 
 * 8f. Named linepatterns survive lcolor()/lwidth() style-cloning on both static & dynamic schemes
 sysuse auto, clear
-set scheme acadpub
+set scheme acadfig
 twoway (line price mpg, sort lcolor(navy)) (line weight mpg, sort lwidth(medthick)) (line trunk mpg, sort lcolor(forest_green)), ///
     name(g_lp_stat, replace) nodraw
 local s_lp1 "`.g_lp_stat.plotregion1.plot1.style.line.pattern.snm'"

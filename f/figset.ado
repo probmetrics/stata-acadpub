@@ -1,5 +1,5 @@
-*! version 2.7.2  figset: Academic & Social Science Publication Graphics Setup, Palettes, Polish, Subcommands & Diagnostics
-* Works seamlessly with scheme-acadpub.scheme (default) with zero external packages.
+*! version 3.0.0  figset: Academic & Social Science Publication Graphics Setup, Palettes, Polish, Subcommands & Diagnostics
+* Works seamlessly with scheme-acadfig.scheme (default, AcadPub Suite) with zero external packages.
 * Author: probmetrics (Stata 16.0+ pure Stata + Mata)
 
 program define figset, rclass
@@ -863,9 +863,9 @@ program define figset, rclass
         if "`eff_style'" == "default" & "`eff_palette'" == "classic" & "`eff_barstyle'" == "categorical" ///
             & "`eff_spines'" == "open" & "`eff_markstyle'" == "jewel" & "`eff_fillstyle'" == "default" ///
             & "`eff_histstyle'" == "default" {
-            capture set scheme acadpub
+            capture set scheme acadfig
             if _rc != 0 {
-                di as error "figset error: scheme-acadpub.scheme not found. Verify acadpub is installed (or placed in PLUS/s/)."
+                di as error "figset error: scheme-acadfig.scheme not found. Verify acadfig is installed (or placed in PLUS/s/)."
                 exit 601
             }
         }
@@ -1888,8 +1888,8 @@ program define _figset_get_cache_dir, rclass
         if strlen(`"`root'"') == 3 & substr(`"`root'"', 2, 1) == ":" continue, break
         local root = substr(`"`root'"', 1, strlen(`"`root'"') - 1)
     }
-    local cache_ver "v270"
-    local cdir `"`root'/acadpub_cache_`cache_ver'"'
+    local cache_ver "v300"
+    local cdir `"`root'/acadfig_cache_`cache_ver'"'
     return local cache_dir `"`cdir'"'
     return local cache_ver "`cache_ver'"
 end
@@ -1901,7 +1901,7 @@ program define _figset_clear_cache, rclass
     local nclr = 0
 
     * Verify directory name belongs strictly to this package before touching files
-    if substr(`"`cdir'"', -strlen("/acadpub_cache_`cache_ver'"), .) != "/acadpub_cache_`cache_ver'" {
+    if substr(`"`cdir'"', -strlen("/acadfig_cache_`cache_ver'"), .) != "/acadfig_cache_`cache_ver'" {
         di as error "figset error: cache directory safety check failed."
         exit 198
     }
@@ -1914,17 +1914,17 @@ program define _figset_clear_cache, rclass
         exit
     }
 
-    local flist : dir `"`cdir'"' files "scheme-_ap6_*.scheme", respectcase
+    local flist : dir `"`cdir'"' files "scheme-_af6_*.scheme", respectcase
     foreach f of local flist {
         local fpath `"`cdir'/`f'"'
         local is_ours = 0
-        mata: st_local("is_ours", strofreal(_figset_is_acadpub_scheme(st_local("fpath"))))
+        mata: st_local("is_ours", strofreal(_figset_is_acadfig_scheme(st_local("fpath"))))
         if `is_ours' == 1 {
             capture erase `"`fpath'"'
             if _rc == 0 local ++nclr
         }
     }
-    local tlist : dir `"`cdir'"' files "_tmp__ap6_*.tmp", respectcase
+    local tlist : dir `"`cdir'"' files "_tmp__af6_*.tmp", respectcase
     foreach f of local tlist {
         capture erase `"`cdir'/`f'"'
         if _rc == 0 local ++nclr
@@ -1954,14 +1954,14 @@ program define _figset_build_apply_scheme
     local h1  = substr("`histstyle'", 1, 1)
     local fl1 ""
     if "`fillstyle'" == "contrast" local fl1 "k"
-    local sname "_ap6_`st1'`b1'`sp1'`m1'`h1'`fl1'_`palette'"
+    local sname "_af6_`st1'`b1'`sp1'`m1'`h1'`fl1'_`palette'"
 
     _figset_get_cache_dir
     local cachedir  `"`r(cache_dir)'"'
     local cache_ver "`r(cache_ver)'"
     local cfg_sig   "`style'|`palette'|`barstyle'|`spines'|`markstyle'|`histstyle'|`fillstyle'"
-    local hdr_line  "* ACADPUB_SCHEME_HEADER ver=`cache_ver' name=`sname' cfg=`cfg_sig' lp=v272"
-    local end_line  "* ACADPUB_SCHEME_END ver=`cache_ver' name=`sname'"
+    local hdr_line  "* ACADFIG_SCHEME_HEADER ver=`cache_ver' name=`sname' cfg=`cfg_sig' lp=v300"
+    local end_line  "* ACADFIG_SCHEME_END ver=`cache_ver' name=`sname'"
     local spath     `"`cachedir'/scheme-`sname'.scheme"'
 
     * Ensure dedicated cache directory exists
@@ -1981,13 +1981,13 @@ program define _figset_build_apply_scheme
         capture quietly file open `fh' using `"`tmp_spath'"', write replace
         if _rc != 0 {
             di as error `"figset error: cannot write generated scheme cache to `cachedir' (rc="' _rc `")."'
-            di as text  "  Fallback: check directory permissions, set a writable TMPDIR, or use the static baseline directly via {cmd:set scheme acadpub}."
+            di as text  "  Fallback: check directory permissions, set a writable TMPDIR, or use the static baseline directly via {cmd:set scheme acadfig}."
             exit 603
         }
 
         file write `fh' `"`hdr_line'"' _n
         file write `fh' "* Auto-generated figset preset: `style' / `palette' / `barstyle' / `spines' / `markstyle' / `fillstyle' / `histstyle'" _n
-        file write `fh' "#include acadpub" _n _n
+        file write `fh' "#include acadfig" _n _n
 
         * --- Layout style overrides (AP-04: NO duplicate linewidth writes here!) ---
         if "`style'" == "compact" {
@@ -2227,7 +2227,7 @@ program define _figset_build_apply_scheme
         mata: st_local("pub_ok", strofreal(_figset_verify_scheme_file(st_local("spath"), st_local("hdr_line"), st_local("end_line"))))
         if `pub_ok' != 1 {
             di as error `"figset error: failed to publish verified scheme cache to `spath' (rc=`_crc')."'
-            di as text  "  Fallback: check write permissions or use {cmd:set scheme acadpub}."
+            di as text  "  Fallback: check write permissions or use {cmd:set scheme acadfig}."
             exit 603
         }
     }
@@ -2607,14 +2607,14 @@ end
 * =============================================================================
 * Helper 3c-bis: Cross-Session Dynamic LiveGPH Opener (AP-23)
 *   figset use "file.gph" [, name(grname) replace nodraw]
-* Reads the LiveGPH header, rebuilds any self-describing _ap6_* scheme in
+* Reads the LiveGPH header, rebuilds any self-describing _af6_* scheme in
 * the isolated cache dir without changing active c(scheme), then opens via
 * native `graph use`.
 * =============================================================================
-program define _figset_decode_ap6_scheme, rclass
+program define _figset_decode_af6_scheme, rclass
     args sname
     return scalar valid = 0
-    if substr("`sname'", 1, 5) != "_ap6_" exit
+    if substr("`sname'", 1, 5) != "_af6_" exit
 
     local rest = substr("`sname'", 6, .)
     local upos = strpos("`rest'", "_")
@@ -2674,7 +2674,7 @@ program define _figset_decode_ap6_scheme, rclass
     if `nw' != 1 | !`pal_ok' exit
 
     * Exact round-trip check
-    local check "_ap6_`st1'`b1'`sp1'`m1'`h1'`fl1'_`pal'"
+    local check "_af6_`st1'`b1'`sp1'`m1'`h1'`fl1'_`pal'"
     if "`check'" != "`sname'" exit
 
     return scalar valid     = 1
@@ -2752,10 +2752,10 @@ program define _figset_cmd_use, rclass
         exit 610
     }
 
-    * 3. Rebuild self-describing _ap6_* scheme if needed WITHOUT changing active c(scheme)
+    * 3. Rebuild self-describing _af6_* scheme if needed WITHOUT changing active c(scheme)
     local rebuilt = 0
-    if substr("`gph_scm'", 1, 5) == "_ap6_" {
-        _figset_decode_ap6_scheme "`gph_scm'"
+    if substr("`gph_scm'", 1, 5) == "_af6_" {
+        _figset_decode_af6_scheme "`gph_scm'"
         if r(valid) == 1 {
             local d_st  "`r(style)'"
             local d_pal "`r(palette)'"
@@ -3594,10 +3594,10 @@ program define _figset_prepare_export_plan, rclass
     local has_gph : list posof "gph" in formats
     local bundle_src ""
     local bundle_tgt ""
-    if `has_gph' > 0 & "`bundlescheme'" != "" & substr("`g_scm'", 1, 5) == "_ap6_" {
+    if `has_gph' > 0 & "`bundlescheme'" != "" & substr("`g_scm'", 1, 5) == "_af6_" {
         capture findfile "scheme-`g_scm'.scheme"
         if _rc != 0 {
-            _figset_decode_ap6_scheme "`g_scm'"
+            _figset_decode_af6_scheme "`g_scm'"
             if r(valid) == 1 {
                 _figset_build_apply_scheme "`r(style)'" "`r(palette)'" "`r(barstyle)'" "`r(spines)'" "`r(markstyle)'" "`r(histstyle)'" "`r(fillstyle)'" "noapply"
                 capture findfile "scheme-`g_scm'.scheme"
@@ -3812,7 +3812,7 @@ program define _figset_export_graph, rclass
         local _src_rc = _rc
         local _scm_ok = 0
         if `_src_rc' == 0 {
-            mata: st_local("_scm_ok", strofreal(_figset_is_acadpub_scheme(st_local("tmp_scm"))))
+            mata: st_local("_scm_ok", strofreal(_figset_is_acadfig_scheme(st_local("tmp_scm"))))
         }
         if `_src_rc' != 0 | `_scm_ok' != 1 {
             capture erase `"`tmp_scm'"'
@@ -3971,7 +3971,7 @@ program define _figset_export_graph, rclass
     }
     else {
         local _has_gph_out : list posof "gph" in formats
-        if `_has_gph_out' > 0 & substr("`g_scm'", 1, 5) == "_ap6_" {
+        if `_has_gph_out' > 0 & substr("`g_scm'", 1, 5) == "_af6_" {
             di as text `"  (Note: LiveGPH uses dynamic scheme `g_scm'; reopen across sessions via {cmd:figset use "`stemclean'.gph"}, or export with {cmd:bundlescheme} to bundle scheme-`g_scm'.scheme.)"'
         }
         else if "`bundlescheme'" != "" & `_has_gph_out' > 0 {
@@ -4333,8 +4333,8 @@ program define _figset_fix_markers, rclass
     if "$FIGSET_PALETTE" == "" {
         local _gscm ""
         capture local _gscm "`.`grname'.scheme.scheme_name'"
-        if substr("`_gscm'", 1, 5) == "_ap6_" {
-            _figset_decode_ap6_scheme "`_gscm'"
+        if substr("`_gscm'", 1, 5) == "_af6_" {
+            _figset_decode_af6_scheme "`_gscm'"
             if r(valid) == 1 {
                 local use_pal "`r(palette)'"
                 if "$FIGSET_MARKSTYLE" == "" local use_mk "`r(markstyle)'"
@@ -5058,7 +5058,7 @@ real scalar _figset_verify_scheme_file(string scalar fpath, string scalar hdr, s
     return(1)
 }
 
-real scalar _figset_is_acadpub_scheme(string scalar fpath)
+real scalar _figset_is_acadfig_scheme(string scalar fpath)
 {
     real scalar fh
     string scalar line
@@ -5069,7 +5069,7 @@ real scalar _figset_is_acadpub_scheme(string scalar fpath)
     fclose(fh)
     if (line == J(0, 0, "")) return(0)
     line = subinstr(line, char(13), "", .)
-    return(strpos(line, "* ACADPUB_SCHEME_HEADER ") == 1)
+    return(strpos(line, "* ACADFIG_SCHEME_HEADER ") == 1)
 }
 
 real scalar _figset_check_export_file(string scalar fpath, string scalar fmt)

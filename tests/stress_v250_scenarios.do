@@ -1,4 +1,4 @@
-*! stress_v250_scenarios.do — Empirical Stress-Test Suite for acadpub v2.4.0 -> v2.5.0 Audit
+*! stress_v250_scenarios.do — Empirical Stress-Test Suite for acadfig v2.4.0 -> v2.5.0 Audit
 * Covers 5 high-frequency applied-economics scenarios across 19 real figures:
 *   S1: coefplot 1.8.8 (event study, multi-model horizontal long CN labels, faceted byopts)
 *   S2: binscatter 7.02 (basic, 3-group long CN labels, RD discontinuity vs savedata+figset colors)
@@ -98,7 +98,7 @@ program define _s25_run_tail
 end
 
 di as result _n "======================================================================"
-di as result "ACADPUB v2.4.0 -> v2.5.0 EMPIRICAL STRESS TEST (19 SCENARIOS)"
+di as result "ACADFIG v2.4.0 -> v2.5.0 EMPIRICAL STRESS TEST (19 SCENARIOS)"
 di as result "Stata `c(stata_version)' | OS `c(os)' | `c(current_date)' `c(current_time)'"
 di as result "======================================================================"
 
@@ -229,7 +229,7 @@ binscatter y_bin x_rd, controls(cov1 cov2) nquantiles(20) linetype(lfit) ///
     title("(a) binscatter 基础分箱散点图（控制协变量）") ///
     xtitle("政策门槛驱动变量 x") ytitle("结果变量条件均值 y") ///
     name(s2a_bs, replace)
-_s25_run_tail "s2a_binscatter_basic" "S2_binscatter" "s2a_bs" "0" "binscatter basic lfit under acadpub"
+_s25_run_tail "s2a_binscatter_basic" "S2_binscatter" "s2a_bs" "0" "binscatter basic lfit under acadfig"
 
 * S2b: Grouped binscatter by(region) with 3 long Chinese value labels + qfit
 figset set, style(wide) palette(cblind) font(simsun_times) mathitalic exportformats("png pdf gph") exportdpi(320)

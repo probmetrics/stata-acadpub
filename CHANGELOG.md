@@ -1,7 +1,30 @@
 # Changelog
 
-All notable changes to **`acadpub` / `figset`** are documented in this file.  
+All notable changes to **`acadfig` / `figset`** (formerly `acadpub` through `v2.7.2`) are documented in this file.  
 Verification scope: unless explicitly stated otherwise, automated regression suites and PDF/PNG/SVG/EPS readback checks are verified on **Windows + Stata 18.0**; **Stata 16/17** and **macOS/Linux** remain untested on target platforms.
+
+---
+
+## [3.0.0] — 2026-12-26
+
+### Breaking Changes (Clean Brand Rename — Part of **AcadPub Suite**)
+- **Package, scheme & repository renamed from `acadpub` (`stata-acadpub`) to `acadfig` (`acadfig-stata`)**:
+  - Elevates **`AcadPub Suite`** as the umbrella brand for the academic publishing family (`acadpaper` for LaTeX/LyX manuscripts, `acadtalk-beamer` for Beamer presentations, and **`acadfig-stata`** for Stata publication graphics).
+  - Renamed package & scheme files cleanly with zero legacy shim baggage:
+    - `acadpub.pkg` → **`acadfig.pkg`** (`net install acadfig, from("https://raw.githubusercontent.com/probmetrics/acadfig-stata/main") replace`)
+    - `s/scheme-acadpub.scheme` → **`s/scheme-acadfig.scheme`** (`set scheme acadfig`)
+    - `a/acadpub.sthlp` → **`a/acadfig.sthlp`** (`help acadfig`)
+    - `examples/demo_acadpub.do` → **`examples/demo_acadfig.do`**
+  - Main command **`figset`** remains unchanged (sharing the `fig` stem directly with `acadfig`).
+  - Dynamic child scheme prefix & cache directory cleanly switched to **`_af6_*`** and **`c(tmpdir)/acadfig_cache_v300`** (`* ACADFIG_SCHEME_HEADER ... lp=v300`).
+- **Upgrading from `v2.x`**:
+  - Run `ado uninstall acadpub` (optional cleanup of the old package name) and install `acadfig` via `net install acadfig, from("https://raw.githubusercontent.com/probmetrics/acadfig-stata/main") replace`.
+  - Update any explicit `set scheme acadpub` calls to `set scheme acadfig`; scripts calling `figset` work directly without option syntax changes.
+
+### Changed
+- Added the **AcadPub Suite** family overview across `README.md`, `README_EN.md`, `a/acadfig.sthlp`, and `f/figset.sthlp`.
+- Refreshed preview figures containing the legacy name (`figures/preview_before_after.png`, `figures/preview_v240_bars_print.png`, `figures/preview_v250_visual_upgrades.png`) under `acadfig v3.0.0`.
+- Historical `v2.x` audit/acceptance documents in `docs/` and prior changelog sections are preserved unchanged as archival records.
 
 ---
 

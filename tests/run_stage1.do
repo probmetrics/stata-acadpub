@@ -6,7 +6,7 @@ clear all
 set more off
 
 di as text _n "################################################################"
-di as result "ACADPUB STAGE 1 REGRESSION SUITE (AP-01..AP-09 / T1 + T2)"
+di as result "ACADFIG STAGE 1 REGRESSION SUITE (AP-01..AP-09 / T1 + T2)"
 di as text "Date/Time : " c(current_date) " " c(current_time)
 di as text "Stata     : " c(stata_version) " (" c(flavor) ") | OS: " c(os) " " c(osdtl)
 di as text "CWD       : " c(pwd)

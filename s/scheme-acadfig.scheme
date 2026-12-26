@@ -1,15 +1,15 @@
-*! version 2.7.2  acadpub: Academic & Social Science Publication Graphics Scheme (Default Classic Style)
+*! version 3.0.0  acadfig: Academic & Social Science Publication Graphics Scheme (Default Classic Style)
 * Warm-Cool Duality + 4-Way B&W Orthogonal Encoding + Translucent Jewel Scatters & Bars
 * Full 12-series cycle; calibrated heading & axis spacing; zero runtime dependencies.
 * Usage:
-*   set scheme acadpub
+*   set scheme acadfig
 *   // Or manage palettes, mixed fonts, auto-legend & dual export via:
 *   figset [, palette(...) style(...) barstyle(...) font(...) polish export(...)]
 
 #include s2color
 
 sequence 1300
-label "Academic Publication Standard (acadpub)"
+label "Academic Publication Standard (acadfig)"
 
 system naturally_white 1
 
@@ -750,4 +750,4 @@ color fpall_symbol          "54 118 172"
 color fpesinside_symbol     "126 138 152"
 color fpesinside_line       "126 138 152"
 
-* end: scheme-acadpub.scheme
+* end: scheme-acadfig.scheme

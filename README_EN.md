@@ -1,13 +1,14 @@
-# acadpub · Publication-Grade Stata Graphics Scheme & `figset` Toolkit
+# acadfig · Publication-Grade Stata Graphics Scheme & `figset` Toolkit
 
 **中文说明 / Language**: **[中文文档 (README.md)](README.md)** | **English Documentation (`README_EN.md`)**
 
 [![Stata](https://img.shields.io/badge/Stata-%3E%3D%2016.0-163E6C.svg)](#2-installation)
-[![Version](https://img.shields.io/badge/Version-2.7.2-3676AC.svg)](#1-key-features)
+[![Version](https://img.shields.io/badge/Version-3.0.0-3676AC.svg)](#1-key-features)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-3E7CB1.svg)](#1-key-features)
+[![AcadPub Suite](https://img.shields.io/badge/AcadPub%20Suite-acadfig--stata-245C4F.svg)](#7-acadpub-suite)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A83E2B.svg)](LICENSE)
 
-`acadpub` (`v2.7.2`) pairs a pure-white, open-spine publication Stata graphics scheme ([scheme-acadpub.scheme](s/scheme-acadpub.scheme)) with the interactive [figset.ado](f/figset.ado) toolkit — covering curated palettes, one-line presets, target-aware legend centering, multi-line bilingual typography, cross-session LiveGPH reopening (`figset use`), atomic multi-format export, Stata-style subcommands, and read-only publication diagnostics.
+`acadfig` (`v3.0.0`, repository `acadfig-stata`, formerly `acadpub` in `v2.x`, part of **AcadPub Suite**) pairs a pure-white, open-spine publication Stata graphics scheme ([scheme-acadfig.scheme](s/scheme-acadfig.scheme)) with the interactive [figset.ado](f/figset.ado) toolkit — covering curated palettes, one-line presets, target-aware legend centering with content-aware 2-column spacing, multi-line bilingual typography, cross-session LiveGPH reopening (`figset use`), atomic multi-format export, Stata-style subcommands, and read-only publication diagnostics.
 
 > **Compatibility & Dependencies**: **Zero third-party package dependencies**; runs out of the box on Stata 16.0+ (`s2color`-compatible base) across economics, political science, sociology, public policy, management, replication packages, and academic presentations. Full automated regression and PDF/pixel checks are verified on **Windows Stata 18.0** (Stata 16/17 and macOS/Linux have not yet been tested on target platforms).
 
@@ -48,7 +49,7 @@
 Run in Stata:
 
 ```stata
-net install acadpub, from("https://raw.githubusercontent.com/probmetrics/stata-acadpub/main") replace
+net install acadfig, from("https://raw.githubusercontent.com/probmetrics/acadfig-stata/main") replace
 ```
 
 Re-run the same command with `replace` anytime to upgrade to the latest version.
@@ -61,21 +62,21 @@ Download the release zip archive (or clone the repository), unzip, and run eithe
 
 ```stata
 * Method A: run the bundled offline installer
-cd "path/to/stata-acadpub"
+cd "path/to/acadfig-stata"
 do install_local.do
 
 * Method B: install directly from local directory
-net install acadpub, from("path/to/stata-acadpub") replace
+net install acadfig, from("path/to/acadfig-stata") replace
 ```
 
 ---
 
 ### Option 3: Embed Inside a Replication Package (Zero Global `PLUS` Edits)
 
-Copy `a/`, `f/`, and `s/` into a subfolder of your replication package (e.g. `code/stata-acadpub/`) and add two lines at the top of your master `.do` file:
+Copy `a/`, `f/`, and `s/` into a subfolder of your replication package (e.g. `code/acadfig-stata/`) and add two lines at the top of your master `.do` file:
 
 ```stata
-adopath ++ "code/stata-acadpub"
+adopath ++ "code/acadfig-stata"
 figset
 ```
 
@@ -83,7 +84,7 @@ Verify installation anytime with:
 
 ```stata
 help figset
-help acadpub
+help acadfig
 figset, query
 ```
 
@@ -91,11 +92,11 @@ figset, query
 
 ## 3. Benchmarks & Visual Gallery (8 Curated Palettes × 3-Part Showcase)
 
-### 1. Native Stata (`stcolor`) vs. `acadpub` (`classic`) & Exact-Centered Bilingual Export
+### 1. Native Stata (`stcolor`) vs. `acadfig` (`classic`) & Exact-Centered Bilingual Export
 
-| Stata Native (`stcolor`) vs. `acadpub` (`classic`) | Bilingual Typography (`SimSun` + `Times New Roman` + `mathitalic`) |
+| Stata Native (`stcolor`) vs. `acadfig` (`classic`) | Bilingual Typography (`SimSun` + `Times New Roman` + `mathitalic`) |
 | :---: | :---: |
-| ![Stata native vs acadpub](figures/preview_before_after.png) | ![Mixed typography export](figures/preview_mixed_polish.png) |
+| ![Stata native vs acadfig](figures/preview_before_after.png) | ![Mixed typography export](figures/preview_mixed_polish.png) |
 
 #### Print-Calibrated Bars: Color vs. B&W Grayscale Proof
 `palette(cblind)` min gray gap `24.79`; `barstyle(diverging)` min gray gap `29.12`; right column rendered directly via `bwcheck`.
@@ -230,7 +231,7 @@ figset query | restore | reset | clearcache
 
 `figset` strictly separates **pre-plot scheme configuration** from **post-plot `polish` & export editing**:
 
-1. **Pre-plot**: `figset [, pre_plot_options]` (or `figset set, ...`) selects the scheme (`acadpub` or verified cached `_ap6_*` child scheme in `c(tmpdir)/acadpub_cache_v270`), optional explicit device font, and sticky session globals `$FIGSET_*`. It governs graphs drawn **after** the call (never alters colors of already-drawn graphs in memory).
+1. **Pre-plot**: `figset [, pre_plot_options]` (or `figset set, ...`) selects the scheme (`acadfig` or verified cached `_af6_*` child scheme in `c(tmpdir)/acadfig_cache_v300`), optional explicit device font, and sticky session globals `$FIGSET_*`. It governs graphs drawn **after** the call (never alters colors of already-drawn graphs in memory).
 2. **Plot**: Run `twoway`, `histogram`, `graph bar/hbar/box/pie`, `coefplot`, `binscatter`, etc.
 3. **Post-plot**: `figset, polish [font_options export(...)]` executes five ordered steps on the active graph (or `name()`):
    - Applies optional `xsize()`/`ysize()` and `title()`/`xtitle()`/`ytitle()` overrides;
@@ -341,8 +342,8 @@ figset, polish font(arial_times) mathitalic name(comb) ///
 ```
 
 > **Multi-Panel & Facet Tips**
-> - **Bilingual panels & full recipes**: Swap labels to Chinese and use `font(simsun_times) mathitalic`; see [demo_acadpub.do](examples/demo_acadpub.do), [demo_stage2_quality.do](examples/demo_stage2_quality.do), [demo_v250_features.do](examples/demo_v250_features.do), [demo_v260_visual_globals.do](examples/demo_v260_visual_globals.do), and [demo_v270_fillstyle_contrast.do](examples/demo_v270_fillstyle_contrast.do) for diverging bars, 5×5 heatmaps, boxplots, contrast areas, and calibrated combines.
-> - **Facets & wide horizontal labels**: Run `figset polish` directly after `twoway ..., by(...)` to format facet subtitles automatically. On horizontal charts with long left-axis labels (`graph hbar`, horizontal `coefplot`), `acadpub` keeps `title_span no` by default for vertical-chart balance; add `title("...", span)` (and optionally `legend(..., span)`) when canvas-centered headings are preferred.
+> - **Bilingual panels & full recipes**: Swap labels to Chinese and use `font(simsun_times) mathitalic`; see [demo_acadfig.do](examples/demo_acadfig.do), [demo_stage2_quality.do](examples/demo_stage2_quality.do), [demo_v250_features.do](examples/demo_v250_features.do), [demo_v260_visual_globals.do](examples/demo_v260_visual_globals.do), and [demo_v270_fillstyle_contrast.do](examples/demo_v270_fillstyle_contrast.do) for diverging bars, 5×5 heatmaps, boxplots, contrast areas, and calibrated combines.
+> - **Facets & wide horizontal labels**: Run `figset polish` directly after `twoway ..., by(...)` to format facet subtitles automatically. On horizontal charts with long left-axis labels (`graph hbar`, horizontal `coefplot`), `acadfig` keeps `title_span no` by default for vertical-chart balance; add `title("...", span)` (and optionally `legend(..., span)`) when canvas-centered headings are preferred.
 > - **Session inspection & rollback**: Use `figset query` to inspect active state, `figset restore` to revert pre-`figset` settings, or `figset reset` to restore native Stata defaults.
 
 #### E. Print-Width Readability Calibration for `graph combine` (Measured on Windows Stata 18 PDF)
@@ -367,7 +368,7 @@ Bitmap rendering cannot establish vector PDF font embedding. Measured directly f
 | Numeric axis ticks, `blabel(bar)`, `mlabel()` | No (left intact) | Sans-serif digits | `Helvetica` (Base-14 Type1, **not embedded**) | `'Helvetica'` | Preserved intact |
 | Embedded subplots in `graph combine` | Pre-polished before combining | Preserves pre-polished styling | Matches single graph; `polish` and `check` warn read-only if subplots were not pre-polished | Matches single graph | Preserved & editable |
 
-#### G. Legacy vs. Subcommand Equivalence, Portable LiveGPH, Presets, Third-Party Interop & Read-Only Diagnostics (`v2.7.2`)
+#### G. Legacy vs. Subcommand Equivalence, Portable LiveGPH, Presets, Third-Party Interop & Read-Only Diagnostics (`v3.0.0`)
 
 1. **Subcommand Equivalence & State Inheritance**: Subcommands share the single `figset` core and produce identical schemes, graph objects, exported deliverables, and `r()` results:
 
@@ -376,7 +377,7 @@ Bitmap rendering cannot establish vector PDF font embedding. Measured directly f
 | Pre-plot setup | `figset, style(wide) palette(classic) font(simsun_times)` | `figset set, style(wide) palette(classic) font(simsun_times)` | Updates scheme & `$FIGSET_*` (incl. `fontscope()`); rejects post-plot/session options |
 | In-memory polish | `figset, polish name(g1) legendcols(2) fontscope(labels)` | `figset polish g1, legendcols(2) fontscope(labels)` | Edits target graph only (incl. mixed fonts); rejects pre-plot/export options |
 | Atomic export | `figset, name(g1) export("fig1") formats(png pdf gph) dpi(320) replace` | `figset export g1 using "fig1", formats(png pdf gph) dpi(320) replace` | Inherits `exportformats()`/`exportdpi()` when omitted; supports optional `bundlescheme` |
-| Cross-session `.gph` | — | `figset use "fig1.gph", name(g1) replace` | Inspects `.gph` scheme header, regenerates missing `_ap6_*` child scheme, opens without `s2color` fallback |
+| Cross-session `.gph` | — | `figset use "fig1.gph", name(g1) replace` | Inspects `.gph` scheme header, regenerates missing `_af6_*` child scheme, opens without `s2color` fallback |
 | Session utility | `figset, query` / `restore` / `reset` / `clearcache` | `figset query` / `restore` / `reset` / `clearcache` | Mutually exclusive; rejects extra args or options |
 | Read-only inspection | — | `figset colors` / `figset check [g1] [using "fig1"]` | Strictly read-only (zero writes to scheme, globals, device fonts, `e()`, graphs, or files) |
 
@@ -412,7 +413,7 @@ Diagnostic output is structured into four clear blocks:
 
 | Community Package | Recommended Color & Polish Workflow | Notes |
 | :--- | :--- | :--- |
-| `coefplot` | Plot directly; inherits active `acadpub` palette automatically | Pair with `figset polish, fontscope(labels)` to unify Chinese coefficient labels in `SimSun` |
+| `coefplot` | Plot directly; inherits active `acadfig` palette automatically | Pair with `figset polish, fontscope(labels)` to unify Chinese coefficient labels in `SimSun` |
 | `binscatter2` | Query `figset colors, palette(classic)`, pass `colors("`r(c1)'" "`r(c2)'" "`r(c3)'")`, then run `figset polish, fixmarkers` | Overrides hardcoded defaults (exact RGB match) and restores 3D markers; add `legend(order(...))` to drop `grp=` prefixes |
 | `binsreg` | Query `figset colors, palette(cblind)`, pass `bycolors(`""`r(c1)'""' `""`r(c2)'""' `""`r(c3)'""')`, then run `figset polish, fixmarkers` | Matches `binsreg` compound-quote parser with exact RGB parity and restores 3D markers |
 | `binscatter` (7.02) | Run `binscatter y x, by(grp) savedata("tmp") replace`, import `tmp.csv`, and plot `x_by1/y_by1...` via native `twoway` | Older `binscatter` rejects RGB triples in `colors()`; native `twoway` preserves palette and `jewel` markers |
@@ -434,7 +435,7 @@ Diagnostic output is structured into four clear blocks:
 | `barstyle(mode)` | Color default: `categorical`<br>`mono` default: `ladder`<br>Optional: `diverging` \| `diverging_rev` | **Pre-plot**: `categorical` aligns bar colors with scatter/box series; `ladder` uses dark-to-light shade steps (`mono` 9-step gray / color 1–4 ramp); `diverging` / `diverging_rev` provides a 3-class semantic deep blue / light neutral gray / terracotta triad (grayscale gap `28.65`–`29.12`, CVD `ΔE76 > 42`). |
 | `spines(type)` | Default: `open` \| Optional: `box` | **Pre-plot**: `open` removes top/right axes with `#EAECEF` solid horizontal grid; `box` draws a 4-sided closed frame with major grids off. |
 | `markstyle(type)` | Default: `jewel`<br>Optional: `clean` \| `contrast` | **Pre-plot**: `jewel` pairs `%74` translucent inner fills with `%96` dark `0.35` rims; `clean` fills interiors with crisp white (`%96`) and `0.44` saturated rims; `contrast` enlarges markers with hue-faithful dark-vs-light contrast across all 8 palettes (`ΔL* = 35.4–51.3`). |
-| `fillstyle(type)` | Default: `default` \| Optional: `contrast` | **Pre-plot**: `default` preserves legacy fills & 5-char `_ap6_*` codes; `contrast` applies hue-faithful dark-vs-light fills across all 8 palettes to grouped `graph box` (`ΔL* = 35.2–51.7`), strictly solid-outline overlaid `twoway area` (`ΔL* = 20.4–28.9`), and gentle overlaid histogram tokens `r(hist1..12)` / `r(histline1..12)` (`ΔL* = 22.7–29.7`) via `figset colors`. |
+| `fillstyle(type)` | Default: `default` \| Optional: `contrast` | **Pre-plot**: `default` preserves legacy fills & 5-char `_af6_*` codes; `contrast` applies hue-faithful dark-vs-light fills across all 8 palettes to grouped `graph box` (`ΔL* = 35.2–51.7`), strictly solid-outline overlaid `twoway area` (`ΔL* = 20.4–28.9`), and gentle overlaid histogram tokens `r(hist1..12)` / `r(histline1..12)` (`ΔL* = 22.7–29.7`) via `figset colors`. |
 | `histstyle(type)` | Default: `default` \| Optional: `crisp` | **Pre-plot**: Sets histogram/bar stroke width (`0.40`/`0.28` standard vs `0.12`/`0.14` hairline edges in `crisp` for dense 50–200+ bin bunching charts). |
 | `font(name)` | Default: `default` (Stata native)<br>`simsun_times` (`mixed`/`cn_en`) \| `arial_times` (`sans_serif`)<br>`dengxian` \| `yahei` \| `simsun` \| OS font | **Typography**: Keeps native device fonts at `default`; `simsun_times` / `arial_times` enable bilingual script splitting; `dengxian`/`yahei`/`simsun` bind device-level Stata fonts. |
 | `cnfont()`<br>`enfont()` | Default: `SimSun` / `Times New Roman`<br>Any installed font family name | **Typography**: Overrides the CJK or Latin/numeric/Greek font family and automatically activates mixed-script splitting (`FIGSET_MIXED=1`). |
@@ -448,38 +449,38 @@ Diagnostic output is structured into four clear blocks:
 | `xsize(#)` \| `ysize(#)`<br>`name(gname)` | Inherits active figure dimensions<br>Inches / graph name in memory | **Post-plot**: Overrides figure size before export or targets a named graph stored in memory (orphan `name()` raises `r(198)`). |
 | `exportformats()`<br>`exportdpi(#)` | Default: `"png pdf"` @ `450` DPI<br>Formats: `png` \| `pdf` \| `svg` \| `eps` \| `gph` | **Pre-plot/Session**: Sets explicit defaults inherited by subsequent `export()` calls; per-call `formats()`/`dpi()` override without write-back; cleared by bare `figset`, `reset`, or `restore`. |
 | `export(stem)`<br>`formats()` \| `dpi(#)`<br>`bundlescheme` | Inherits session defaults (`"png pdf"` @ `450`)<br>Formats: `png` \| `pdf` \| `svg` \| `eps` \| `gph` | **Export**: Strips extensions (incl. `.gph`), deduplicates formats, and writes atomically via same-directory temp files with rollback (`gph` via `graph save`, raster/vector via `graph export`); optional `bundlescheme` copies the active dynamic `.scheme` beside `.gph`. PNG width is `round(declared_xsize * dpi)` (pre-checked against `8..16,000` px), giving effective DPI at declared width while Stata keeps PNG `pHYs` metadata at ~96 DPI; vector PDF preserves declared physical inches. |
-| `figset use` | `"file.gph"`<br>`name()` \| `replace` \| `nodraw` | **Cross-session loader**: Reads `.gph` scheme header, regenerates any missing `_ap6_*` child scheme into cache, and opens via `graph use` without `s2color` fallback (accepts both `name(g1) replace` and `name(g1, replace)`). |
+| `figset use` | `"file.gph"`<br>`name()` \| `replace` \| `nodraw` | **Cross-session loader**: Reads `.gph` scheme header, regenerates any missing `_af6_*` child scheme into cache, and opens via `graph use` without `s2color` fallback (accepts both `name(g1) replace` and `name(g1, replace)`). |
 | `figset colors` | Optional `palette()` / `barstyle()`<br>`markstyle()` / `fillstyle()` | **Read-only query**: Returns canonical 1–12 base RGBs `r(c#)`, bar fills `r(bar#)`, box fills `r(box#)`/`r(boxline#)`, area fills `r(area#)`/`r(arealine#)`, overlaid histogram fills `r(hist#)`/`r(histline#)`, CI fills `r(ci#)`/`r(ci_area)`, and marker specs `r(mfill#)`/`r(mrim#)` without mutating state or graphs. |
 | `figset check` | `[grname] [using "stem"]`<br>`printwidth(160)` \| `minfontsize(7)` | **Read-only diagnostics**: Reports declared properties, `bargraph_g`/`hbargraph_g` grayscale separation, unpolished `graph combine` subplots, PNG/PDF/GPH readback (plus Windows optional `.NET` body vs. script min font size, attribution, CJK ideograph split, and MediaBox clipping), scenario scaling with upscaling notice, and explicit `unchecked_items`. |
 | `replace` / `noreplace`<br>`strict` | Overwrite & strict-failure toggles | **Export/Validation**: `replace` explicitly permits overwriting; `noreplace` aborts with `r(602)` if any target exists (omitting both keeps backward compatibility with a transitional notice). `strict` upgrades automatic `polish`/`bwcheck` failures to non-zero errors blocking export. |
 | `bwcheck` | Off by default (toggle, requires `png`) | **Export**: On Windows alongside PNG export, renders grayscale proof `<stem>_bw.png` (`0.299R + 0.587G + 0.114B`) via an isolated per-call temp script; reports skipped when PNG is absent or on non-Windows, and never mistakes stale files for success. |
 | `query` / `reset`<br>`restore` / `clearcache` | No arguments (mutually exclusive) | **Session**: `query` inspects state read-only; `reset` restores Stata's built-in scheme and globals without altering untouched device fonts; `restore` reverts saved pre-`figset` scheme, cache `adopath`, and modified device fonts; `clearcache` removes verified files from the versioned cache directory. |
 
-> Pure Stata scheme syntax (`set scheme acadpub` or `twoway ..., scheme(acadpub)`) works directly without calling `figset`.
+> Pure Stata scheme syntax (`set scheme acadfig` or `twoway ..., scheme(acadfig)`) works directly without calling `figset`.
 
 ---
 
 ## 5. Repository Structure
 
 ```text
-stata-acadpub/
+acadfig-stata/
 ├── stata.toc                        # Stata net install table of contents
-├── acadpub.pkg                      # Stata net install package manifest (v2.7.2)
+├── acadfig.pkg                      # Stata net install package manifest (v3.0.0)
 ├── install_local.do                 # Offline installer for unzipped collaboration bundles
 ├── README.md                        # Chinese guide (中文使用与设计指南)
 ├── README_EN.md                     # English guide (this document)
-├── CHANGELOG.md                     # Release history (v2.0.0–v2.7.2)
+├── CHANGELOG.md                     # Release history (v2.0.0–v3.0.0)
 ├── LICENSE                          # MIT License (Copyright (c) 2026 probmetrics)
 ├── .gitignore
 ├── a/
-│   └── acadpub.sthlp                # help acadpub interactive quick switcher
+│   └── acadfig.sthlp                # help acadfig interactive quick switcher
 ├── f/
-│   ├── figset.ado                   # Main figset command (v2.7.2)
+│   ├── figset.ado                   # Main figset command (v3.0.0)
 │   └── figset.sthlp                 # Full help figset reference manual
 ├── s/
-│   └── scheme-acadpub.scheme        # Base publication scheme file (v2.7.2)
+│   └── scheme-acadfig.scheme        # Base publication scheme file (v3.0.0)
 ├── examples/
-│   ├── demo_acadpub.do              # Quick starter, graph combine & read-only check workflow
+│   ├── demo_acadfig.do              # Quick starter, graph combine & read-only check workflow
 │   ├── demo_stage2_quality.do       # Diverging bars, tiny-segment labeling & print-width combine recipes
 │   ├── demo_v250_features.do        # 2D contour/5x5 heatmap, boxplots, crisp labels & figset use showcase
 │   ├── demo_v260_visual_globals.do  # High-contrast markers, panelstrip headers & fixmarkers restoration
@@ -496,14 +497,26 @@ stata-acadpub/
 This project builds on and owes generous credit to:
 
 1. **Asjad Naqvi & [`stata-schemepack`](https://github.com/asjadnaqvi/stata-schemepack)**: Direct inspiration for the white open-spine aesthetic, GitHub `net install` packaging, accessible `cblind1` design philosophy, and the 12-graph benchmark suite & test dataset.
-2. **Stata Community Visualization Pioneers**: **Trenton Mize** ([`cleanplots`](https://www.trentonmize.com/software/cleanplots)), **Daniel Bischof** (`blindschemes` / `plotplain`), and **Ben Jann** (`grstyle`, `palettes`, `colrspace`) for advancing publication-grade graphics ergonomics in Stata (`scheme-acadpub.scheme` extends Stata's built-in `s2color` via `#include s2color` with Stata 16.0+ zero-dependency support).
+2. **Stata Community Visualization Pioneers**: **Trenton Mize** ([`cleanplots`](https://www.trentonmize.com/software/cleanplots)), **Daniel Bischof** (`blindschemes` / `plotplain`), and **Ben Jann** (`grstyle`, `palettes`, `colrspace`) for advancing publication-grade graphics ergonomics in Stata (`scheme-acadfig.scheme` extends Stata's built-in `s2color` via `#include s2color` with Stata 16.0+ zero-dependency support).
 3. **Color Science & Accessibility Frameworks**: **Masataka Okabe & Kei Ito** (*Color Universal Design*), **Paul Tol** (*Colour Schemes*), **W3C WCAG** non-text contrast criteria, **CIE $L^*a^*b^*$** perceptual uniformity metrics, and **Machado, Oliveira & Fernandes (2009)** CVD simulation matrices.
 4. **Data Visualization Craft**: **Edward Tufte**'s data-ink principles and scientific palette curation notes (including Burgundy × Slate Rock × Warm Sand harmonies inspiring `burgundy`).
 
 ---
 
-## 7. Citation & License
+## 7. AcadPub Suite
+
+`acadfig-stata` is part of the **`AcadPub Suite`** academic publishing toolkit (following the unified `acad<artifact>[-<engine>]` naming convention, with `AcadPub` as the suite umbrella):
+
+| Module | Scope & Workflow Stage | Engine / Platform |
+| :--- | :--- | :--- |
+| **`acadpaper`** | Academic manuscript & working-paper templates | LaTeX / LyX |
+| **`acadtalk-beamer`** | Academic seminar & conference presentation decks | Beamer |
+| **`acadfig-stata`** *(this repo)* | Publication-grade Stata graphics scheme (`acadfig`) & `figset` toolkit | Stata 16.0+ (zero dependencies) |
+
+---
+
+## 8. Citation & License
 
 - **License**: [MIT License](LICENSE)
-- **Maintainer**: `probmetrics` ([https://github.com/probmetrics/stata-acadpub](https://github.com/probmetrics/stata-acadpub))
-- If you use `acadpub` / `figset` in published research or replication packages, please cite `acadpub / figset (https://github.com/probmetrics/stata-acadpub)`.
+- **Maintainer**: `probmetrics` ([https://github.com/probmetrics/acadfig-stata](https://github.com/probmetrics/acadfig-stata))
+- If you use `acadfig` / `figset` in published research or replication packages, please cite `acadfig / figset (https://github.com/probmetrics/acadfig-stata)`.

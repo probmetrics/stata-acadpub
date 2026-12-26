@@ -1,5 +1,5 @@
-*! demo_acadpub.do
-* Self-contained quick showcase of scheme-acadpub + figset v2.5.0
+*! demo_acadfig.do
+* Self-contained quick showcase of scheme-acadfig + figset v3.0.0
 clear all
 set more off
 set seed 20261217
@@ -80,4 +80,4 @@ figset check g_combine using "demo_out/fig3_cblind_combine", printwidth(160) min
 * -----------------------------------------------------------------------------
 figset
 figset, query
-di as result "demo_acadpub completed cleanly!"
+di as result "demo_acadfig completed cleanly!"

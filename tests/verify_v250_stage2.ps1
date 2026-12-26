@@ -1,6 +1,6 @@
-﻿# verify_v250_stage2.ps1 — Exact PDF stream verification for Stage 2 (AP-22..AP-27, AP-32..AP-34)
+# verify_v250_stage2.ps1 — Exact PDF stream verification for Stage 2 (AP-22..AP-27, AP-32..AP-34)
 param(
-    [string]$OutDir = "D:\GitHub\stata-acadpub\tests\out\v25_stage2"
+    [string]$OutDir = "tests\out\v25_stage2"
 )
 $ErrorActionPreference = 'Stop'
 

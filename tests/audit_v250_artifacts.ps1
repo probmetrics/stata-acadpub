@@ -1,4 +1,4 @@
-﻿# audit_v250_artifacts.ps1 — Independent Quantitative PDF/PNG Auditor for v2.5.0 Stress Suite
+# audit_v250_artifacts.ps1 — Independent Quantitative PDF/PNG Auditor for v2.5.0 Stress Suite
 # Reads every PDF/PNG produced by tests/stress_v250_scenarios.do and checks:
 #   1) PDF MediaBox (in/mm), PNG IHDR (px), effective DPI, pHYs
 #   2) Font inventory (embedded vs unembedded) AND CJK font-family inconsistency (e.g. SimSun + DengXian mix)
@@ -381,7 +381,7 @@ $outRows = New-Object System.Collections.Generic.List[object]
 $rep = New-Object System.Text.StringBuilder
 
 [void]$rep.AppendLine("==========================================================================================")
-[void]$rep.AppendLine("ACADPUB v2.4.0 -> v2.5.0 STRESS SUITE QUANTITATIVE ARTIFACT AUDIT")
+[void]$rep.AppendLine("ACADFIG v2.4.0 -> v2.5.0 STRESS SUITE QUANTITATIVE ARTIFACT AUDIT")
 [void]$rep.AppendLine("==========================================================================================")
 
 foreach ($r in $rows) {
