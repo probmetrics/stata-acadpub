@@ -134,7 +134,7 @@ st_local("a1_root",    strofreal(strpos(s, "<svg") > 0 & strpos(s, "</svg>") > 0
 st_local("a1_fonts",   strofreal(strpos(s, "SimSun") > 0 & strpos(s, "Times New Roman") > 0 & strpos(s, "italic") > 0))
 st_local("a1_utf8",    strofreal(strpos(s, "国产车") > 0 & strpos(s, "低档位") > 0 & strpos(s, "2010" + uchar(8211) + "2023") > 0 & strpos(s, uchar(8212) + uchar(8212)) > 0 & strpos(s, uchar(964)) > 0))
 st_local("a1_strip",   strofreal(strpos(s, "#F4F6F9") > 0))
-st_local("a1_dashseg", strofreal(_se_count_substr(s, "stroke:#A83E2B;stroke-width:")))
+st_local("a1_dashseg", strofreal(_se_count_substr(s, "stroke:#B05236;stroke-width:")))
 end
 
 _se_assert `=(`a1_root' == 1)' "A1a: SVG exports valid XML document (<svg>...</svg>)"
@@ -160,21 +160,21 @@ figset export g_se_area using "`outdir'/se_area", formats(svg eps) replace
 
 mata:
 sa = _se_readall("`outdir'/se_area.svg")
-st_local("a2_fill",  strofreal(strpos(sa, "fill:#94C6EE;fill-opacity:0.30") > 0 & strpos(sa, "fill:#AE4030;fill-opacity:0.46") > 0))
-st_local("a2_line",  strofreal(strpos(sa, "stroke:#3C76B0") > 0 & strpos(sa, "stroke:#7E261A") > 0))
+st_local("a2_fill",  strofreal(strpos(sa, "fill:#96C6DE;fill-opacity:0.28") > 0 & strpos(sa, "fill:#A23C28;fill-opacity:0.44") > 0))
+st_local("a2_line",  strofreal(strpos(sa, "stroke:#347090") > 0 & strpos(sa, "stroke:#7A2818") > 0))
 st_local("a2_solid", strofreal(strpos(sa, "stroke-dasharray") == 0))
 end
 _se_assert `=(`a2_fill' == 1 & `a2_line' == 1 & `a2_solid' == 1)' ///
-    "A2: SVG preserves exact fill-opacity (0.30/0.46), contrast hex colors, and solid area outlines"
+    "A2: SVG preserves exact fill-opacity (0.28/0.44), contrast hex colors, and solid area outlines"
 
 * A3. preset(contrast) grouped graph box -> exact contrast box fills & opacities in SVG
 graph box val, over(grp) over(reg) asyvars title("Contrast Box Vector Proof") name(g_se_box, replace) nodraw
 figset export g_se_box using "`outdir'/se_box", formats(svg) replace
 mata:
 sb = _se_readall("`outdir'/se_box.svg")
-st_local("a3_box", strofreal(strpos(sb, "fill:#96C6EE;fill-opacity:0.68") > 0 & strpos(sb, "fill:#A6382A;fill-opacity:0.82") > 0))
+st_local("a3_box", strofreal(strpos(sb, "fill:#98C8E0;fill-opacity:0.66") > 0 & strpos(sb, "fill:#9C3824;fill-opacity:0.82") > 0))
 end
-_se_assert `=(`a3_box' == 1)' "A3: SVG preserves exact fillstyle(contrast) boxplot colors & opacities (0.68/0.82)"
+_se_assert `=(`a3_box' == 1)' "A3: SVG preserves exact fillstyle(contrast) boxplot colors & opacities (0.66/0.82)"
 
 * =============================================================================
 * Part B: EPS PostScript Verification & Empirical Limitation Locks
@@ -207,10 +207,10 @@ _se_assert `=(`b1_fonts' == 1 & `b1_text' == 1)' "B1b: pure-ASCII EPS preserves 
 mata:
 sae = _se_readall("`outdir'/se_area.eps")
 st_local("b2_bbox", strofreal(strpos(sae, "%%HiResBoundingBox: 0.000 0.000 399.600 259.200") > 0))
-st_local("b2_opac", strofreal(strpos(sae, "/Ssrgb {0.580 0.776 0.933} def") > 0 & strpos(sae, "/Ssrgb {0.682 0.251 0.188} def") > 0))
+st_local("b2_opac", strofreal(strpos(sae, "/Ssrgb {0.588 0.776 0.871} def") > 0 & strpos(sae, "/Ssrgb {0.635 0.235 0.157} def") > 0))
 end
 _se_assert `=(`b2_bbox' == 1 & `b2_opac' == 1)' ///
-    "B2: empirical EPS lock confirmed (exact 5.55x3.60 in BBox; PostScript strips %30/%46 opacity to opaque RGB)"
+    "B2: empirical EPS lock confirmed (exact 5.55x3.60 in BBox; PostScript strips %28/%44 opacity to opaque RGB)"
 
 * B3. Empirical boundary lock: Stata EPS replaces CJK/non-WinAnsi glyphs with '?'
 mata:

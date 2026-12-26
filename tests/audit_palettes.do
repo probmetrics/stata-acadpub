@@ -1,6 +1,6 @@
 *! audit_palettes.do — AP-09 reproducible color-audit script (pure Stata + Mata)
 * Reads the 8 x 12 base RGBs from f/figset.ado AND audits actual generated
-* scheme bar fills (%86/%88 over #FFFFFF) and CI fills (%35 over #FFFFFF).
+* scheme bar fills (%86/%88 over #FFFFFF) and CI fills (%20 over #FFFFFF).
 * Zero external dependencies; restores session state cleanly on exit.
 
 version 16.0
@@ -333,7 +333,7 @@ foreach pal in classic cblind forest arctic sienna scarlet burgundy mono {
 mata: ap_audit_base_palettes(AP_RGBS)
 
 di _n "========================================================================================================"
-di "AP-09 RENDERED FILL AUDIT (read directly from generated schemes; bars @ %86/%88 & CI @ %35 over #FFFFFF)"
+di "AP-09 RENDERED FILL AUDIT (read directly from generated schemes; bars @ %86/%88 & CI @ %20 over #FFFFFF)"
 di "========================================================================================================"
 foreach pal in classic cblind forest arctic sienna scarlet burgundy mono {
     if "`pal'" == "classic" {
@@ -356,11 +356,12 @@ foreach bs in diverging diverging_rev {
     mata: ap_audit_scheme_fills("`bs'", st_local("sf"))
 }
 di "--------------------------------------------------------------------------------------------------------"
-di "AP-10 RENDERED BAR-3 TRIAD CVD & GRAYSCALE COMPARISON (composited @ %86 over #FFFFFF)"
+di "AP-10 RENDERED BAR-3 TRIAD CVD & GRAYSCALE COMPARISON (composited @ %86/%88 over #FFFFFF)"
 mata:
 ap_audit_bar_triad_cvd("cblind v2.3.0 (old)",    (92,175,233 \ 236,167,114 \ 81,231,191))
-ap_audit_bar_triad_cvd("cblind Candidate 6A",     (92,175,233 \ 236,167,114 \ 40,133,114))
-ap_audit_bar_triad_cvd("barstyle(diverging)",     (60,106,154 \ 197,204,213 \ 197,99,82))
+ap_audit_bar_triad_cvd("cblind v3.1 (Cand 6A)",   (79,156,209 \ 242,180,129 \ 40,133,114))
+ap_audit_bar_triad_cvd("classic v3.1 (airy)",     (105,147,175 \ 217,156,134 \ 182,214,210))
+ap_audit_bar_triad_cvd("barstyle(diverging) 3.1", (78,122,149 \ 200,205,212 \ 205,126,106))
 end
 di "========================================================================================================"
 

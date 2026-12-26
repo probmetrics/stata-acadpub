@@ -1,4 +1,4 @@
-*! version 3.0.0  figset: Academic & Social Science Publication Graphics Setup, Palettes, Polish, Subcommands & Diagnostics
+*! version 3.1.0  figset: Academic & Social Science Publication Graphics Setup, Palettes, Polish, Subcommands & Diagnostics
 * Works seamlessly with scheme-acadfig.scheme (default, AcadPub Suite) with zero external packages.
 * Author: probmetrics (Stata 16.0+ pure Stata + Mata)
 
@@ -1040,6 +1040,15 @@ program define figset, rclass
                 }
             }
         }
+        else if "`polish'" != "" & "`noautolegend'" != "" {
+            * v3.1.0: Even when noautolegend preserves user rows()/cols()/colgap(),
+            * still compact Stata's 3x UTF-8 CJK label textwidth so Chinese legends stay centered.
+            _figset_compact_cjk_legend "`grname'"
+            if r(n_compacted) > 0 {
+                local ++n_processed
+                local processed_objs "`processed_objs' legend_cjk"
+            }
+        }
 
         * 6d. Category / noticks axis gap protection under polish
         if "`polish'" != "" {
@@ -1651,7 +1660,6 @@ program define _figset_polish_legend, rclass
         capture local lsz = `.`grname'.legend.plotregion1.label[`i'].style.size.gmval'
         if `lsz' <= 0 | `lsz' >= . local lsz = `tsz'
         local key_maxgm   = 0
-        local key_wide_w  = 0
         local key_haswide = 0
         forvalues ln = 1/`nl' {
             local raw ""
@@ -1666,14 +1674,11 @@ program define _figset_polish_legend, rclass
             }
             local lgm = `lsz' * (0.98 * `lasc' + 1.04 * `_fs_nwide' + 0.30)
             if `lgm' > `key_maxgm' local key_maxgm = `lgm'
-            if `_fs_nwide' > 0 {
-                local key_haswide = 1
-                if `lgm' > `key_wide_w' local key_wide_w = `lgm'
-            }
+            if `_fs_nwide' > 0 local key_haswide = 1
         }
         local key_gms "`key_gms' `key_maxgm'"
         local key_hw_`i' = `key_haswide'
-        local key_ww_`i' = `key_wide_w'
+        local key_ww_`i' = `key_maxgm'
     }
     local key_gms = strtrim("`key_gms'")
 
@@ -1875,6 +1880,58 @@ program define _figset_polish_legend, rclass
     return scalar rc = 0
 end
 
+program define _figset_compact_cjk_legend, rclass
+    args grname
+
+    local n_comp = 0
+    local ldraw ""
+    capture local ldraw "`.`grname'.legend.draw_view.istrue'"
+    if "`ldraw'" != "1" {
+        return scalar n_compacted = 0
+        exit
+    }
+    local nkeys = 0
+    capture local nkeys = 0`.`grname'.legend.plotregion1.label.arrnels'
+    if `nkeys' <= 0 {
+        return scalar n_compacted = 0
+        exit
+    }
+    local tsz = 3.35
+    capture local tsz = `.`grname'.legend.plotregion1.label[1].style.size.gmval'
+    if `tsz' <= 0 | `tsz' >= . local tsz = 3.35
+
+    forvalues i = 1/`nkeys' {
+        local nl = 1
+        capture local nl = `.`grname'.legend.plotregion1.label[`i'].text.arrnels'
+        if `nl' < 1 | `nl' >= . local nl = 1
+        local lsz = `tsz'
+        capture local lsz = `.`grname'.legend.plotregion1.label[`i'].style.size.gmval'
+        if `lsz' <= 0 | `lsz' >= . local lsz = `tsz'
+        local key_maxgm   = 0
+        local key_haswide = 0
+        forvalues ln = 1/`nl' {
+            local raw ""
+            capture local raw `"`.`grname'.legend.plotregion1.label[`i'].text[`ln']'"'
+            local _fs_asc ""
+            local _fs_nwide = 0
+            mata: _figset_split_asc_wide(st_local("raw"))
+            local lasc = 0
+            if `"`_fs_asc'"' != `""' {
+                local lasc : _length `"`_fs_asc'"'
+                if `lasc' == . local lasc = 0
+            }
+            local lgm = `lsz' * (0.98 * `lasc' + 1.04 * `_fs_nwide' + 0.30)
+            if `lgm' > `key_maxgm' local key_maxgm = `lgm'
+            if `_fs_nwide' > 0 local key_haswide = 1
+        }
+        if `key_haswide' == 1 & `key_maxgm' > 0 {
+            capture gr_edit .legend.plotregion1.label[`i'].specified_textwidth16.setstyle, style(`key_maxgm')
+            if _rc == 0 local ++n_comp
+        }
+    }
+    return scalar n_compacted = `n_comp'
+end
+
 * =============================================================================
 * Helper 3: Versioned Cache Directory, Atomic Scheme Write & Safe adopath (AP-04/AP-06)
 * =============================================================================
@@ -1888,7 +1945,7 @@ program define _figset_get_cache_dir, rclass
         if strlen(`"`root'"') == 3 & substr(`"`root'"', 2, 1) == ":" continue, break
         local root = substr(`"`root'"', 1, strlen(`"`root'"') - 1)
     }
-    local cache_ver "v300"
+    local cache_ver "v310"
     local cdir `"`root'/acadfig_cache_`cache_ver'"'
     return local cache_dir `"`cdir'"'
     return local cache_ver "`cache_ver'"
@@ -1960,7 +2017,7 @@ program define _figset_build_apply_scheme
     local cachedir  `"`r(cache_dir)'"'
     local cache_ver "`r(cache_ver)'"
     local cfg_sig   "`style'|`palette'|`barstyle'|`spines'|`markstyle'|`histstyle'|`fillstyle'"
-    local hdr_line  "* ACADFIG_SCHEME_HEADER ver=`cache_ver' name=`sname' cfg=`cfg_sig' lp=v300"
+    local hdr_line  "* ACADFIG_SCHEME_HEADER ver=`cache_ver' name=`sname' cfg=`cfg_sig' lp=v310"
     local end_line  "* ACADFIG_SCHEME_END ver=`cache_ver' name=`sname'"
     local spath     `"`cachedir'/scheme-`sname'.scheme"'
 
@@ -1999,7 +2056,7 @@ program define _figset_build_apply_scheme
             file write `fh' "gsize key_label 3.45" _n
             file write `fh' "gsize legend_key_xsize 7.4" _n
             file write `fh' "gsize legend_key_ysize 3.00" _n
-            file write `fh' "gsize axis_title_gap 0.95" _n
+            file write `fh' "gsize axis_title_gap 1.55" _n
             file write `fh' "gsize notickgap 1.65" _n
             file write `fh' `"margin twoway "1.0 4.0 1.2 1.2""' _n
         }
@@ -2013,30 +2070,51 @@ program define _figset_build_apply_scheme
             file write `fh' "gsize legend_colgap 5.5" _n
             file write `fh' "gsize legend_col_gap 5.5" _n
             file write `fh' "gsize legend_row_gap 1.8" _n
-            file write `fh' "gsize axis_title_gap 0.75" _n
+            file write `fh' "gsize axis_title_gap 1.35" _n
         }
         else if "`style'" == "square" {
             file write `fh' "graphsize x 4.20" _n
             file write `fh' "graphsize y 4.20" _n
-            file write `fh' "gsize axis_title_gap 0.72" _n
+            file write `fh' "gsize axis_title_gap 1.35" _n
         }
         else if "`style'" == "slides" {
             file write `fh' "graphsize x 7.20" _n
             file write `fh' "graphsize y 4.50" _n
             file write `fh' "gsize heading 4.30" _n
+            file write `fh' "gsize subheading 4.05" _n
             file write `fh' "gsize axis_title 3.90" _n
             file write `fh' "gsize tick_label 3.65" _n
             file write `fh' "gsize key_label 3.72" _n
+            file write `fh' "gsize pbarlabel 3.45" _n
+            file write `fh' "gsize plabel 3.45" _n
+            file write `fh' "gsize note 3.35" _n
             file write `fh' "gsize legend_key_xsize 8.2" _n
             file write `fh' "gsize legend_key_ysize 3.20" _n
+            file write `fh' "gsize axis_title_gap 1.55" _n
+            file write `fh' `"color axisline "55 65 81""' _n
+            file write `fh' `"color tick "55 65 81""' _n
+            file write `fh' "linewidth axisline 0.24" _n
+            file write `fh' "linewidth tick 0.22" _n
+            file write `fh' "gsize tick 1.00" _n
+            file write `fh' `"color grid "218 224 232""' _n
+            file write `fh' `"color major_grid "218 224 232""' _n
+            file write `fh' "linewidth grid 0.22" _n
+            file write `fh' "linewidth major_grid 0.22" _n
+            file write `fh' `"color xyline "100 116 139""' _n
+            file write `fh' "linewidth xyline 0.28" _n
+            file write `fh' "linewidth refline 0.30" _n
+            file write `fh' "linewidth p 0.46" _n
+            file write `fh' "linewidth pline 0.46" _n
             file write `fh' `"margin twoway "1.0 4.2 1.2 1.2""' _n
         }
 
         * --- Spine mode ---
         if "`spines'" == "box" {
-            file write `fh' `"color plotregion_line "17 24 39""' _n
+            local _box_col = cond("`style'" == "slides", "55 65 81", "75 85 99")
+            local _box_lw  = cond("`style'" == "slides", "0.22", "0.18")
+            file write `fh' `"color plotregion_line "`_box_col'""' _n
             file write `fh' "linestyle plotregion solid" _n
-            file write `fh' "linewidth plotregion 0.24" _n
+            file write `fh' "linewidth plotregion `_box_lw'" _n
             file write `fh' "yesno draw_major_vgrid no" _n
             file write `fh' "yesno draw_major_hgrid no" _n
         }
@@ -2062,30 +2140,45 @@ program define _figset_build_apply_scheme
         local lp14 "dash"
         local lp15 "shortdash"
 
-        * AP-04: Build default linewidth table, apply style overrides once, then emit once
-        local lw1  "0.56"
-        local lw2  "0.50"
-        local lw3  "0.52"
-        local lw4  "0.50"
-        local lw5  "0.54"
-        local lw6  "0.48"
-        local lw7  "0.46"
-        local lw8  "0.48"
-        local lw9  "0.46"
-        local lw10 "0.46"
-        local lw11 "0.46"
-        local lw12 "0.62"
-        local lw13 "0.50"
-        local lw14 "0.50"
-        local lw15 "0.52"
+        * AP-04 / v3.1.0: Airy editorial default linewidth table; slides scales up once for projection
+        local lw1  "0.40"
+        local lw2  "0.36"
+        local lw3  "0.38"
+        local lw4  "0.36"
+        local lw5  "0.38"
+        local lw6  "0.36"
+        local lw7  "0.34"
+        local lw8  "0.36"
+        local lw9  "0.34"
+        local lw10 "0.34"
+        local lw11 "0.34"
+        local lw12 "0.44"
+        local lw13 "0.38"
+        local lw14 "0.36"
+        local lw15 "0.38"
         if "`style'" == "slides" {
-            local lw1 "0.65"
-            local lw2 "0.52"
-            local lw3 "0.52"
-            local lw4 "0.54"
+            local lw1  "0.50"
+            local lw2  "0.46"
+            local lw3  "0.48"
+            local lw4  "0.46"
+            local lw5  "0.46"
+            local lw6  "0.44"
+            local lw7  "0.42"
+            local lw8  "0.44"
+            local lw9  "0.42"
+            local lw10 "0.42"
+            local lw11 "0.42"
+            local lw12 "0.52"
+            local lw13 "0.46"
+            local lw14 "0.44"
+            local lw15 "0.46"
         }
 
-        * Write all 15 series colors with crisp 3D translucent jewels & white pie dividers
+        local _mk_lw_j = cond("`style'" == "slides", "0.24", "0.20")
+        local _mk_lw_c = cond("`style'" == "slides", "0.40", "0.36")
+        local _mk_lw_k = cond("`style'" == "slides", "0.26", "0.22")
+
+        * Write all 15 series colors with airy editorial markers, white pie/bar dividers & gossamer fills
         file write `fh' "linewidth pie 0.90" _n
         file write `fh' "linestyle pie_lines pie" _n
         file write `fh' "linepattern pie solid" _n
@@ -2104,68 +2197,85 @@ program define _figset_build_apply_scheme
             file write `fh' "linewidth p`j'line `lw`j''" _n
             file write `fh' "linewidth p`j'lineplot `lw`j''" _n
             if "`markstyle'" == "clean" {
+                local _csz_cl = cond("`style'" == "slides", "1.32", "1.18")
                 file write `fh' `"color p`j'markfill "255 255 255%96""' _n
                 file write `fh' `"color p`j'markline "`cj'""' _n
-                file write `fh' "linewidth p`j'mark 0.44" _n
-                file write `fh' "symbolsize p`j' 1.24" _n
+                file write `fh' "linewidth p`j'mark `_mk_lw_c'" _n
+                file write `fh' "symbolsize p`j' `_csz_cl'" _n
             }
             else if "`markstyle'" == "contrast" {
-                local csz = cond(`j' == 1, 1.54, cond(`j' == 2, 1.50, cond(`j' == 3, 1.46, cond(`j' == 4, 1.52, cond(`j' <= 10, 1.46, 1.40)))))
+                local csz = cond(`j' == 1, 1.38, cond(`j' == 2, 1.36, cond(`j' == 3, 1.32, cond(`j' == 4, 1.38, cond(`j' <= 10, 1.32, 1.26)))))
+                if "`style'" == "slides" local csz = round(`csz' + 0.14, 0.02)
                 file write `fh' `"color p`j'markfill "`mcf_spec_`idx''""' _n
                 file write `fh' `"color p`j'markline "`mcr_spec_`idx''""' _n
-                file write `fh' "linewidth p`j'mark 0.34" _n
+                file write `fh' "linewidth p`j'mark `_mk_lw_k'" _n
                 file write `fh' "symbolsize p`j' `csz'" _n
             }
             else {
-                file write `fh' `"color p`j'markfill "`mf`idx''%74""' _n
-                file write `fh' `"color p`j'markline "`mr`idx''%96""' _n
-                file write `fh' "linewidth p`j'mark 0.35" _n
+                file write `fh' `"color p`j'markfill "`mf`idx''%76""' _n
+                file write `fh' `"color p`j'markline "`mr`idx''%94""' _n
+                file write `fh' "linewidth p`j'mark `_mk_lw_j'" _n
+                if "`style'" == "slides" {
+                    local _jsz = cond(`j' == 1, 1.36, cond(`j' == 2, 1.38, cond(`j' == 3, 1.32, cond(`j' == 4, 1.38, 1.32))))
+                    file write `fh' "symbolsize p`j' `_jsz'" _n
+                }
             }
             if "`fillstyle'" == "contrast" {
                 file write `fh' `"color p`j'box "`bxc_f_`idx''""' _n
                 file write `fh' `"color p`j'boxline "`bxc_l_`idx''""' _n
                 file write `fh' `"color p`j'boxmarkfill "`mcf_spec_`idx''""' _n
                 file write `fh' `"color p`j'boxmarkline "`mcr_spec_`idx''""' _n
-                file write `fh' "symbolsize p`j'box 0.94" _n
+                file write `fh' "symbolsize p`j'box 0.88" _n
                 file write `fh' `"color p`j'pie "`pf`idx''""' _n
                 file write `fh' `"color p`j'area "`afc_f_`idx''""' _n
                 file write `fh' `"color p`j'arealine "`afc_l_`idx''""' _n
-                file write `fh' "linewidth p`j'area 0.48" _n
+                local _alw_c = cond("`style'" == "slides", "0.48", "0.40")
+                file write `fh' "linewidth p`j'area `_alw_c'" _n
                 file write `fh' "linepattern p`j'area solid" _n
             }
             else {
-                file write `fh' `"color p`j'box "`bx`idx''%76""' _n
+                file write `fh' `"color p`j'box "`bx`idx''%72""' _n
                 file write `fh' `"color p`j'boxline "`mr`idx''""' _n
                 file write `fh' `"color p`j'boxmarkfill "`mf`idx''%58""' _n
                 file write `fh' `"color p`j'boxmarkline "`mr`idx''%88""' _n
-                file write `fh' "symbolsize p`j'box 0.88" _n
+                file write `fh' "symbolsize p`j'box 0.84" _n
                 file write `fh' `"color p`j'pie "`pf`idx''""' _n
-                file write `fh' `"color p`j'area "`af`idx''%25""' _n
+                file write `fh' `"color p`j'area "`af`idx''%20""' _n
                 file write `fh' `"color p`j'arealine "`cj'""' _n
-                file write `fh' "linewidth p`j'area 0.46" _n
+                local _alw_d = cond("`style'" == "slides", "0.46", "0.36")
+                file write `fh' "linewidth p`j'area `_alw_d'" _n
                 file write `fh' "linepattern p`j'area solid" _n
             }
         }
         if "`markstyle'" == "clean" {
+            local _csz_cl = cond("`style'" == "slides", "1.32", "1.18")
             file write `fh' `"color pmarkfill "255 255 255%96""' _n
             file write `fh' `"color pmarkline "`c1'""' _n
-            file write `fh' "linewidth pmark 0.44" _n
-            file write `fh' "symbolsize p 1.24" _n
+            file write `fh' "linewidth pmark `_mk_lw_c'" _n
+            file write `fh' "symbolsize p `_csz_cl'" _n
         }
         else if "`markstyle'" == "contrast" {
+            local _csz_kp = cond("`style'" == "slides", "1.50", "1.36")
             file write `fh' `"color pmarkfill "`mcf_spec_1'""' _n
             file write `fh' `"color pmarkline "`mcr_spec_1'""' _n
-            file write `fh' "linewidth pmark 0.34" _n
-            file write `fh' "symbolsize p 1.52" _n
+            file write `fh' "linewidth pmark `_mk_lw_k'" _n
+            file write `fh' "symbolsize p `_csz_kp'" _n
         }
         else {
-            file write `fh' "linewidth pmark 0.35" _n
+            file write `fh' `"color pmarkfill "`mf1'%76""' _n
+            file write `fh' `"color pmarkline "`mr1'%94""' _n
+            file write `fh' "linewidth pmark `_mk_lw_j'" _n
+            if "`style'" == "slides" file write `fh' "symbolsize p 1.36" _n
         }
 
-        * Bar colors emitted directly from unified Mata derivation (zero redundant HSL calls!)
+        * Bar colors & airy white-seam borders emitted directly from unified Mata derivation
+        local _bar_lw = cond("`style'" == "slides", "0.20", "0.18")
+        if "`histstyle'" == "crisp" local _bar_lw "0.14"
+        file write `fh' "linewidth pbar `_bar_lw'" _n
         file write `fh' `"color pbar "`pbar_spec'""' _n
         file write `fh' `"color pbarline "`pbarline_spec'""' _n
         forvalues j = 1/15 {
+            file write `fh' "linewidth p`j'bar `_bar_lw'" _n
             file write `fh' `"color p`j'bar "`bf_spec_`j''""' _n
             file write `fh' `"color p`j'barline "`br_spec_`j''""' _n
         }
@@ -2174,39 +2284,63 @@ program define _figset_build_apply_scheme
         if "`fillstyle'" == "contrast" {
             file write `fh' `"color pbox "`bxc_f_1'""' _n
             file write `fh' `"color pboxline "`bxc_l_1'""' _n
-            file write `fh' `"linewidth pbox 0.34"' _n
-            file write `fh' `"linewidth pboxmark 0.26"' _n
+            local _blw_c = cond("`style'" == "slides", "0.32", "0.28")
+            file write `fh' "linewidth pbox `_blw_c'" _n
+            file write `fh' `"linewidth pboxmark 0.22"' _n
         }
         else {
             file write `fh' `"color pboxline "`mr1'""' _n
-            file write `fh' `"linewidth pbox 0.30"' _n
-            file write `fh' `"linewidth pboxmark 0.24"' _n
+            local _blw_d = cond("`style'" == "slides", "0.28", "0.24")
+            file write `fh' "linewidth pbox `_blw_d'" _n
+            file write `fh' `"linewidth pboxmark 0.20"' _n
         }
-        file write `fh' `"color ci_area "`cibg'%35""' _n
-        file write `fh' `"color ci_arealine "`cie'%70""' _n
-        file write `fh' "linewidth ci_area 0.24" _n
+        local _ci_op  = cond("`style'" == "slides", "24", "20")
+        local _ci2_op = cond("`style'" == "slides", "24", "20")
+        local _ci_lw  = cond("`style'" == "slides", "0.30", "0.24")
+        local _ci2_lw = cond("`style'" == "slides", "0.28", "0.22")
+        file write `fh' `"color ci_area "`cibg'%`_ci_op'""' _n
+        file write `fh' `"color ci_arealine "`cibg'%`_ci_op'""' _n
+        file write `fh' "linewidth ci_area none" _n
+        file write `fh' "linewidth ci `_ci_lw'" _n
         file write `fh' "linepattern ci_area solid" _n
-        file write `fh' `"color histogram "`hfill'%68""' _n
-        file write `fh' `"color histogram_line "`hline'%94""' _n
+        file write `fh' `"color histogram "`hfill'%76""' _n
+        file write `fh' `"color histogram_line "`hline'%56""' _n
         if "`histstyle'" == "crisp" {
-            file write `fh' "linewidth histogram 0.12" _n
-            file write `fh' "linewidth pbar 0.14" _n
-            forvalues j = 1/15 {
-                file write `fh' "linewidth p`j'bar 0.14" _n
-            }
+            file write `fh' "linewidth histogram 0.10" _n
+        }
+        else if "`style'" == "slides" {
+            file write `fh' "linewidth histogram 0.18" _n
         }
         else {
-            file write `fh' "linewidth histogram 0.40" _n
+            file write `fh' "linewidth histogram 0.14" _n
         }
         file write `fh' "alignstroke histogram inside" _n
-        file write `fh' `"color ci2_area "`cibg2'%30""' _n
-        file write `fh' `"color ci2_arealine "`cie2'%60""' _n
-        file write `fh' "linewidth ci2_area 0.24" _n
+        file write `fh' `"color ci2_area "`cibg2'%`_ci2_op'""' _n
+        file write `fh' `"color ci2_arealine "`cibg2'%`_ci2_op'""' _n
+        file write `fh' "linewidth ci2_area none" _n
+        file write `fh' "linewidth ci2 `_ci2_lw'" _n
         file write `fh' "linepattern ci2_area solid" _n
         file write `fh' `"color ci2_line "`c2'""' _n
         file write `fh' `"color ci2_symbol "`c2'""' _n
         file write `fh' `"color contour_begin "`cbeg'""' _n
         file write `fh' `"color contour_end "`c1'""' _n
+        file write `fh' `"color matrix "`c1'""' _n
+        file write `fh' `"color matrixmarkline "`c1'""' _n
+        file write `fh' `"color fp "`c1'""' _n
+        file write `fh' `"color fp_line "`c1'""' _n
+        file write `fh' `"color fp_symbol "`c1'""' _n
+        file write `fh' `"color fpgrp "`c2'""' _n
+        file write `fh' `"color fpgrp_arealine "`c2'""' _n
+        file write `fh' `"color fpgrp_area "`c2'""' _n
+        file write `fh' `"color fpgrp_line "`c2'""' _n
+        file write `fh' `"color fpgrp_symbol "`c2'""' _n
+        file write `fh' `"color fpall "`c3'""' _n
+        file write `fh' `"color fpall_arealine "`c3'""' _n
+        file write `fh' `"color fpall_area "`c3'""' _n
+        file write `fh' `"color fpall_line "`c3'""' _n
+        file write `fh' `"color fpall_symbol "`c3'""' _n
+        file write `fh' `"color fpesinside_symbol "`c4'""' _n
+        file write `fh' `"color fpesinside_line "`c4'""' _n
         file write `fh' `"`end_line'"' _n
         file close `fh'
 
@@ -2364,16 +2498,16 @@ program define _figset_cmd_colors, rclass
     di as text "{hline 78}"
     di as result "figset colors — palette=`eff_pal' | barstyle=`eff_bs' | markstyle=`eff_mk' | fillstyle=`eff_fl' (read-only; scheme unchanged)"
     di as text "  Base c#   : opaque RGB for lines, markers & outlines"
-    di as text "  Bar bar#  : translucent bar fill (%86 chromatic / %88 mono ladder)"
-    di as text "  CI  ci#   : translucent confidence-band fill (%35; scheme default ci_area below)"
+    di as text "  Bar bar#  : airy bar fill (%88 default / %86 cblind; white 0.18 divider)"
+    di as text "  CI  ci#   : gossamer borderless confidence-band fill (%20; use lwidth(none) on rarea)"
     di as text "{hline 78}"
     di as text %4s "Idx" " | " %-15s "Base r(c#)" " | " %-18s "Bar r(bar#)" " | " %-18s "CI r(ci#)"
     di as text "{hline 78}"
     forvalues j = 1/12 {
-        di as text %4.0f `j' " | " as result %-15s "`c`j''" as text " | " as result %-18s "`bf_spec_`j''" as text " | " as result %-18s "`ci`j''%35"
+        di as text %4.0f `j' " | " as result %-15s "`c`j''" as text " | " as result %-18s "`bf_spec_`j''" as text " | " as result %-18s "`ci`j''%20"
     }
     di as text "{hline 78}"
-    di as text "  Scheme fills : ci_area=" as result `""`cibg'%35""' as text "  ci2_area=" as result `""`cibg2'%30""' as text "  hist=" as result `""`hfill'%68""'
+    di as text "  Scheme fills : ci_area=" as result `""`cibg'%20""' as text "  ci2_area=" as result `""`cibg2'%20""' as text "  hist=" as result `""`hfill'%76""'
     di as text "{hline 78}"
 
     forvalues j = 1/12 {
@@ -2389,15 +2523,15 @@ program define _figset_cmd_colors, rclass
             return local histline`j' "`hfc_l_`j''"
         }
         else {
-            return local box`j'      "`bx`j''%76"
+            return local box`j'      "`bx`j''%72"
             return local boxline`j'  "`mr`j''"
-            return local area`j'     "`af`j''%25"
+            return local area`j'     "`af`j''%20"
             return local arealine`j' "`c`j''"
-            return local hist`j'     "`bx`j''%58"
-            return local histline`j' "`mr`j''%88"
+            return local hist`j'     "`bx`j''%62"
+            return local histline`j' "`mr`j''%58"
         }
         return local pie`j'      "`pf`j''"
-        return local ci`j'       "`ci`j''%35"
+        return local ci`j'       "`ci`j''%20"
         if "`eff_mk'" == "contrast" {
             return local mfill`j' "`mcf_spec_`j''"
             return local mrim`j'  "`mcr_spec_`j''"
@@ -2407,8 +2541,8 @@ program define _figset_cmd_colors, rclass
             return local mrim`j'  "`c`j''"
         }
         else {
-            return local mfill`j' "`mf`j''%74"
-            return local mrim`j'  "`mr`j''%96"
+            return local mfill`j' "`mf`j''%76"
+            return local mrim`j'  "`mr`j''%94"
         }
     }
     return local mode          "colors"
@@ -2416,12 +2550,12 @@ program define _figset_cmd_colors, rclass
     return local barstyle      "`eff_bs'"
     return local markstyle     "`eff_mk'"
     return local fillstyle     "`eff_fl'"
-    return local ci_area       "`cibg'%35"
-    return local ci_arealine   "`cie'%70"
-    return local ci2_area      "`cibg2'%30"
-    return local ci2_arealine  "`cie2'%60"
-    return local hist_fill     "`hfill'%68"
-    return local hist_rim      "`hline'%94"
+    return local ci_area       "`cibg'%20"
+    return local ci_arealine   "`cibg'%20"
+    return local ci2_area      "`cibg2'%20"
+    return local ci2_arealine  "`cibg2'%20"
+    return local hist_fill     "`hfill'%76"
+    return local hist_rim      "`hline'%56"
     return local hist_fill_rgb "`hfill'"
     return local hist_rim_rgb  "`hline'"
     return local contour_begin "`cbeg'"
@@ -2946,6 +3080,8 @@ program define _figset_cmd_check, rclass
     local bar_gray_min_gap = .
     local bar_gray_pair ""
     local bar_gray_list ""
+    local bar_lstar_min_gap = .
+    local bar_lstar_pair ""
     local bar_check_scope ""
 
     if `has_graph' == 1 {
@@ -3026,10 +3162,12 @@ program define _figset_cmd_check, rclass
                         local _sg_specs `"`_sg_specs'|`_rgb';`_in';`_op'"'
                     }
                     if `_sg_nb' >= 2 {
-                        local _t_gap = .
+                        local _t_gap  = .
+                        local _t_lgap = .
                         mata: _figset_check_bar_grays(st_local("_sg_specs"), "_t")
-                        if `_t_gap' < `_worst_gap' {
-                            local _worst_gap = `_t_gap'
+                        local _t_score = min(`_t_gap' / 15.0, `_t_lgap' / 8.0)
+                        if `_t_score' < `_worst_gap' {
+                            local _worst_gap = `_t_score'
                             local n_bar_series = `_sg_nb'
                             local bar_specs `"`_sg_specs'"'
                             local _sgkind = cond("`_sgc'" == "hbargraph_g", "hbar", "bar")
@@ -3050,11 +3188,13 @@ program define _figset_cmd_check, rclass
 
         if `n_bar_series' >= 2 {
             mata: _figset_check_bar_grays(st_local("bar_specs"), "bar")
-            if `bar_gray_min_gap' < 15.0 {
+            if `bar_gray_min_gap' < 15.0 | `bar_lstar_min_gap' < 8.0 {
                 local warning_items "`warning_items' bar_grayscale_collision"
                 local _gf : display %5.2f `bar_gray_min_gap'
                 local _gf = strtrim("`_gf'")
-                local warn_msgs `"`warn_msgs' | [bar_grayscale_collision] `bar_check_scope' min grayscale gap = `_gf' (< 15, closest pair `bar_gray_pair'); switch to palette(cblind), barstyle(ladder), or barstyle(diverging) for B&W print."'
+                local _lf : display %4.1f `bar_lstar_min_gap'
+                local _lf = strtrim("`_lf'")
+                local warn_msgs `"`warn_msgs' | [bar_grayscale_collision] `bar_check_scope' min grayscale gap = `_gf' (Rec.601, pair `bar_gray_pair') / min dL* = `_lf' (CIE L*, pair `bar_lstar_pair'); switch to palette(cblind), barstyle(ladder), or barstyle(diverging) for B&W print."'
             }
         }
     }
@@ -3469,6 +3609,7 @@ program define _figset_cmd_check, rclass
     return local warning_items         "`warning_items'"
     return local unchecked_items       "`unchecked_items'"
     return local bar_gray_pair         "`bar_gray_pair'"
+    return local bar_lstar_pair        "`bar_lstar_pair'"
     return local pdf_fonts_embedded    "`pdf_emb'"
     return local pdf_fonts_unembedded  "`pdf_unemb'"
     return local pdf_nonbase14_unemb   "`pdf_nonb14'"
@@ -3495,7 +3636,8 @@ program define _figset_cmd_check, rclass
     if `bar_gray_1'       < . return scalar bar_gray_1           = `bar_gray_1'
     if `bar_gray_2'       < . return scalar bar_gray_2           = `bar_gray_2'
     if `bar_gray_3'       < . return scalar bar_gray_3           = `bar_gray_3'
-    if `bar_gray_min_gap' < . return scalar bar_gray_min_gap     = `bar_gray_min_gap'
+    if `bar_gray_min_gap'  < . return scalar bar_gray_min_gap     = `bar_gray_min_gap'
+    if `bar_lstar_min_gap' < . return scalar bar_lstar_min_gap    = `bar_lstar_min_gap'
     if `png_w'            < . return scalar png_width_px         = `png_w'
     if `png_h'            < . return scalar png_height_px        = `png_h'
     if `png_phys'         < . return scalar png_phys_dpi         = `png_phys'
@@ -4282,11 +4424,27 @@ program define _figset_apply_panelstrip, rclass
             local _rc2 = 998
         }
         else {
+            * Style-aware strip typography: preserves heading > axis_title hierarchy across compact/default/slides
+            local _ps_sz "3.35"
+            local _ps_is_sub = (strpos("`tp'", "plotregion1.graph") == 1)
+            if !`_ps_is_sub' {
+                local _ps_scm ""
+                capture local _ps_scm "`.`grname'._scheme.scheme_name'"
+                local _ps_st ""
+                if substr("`_ps_scm'", 1, 5) == "_af6_" {
+                    _figset_decode_af6_scheme "`_ps_scm'"
+                    if r(valid) == 1 local _ps_st "`r(style)'"
+                }
+                if "`_ps_st'" == "" local _ps_st "$FIGSET_STYLE"
+                if "`_ps_st'" == "slides"       local _ps_sz "4.05"
+                else if "`_ps_st'" == "compact" local _ps_sz "3.35"
+                else                            local _ps_sz "3.55"
+            }
             capture gr_edit .`tp'.as_textbox.setstyle, style(yes)
             local _rc1 = _rc
-            capture gr_edit .`tp'.style.editstyle drawbox(yes) size(3.35) ///
+            capture gr_edit .`tp'.style.editstyle drawbox(yes) size(`_ps_sz') ///
                 fillcolor("244 246 249") ///
-                linestyle(color("222 228 236") width(0.18) pattern(solid)) ///
+                linestyle(color("222 228 236") width(0.16) pattern(solid)) ///
                 margin(t=1.2 b=1.2 l=1.2 r=1.2) ///
                 boxmargin(t=0.5 b=2.0 l=0 r=0) editcopy
             local _rc2 = _rc
@@ -4330,19 +4488,20 @@ program define _figset_fix_markers, rclass
 
     local use_pal "`eff_pal'"
     local use_mk  "`eff_mk'"
-    if "$FIGSET_PALETTE" == "" {
-        local _gscm ""
-        capture local _gscm "`.`grname'.scheme.scheme_name'"
-        if substr("`_gscm'", 1, 5) == "_af6_" {
-            _figset_decode_af6_scheme "`_gscm'"
-            if r(valid) == 1 {
-                local use_pal "`r(palette)'"
-                if "$FIGSET_MARKSTYLE" == "" local use_mk "`r(markstyle)'"
-            }
+    local use_st  "$FIGSET_STYLE"
+    local _gscm ""
+    capture local _gscm "`.`grname'._scheme.scheme_name'"
+    if substr("`_gscm'", 1, 5) == "_af6_" {
+        _figset_decode_af6_scheme "`_gscm'"
+        if r(valid) == 1 {
+            if "$FIGSET_PALETTE" == ""   local use_pal "`r(palette)'"
+            if "$FIGSET_MARKSTYLE" == "" local use_mk  "`r(markstyle)'"
+            if "`use_st'" == ""          local use_st  "`r(style)'"
         }
     }
     if "`use_pal'" == "" local use_pal "classic"
     if "`use_mk'"  == "" local use_mk  "jewel"
+    local _fm_sld = ("`use_st'" == "slides")
 
     mata: _figset_palette_derive("`use_pal'", "categorical")
 
@@ -4397,20 +4556,22 @@ program define _figset_fix_markers, rclass
             if "`use_mk'" == "contrast" {
                 local t_fill `"`mcf_spec_`idx''"'
                 local t_rim  `"`mcr_spec_`idx''"'
-                local t_lw   "0.34"
-                local base_sz = cond(`idx' == 1, 1.54, cond(`idx' == 2, 1.50, cond(`idx' == 3, 1.46, cond(`idx' == 4, 1.52, 1.46))))
+                local t_lw   = cond(`_fm_sld', "0.26", "0.22")
+                local base_sz = cond(`idx' == 1, 1.38, cond(`idx' == 2, 1.36, cond(`idx' == 3, 1.32, cond(`idx' == 4, 1.38, 1.32))))
+                if `_fm_sld' local base_sz = round(`base_sz' + 0.14, 0.02)
             }
             else if "`use_mk'" == "clean" {
                 local t_fill "255 255 255%96"
                 local t_rim  `"`c`idx''"'
-                local t_lw   "0.44"
-                local base_sz = 1.24
+                local t_lw   = cond(`_fm_sld', "0.40", "0.36")
+                local base_sz = cond(`_fm_sld', 1.32, 1.18)
             }
             else {
-                local t_fill `"`mf`idx''%74"'
-                local t_rim  `"`mr`idx''%96"'
-                local t_lw   "0.40"
-                local base_sz = cond(`idx' == 1, 1.62, cond(`idx' == 2, 1.66, cond(`idx' == 3, 1.54, cond(`idx' == 4, 1.64, 1.54))))
+                local t_fill `"`mf`idx''%76"'
+                local t_rim  `"`mr`idx''%94"'
+                local t_lw   = cond(`_fm_sld', "0.24", "0.20")
+                local base_sz = cond(`idx' == 1, 1.22, cond(`idx' == 2, 1.24, cond(`idx' == 3, 1.18, cond(`idx' == 4, 1.24, 1.20))))
+                if `_fm_sld' local base_sz = round(`base_sz' + 0.14, 0.02)
             }
             local t_sz = cond(`cur_sz' < . & `cur_sz' > `base_sz', `cur_sz', `base_sz')
 
@@ -5955,56 +6116,56 @@ real rowvector _figset_m_hsl_rgb(real rowvector rgb, string scalar palname, stri
     }
     else if (palname == "arctic") {
         if (mode == "area") {
-            l_new = _figset_fmin(0.68, _figset_fmax(0.44, 0.36 + 0.60 * l))
-            s_new = _figset_fmin(0.62, _figset_fmax(s, 0.44))
+            l_new = _figset_fmin(0.68, _figset_fmax(0.46, 0.38 + 0.56 * l))
+            s_new = _figset_fmin(0.50, _figset_fmax(s * 0.85, 0.32))
         }
         else if (mode == "hist") {
             l_new = 0.56
-            s_new = _figset_fmin(0.58, _figset_fmax(s, 0.46))
+            s_new = _figset_fmin(0.48, _figset_fmax(s * 0.85, 0.34))
         }
         else if (mode == "bar") {
-            l_new = _figset_fmin(0.72, _figset_fmax(0.42, 0.32 + 0.75 * l))
-            s_new = _figset_fmin(0.64, _figset_fmax(s * 0.98, 0.40))
+            l_new = _figset_fmin(0.72, _figset_fmax(0.44, 0.34 + 0.70 * l))
+            s_new = _figset_fmin(0.50, _figset_fmax(s * 0.85, 0.30))
         }
         else {
-            l_new = _figset_fmin(0.74, _figset_fmax(0.52, 0.42 + 0.58 * l))
-            s_new = _figset_fmin(0.64, _figset_fmax(s * 0.98, 0.40))
+            l_new = _figset_fmin(0.74, _figset_fmax(0.52, 0.42 + 0.56 * l))
+            s_new = _figset_fmin(0.50, _figset_fmax(s * 0.85, 0.30))
         }
     }
     else if (palname == "sienna" | palname == "scarlet") {
         if (mode == "area") {
-            l_new = _figset_fmin(0.64, _figset_fmax(0.44, 0.38 + 0.50 * l))
-            s_new = _figset_fmin(0.68, _figset_fmax(s, 0.46))
+            l_new = _figset_fmin(0.66, _figset_fmax(0.46, 0.40 + 0.48 * l))
+            s_new = _figset_fmin(0.54, _figset_fmax(s * 0.86, 0.34))
         }
         else if (mode == "hist") {
-            l_new = 0.48
-            s_new = _figset_fmin(0.66, _figset_fmax(s, 0.48))
+            l_new = 0.50
+            s_new = _figset_fmin(0.52, _figset_fmax(s * 0.86, 0.36))
         }
         else if (mode == "bar") {
-            l_new = _figset_fmin(0.66, _figset_fmax(0.42, 0.36 + 0.56 * l))
-            s_new = _figset_fmin(0.66, _figset_fmax(s * 0.96, 0.44))
+            l_new = _figset_fmin(0.68, _figset_fmax(0.44, 0.38 + 0.54 * l))
+            s_new = _figset_fmin(0.52, _figset_fmax(s * 0.84, 0.32))
         }
         else {
             l_new = _figset_fmin(0.72, _figset_fmax(0.52, 0.44 + 0.48 * l))
-            s_new = _figset_fmin(0.64, _figset_fmax(s * 0.96, 0.42))
+            s_new = _figset_fmin(0.52, _figset_fmax(s * 0.84, 0.32))
         }
     }
     else {
         if (mode == "area") {
-            l_new = _figset_fmin(0.64, _figset_fmax(0.44, 0.38 + 0.50 * l))
-            s_new = _figset_fmin(0.62, _figset_fmax(s * 0.95, 0.40))
+            l_new = _figset_fmin(0.66, _figset_fmax(0.46, 0.40 + 0.48 * l))
+            s_new = _figset_fmin(0.46, _figset_fmax(s * 0.84, 0.28))
         }
         else if (mode == "hist") {
-            l_new = 0.50
-            s_new = _figset_fmin(0.62, _figset_fmax(s, 0.46))
+            l_new = 0.52
+            s_new = _figset_fmin(0.46, _figset_fmax(s * 0.84, 0.30))
         }
         else if (mode == "bar") {
-            l_new = _figset_fmin(0.68, _figset_fmax(0.44, 0.36 + 0.58 * l))
-            s_new = _figset_fmin(0.56, _figset_fmax(s * 0.92, 0.36))
+            l_new = _figset_fmin(0.70, _figset_fmax(0.46, 0.38 + 0.54 * l))
+            s_new = _figset_fmin(0.44, _figset_fmax(s * 0.82, 0.28))
         }
         else {
-            l_new = _figset_fmin(0.73, _figset_fmax(0.52, 0.44 + 0.52 * l))
-            s_new = _figset_fmin(0.54, _figset_fmax(s * 0.92, 0.36))
+            l_new = _figset_fmin(0.73, _figset_fmax(0.52, 0.44 + 0.50 * l))
+            s_new = _figset_fmin(0.44, _figset_fmax(s * 0.82, 0.28))
         }
     }
     l_new = _figset_fmax(0.12, _figset_fmin(0.92, l_new))
@@ -6015,6 +6176,7 @@ real rowvector _figset_m_hsl_rgb(real rowvector rgb, string scalar palname, stri
 real rowvector _figset_m_ladder_rgb(real rowvector c1, string scalar palname, real scalar step)
 {
     real scalar R, G, B, r, g, b, cmax, cmin, chroma, vmax, vmin, d, l, h, s, mod9, l_step, s_step, base_s, mult
+    real rowvector l_gamut
     R = c1[1]
     G = c1[2]
     B = c1[3]
@@ -6042,9 +6204,12 @@ real rowvector _figset_m_ladder_rgb(real rowvector c1, string scalar palname, re
     }
 
     if (palname == "mono" | chroma <= 26) {
-        mod9 = mod(step - 1, 9)
-        l_step = 0.34 + mod9 * 0.056
-        s_step = _figset_fmin(0.11 - mod9 * 0.006, s)
+        // Wide-gamut 9-step progression: series 1-4 span obsidian/silver/pearl/slate
+        // (3-bar minGap ~55, min dL* ~20; 4-bar minGap ~40, min dL* ~15.6)
+        l_gamut = (0.20, 0.56, 0.80, 0.38, 0.68, 0.29, 0.86, 0.47, 0.74)
+        mod9    = mod(step - 1, 9) + 1
+        l_step  = l_gamut[mod9]
+        s_step  = _figset_fmin(0.08, s)
     }
     else {
         base_s = _figset_fmin(0.54, _figset_fmax(s * 0.86, 0.42))
@@ -6064,8 +6229,8 @@ string rowvector _figset_m_contrast_mark(real rowvector c_rgb, string scalar pal
     //   Dark group  : rich palette-true fill (L* ~ 40-50, %80-84) + crisp dark rim (%96)
     //   Light group : airy luminous tint (L* ~ 89-91, %58-64) + soft mid-light rim (%88-90)
     //   so small markers achieve >= 30 area-weighted visual luminance contrast (fill + rim).
-    if (pal == "classic"  & idx == 1) return(("136 190 236%64", "64 122 178%90"))
-    if (pal == "classic"  & idx == 2) return(("162 52 38%82",   "106 28 18%96"))
+    if (pal == "classic"  & idx == 1) return(("144 196 220%64", "52 114 146%90"))
+    if (pal == "classic"  & idx == 2) return(("156 54 34%84",   "102 30 16%96"))
     if (pal == "cblind"   & idx == 1) return(("10 82 148%84",   "0 48 96%96"))
     if (pal == "cblind"   & idx == 2) return(("252 206 162%60", "226 134 62%88"))
     if (pal == "forest"   & idx == 1) return(("16 86 52%84",    "6 52 30%96"))
@@ -6105,8 +6270,8 @@ string rowvector _figset_m_contrast_fill(real rowvector c_rgb, string scalar pal
     // solid-outline density areas (Delta L* ~ 20-29), and gentle overlaid histograms
     // (Delta L* ~ 21-30), preserving each palette's native hue & luminance polarity.
     // Returns 6-tuple: (box_fill, box_line, area_fill, area_line, hist_fill, hist_line).
-    if (pal == "classic"  & idx == 1) return(("150 198 238%68", "56 114 170",  "148 198 238%30", "60 118 176",  "146 194 234%56", "64 118 174%88"))
-    if (pal == "classic"  & idx == 2) return(("166 56 42%82",   "96 24 16",    "174 64 48%46",   "126 38 26",   "172 64 48%62",   "118 36 24%90"))
+    if (pal == "classic"  & idx == 1) return(("152 200 224%66", "48 108 140",  "150 198 222%28", "52 112 144",  "150 198 222%54", "54 114 146%86"))
+    if (pal == "classic"  & idx == 2) return(("156 56 36%82",   "98 28 16",    "162 60 40%44",   "122 40 24",   "162 62 42%62",   "118 38 24%88"))
     if (pal == "cblind"   & idx == 1) return(("14 86 152%82",   "0 48 96",     "14 86 152%46",   "0 64 124",    "18 96 164%60",   "0 58 114%90"))
     if (pal == "cblind"   & idx == 2) return(("248 196 148%66", "198 112 36",  "248 196 148%30", "198 112 36",  "242 184 134%54", "186 102 28%88"))
     if (pal == "forest"   & idx == 1) return(("18 90 56%82",    "6 52 30",     "18 90 56%46",    "10 66 38",    "26 106 66%60",   "14 70 42%90"))
@@ -6148,9 +6313,9 @@ string rowvector _figset_m_contrast_fill(real rowvector c_rgb, string scalar pal
 real matrix _figset_palette_base(string scalar pal)
 {
     if (pal == "classic") {
-        return((  22,  62, 108 \ 168,  62,  43 \  54, 118, 172 \ 126, 138, 152 \
-                 172, 114,  42 \  46, 102, 108 \ 104,  82, 114 \  74, 108,  88 \
-                 148,  76,  74 \ 148, 124,  82 \  74, 102, 146 \  56,  70,  88 ))
+        return((  30,  88, 116 \ 176,  82,  54 \  96, 140, 174 \  46,  56,  68 \
+                 164, 114,  48 \  46, 112, 108 \ 114,  90, 124 \  76, 114,  90 \
+                 152,  84,  82 \ 138, 120,  78 \  70, 100, 142 \ 118, 128, 139 ))
     }
     if (pal == "cblind") {
         return((   0, 104, 176 \ 213,  94,   0 \   0, 158, 115 \  48,  58,  70 \
@@ -6191,9 +6356,9 @@ real matrix _figset_palette_base(string scalar pal)
 void _figset_palette_derive(string scalar pal, string scalar barstyle)
 {
     real matrix C, BX, BF_cat, BR_cat, DIV, LAD9
-    real rowvector ci_anc, hf, hr, bf, br, bla4
-    real scalar i, j, idx, m9
-    string scalar js
+    real rowvector ci_anc, hf, hr, bf, br, bla4, eff_b
+    real scalar i, j, idx, m9, g_eff
+    string scalar js, bar_op
     string rowvector mc, fc
 
     C = _figset_palette_base(pal)
@@ -6207,7 +6372,7 @@ void _figset_palette_derive(string scalar pal, string scalar barstyle)
         st_local("c"  + js, _figset_rgb_str(C[i, .]))
         st_local("mf" + js, _figset_rgb_str(_figset_m_mix_rgb(C[i, .], 255, 0.22)))
         st_local("mr" + js, _figset_rgb_str(_figset_m_mix_rgb(C[i, .], 0,   0.22)))
-        st_local("ci" + js, _figset_rgb_str(_figset_m_mix_rgb(C[i, .], 210, 0.62)))
+        st_local("ci" + js, _figset_rgb_str(C[i, .]))
         mc = _figset_m_contrast_mark(C[i, .], pal, i)
         st_local("mcf_spec_" + js, mc[1])
         st_local("mcr_spec_" + js, mc[2])
@@ -6224,87 +6389,107 @@ void _figset_palette_derive(string scalar pal, string scalar barstyle)
         st_local("pf" + js, _figset_rgb_str(_figset_m_hsl_rgb(C[i, .], pal, "pie")))
         st_local("af" + js, _figset_rgb_str(_figset_m_hsl_rgb(C[i, .], pal, "area")))
 
-        // AP-10 Candidate 6A: cblind bar series 3 uses (5,113,91)%86 while box keeps BX[3,.]
-        if (pal == "cblind" & i == 3) BF_cat[i, .] = (5, 113, 91)
-        else                          BF_cat[i, .] = BX[i, .]
-        BR_cat[i, .] = _figset_m_mix_rgb(BF_cat[i, .], 0, 0.30)
+        // v3.1.0 curated airy bar triads ensuring BOTH Rec.601 minGap >= 21 AND CIE L* min dL* >= 9
+        // while preserving AP-10 Candidate 6A on cblind bar 3 (CVD guardrail).
+        if (pal == "classic"      & i == 1) BF_cat[i, .] = ( 84, 132, 164)
+        else if (pal == "classic" & i == 2) BF_cat[i, .] = (212, 142, 118)
+        else if (pal == "classic" & i == 3) BF_cat[i, .] = (172, 208, 204)
+        else if (pal == "cblind"  & i == 1) BF_cat[i, .] = ( 50, 140, 202)
+        else if (pal == "cblind"  & i == 2) BF_cat[i, .] = (240, 168, 108)
+        else if (pal == "cblind"  & i == 3) BF_cat[i, .] = (  5, 113,  91)
+        else if (pal == "forest"  & i == 1) BF_cat[i, .] = ( 52, 118,  86)
+        else if (pal == "forest"  & i == 2) BF_cat[i, .] = (214, 158, 100)
+        else if (pal == "forest"  & i == 3) BF_cat[i, .] = (174, 198, 218)
+        else if (pal == "arctic"  & i == 1) BF_cat[i, .] = ( 66, 146, 170)
+        else if (pal == "arctic"  & i == 2) BF_cat[i, .] = ( 72,  82, 102)
+        else if (pal == "arctic"  & i == 3) BF_cat[i, .] = (226, 166, 174)
+        else if (pal == "sienna"  & i == 1) BF_cat[i, .] = (204, 122,  82)
+        else if (pal == "sienna"  & i == 2) BF_cat[i, .] = (198, 192, 184)
+        else if (pal == "sienna"  & i == 3) BF_cat[i, .] = ( 36,  94, 106)
+        else if (pal == "scarlet" & i == 1) BF_cat[i, .] = (178,  62,  74)
+        else if (pal == "scarlet" & i == 2) BF_cat[i, .] = (164, 190, 214)
+        else if (pal == "scarlet" & i == 3) BF_cat[i, .] = ( 48,  58,  74)
+        else                                BF_cat[i, .] = BX[i, .]
+        // Default bar border is pure white (invisible on white canvas for flat bars, crisp breath-seam on stacked bars)
+        BR_cat[i, .] = (255, 255, 255)
     }
 
     // Derive bar specs for series 1..15 reusing 1..12 (zero duplicate HSL calls)
+    bar_op = (pal == "cblind" ? "%86" : "%88")
     if (barstyle == "categorical") {
-        st_local("pbar_spec",     _figset_rgb_str(BF_cat[1, .]) + "%86")
-        st_local("pbarline_spec", _figset_rgb_str(BR_cat[1, .]) + "%94")
+        st_local("pbar_spec",     _figset_rgb_str(BF_cat[1, .]) + bar_op)
+        st_local("pbarline_spec", "255 255 255")
         for (j = 1; j <= 15; j++) {
             idx = mod(j - 1, 12) + 1
             js = strofreal(j)
-            st_local("bf_spec_" + js, _figset_rgb_str(BF_cat[idx, .]) + "%86")
-            st_local("br_spec_" + js, _figset_rgb_str(BR_cat[idx, .]) + "%94")
+            st_local("bf_spec_" + js, _figset_rgb_str(BF_cat[idx, .]) + bar_op)
+            st_local("br_spec_" + js, "255 255 255")
         }
     }
     else if (barstyle == "diverging" | barstyle == "diverging_rev") {
-        if (barstyle == "diverging") DIV = (28, 82, 138 \ 188, 196, 206 \ 188, 74, 54)
-        else                         DIV = (188, 74, 54 \ 188, 196, 206 \ 28, 82, 138)
+        if (barstyle == "diverging") DIV = (54, 104, 134 \ 192, 198, 206 \ 198, 108, 86)
+        else                         DIV = (198, 108, 86 \ 192, 198, 206 \ 54, 104, 134)
         for (j = 1; j <= 3; j++) {
             js = strofreal(j)
             bf = DIV[j, .]
-            br = _figset_m_mix_rgb(bf, 0, 0.30)
             if (j == 1) {
-                st_local("pbar_spec",     _figset_rgb_str(bf) + "%86")
-                st_local("pbarline_spec", _figset_rgb_str(br) + "%94")
+                st_local("pbar_spec",     _figset_rgb_str(bf) + "%88")
+                st_local("pbarline_spec", "255 255 255")
             }
-            st_local("bf_spec_" + js, _figset_rgb_str(bf) + "%86")
-            st_local("br_spec_" + js, _figset_rgb_str(br) + "%94")
+            st_local("bf_spec_" + js, _figset_rgb_str(bf) + "%88")
+            st_local("br_spec_" + js, "255 255 255")
         }
         for (j = 4; j <= 15; j++) {
             idx = mod(j - 1, 12) + 1
             js = strofreal(j)
-            st_local("bf_spec_" + js, _figset_rgb_str(BF_cat[idx, .]) + "%86")
-            st_local("br_spec_" + js, _figset_rgb_str(BR_cat[idx, .]) + "%94")
+            st_local("bf_spec_" + js, _figset_rgb_str(BF_cat[idx, .]) + bar_op)
+            st_local("br_spec_" + js, "255 255 255")
         }
     }
     else if (pal == "mono") {
-        // 9-step gray ladder computed once and cycled across 1..15
+        // 9-step wide-gamut gray progression computed once and cycled across 1..15;
+        // pale bars (composited Gray601 > 190) receive a darker slate edge ("148 156 166")
+        // so pale pearl/cloud bars stay cleanly visible on white paper.
         LAD9 = J(9, 3, 0)
         for (i = 1; i <= 9; i++) LAD9[i, .] = _figset_m_ladder_rgb(C[1, .], "mono", i)
         for (j = 1; j <= 15; j++) {
             m9 = mod(j - 1, 9) + 1
             js = strofreal(j)
             bf = LAD9[m9, .]
-            br = _figset_m_mix_rgb(bf, 0, 0.45)
+            eff_b = round(0.88 :* bf :+ 0.12 * 255.0)
+            g_eff = 0.299 * eff_b[1] + 0.587 * eff_b[2] + 0.114 * eff_b[3]
             if (j == 1) {
                 st_local("pbar_spec",     _figset_rgb_str(bf) + "%88")
-                st_local("pbarline_spec", _figset_rgb_str(br) + "%95")
+                st_local("pbarline_spec", (g_eff > 190 ? "148 156 166" : "255 255 255"))
             }
             st_local("bf_spec_" + js, _figset_rgb_str(bf) + "%88")
-            st_local("br_spec_" + js, _figset_rgb_str(br) + "%94")
+            st_local("br_spec_" + js, (g_eff > 190 ? "148 156 166" : "255 255 255"))
         }
     }
     else {
-        // Chromatic 1..4 ordered ladder + 5..15 categorical
-        bla4 = (95, 94, 92, 92)
+        // Chromatic 1..4 ordered ladder + 5..15 categorical (white hairline breath-seams)
         for (j = 1; j <= 4; j++) {
             js = strofreal(j)
             bf = _figset_m_ladder_rgb(C[1, .], pal, j)
-            br = _figset_m_mix_rgb(bf, 0, 0.45)
             if (j == 1) {
-                st_local("pbar_spec",     _figset_rgb_str(bf) + "%86")
-                st_local("pbarline_spec", _figset_rgb_str(br) + "%95")
+                st_local("pbar_spec",     _figset_rgb_str(bf) + "%88")
+                st_local("pbarline_spec", "255 255 255")
             }
-            st_local("bf_spec_" + js, _figset_rgb_str(bf) + "%86")
-            st_local("br_spec_" + js, _figset_rgb_str(br) + "%" + strofreal(bla4[j]))
+            st_local("bf_spec_" + js, _figset_rgb_str(bf) + "%88")
+            st_local("br_spec_" + js, "255 255 255")
         }
         for (j = 5; j <= 15; j++) {
             idx = mod(j - 1, 12) + 1
             js = strofreal(j)
-            st_local("bf_spec_" + js, _figset_rgb_str(BF_cat[idx, .]) + "%86")
-            st_local("br_spec_" + js, _figset_rgb_str(BR_cat[idx, .]) + "%94")
+            st_local("bf_spec_" + js, _figset_rgb_str(BF_cat[idx, .]) + bar_op)
+            st_local("br_spec_" + js, "255 255 255")
         }
     }
 
-    // Palette-specific histogram fill/rim & CI anchor
+    // Palette-specific airy histogram fill/rim & luminous CI anchor
     if (pal == "classic") {
-        hf = (74, 138, 192)
-        hr = (48, 94, 134)
+        hf = (104, 146, 184)
+        hr = (76, 112, 146)
         ci_anc = C[1, .]
     }
     else if (pal == "cblind") {
@@ -6318,23 +6503,23 @@ void _figset_palette_derive(string scalar pal, string scalar barstyle)
         ci_anc = C[1, .]
     }
     else if (pal == "arctic") {
-        hf = (64, 162, 192)
-        hr = (40, 110, 134)
+        hf = (78, 156, 182)
+        hr = (48, 108, 130)
         ci_anc = C[1, .]
     }
     else if (pal == "sienna") {
-        hf = (62, 134, 144)
-        hr = (38, 90, 98)
-        ci_anc = (196, 156, 88)
+        hf = (76, 136, 146)
+        hr = (48, 94, 102)
+        ci_anc = (166, 74, 34)
     }
     else if (pal == "scarlet") {
-        hf = (98, 110, 126)
-        hr = (62, 72, 86)
-        ci_anc = C[4, .]
+        hf = (104, 116, 132)
+        hr = (68, 78, 92)
+        ci_anc = (58, 68, 82)
     }
     else if (pal == "burgundy") {
-        hf = (182, 130, 146)
-        hr = (126, 84, 98)
+        hf = (176, 128, 144)
+        hr = (122, 82, 96)
         ci_anc = C[3, .]
     }
     else {
@@ -6346,26 +6531,28 @@ void _figset_palette_derive(string scalar pal, string scalar barstyle)
     st_local("hfill", _figset_rgb_str(hf))
     st_local("hline", _figset_rgb_str(hr))
     st_local("cbeg",  _figset_rgb_str(_figset_m_mix_rgb(C[1, .], 255, 0.92)))
-    st_local("cibg",  _figset_rgb_str(_figset_m_mix_rgb(ci_anc,  210, 0.62)))
-    st_local("cie",   _figset_rgb_str(_figset_m_mix_rgb(ci_anc,  195, 0.55)))
-    st_local("cibg2", _figset_rgb_str(_figset_m_mix_rgb(C[2, .], 215, 0.55)))
-    st_local("cie2",  _figset_rgb_str(_figset_m_mix_rgb(C[2, .], 200, 0.50)))
+    st_local("cibg",  _figset_rgb_str(ci_anc))
+    st_local("cie",   _figset_rgb_str(ci_anc))
+    st_local("cibg2", _figset_rgb_str(C[2, .]))
+    st_local("cie2",  _figset_rgb_str(C[2, .]))
 }
 
 // =============================================================================
 // Read-Only Diagnostic Helpers for `figset check` (AP-19)
-// Pure Mata for PNG/PDF/GPH metadata & bar grayscale; optional Windows .NET
-// DeflateStream script for exact PDF content-stream minimum text size.
+// Pure Mata for PNG/PDF/GPH metadata & bar grayscale (Rec.601 + CIE L*);
+// optional Windows .NET DeflateStream script for exact PDF min text size.
 // =============================================================================
 void _figset_check_bar_grays(string scalar specs, string scalar pfx)
 {
     string rowvector items, flds, rgb_toks
-    real rowvector grays, rgb, c1, eff
+    real rowvector grays, lstars, rgb, c1, eff
     real scalar n, i, j, k, inten, opac, gap, mingap, pi, pj
+    real scalar lgap, minlgap, li, lj, u, lin, Y, ls, cidx
     string scalar glst
 
-    items = tokens(specs, "|")
-    grays = J(1, 0, .)
+    items  = tokens(specs, "|")
+    grays  = J(1, 0, .)
+    lstars = J(1, 0, .)
     for (k = 1; k <= cols(items); k++) {
         if (items[k] == "|" | strtrim(items[k]) == "") continue
         flds = tokens(items[k], ";")
@@ -6384,6 +6571,16 @@ void _figset_check_bar_grays(string scalar specs, string scalar pfx)
                     c1  = round(rgb :* (inten / 100.0) :+ 255.0 * (1.0 - inten / 100.0))
                     eff = round(c1  :* (opac  / 100.0) :+ 255.0 * (1.0 - opac  / 100.0))
                     grays = (grays, 0.299 * eff[1] + 0.587 * eff[2] + 0.114 * eff[3])
+                    Y = 0
+                    for (cidx = 1; cidx <= 3; cidx++) {
+                        u = eff[cidx] / 255.0
+                        lin = (u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055)^2.4)
+                        if (cidx == 1)      Y = Y + 0.2126 * lin
+                        else if (cidx == 2) Y = Y + 0.7152 * lin
+                        else                Y = Y + 0.0722 * lin
+                    }
+                    ls = (Y > 0.008856 ? 116.0 * (Y^(1/3)) - 16.0 : 903.3 * Y)
+                    lstars = (lstars, ls)
                 }
             }
         }
@@ -6392,11 +6589,13 @@ void _figset_check_bar_grays(string scalar specs, string scalar pfx)
     n = cols(grays)
     if (n < 2) {
         st_local(pfx + "_gray_min_gap", ".")
+        st_local(pfx + "_lstar_min_gap", ".")
         return
     }
-    mingap = 9999
-    pi = 1
-    pj = 2
+    mingap  = 9999
+    minlgap = 9999
+    pi = 1; pj = 2
+    li = 1; lj = 2
     for (i = 1; i <= n; i++) {
         for (j = i + 1; j <= n; j++) {
             gap = abs(grays[i] - grays[j])
@@ -6404,6 +6603,12 @@ void _figset_check_bar_grays(string scalar specs, string scalar pfx)
                 mingap = gap
                 pi = i
                 pj = j
+            }
+            lgap = abs(lstars[i] - lstars[j])
+            if (lgap < minlgap) {
+                minlgap = lgap
+                li = i
+                lj = j
             }
         }
     }
@@ -6419,9 +6624,12 @@ void _figset_check_bar_grays(string scalar specs, string scalar pfx)
         st_local("bar_gray_min_gap", strtrim(strofreal(mingap, "%10.4f")))
         st_local("bar_gray_pair", "bar" + strofreal(pi) + "-bar" + strofreal(pj))
         st_local("bar_gray_list", glst)
+        st_local("bar_lstar_min_gap", strtrim(strofreal(minlgap, "%10.4f")))
+        st_local("bar_lstar_pair", "bar" + strofreal(li) + "-bar" + strofreal(lj))
     }
     else {
         st_local(pfx + "_gap", strtrim(strofreal(mingap, "%10.4f")))
+        st_local(pfx + "_lgap", strtrim(strofreal(minlgap, "%10.4f")))
     }
 }
 

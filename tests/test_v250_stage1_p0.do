@@ -150,7 +150,7 @@ figset export p1_hbar_ok using "`outdir'/p1_hbar_ok", formats(png pdf gph) dpi(3
 figset check p1_hbar_ok using "`outdir'/p1_hbar_ok", printwidth(160) minfontsize(7)
 _s1_assert `=("`r(graph_class)'" == "hbargraph_g")' "B1 graph_class == hbargraph_g (got `r(graph_class)')"
 _s1_assert `=(r(n_bar_series) == 2)' "B1 hbar n_bar_series == 2 (got `=r(n_bar_series)')"
-_s1_assert `=(abs(r(bar_gray_min_gap) - 24.794) < 0.05)' "B1 hbar cblind 2-series gap ~= 24.794 (got `=r(bar_gray_min_gap)')"
+_s1_assert `=(r(bar_gray_min_gap) >= 50.0 & r(bar_lstar_min_gap) >= 15.0)' "B1 hbar cblind 2-series gap >= 50 / dL* >= 15 (got gap=`=r(bar_gray_min_gap)', dL*=`=r(bar_lstar_min_gap)')"
 _s1_assert `=(strpos("`r(warning_items)'", "bar_grayscale_collision") == 0)' "B1 no false grayscale collision warning"
 
 * B2: 3-series hbar with intentional grayscale collision (bar1 gray~108.9 vs bar2 gray~118.2 -> gap ~9.3 < 15)

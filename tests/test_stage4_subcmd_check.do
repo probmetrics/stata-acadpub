@@ -440,14 +440,14 @@ end
 
 figset set, style(wide) palette(cblind) barstyle(categorical) font(simsun_times) exportformats("png pdf gph") exportdpi(320)
 
-* Old v2.3.0 colliding bar 3 fill ("56 227 181"%86 -> gray ~181.59 == bar 2 gray ~181.59)
+* Old v2.3.0 colliding bar 3 fill ("56 227 181"%86 -> gray ~182.5 vs v3.1.0 cblind bar 2 ~192.7 -> gap 10.24 < 15)
 graph bar (asis) s1 s2 s3, over(grp) bar(3, fcolor("56 227 181"%86) lcolor("56 227 181")) ///
     title("旧版 cblind 灰度重合样本") legend(order(1 "组1" 2 "组2" 3 "组3")) name(g_bar_old, replace) nodraw
 figset polish g_bar_old, legendcols(3)
 figset export g_bar_old using "`outdir'/chk_bar_old", replace
 
 figset check g_bar_old using "`outdir'/chk_bar_old", printwidth(160) minfontsize(7)
-local _ok = ("`r(status)'" == "warn" & strpos("`r(warning_items)'", "bar_grayscale_collision") > 0 & r(bar_gray_min_gap) < 1.0 & "`r(bar_gray_pair)'" == "bar2-bar3")
+local _ok = ("`r(status)'" == "warn" & strpos("`r(warning_items)'", "bar_grayscale_collision") > 0 & r(bar_gray_min_gap) < 15.0 & "`r(bar_gray_pair)'" == "bar2-bar3")
 _s4_assert `_ok' "D3a: old v2.3.0 colliding cblind bar triggers bar_grayscale_collision (gap=`=string(r(bar_gray_min_gap),"%5.2f")', pair=`r(bar_gray_pair)')"
 
 * Fixed Candidate 6A cblind bar (min gap ~24.79 >= 15)

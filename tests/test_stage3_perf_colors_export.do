@@ -27,6 +27,7 @@ discard
 
 local _HOST_SCM "`c(scheme)'"
 global FIGSET_CACHE_ROOT "tests/out/s3/cache"
+capture quietly figset, clearcache
 
 program define _s3_assert
     args ok msg
@@ -270,10 +271,10 @@ foreach pal in classic cblind forest arctic sienna scarlet burgundy mono {
 quietly figset colors, palette(oxford)
 _s3_assert `=("`r(palette)'" == "forest" & "`r(c1)'" == "16 106 62")' "AP-15 figset colors resolves oxford -> forest"
 quietly figset colors, palette(classic) barstyle(diverging)
-_s3_assert `=("`r(bar1)'" == "28 82 138%86" & "`r(bar2)'" == "188 196 206%86" & "`r(bar3)'" == "188 74 54%86")' ///
+_s3_assert `=("`r(bar1)'" == "54 104 134%88" & "`r(bar2)'" == "192 198 206%88" & "`r(bar3)'" == "198 108 86%88")' ///
     "AP-15 figset colors returns diverging bar triad"
 quietly figset colors, palette(classic) barstyle(diverging_rev)
-_s3_assert `=("`r(bar1)'" == "188 74 54%86" & "`r(bar3)'" == "28 82 138%86")' ///
+_s3_assert `=("`r(bar1)'" == "198 108 86%88" & "`r(bar3)'" == "54 104 134%88")' ///
     "AP-15 figset colors returns diverging_rev bar triad"
 
 * 2c. Strict read-only check (must NOT alter c(scheme), $FIGSET_*, e(), active graph, or adopath!)

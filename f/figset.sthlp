@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.0.0  26dec2026}{...}
+{* *! version 3.1.0  26dec2026}{...}
 {vieweralsosee "acadfig" "help acadfig"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "[G-2] graph set" "help graph_set"}{...}
@@ -13,7 +13,7 @@
 {viewerjumpto "Examples" "figset##examples"}{...}
 {viewerjumpto "Technical Remarks" "figset##remarks"}{...}
 {viewerjumpto "Author" "figset##author"}{...}
-{right:package {bf:acadfig} v3.0.0 ({browse "https://github.com/probmetrics/acadfig-stata":GitHub})}
+{right:package {bf:acadfig} v3.1.0 ({browse "https://github.com/probmetrics/acadfig-stata":GitHub})}
 {hline}
 {title:Title}
 
@@ -80,25 +80,26 @@ continuous gray ramp 1-15; 1-4 shade ramp on color palettes),
 {bf:diverging} (3-class semantic deep blue / light gray / terracotta), or
 {bf:diverging_rev} (reversed 3-class order){p_end}
 {synopt:{opt spines(string)}}plot framing: {bf:open} (default: top/right
-hidden + #EAECEF horizontal grid) or {bf:box} (4-sided thin frame,
-major grids off){p_end}
+hidden + #E4E8EE print-safe 0.18 horizontal grid) or {bf:box} (4-sided
+#4B5563 0.18 thin frame, major grids off; #374151 0.22 under {bf:slides}){p_end}
 {synopt:{opt markstyle(string)}}marker depth styling: {bf:jewel}
-(default: %74 translucent fill + %96 dark rim, width 0.35),
-{bf:clean} (white-centered %96 fill + saturated 0.44 outline), or
-{bf:contrast} (enlarged markers with strong alternating bright-vs-dark luminance
-contrast across all 8 palettes, e.g. bright sky-blue circles vs. deep terracotta
-triangles on {bf:classic}; ideal for overlapping scatter clouds and multi-panel
+(default: %76 translucent fill + %94 dark rim, width 0.20 / slides 0.24),
+{bf:clean} (white-centered %96 fill + saturated 0.36 outline, size 1.18 /
+slides 0.40, 1.32), or {bf:contrast} (enlarged 1.38/1.36/1.32/1.38 markers with
+strong alternating bright-vs-dark luminance contrast across all 8 palettes,
+Delta L* = 36.2-51.3; ideal for overlapping scatter clouds and multi-panel
 scatter comparisons){p_end}
 {synopt:{opt fillstyle(string)}}box, area & overlaid-histogram fill contrast
-mode: {bf:default} (standard scheme fills; preserves 5-char {cmd:_af6_*} codes)
-or {bf:contrast} (hue-faithful dark-vs-light contrast across all 8 palettes:
-grouped {cmd:graph box} with Delta L* = 35.2-51.7 & matching outlier markers,
-overlaid {cmd:twoway area} with Delta L* = 20.4-28.9 & strictly solid outlines,
-and gentle overlaid histogram tokens {cmd:r(hist1..12)} / {cmd:r(histline1..12)}
-with Delta L* = 22.7-29.7 via {cmd:figset colors}){p_end}
+mode: {bf:default} (airy scheme fills: %72 box, %20 area, 0.24/0.36 outlines;
+preserves 5-char {cmd:_af6_*} codes) or {bf:contrast} (hue-faithful
+dark-vs-light contrast across all 8 palettes: grouped {cmd:graph box} with
+Delta L* = 36.1-51.7 & matching outlier markers, overlaid {cmd:twoway area}
+with Delta L* = 20.6-28.9 & strictly solid 0.40 outlines, and gentle overlaid
+histogram tokens {cmd:r(hist1..12)} / {cmd:r(histline1..12)} with Delta L* =
+22.7-29.7 via {cmd:figset colors}){p_end}
 {synopt:{opt histstyle(string)}}histogram/bar edge thickness:
-{bf:default} (0.40 hist / 0.28 bar) or {bf:crisp} (0.12 hist / 0.14 bar
-hairline edges for dense multi-bin histograms){p_end}
+{bf:default} (0.14 hist / 0.18 bar; slides 0.18 / 0.20) or {bf:crisp}
+(0.10 hist / 0.14 bar hairline edges for dense multi-bin histograms){p_end}
 {synopt:{opt exportformats(string)}}explicit session default formats for
 subsequent {opt export()} calls: subset of {bf:png pdf svg eps gph}
 (default {bf:"png pdf"}); overridden per call by {opt formats()} without
@@ -139,10 +140,12 @@ with atomic rollback on write failure){p_end}
 legend auto-layout & CJK centering, axis {cmd:noticks}/category text-gap
 protection, and active mixed-font text splitting on target graph{p_end}
 {synopt:{opt panelstrip}}style subplot title(s) into cool-gray full-width header
-strips ({cmd:#F4F6F9} fill, {cmd:#DEE4EC} 0.18 outline, centered padding) matching
-native {cmd:by()} facets; on a single graph edits {cmd:.title}, and on a
-{cmd:combinegraph_g} ({cmd:graph combine} / {cmd:grc1leg2}) edits every embedded
-subplot title while keeping the outer combined title pure white and borderless{p_end}
+strips ({cmd:#F4F6F9} fill, {cmd:#DEE4EC} 0.16 outline, centered padding; size
+auto-calibrated across {bf:slides} 4.05, standalone 3.55, and compact subpanels
+3.35) matching native {cmd:by()} facets; on a single graph edits {cmd:.title},
+and on a {cmd:combinegraph_g} ({cmd:graph combine} / {cmd:grc1leg2}) edits
+every embedded subplot title while keeping the outer combined title pure white
+and borderless{p_end}
 {synopt:{opt fixmarkers}}restore 3D translucent-fill + dark-rim markers on
 visible marker-bearing layers ({cmd:scatter}, {cmd:connected}, {cmd:dropline},
 {cmd:rcapsym}) flattened by third-party packages ({cmd:binscatter2},
@@ -210,8 +213,9 @@ active scheme, globals, device fonts, {cmd:e()}, or graphs{p_end}
 scheme in cache, and opens the graph via {cmd:graph use} without falling back
 to {cmd:s2color}{p_end}
 {synopt:{cmd:figset check}}strictly read-only publication diagnostics:
-reports declared graph properties & actual multi-series bar grayscale gap
-(both {cmd:bargraph_g} and {cmd:hbargraph_g}), unpolished {cmd:graph combine}
+reports declared graph properties & actual multi-series bar grayscale
+separation on both Rec.601 ({cmd:< 15}) and CIE L* ({cmd:< 8}) across
+{cmd:bargraph_g} and {cmd:hbargraph_g}, unpolished {cmd:graph combine}
 subplots, exported PNG/PDF/GPH readback (pure Mata; plus Windows-only optional
 .NET PDF stream body vs. script min font size with object attribution,
 ideograph-level CJK font split, and MediaBox edge-clipping detection),
@@ -236,11 +240,13 @@ Stata 16/17 and macOS/Linux not yet tested); zero third-party packages.
 {pstd}
 {cmd:figset} pairs with {help acadfig:scheme-acadfig.scheme} to provide a
 complete, zero-dependency publication workflow across quantitative social
-sciences and empirical research. It enforces pure-white open-spine canvases,
-plot-area centered borderless bottom legends, four-way B&W orthogonal
-line/marker distinction (hue + grayscale luminance + dash pattern +
-filled/hollow symbol), translucent jewel scatters and bars with darker crisp
-rims, white-divided pie wedges, calibrated title/axis gaps, non-destructive
+sciences and empirical research. It enforces a unified airy editorial skeleton
+across all 8 palettes: pure-white open-spine canvases with retreating
+{cmd:#4B5563} axes and print-safe {cmd:#E4E8EE} grids, plot-area centered
+borderless bottom legends, four-way B&W orthogonal line/marker distinction,
+translucent jewel scatters, airy flat and pure-white-seam stacked bars unified
+across all Stata bar commands, borderless gossamer CI clouds ({cmd:%20}),
+white-divided pie wedges, calibrated title/axis gaps, non-destructive
 multi-line bilingual text splitting, and atomic multi-format export.
 
 {pstd}
@@ -251,7 +257,7 @@ Calling bare {cmd:figset} (no options) restores the package baseline
 toggles to off) without altering persistent {cmd:graph set} device fonts.
 Whenever non-baseline combinations are chosen, {cmd:figset} deterministically
 synthesizes, validates, and caches a versioned child scheme named
-{cmd:_af6_<codes>_<palette>.scheme} in {cmd:c(tmpdir)/acadfig_cache_v300}
+{cmd:_af6_<codes>_<palette>.scheme} in {cmd:c(tmpdir)/acadfig_cache_v310}
 inheriting from {bf:acadfig}, appends that dedicated directory via
 {cmd:adopath +}, and never calls {cmd:discard} -- so stored estimation
 results ({cmd:e()}) and other in-memory graphs remain untouched. {cmd:figset}
@@ -331,12 +337,16 @@ units from each label's longest visible line and actual key width -- immune to
 unrelated {cmd:c(scheme)} switches and bounded by narrow plot regions on
 long-label horizontal charts. Scale {cmd:key_xsize} by 1.25x on wide canvases
 ({cmd:xsize >= 6.4} and aspect {cmd:>= 1.85}) and 1.12x on slide canvases
-({cmd:xsize >= 6.4} and aspect {cmd:< 1.85}), and adapt 2-column {cmd:col_gap}
+({cmd:xsize >= 7.0} and aspect {cmd:< 1.85}), and adapt 2-column {cmd:col_gap}
 and {cmd:row_gap} to actual label occupancy (airy spacing for short 2-item and
 short wide 2x2 legends, compact spacing for long 2-column and 3+-column
 legends). Call {cmd:.legend.repositionkeys},
 {bf:then} write compact {cmd:specified_textwidth16} onto labels containing
-non-ASCII glyphs so Chinese/mixed legends stay centered on the plot region.{p_end}
+non-ASCII glyphs (bounded by the longest visible line on multi-line CJK/ASCII
+labels) so Chinese/mixed legends stay centered on the plot region. Even when
+{opt noautolegend} preserves manual {cmd:rows()}/{cmd:cols()}/{cmd:colgap()},
+{cmd:polish} still compacts CJK {cmd:specified_textwidth16} so Chinese legends
+remain centered.{p_end}
 {p 8 12 2}Step 3 {hline 1} Inspect category axes ({cmd:grpaxis}, {cmd:supaxis},
 {cmd:varaxis}) and any {cmd:twoway} axes drawn with {cmd:noticks} or tick
 length {cmd:0}; enforce {cmd:tickstyle(textgap(1.65))} so labels never sit
@@ -411,7 +421,7 @@ wide-margin horizontal charts when canvas-centered titles are desired.
 
 {pstd}
 {bf:Cross-session LiveGPH} ({cmd:figset use} / {opt bundlescheme}): Dynamic
-child schemes ({cmd:_af6_*}) are cached in {cmd:c(tmpdir)/acadfig_cache_v300}.
+child schemes ({cmd:_af6_*}) are cached in {cmd:c(tmpdir)/acadfig_cache_v310}.
 When exporting {cmd:formats(... gph)} from a dynamic scheme, {cmd:figset}
 prints a portability note without cluttering your output folder. To reopen that
 {cmd:.gph} in a fresh Stata session or on another machine with {bf:acadfig}
@@ -517,8 +527,9 @@ option supplied in the same call:
 {cmd:figset check [grname] [using "file_stem"] [, printwidth(160) minfontsize(7) name(grname)]}
 separates its read-only output into four blocks: (1) {it:Declared Graph Properties}
 (graph class, scheme, declared inches/mm, legend status, actual multi-series
-bar grayscale gap across both {cmd:bargraph_g} and {cmd:hbargraph_g} warning
-if {cmd:< 15}, and {cmd:combinegraph_g} unpolished-subplot check),
+bar grayscale separation across both {cmd:bargraph_g} and {cmd:hbargraph_g}
+warning if Rec.601 {cmd:< 15} or CIE L* {cmd:< 8}, and {cmd:combinegraph_g}
+unpolished-subplot check),
 (2) {it:Exported File Readback} (cross-platform pure Mata PNG
 {cmd:IHDR}/{cmd:pHYs}/effective DPI, PDF {cmd:/MediaBox} & embedded vs.
 unembedded {cmd:/Font} inventory supporting compact dictionaries, and GPH
@@ -546,22 +557,28 @@ proportions, and font scale:
 
 {p 8 12 2}{bf:default} {hline 1} 5.55 x 3.60 in (2498 px at 450 DPI),
 balanced for academic journals ({cmd:key_label 3.35},
-{cmd:legend_key_xsize 7.6}, {cmd:axis_title_gap 0.85}).{p_end}
+{cmd:legend_key_xsize 7.6}, {cmd:legend_colgap 4.2}, {cmd:axis_title_gap 1.45},
+curve widths {cmd:0.40/0.36/0.38/0.36}).{p_end}
 {p 8 12 2}{bf:compact} {hline 1} 4.45 x 3.35 in, slightly larger titles and
 ticks ({cmd:heading 4.00}, {cmd:axis_title 3.60}, {cmd:tick_label 3.35},
-{cmd:axis_title_gap 0.95}) calibrated for subplots destined for
+{cmd:axis_title_gap 1.55}) calibrated for subplots destined for
 {cmd:graph combine}.{p_end}
 {p 8 12 2}{bf:wide} {hline 1} 6.80 x 3.30 in (3060 px at 450 DPI), suited
 for 15+ period event studies or long time series; automatically enlarges
 legend line-key widths ({cmd:legend_key_xsize 9.3},
-{cmd:legend_key_ysize 3.25}, {cmd:legend_colgap 5.5}, {cmd:legend_row_gap 1.8})
+{cmd:legend_key_ysize 3.25}, {cmd:legend_colgap 5.5}, {cmd:legend_row_gap 1.8},
+{cmd:axis_title_gap 1.35})
 both natively and during {cmd:polish} ({cmd:1.25x} with content-aware 2-column
 spacing).{p_end}
-{p 8 12 2}{bf:square} {hline 1} 4.20 x 4.20 in ({cmd:axis_title_gap 0.72}),
+{p 8 12 2}{bf:square} {hline 1} 4.20 x 4.20 in ({cmd:axis_title_gap 1.35}),
 suited for scatter parity plots, ROC/policy boundaries, and 2D maps.{p_end}
-{p 8 12 2}{bf:slides} {hline 1} 7.20 x 4.50 in, bolder curve widths
-({cmd:p1line 0.65}), larger text ({cmd:heading 4.30}, {cmd:key_label 3.72}),
-and {cmd:1.12x} polish key scaling for Beamer/projector talks.{p_end}
+{p 8 12 2}{bf:slides} {hline 1} 7.20 x 4.50 in, full projection lift across
+curves ({cmd:p1..p4 0.50/0.46/0.48/0.46}, {cmd:p/pline 0.46}, {cmd:p5..15}
+scaled up), reference lines ({cmd:xyline 0.28}, {cmd:refline 0.30}), darker
+axes/grids ({cmd:#374151 0.24} / {cmd:#DAE0E8 0.22}), %24 CI clouds, larger
+typography ({cmd:heading 4.30}, {cmd:subheading 4.05}, {cmd:key_label 3.72},
+{cmd:pbarlabel/plabel 3.45}, {cmd:note 3.35}, {cmd:axis_title_gap 1.55}), and
+{cmd:1.12x} polish key scaling for Beamer/projector talks.{p_end}
 
 {phang}
 {opt palette(string)} selects one of 8 palettes (see
@@ -569,56 +586,68 @@ and {cmd:1.12x} polish key scaling for Beamer/projector talks.{p_end}
 cleanly to {bf:forest}.
 
 {phang}
-{opt barstyle(string)} sets fill assignment across {cmd:graph bar},
-{cmd:graph hbar}, and stacked bars: {bf:categorical} (default on all
-chromatic palettes so bar colors match lines/scatters/boxes consistently
-across figures), {bf:ladder} (default on {bf:mono}: continuous 9-step
-grayscale luminance progression repeated across 1-15; on chromatic palettes,
-a 1-4 dark-to-light shade ramp with categorical fallback on 5-15),
-{bf:diverging} (3-class semantic triad: deep blue / light neutral gray /
-terracotta, composited over white at {cmd:%86} with grayscale values ~98 /
-203 / 127, min gray gap 28.65, and Machado CVD dE76 > 42), or
-{bf:diverging_rev} (reverses the diverging triad to terracotta / light gray /
-deep blue). For grouped bars containing tiny shares (e.g., 0%, 0.54%, 1.4%)
+{opt barstyle(string)} sets fill assignment unified across {cmd:graph bar},
+{cmd:graph hbar}, {cmd:twoway bar}, {cmd:twoway rbar}, and stacked bars using
+pure-white {cmd:0.18} dividers (invisible on white canvas for flat bars, crisp
+hairline breath-seams on stacked bars): {bf:categorical} (default on all
+chromatic palettes; curated 3-bar triads at {cmd:%88}, {bf:cblind} {cmd:%86},
+passing both Rec.601 min gap >= 21.8 and CIE L* min dL* >= 8.4), {bf:ladder}
+(default on {bf:mono}: wide-gamut 9-step grayscale progression repeated across
+1-15 with 3-bar Rec.601 55.3 / dL* 20.3 and 4-bar Rec.601 38.4 / dL* 15.9,
+automatically protecting pale bars > Gray 190 with darker slate edge
+{cmd:"148 156 166"}; on chromatic palettes, a 1-4 dark-to-light shade ramp with
+categorical fallback on 5-15), {bf:diverging} (3-class semantic triad: muted
+petrol blue / cool neutral gray / warm terracotta at {cmd:%88}, composited
+grayscale 111.9 / 204.3 / 147.3, Rec.601 min gap 35.4, CIE dL* 11.6, Machado
+CVD dE76 36.6 / 34.1 / 39.5), or {bf:diverging_rev} (reverses the diverging
+triad). For 4+ categorical bars that must survive B&W printing, prefer
+{cmd:palette(mono)}, {cmd:barstyle(ladder)}, or direct {cmd:blabel(bar)}
+annotations. For grouped bars containing tiny shares (e.g., 0%, 0.54%, 1.4%)
 or negative values, prefer external {cmd:blabel(bar)} values and an explicit
 denominator note rather than dropping small classes silently; see
 {cmd:examples/demo_stage2_quality.do}.
 
 {phang}
 {opt spines(string)} toggles {bf:open} (default: top/right axis spines
-suppressed, faint {cmd:#EAECEF} solid major horizontal grid) vs. {bf:box}
-(4-sided closed thin frame {cmd:0.24}, major vertical & horizontal grids off,
-ideal for heatmaps/spatial boundaries).
+suppressed, retreating {cmd:#4B5563} {cmd:0.18} axes, print-safe {cmd:#E4E8EE}
+{cmd:0.18} solid major horizontal grid) vs. {bf:box} (4-sided closed thin frame
+{cmd:#4B5563} {cmd:0.18}, {cmd:#374151} {cmd:0.22} under {bf:slides}, major
+vertical & horizontal grids off, ideal for heatmaps/spatial boundaries).
 
 {phang}
 {opt markstyle(string)} selects scatter marker rendering across all 15 series:
 
 {p 8 12 2}{bf:jewel} {hline 1} (Default) Mineral gem effect pairing a
-lightened translucent interior ({cmd:22%} white blend at {cmd:%74} opacity)
-with a crisp darkened outer rim ({cmd:22%} black blend at {cmd:%96} opacity,
-{cmd:linewidth 0.35}) and varied symbol sizes ({cmd:1.25-1.48}), keeping
-dense overlapping clusters clearly separated.{p_end}
+lightened translucent interior ({cmd:22%} white blend at {cmd:%76} opacity)
+with a fine darkened outer rim ({cmd:22%} black blend at {cmd:%94} opacity,
+{cmd:linewidth 0.20}; {bf:slides} {cmd:0.24}) and calibrated symbol sizes
+({cmd:1.12-1.28}), keeping dense overlapping clusters airy and clearly
+separated.{p_end}
 {p 8 12 2}{bf:clean} {hline 1} Bright white-filled hollow rings
-({cmd:255 255 255%96} interior, saturated series-color {cmd:0.44} outline,
-uniform {cmd:symbolsize 1.24}), suited for extremely high-N scatter clouds or
-clean open markers.{p_end}
-{p 8 12 2}{bf:contrast} {hline 1} Enlarged markers ({cmd:1.54/1.50/1.46/1.52})
-with hue-faithful alternating bright-vs-dark luminance contrast across all 8
-palettes (fill {it:Delta L*} 35.4-51.3), pairing deep rich dark fills with airy
-luminous tints and softened mid-light rims for crisp separation in color and B&W.{p_end}
+({cmd:255 255 255%96} interior, saturated series-color {cmd:0.36} outline,
+uniform {cmd:symbolsize 1.18}; {bf:slides} {cmd:0.40}/{cmd:1.32}), suited for
+extremely high-N scatter clouds or clean open markers.{p_end}
+{p 8 12 2}{bf:contrast} {hline 1} Enlarged markers ({cmd:1.38/1.36/1.32/1.38},
+{cmd:0.22} rim; {bf:slides} {cmd:+0.14}/{cmd:0.26}) with hue-faithful
+alternating bright-vs-dark luminance contrast across all 8 palettes (fill
+{it:Delta L*} 36.2-51.3), pairing deep rich dark fills with airy luminous tints
+and softened mid-light rims for crisp separation in color and B&W.{p_end}
 
 {phang}
 {opt fillstyle(string)} controls filled-region contrast across {cmd:graph box},
 overlaid {cmd:twoway area} / {cmd:rarea}, and multi-group overlaid histogram
 tokens returned by {cmd:figset colors}:
 
-{p 8 12 2}{bf:default} {hline 1} (Default) Standard {bf:acadfig} box, area,
-and histogram fills; preserves 5-character {cmd:_af6_*} scheme codes.{p_end}
+{p 8 12 2}{bf:default} {hline 1} (Default) Airy {bf:acadfig} box ({cmd:%72}
+fill, {cmd:0.24} rim, {cmd:0.84} outliers), area ({cmd:%20} fill, {cmd:0.36}
+solid outline), and histogram fills; preserves 5-character {cmd:_af6_*} scheme
+codes.{p_end}
 {p 8 12 2}{bf:contrast} {hline 1} Extends the exact same hue-faithful
 dark-vs-light polarity across all 8 palettes: grouped {cmd:graph box}
-({it:Delta L*} 35.2-51.7 with matching dark/light outlier markers), overlaid
-{cmd:twoway area} ({it:Delta L*} 20.4-28.9 with strictly {cmd:solid} outlines
-and {cmd:0.48} linewidth), and gentle overlaid histogram tokens
+({it:Delta L*} 36.1-51.7 with {cmd:0.28} outlines and matching dark/light
+outlier markers), overlaid {cmd:twoway area} ({it:Delta L*} 20.6-28.9 with
+strictly {cmd:solid} outlines and {cmd:0.40} linewidth; {bf:slides}
+{cmd:0.48}), and gentle overlaid histogram tokens
 {cmd:r(hist1..12)} / {cmd:r(histline1..12)} ({it:Delta L*} 22.7-29.7). Combine
 with {cmd:preset(contrast)} to enable both {cmd:markstyle(contrast)} and
 {cmd:fillstyle(contrast)} in one line (see
@@ -627,14 +656,14 @@ with {cmd:preset(contrast)} to enable both {cmd:markstyle(contrast)} and
 {phang}
 {opt histstyle(string)} controls histogram and bar border weights:
 
-{p 8 12 2}{bf:default} {hline 1} Balanced outlines
-({cmd:linewidth histogram 0.40}, {cmd:pbar 0.28}, {cmd:inside}-aligned
-stroke, {cmd:%68} fill + {cmd:%94} darker border) for typical 10-40 bin
-histograms.{p_end}
-{p 8 12 2}{bf:crisp} {hline 1} Hairline edges ({cmd:linewidth histogram 0.12},
-{cmd:linewidth pbar 0.14}) tailored for dense narrow-bin histograms (e.g.,
-50-200+ bin bunching charts) where thicker strokes would obscure bar
-interiors.{p_end}
+{p 8 12 2}{bf:default} {hline 1} Airy editorial outlines
+({cmd:linewidth histogram 0.14}, {cmd:pbar 0.18}, {cmd:inside}-aligned
+histogram stroke with {cmd:%76} fill + {cmd:%56} subtle border; {bf:slides}
+{cmd:0.18}/{cmd:0.20}) for clean 10-40 bin histograms and white-seam bars.{p_end}
+{p 8 12 2}{bf:crisp} {hline 1} Ultra-fine hairline edges
+({cmd:linewidth histogram 0.10}, {cmd:linewidth pbar 0.14}) tailored for dense
+narrow-bin histograms (e.g., 50-200+ bin bunching charts) where thicker strokes
+would obscure bar interiors.{p_end}
 
 {dlgtab:Fonts & mixed-script typesetting}
 
@@ -773,37 +802,48 @@ base-color metrics apply to opaque strokes/markers and do not replace checks
 on translucent bar fills or confidence bands, nor do CVD simulations replace
 testing with readers:
 
-{p 8 12 2}{bf:classic} {hline 1} (Default) Balanced Academic Journal Deep
-Navy ({cmd:#163E6C}) x Warm Terracotta ({cmd:#A83E2B}) x Steel Sky
-({cmd:#3676AC}) x Cool Slate ({cmd:#7E8A98}); minCR(1-12) 3.514, min dL*(1-4)
-6.78, CVD dE(1-4) 22.13/22.71/23.19, CVD dE(1-12) 3.19/6.17/8.05.{p_end}
+{p 8 12 2}{bf:classic} {hline 1} (Default) Nordic Editorial Petrol Blue
+({cmd:#1E5874}) x Warm Terracotta ({cmd:#B05236}) x Nordic Mist Blue
+({cmd:#608CAE}) x Deep Slate Charcoal ({cmd:#2E3844}); minCR(1-12) 3.584,
+min dL*(1-4) 10.03, CVD dE(1-4) 17.92/16.83/20.56, CVD dE(1-12) 7.52/4.50/6.92.
+Curated airy bars 1-3 render at grayscale 137.6 / 171.7 / 204.0 (Rec.601 min
+gap 32.2, CIE dL* 10.7, CVD dE76 27.6/24.5/26.0); borderless CI cloud at %20
+achieves 14.1% ink (CR 1.37).{p_end}
 {p 8 12 2}{bf:cblind} {hline 1} Extended Okabe-Ito multi-hue Cobalt Blue
 ({cmd:#0068B0}) x Vermilion Orange ({cmd:#D55E00}) x Sea-Teal Green
 ({cmd:#009E73}) x Charcoal Slate ({cmd:#303A46}); minCR(1-12) 3.421, min
 dL*(1-4) 3.56, CVD dE(1-4) 37.30/37.35/19.79, CVD dE(1-12)
-1.65/5.31/5.10 (nearest pairs 5-10, 2-6, 1-11). Print-calibrated bar series 3
-uses {cmd:"5 113 91"%86} (rendered {cmd:RGB(40,133,114)}, gray 103.03) so bars
-1-3 achieve grayscale 156.80 / 181.59 / 103.03 (min gap 24.79) and rendered
-bar CVD dE76 43.80 / 33.02 / 21.91 while keeping {cmd:p3line} unchanged.{p_end}
+1.65/5.31/5.10 (nearest pairs 5-10, 2-6, 1-11). Print-calibrated airy bar triad
+keeps Candidate 6A on bar 3 ({cmd:"5 113 91"%86}, leaving {cmd:p3line}
+unchanged) so bars 1-3 achieve grayscale 139.0 / 192.7 / 103.0 (Rec.601 min
+gap 36.0, CIE dL* 11.7, rendered bar CVD dE76 39.0/34.1/15.0).{p_end}
 {p 8 12 2}{bf:forest} {hline 1} Forest Pine Green ({cmd:#106A3E}) x Antique
 Copper Gold ({cmd:#AE6014}) x Royal Slate Blue ({cmd:#245C98}) x Cool Stone
 Slate ({cmd:#7C8690}) (alias {bf:oxford}); minCR(1-12) 3.704, min dL*(1-4)
-0.81, CVD dE(1-4) 28.00/28.33/11.73.{p_end}
+0.81, CVD dE(1-4) 28.00/28.33/11.73; curated bars 1-3 grayscale 113.5 / 178.8 /
+200.7 (Rec.601 21.8, dL* 8.4).{p_end}
 {p 8 12 2}{bf:arctic} {hline 1} Polar Glacier Cyan ({cmd:#1286A8}) x Dark
 Granite Slate ({cmd:#424E62}) x Polar Crimson Focal ({cmd:#C62A46}) x Silver
 Frost; minCR(1-12) 3.168 (~3.17), min dL*(1-4) 7.46, CVD dE(1-4)
-20.15/13.31/23.96.{p_end}
+20.15/13.31/23.96; curated bars 1-3 grayscale 140.5 / 102.3 / 193.4 (Rec.601
+38.2, dL* 15.2).{p_end}
 {p 8 12 2}{bf:sienna} {hline 1} Burnt Copper-Sienna ({cmd:#B04614}) x Warm
 Limestone ({cmd:#847C74}) x Deep Petrol-Teal ({cmd:#125C68}) x Espresso Umber;
-minCR(1-12) 3.311, min dL*(1-4) 8.18, CVD dE(1-4) 28.21/21.24/32.32.{p_end}
+minCR(1-12) 3.311, min dL*(1-4) 8.18, CVD dE(1-4) 28.21/21.24/32.32; curated
+bars 1-3 grayscale 155.5 / 200.7 / 99.0 (Rec.601 45.2, dL* 16.8).{p_end}
 {p 8 12 2}{bf:scarlet} {hline 1} Lacquer Crimson ({cmd:#CC1830}) x Steel Blue
 ({cmd:#4A7CAC}) x Jet Charcoal Ink ({cmd:#1A202A}) x Pewter Slate; minCR(1-12)
-3.314, min dL*(1-4) 6.71, CVD dE(1-4) 27.52/22.91/26.33.{p_end}
+3.314, min dL*(1-4) 6.71, CVD dE(1-4) 27.52/22.91/26.33; curated bars 1-3
+grayscale 116.8 / 193.5 / 80.9 (Rec.601 35.9, dL* 14.8) with neutral-slate CI
+cloud (14.7% ink, CR 1.40).{p_end}
 {p 8 12 2}{bf:burgundy} {hline 1} Burgundy Wine ({cmd:#7A2A44}) x Fog Pewter
 ({cmd:#68727E}) x Dusty Plum ({cmd:#72508E}) x Deep Plum Ink ({cmd:#2E2A40});
-minCR(1-12) 3.236, min dL*(1-4) 7.58, CVD dE(1-4) 20.55/11.30/18.79.{p_end}
+minCR(1-12) 3.236, min dL*(1-4) 7.58, CVD dE(1-4) 20.55/11.30/18.79; curated
+bars 1-3 grayscale 124.6 / 189.8 / 155.6 (Rec.601 31.0, dL* 10.8).{p_end}
 {p 8 12 2}{bf:mono} {hline 1} 12-step Obsidian-to-Silver grayscale (defaults
-to {cmd:barstyle(ladder)}); minCR(1-12) 3.587, min dL*(1-4) 11.15.{p_end}
+to wide-gamut {cmd:barstyle(ladder)} with 3-bar Rec.601 55.3 / dL* 20.3,
+4-bar Rec.601 38.4 / dL* 15.9, and slate {cmd:"148 156 166"} edge protection
+on pale bars > Gray 190); minCR(1-12) 3.587, min dL*(1-4) 11.15.{p_end}
 
 
 {marker examples}{...}
@@ -915,7 +955,8 @@ RGB), {cmd:r(bar1)}-{cmd:r(bar12)}, {cmd:r(barline1)}-{cmd:r(barline12)},
 {cmd:r(warning_items)}, {cmd:r(unchecked_items)}, {cmd:r(n_warnings)},
 {cmd:r(n_unchecked)}, {cmd:r(printwidth_mm)}, {cmd:r(minfontsize_pt)},
 {cmd:r(declared_xsize)}, {cmd:r(declared_ysize)}, {cmd:r(bar_gray_min_gap)},
-{cmd:r(bar_gray_pair)}, {cmd:r(png_width_px)}, {cmd:r(png_height_px)},
+{cmd:r(bar_gray_pair)}, {cmd:r(bar_lstar_min_gap)}, {cmd:r(bar_lstar_pair)},
+{cmd:r(png_width_px)}, {cmd:r(png_height_px)},
 {cmd:r(png_phys_dpi)}, {cmd:r(png_effective_dpi)}, {cmd:r(png_print_dpi)},
 {cmd:r(pdf_width_in)}, {cmd:r(pdf_height_in)}, {cmd:r(pdf_fonts_embedded)},
 {cmd:r(pdf_fonts_unembedded)}, {cmd:r(pdf_min_font_pt)} (body min),
@@ -965,7 +1006,35 @@ programmatic {cmd:r()} readback in Stata and is left untouched in
 console/batch mode even when an explicit device font is requested.{p_end}
 
 {pstd}
-4. {it:Replication-package bundling}: For coauthor-safe reproducibility
+4. {it:Stata plotting quirks & practical usage boundaries (v3.1.0)}:
+
+{p 8 12 2}- {bf:Borderless} {cmd:twoway rarea} {bf:CI bands}: Stata silently
+drops the interior fill of {cmd:twoway rarea} whenever {cmd:lcolor(none)} is
+specified. Always use {cmd:pstyle(ci)} / {cmd:pstyle(ci2)} (automatically
+borderless at {cmd:%20} under {bf:acadfig}), or pass {cmd:fcolor("`r(ci_area)'") lwidth(none)}
+-- never {cmd:lcolor(none)}.{p_end}
+{p 8 12 2}- {bf:Multi-group overlaid} {cmd:twoway histogram}: Native
+{cmd:twoway (histogram x1) (histogram x2)} defaults both layers to the single
+{cmd:histogram} style; attach {cmd:pstyle(p1)} / {cmd:pstyle(p2)} or query
+{cmd:figset colors, fillstyle(contrast)} ({cmd:fcolor("`r(hist1)'") lcolor("`r(histline1)'")})
+for distinct overlaid series.{p_end}
+{p 8 12 2}- {bf:Choosing} {cmd:r(c#)} {bf:vs.} {cmd:r(bar#)} {bf:from} {cmd:figset colors}:
+Use {cmd:r(c#)} (opaque base RGB) for lines, scatter rims, error bars, and
+reference annotations; use {cmd:r(bar#)} (curated airy fills at {cmd:%88}/{cmd:%86})
+and {cmd:r(barline#)} (pure-white seam, or slate on pale {bf:mono} bars) for
+manual {cmd:twoway bar}/{cmd:rbar} layers.{p_end}
+{p 8 12 2}- {bf:4+ chromatic categorical bars in B&W print}: Curated 3-bar
+triads guarantee strong B&W separation (Rec.601 >= 21.8, CIE dL* >= 8.4),
+whereas 4+ chromatic categorical bars cannot guarantee pairwise B&W separation
+without additional cues; use {cmd:palette(mono)} (4-bar Rec.601 38.4, dL* 15.9),
+{cmd:barstyle(ladder)}, or direct {cmd:blabel(bar)} labels.{p_end}
+{p 8 12 2}- {bf:EPS opacity & CJK boundaries}: Stata's 8-bit EPS engine strips
+{cmd:%} transparency to 100% opaque RGB and replaces CJK/non-WinAnsi characters
+with {cmd:?}; export PDF or SVG whenever charts include Chinese text or
+translucent {cmd:jewel}/{cmd:contrast}/CI layers.{p_end}
+
+{pstd}
+5. {it:Replication-package bundling}: For coauthor-safe reproducibility
 without altering global {cmd:PLUS}, copy {cmd:a/}, {cmd:f/}, and {cmd:s/}
 into e.g. {cmd:code/acadfig-stata/} and call
 {cmd:adopath ++ "code/acadfig-stata"} before {cmd:figset}.
@@ -988,7 +1057,7 @@ Jann's {bf:grstyle}/{bf:palettes}/{bf:colrspace}, Masataka Okabe & Kei Ito's
 CUD, and Paul Tol's scientific color schemes.
 
 {pstd}
-Package {bf:acadfig} ({cmd:figset} and scheme {bf:acadfig}) v3.0.0, MIT
+Package {bf:acadfig} ({cmd:figset} and scheme {bf:acadfig}) v3.1.0, MIT
 License.{break}
 Maintainer: {browse "https://github.com/probmetrics":probmetrics}{break}
 Repository:

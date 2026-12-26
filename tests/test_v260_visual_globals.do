@@ -113,7 +113,7 @@ _v26_assert `=(_rc == 198 & "`c(scheme)'" == "`scm_contrast'")' "A3: invalid mar
 figset colors, palette(classic)
 local j_mf1 "`r(mfill1)'"
 local j_mr1 "`r(mrim1)'"
-_v26_assert `=("`j_mf1'" == "73 104 140%74" & "`j_mr1'" == "17 48 84%96" & "`r(markstyle)'" == "jewel")' ///
+_v26_assert `=("`j_mf1'" == "80 125 147%76" & "`j_mr1'" == "23 69 90%94" & "`r(markstyle)'" == "jewel")' ///
     "A4: figset colors, palette(classic) preserves jewel default (`j_mf1')"
 
 figset colors, palette(classic) markstyle(contrast)
@@ -121,7 +121,7 @@ local k_mf1 "`r(mfill1)'"
 local k_mr1 "`r(mrim1)'"
 local k_mf2 "`r(mfill2)'"
 local k_mr2 "`r(mrim2)'"
-_v26_assert `=("`k_mf1'" == "136 190 236%64" & "`k_mr1'" == "64 122 178%90" & "`k_mf2'" == "162 52 38%82" & "`k_mr2'" == "106 28 18%96" & "`c(scheme)'" == "`scm_contrast'")' ///
+_v26_assert `=("`k_mf1'" == "144 196 220%64" & "`k_mr1'" == "52 114 146%90" & "`k_mf2'" == "156 54 34%84" & "`k_mr2'" == "102 30 16%96" & "`c(scheme)'" == "`scm_contrast'")' ///
     "A5: figset colors, markstyle(contrast) returns calibrated classic bright-sky & warm-terracotta specs"
 
 * Quantitative CIE L* separation check across ALL 8 palettes (both fill dL* >= 35 AND area-weighted fill+rim dL*_vis >= 28)
@@ -189,9 +189,9 @@ local c_lc2 "`.g_con1.plotregion1.plot2.style.marker.linestyle.color.rgb'"
 local c_sz2 = `.g_con1.plotregion1.plot2.style.marker.size.val'
 local c_ln1 "`.g_con1.plotregion1.plot3.style.line.color.rgb'"
 local c_ln2 "`.g_con1.plotregion1.plot4.style.line.color.rgb'"
-_v26_assert `=("`c_fc1'" == "136 190 236" & "`c_lc1'" == "64 122 178" & abs(`c_sz1' - 1.54) < 0.02 & "`c_fc2'" == "162 52 38" & "`c_lc2'" == "106 28 18" & abs(`c_sz2' - 1.50) < 0.02)' ///
+_v26_assert `=("`c_fc1'" == "144 196 220" & "`c_lc1'" == "52 114 146" & abs(`c_sz1' - 1.38) < 0.02 & "`c_fc2'" == "156 54 34" & "`c_lc2'" == "102 30 16" & abs(`c_sz2' - 1.36) < 0.02)' ///
     "A7: native scatter inherits exact contrast classic bright-sky (`c_fc1', sz=`c_sz1') & warm-terracotta (`c_fc2', sz=`c_sz2')"
-_v26_assert `=("`c_ln1'" == "22 62 108" & "`c_ln2'" == "168 62 43")' ///
+_v26_assert `=("`c_ln1'" == "30 88 116" & "`c_ln2'" == "176 82 54")' ///
     "A8: markstyle(contrast) preserves palette line colors (`c_ln1' / `c_ln2')"
 
 * Cold LiveGPH round-trip for _af6_*k* scheme via figset use
@@ -202,7 +202,7 @@ local scm_before_use "`c(scheme)'"
 figset use "`outdir'/v26_contrast_live.gph", name(g_con1_reopen) replace nodraw
 local rc_use = _rc
 local re_fc1 "`.g_con1_reopen.plotregion1.plot1.style.marker.fillcolor.rgb'"
-_v26_assert `=(`rc_use' == 0 & "`c(scheme)'" == "`scm_before_use'" & "`re_fc1'" == "136 190 236")' ///
+_v26_assert `=(`rc_use' == 0 & "`c(scheme)'" == "`scm_before_use'" & "`re_fc1'" == "144 196 220")' ///
     "A9: cold figset use decodes _af6_*k* contrast scheme without mutating c(scheme) (`re_fc1')"
 
 * =============================================================================
@@ -338,22 +338,22 @@ local fm_sym5  "`.g_fm_mix.plotregion1.plot5.style.marker.symbol.stylename'"
 local fm_fc5   "`.g_fm_mix.plotregion1.plot5.style.marker.fillcolor.rgb'"
 local fm_pobjs `"`r(processed_objs)'"'
 
-_v26_assert `=("`pre_fc1'" == "`pre_lc1'" & "`fm_p1_fc'" == "73 104 140" & "`fm_p1_lc'" == "17 48 84" & "`fm_p2_fc'" == "187 104 90" & "`fm_p2_lc'" == "131 48 34")' ///
+_v26_assert `=("`pre_fc1'" == "`pre_lc1'" & "`fm_p1_fc'" == "80 125 147" & "`fm_p1_lc'" == "23 69 90" & "`fm_p2_fc'" == "193 120 98" & "`fm_p2_lc'" == "137 64 42")' ///
     "C1: fixmarkers restores 3D classic jewel fill/rim on flattened scatter layers"
-_v26_assert `=("`fm_p1_sy'" == "circle" & "`fm_p2_sy'" == "triangle" & `fm_p1_sz' >= 1.60)' ///
+_v26_assert `=("`fm_p1_sy'" == "circle" & "`fm_p2_sy'" == "triangle" & `fm_p1_sz' >= 1.20)' ///
     "C2: fixmarkers preserves original marker symbols (O/T) and lifts tiny sizes (`fm_p1_sz')"
 _v26_assert `=("`fm_ln3'" == "`pre_ln3'" & "`fm_sym5'" == "none" & "`fm_fc5'" == "`pre_fc5'" & strpos("`fm_pobjs'", "plot3") == 0 & strpos("`fm_pobjs'", "plot4") == 0 & strpos("`fm_pobjs'", "plot5") == 0)' ///
     "C3: fixmarkers strictly skips lfit line (plot3), rbar (plot4), and msymbol(none) label layer (plot5)"
 
 * Idempotency on 2nd fixmarkers
 figset polish g_fm_mix, fixmarkers
-_v26_assert `=("`.g_fm_mix.plotregion1.plot1.style.marker.fillcolor.rgb'" == "73 104 140" & abs(`.g_fm_mix.plotregion1.plot1.style.marker.size.val' - `fm_p1_sz') < 0.01)' ///
+_v26_assert `=("`.g_fm_mix.plotregion1.plot1.style.marker.fillcolor.rgb'" == "80 125 147" & abs(`.g_fm_mix.plotregion1.plot1.style.marker.size.val' - `fm_p1_sz') < 0.01)' ///
     "C4: second fixmarkers call is 100% idempotent (zero bleaching)"
 
 * Upgrading existing graph to markstyle(contrast) via fixmarkers
 figset set, palette(classic) markstyle(contrast)
 figset polish g_fm_mix, fixmarkers
-_v26_assert `=("`.g_fm_mix.plotregion1.plot1.style.marker.fillcolor.rgb'" == "136 190 236" & "`.g_fm_mix.plotregion1.plot2.style.marker.fillcolor.rgb'" == "162 52 38")' ///
+_v26_assert `=("`.g_fm_mix.plotregion1.plot1.style.marker.fillcolor.rgb'" == "144 196 220" & "`.g_fm_mix.plotregion1.plot2.style.marker.fillcolor.rgb'" == "156 54 34")' ///
     "C5: fixmarkers respects active markstyle(contrast) on existing graph"
 
 * Clean skip on pure line-only graph
@@ -396,7 +396,7 @@ if _rc == 0 {
     local bs2_lp4 "`.g_v26_bs2.plotregion1.plot4.style.line.pattern.snm'"
     local bs2_lp5 "`.g_v26_bs2.plotregion1.plot5.style.line.pattern.snm'"
     local bs2_lp6 "`.g_v26_bs2.plotregion1.plot6.style.line.pattern.snm'"
-    _v26_assert `=(`bs2_pre_eq' == 1 & "`bs2_fc1'" == "73 104 140" & "`bs2_lc1'" == "17 48 84" & "`bs2_fc3'" == "98 148 190" & "`bs2_lc3'" == "42 92 134")' ///
+    _v26_assert `=(`bs2_pre_eq' == 1 & "`bs2_fc1'" == "80 125 147" & "`bs2_lc1'" == "23 69 90" & "`bs2_fc3'" == "131 165 192" & "`bs2_lc3'" == "75 109 136")' ///
         "C8: binscatter2 + figset polish, fixmarkers restores 3D classic jewel depth with zero manual gr_edit"
     _v26_assert `=("`bs2_lp4'" != "`bs2_lp5'" & "`bs2_lp5'" != "`bs2_lp6'" & "`bs2_lp4'" != "`bs2_lp6'")' ///
         "C9: binscatter2 fitted linepatterns intact after fixmarkers (`bs2_lp4' / `bs2_lp5' / `bs2_lp6')"

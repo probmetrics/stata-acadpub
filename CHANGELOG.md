@@ -5,6 +5,26 @@ Verification scope: unless explicitly stated otherwise, automated regression sui
 
 ---
 
+## [3.1.0] — 2026-12-26
+
+### Added
+- **Unified Airy Editorial Visual Architecture across all 8 palettes (Layer 1 skeleton + Layer 2 bar & CI grammar + Layer 3 theme calibration)**:
+  - **Layer 1 structural skeleton** shared uniformly across static `scheme-acadfig.scheme` and every dynamic `_af6_*` preset: retreating `#4B5563` axes (`0.18`), short outward ticks (`0.88`), print-safe solid `#E4E8EE` horizontal grid (`0.18`; `#DAE0E8` / `0.22` in `slides`), breathing `axis_title_gap` (`1.45` default, `1.55` compact/slides, `1.35` wide/square), and refined lineweights (`0.40/0.36/0.38/0.36`, lifted cleanly across all 15 series plus `subheading 4.05`, `pbarlabel/plabel 3.45`, `note 3.35`, `xyline 0.28`, `refline 0.30` under `style(slides)`).
+  - **Nordic Editorial `classic` baseline**: Upgraded default palette to Petrol Blue (`#1E5874`) × Muted Terracotta (`#B05236`) × Mist Blue (`#608CAE`) × Deep Slate (`#2E3844`) (`minCR(1–12) = 3.584`, `min ΔL*(1–4) = 10.03`, `CVD ΔE76 (1–4) = 17.92 / 16.83 / 20.56`), with recalibrated `classic` `markstyle(contrast)` & `fillstyle(contrast)` (`ΔL* = 36.2–51.3` markers, `36.1–51.7` boxes, `20.6–28.9` areas, `22.7–29.7` histograms across all 8 palettes).
+  - **Unified white-seam flat & stacked bars + dual B&W print gate**: Unified `%88` (`cblind` `%86`) airy bar fills and `0.18` pure-white dividers across `graph bar`, `graph hbar`, `twoway bar`, `twoway rbar`, and stacked bars. Curated 3-bar triads across all 8 palettes + `diverging`/`diverging_rev` (`111.9 / 204.3 / 147.3`) pass BOTH Rec.601 (`>= 21.82`) and CIE `L*` (`>= 8.4`) separation gates (`cblind` bar 3 preserves Candidate 6A `"5 113 91"%86`). Upgraded `mono` to a wide-gamut 9-step progression (3-bar `Rec.601 = 55.33` / `ΔL* = 20.3`, 4-bar `38.4` / `15.9`) with automatic darker slate edge protection (`"148 156 166"`) on pale bars (`Gray > 190`).
+  - **Borderless `%20` gossamer CI clouds**: Upgraded `ci_area` and `ci2_area` to `%20` (`slides` `%24`) with `linewidth none` and matching `ci_arealine` fill (avoiding Stata's `rarea` + `lcolor(none)` fill-drop quirk), achieving `10.2%–18.1%` print ink across all 16 primary/secondary CI bands (`scarlet` anchored on neutral slate `CR = 1.40`).
+  - **Dual Rec.601 + CIE `L*` bar grayscale check in `figset check`**: Returns both `r(bar_gray_min_gap)`/`r(bar_gray_pair)` and `r(bar_lstar_min_gap)`/`r(bar_lstar_pair)` and warns when `Rec.601 < 15.0` or `ΔL* < 8.0`.
+  - **New regression suite & showcase figures**: Added `tests/test_v310_airy_editorial.do` (18/18 PASS, registered in `tests/run_all_tests.do`, now **14/14** suites PASS on Windows + Stata 18.0), `examples/demo_v310_editorial.do`, `figures/preview_v310_all8_cohesion.png`, `figures/preview_v310_stacked_bar.png`, and `figures/preview_v310_event_study.png`; upgraded Part 3 Panel 17 (`17. Dynamic Event Study (CI + rcap)`) and refreshed all 24 `figures/board_01..08_p1..p3.png` + preview plates.
+
+### Fixed
+- **CJK legend compaction under `polish + noautolegend` & multi-line CJK/ASCII width guard**: `figset polish, noautolegend` now still compacts CJK `specified_textwidth16` without altering user manual `rows()/cols()/colgap()`, and multi-line labels combining CJK with longer ASCII lines use the true maximum line width to avoid horizontal truncation.
+- **`_figset_fix_markers` class-path & `slides` preservation**: Fixed `.scheme.scheme_name` → `._scheme.scheme_name` typo when auto-detecting schemes in cold sessions, and preserved `slides` marker rim widths & sizes (`0.24 / 0.40 / 0.26`).
+- **Dynamic `jewel` & specialty token parity**: Emitted `pmarkfill`/`pmarkline`, `matrix`/`matrixmarkline`, and all `fp*` forestplot colors consistently in dynamic child schemes.
+- **Style-aware `panelstrip` sizing & 5-column raw-scheme legend headroom**: Calibrated `_figset_apply_panelstrip` (`slides 4.05` / standalone `3.55` / compact `3.35`, `0.16` border) and tightened static `legend_colgap` to `4.2` to prevent edge clipping on raw unpolished 5-column bar legends.
+- Bumped dynamic cache namespace to `c(tmpdir)/acadfig_cache_v310` (`lp=v310`).
+
+---
+
 ## [3.0.0] — 2026-12-26
 
 ### Breaking Changes (Clean Brand Rename — Part of **AcadPub Suite**)

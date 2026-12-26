@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.0.0  26dec2026}{...}
+{* *! version 3.1.0  26dec2026}{...}
 {vieweralsosee "figset" "help figset"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "[G-2] set scheme" "help set_scheme"}{...}
@@ -7,7 +7,7 @@
 {viewerjumpto "Overview" "acadfig##overview"}{...}
 {viewerjumpto "Quick Switcher" "acadfig##switcher"}{...}
 {viewerjumpto "AcadPub Suite & License" "acadfig##author"}{...}
-{right:{browse "https://github.com/probmetrics/acadfig-stata":acadfig v3.0.0 (GitHub)}}
+{right:{browse "https://github.com/probmetrics/acadfig-stata":acadfig v3.1.0 (GitHub)}}
 {hline}
 {title:Title}
 
@@ -28,10 +28,14 @@ for social sciences and empirical research (part of {bf:AcadPub Suite}){p_end}
 default Stata graphics scheme paired with the {help figset} control command.
 Designed across quantitative social sciences and empirical research (including
 economics, political science, sociology, management, public policy, education,
-and demography), it establishes pure-white open-spine canvases, plot-centered
-borderless bottom legends with content-aware 2-column spacing, four-way B&W
-orthogonal line/marker differentiation across 12+ series, translucent
-{cmd:jewel} scatter markers and bars with darker crisp rims, series-rimmed
+and demography), it establishes an airy editorial visual skeleton across all 8
+palettes: pure-white open-spine canvases with retreating slate axes
+({cmd:#4B5563}, {cmd:0.18}) and print-safe horizontal grids ({cmd:#E4E8EE}),
+plot-centered borderless bottom legends with content-aware 2-column spacing,
+four-way B&W orthogonal line/marker differentiation across 12+ series,
+translucent {cmd:jewel} scatter markers, airy flat and white-seam stacked bars
+unified across {cmd:bar}/{cmd:hbar}/{cmd:rbar}/{cmd:twoway bar}, borderless
+gossamer CI clouds ({cmd:%20} fill, {cmd:linewidth none}), series-rimmed
 boxplots with airy translucent outliers, slim 2D contour colorbars, readable
 default bar/note/marker labels (>= 7 pt at 160 mm), white-separated pie slices,
 and calibrated title/axis/note spacing.
@@ -63,7 +67,7 @@ publication diagnostics ({cmd:figset check}) via {help figset}.
 
 {pstd}2. Click to switch {bf:figset} palettes directly:{p_end}
 {phang2}{bf:Classic (Default)} - {stata figset, palette(classic):classic}
-(Deep Navy x Warm Terracotta, balanced 12-series publication baseline){p_end}
+(Nordic Editorial Petrol Blue x Warm Terracotta x Mist Blue x Deep Slate, airy 12-series publication baseline){p_end}
 {phang2}{bf:Colorblind-Safe} - {stata figset, palette(cblind):cblind}
 (Okabe-Ito Multi-Hue: Cobalt Blue x Vermilion Orange x Sea-Teal x Charcoal){p_end}
 {phang2}{bf:Forest & Frost} - {stata figset, palette(forest):forest}
@@ -77,7 +81,7 @@ publication diagnostics ({cmd:figset check}) via {help figset}.
 | {stata figset, palette(burgundy):burgundy}
 (Burgundy Wine x Fog Pewter x Dusty Plum){p_end}
 {phang2}{bf:Monochrome Print} - {stata figset, palette(mono):mono}
-(12-step Obsidian-to-Silver grayscale; defaults to
+(Wide-gamut 9-step Obsidian-to-Pearl grayscale with slate border protection on pale bars; defaults to
 {cmd:barstyle(ladder)}){p_end}
 
 {pstd}3. Plot and polish:{p_end}
@@ -113,7 +117,7 @@ Jann's {bf:grstyle}/{bf:palettes}/{bf:colrspace}, Masataka Okabe & Kei Ito's
 Color Universal Design (CUD), and Paul Tol's scientific color schemes.
 
 {p2colset 4 19 21 2}{...}
-{p2col :Version}{bf:acadfig} v3.0.0{p_end}
+{p2col :Version}{bf:acadfig} v3.1.0{p_end}
 {p2col :Release Date}26 Dec 2026{p_end}
 {p2col :Suite}AcadPub Suite ({cmd:acadpaper} · {cmd:acadtalk-beamer} · {cmd:acadfig-stata}){p_end}
 {p2col :Components}{cmd:figset.ado}, {cmd:figset.sthlp},

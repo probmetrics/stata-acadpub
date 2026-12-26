@@ -99,8 +99,8 @@ figset export v26_contrast_other4 using "demo_out/v260_contrast_other4", formats
 * =============================================================================
 figset set, style(compact) palette(classic) markstyle(jewel) spines(open) font(simsun_times) mathitalic
 twoway ///
-    (scatter y x if grp==1, msymbol(O) mcolor("22 62 108") msize(small)) ///
-    (scatter y x if grp==2, msymbol(T) mcolor("168 62 43") msize(small)) ///
+    (scatter y x if grp==1, msymbol(O) mcolor("30 88 116") msize(small)) ///
+    (scatter y x if grp==2, msymbol(T) mcolor("176 82 54") msize(small)) ///
     (lfit y x if grp==1, pstyle(p1line)) ///
     (lfit y x if grp==2, pstyle(p2line)), ///
     xlabel(-2(1)3, grid glcolor("239 242 246") glwidth(0.16)) ///
@@ -111,8 +111,8 @@ twoway ///
 figset polish v26_fm_pre, panelstrip
 
 twoway ///
-    (scatter y x if grp==1, msymbol(O) mcolor("22 62 108") msize(small)) ///
-    (scatter y x if grp==2, msymbol(T) mcolor("168 62 43") msize(small)) ///
+    (scatter y x if grp==1, msymbol(O) mcolor("30 88 116") msize(small)) ///
+    (scatter y x if grp==2, msymbol(T) mcolor("176 82 54") msize(small)) ///
     (lfit y x if grp==1, pstyle(p1line)) ///
     (lfit y x if grp==2, pstyle(p2line)), ///
     xlabel(-2(1)3, grid glcolor("239 242 246") glwidth(0.16)) ///

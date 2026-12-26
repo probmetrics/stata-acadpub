@@ -264,13 +264,16 @@ if _rc == 0 {
     figset set, style(default) palette(classic) spines(open) font(simsun_times) mathitalic
 
     * Recipe A: Multi-model horizontal coefplot (nested 90%/95% CI + snug pairs)
+    quietly figset colors, palette(classic)
+    local _cp1 "`r(c1)'"
+    local _cp2 "`r(c2)'"
     coefplot ///
         (v25_cp_east, label("东部地区高开放度样本") offset(0.14) ///
-            msymbol(O) msize(1.65) mfcolor("22 62 108") mlcolor(white) mlwidth(0.24) ///
-            ciopts(lwidth(0.26 0.66) lcolor("22 62 108%52" "22 62 108%90"))) ///
+            msymbol(O) msize(1.65) mfcolor("`_cp1'") mlcolor(white) mlwidth(0.24) ///
+            ciopts(lwidth(0.26 0.66) lcolor("`_cp1'%52" "`_cp1'%90"))) ///
         (v25_cp_west, label("中西部地区一般样本") offset(-0.14) ///
-            msymbol(D) msize(1.55) mfcolor(white) mlcolor("168 62 43") mlwidth(0.42) ///
-            ciopts(lwidth(0.26 0.66) lcolor("168 62 43%48" "168 62 43%88"))), ///
+            msymbol(D) msize(1.55) mfcolor(white) mlcolor("`_cp2'") mlwidth(0.42) ///
+            ciopts(lwidth(0.26 0.66) lcolor("`_cp2'%48" "`_cp2'%88"))), ///
         drop(_cons) levels(95 90) ///
         xline(0, lcolor("100 116 139%75") lwidth(0.28) lpattern(dash)) ///
         grid(between glcolor("235 238 243") glwidth(0.18)) ///
@@ -291,13 +294,13 @@ if _rc == 0 {
 
     * Recipe B: Faceted horizontal coefplot (|| _skip dual-color + point labels + default gray facet strip)
     coefplot ///
-        (v25_cp_east, msymbol(O) msize(1.62) mfcolor("22 62 108") mlcolor(white) mlwidth(0.24) ///
-            ciopts(lwidth(0.26 0.64) lcolor("22 62 108%52" "22 62 108%90")) ///
-            mlabel(string(@b, "%4.2f")) mlabpos(12) mlabgap(1.4) mlabsize(2.65) mlabcolor("22 62 108")) ///
+        (v25_cp_east, msymbol(O) msize(1.62) mfcolor("`_cp1'") mlcolor(white) mlwidth(0.24) ///
+            ciopts(lwidth(0.26 0.64) lcolor("`_cp1'%52" "`_cp1'%90")) ///
+            mlabel(string(@b, "%4.2f")) mlabpos(12) mlabgap(1.4) mlabsize(2.65) mlabcolor("`_cp1'")) ///
         || _skip ///
-        (v25_cp_west, msymbol(D) msize(1.52) mfcolor(white) mlcolor("168 62 43") mlwidth(0.42) ///
-            ciopts(lwidth(0.26 0.64) lcolor("168 62 43%48" "168 62 43%88")) ///
-            mlabel(string(@b, "%4.2f")) mlabpos(12) mlabgap(1.4) mlabsize(2.65) mlabcolor("145 50 35")), ///
+        (v25_cp_west, msymbol(D) msize(1.52) mfcolor(white) mlcolor("`_cp2'") mlwidth(0.42) ///
+            ciopts(lwidth(0.26 0.64) lcolor("`_cp2'%48" "`_cp2'%88")) ///
+            mlabel(string(@b, "%4.2f")) mlabpos(12) mlabgap(1.4) mlabsize(2.65) mlabcolor("`_cp2'")), ///
         bylabels("(a) 东部高开放样本（N=300）" "(b) 中西部一般样本（N=300）") ///
         drop(_cons) levels(95 90) ///
         xline(0, lcolor("100 116 139%75") lwidth(0.28) lpattern(dash)) ///

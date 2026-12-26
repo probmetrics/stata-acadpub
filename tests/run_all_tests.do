@@ -2,9 +2,9 @@
 * run_all_tests.do — Master Isolated Regression Runner for acadfig / figset
 *
 * Usage (run from repository root containing f/figset.ado):
-*   do tests/run_all_tests.do          // Run all 13 Stata verification suites
+*   do tests/run_all_tests.do          // Run all 14 Stata verification suites
 *   do tests/run_all_tests.do core     // Zero-third-party core only (skips T9)
-*   do tests/run_all_tests.do recent   // Fast check: v2.6.0 + v2.7.0 + SVG/EPS
+*   do tests/run_all_tests.do recent   // Fast check: v2.6.0 + v2.7.0 + SVG/EPS + v3.1.0
 *
 * Companion Windows PowerShell PDF/pixel audits (optional, run after tests):
 *   powershell -ExecutionPolicy Bypass -File tests/verify_t3_artifacts.ps1
@@ -12,7 +12,7 @@
 *   powershell -ExecutionPolicy Bypass -File tests/verify_v250_stage2.ps1
 *
 * Companion performance benchmark (run separately):
-*   do tests/bench_t4_performance.do v270
+*   do tests/bench_t4_performance.do v310
 * =============================================================================
 version 16.0
 args mode
@@ -31,13 +31,13 @@ if !inlist("`mode'", "all", "core", "recent") {
 }
 
 if "`mode'" == "recent" {
-    local suites "test_v260_visual_globals.do test_v270_fillstyle_contrast.do test_svg_eps_edges.do"
+    local suites "test_v260_visual_globals.do test_v270_fillstyle_contrast.do test_svg_eps_edges.do test_v310_airy_editorial.do"
 }
 else if "`mode'" == "core" {
-    local suites "audit_palettes.do test_t1_text_integrity.do test_t2_env_options_export.do test_t3_publication_quality.do test_stage3_perf_colors_export.do test_stage4_subcmd_check.do test_v250_stage1_p0.do test_v250_stage2.do test_v250_stage3.do test_v260_visual_globals.do test_v270_fillstyle_contrast.do test_svg_eps_edges.do"
+    local suites "audit_palettes.do test_t1_text_integrity.do test_t2_env_options_export.do test_t3_publication_quality.do test_stage3_perf_colors_export.do test_stage4_subcmd_check.do test_v250_stage1_p0.do test_v250_stage2.do test_v250_stage3.do test_v260_visual_globals.do test_v270_fillstyle_contrast.do test_svg_eps_edges.do test_v310_airy_editorial.do"
 }
 else {
-    local suites "audit_palettes.do test_t1_text_integrity.do test_t2_env_options_export.do test_t3_publication_quality.do test_stage3_perf_colors_export.do test_stage4_subcmd_check.do test_v250_stage1_p0.do test_v250_stage2.do test_v250_stage3.do test_v250_t9_thirdparty.do test_v260_visual_globals.do test_v270_fillstyle_contrast.do test_svg_eps_edges.do"
+    local suites "audit_palettes.do test_t1_text_integrity.do test_t2_env_options_export.do test_t3_publication_quality.do test_stage3_perf_colors_export.do test_stage4_subcmd_check.do test_v250_stage1_p0.do test_v250_stage2.do test_v250_stage3.do test_v250_t9_thirdparty.do test_v260_visual_globals.do test_v270_fillstyle_contrast.do test_svg_eps_edges.do test_v310_airy_editorial.do"
 }
 
 local n_total : word count `suites'
@@ -50,6 +50,17 @@ di as result "acadfig / figset MASTER TEST RUNNER (mode=`mode', suites=`n_total'
 di as result "Environment: Stata `c(stata_version)' | OS `c(os)' | `c(current_date)' `c(current_time)'"
 di as text "{hline 76}"
 
+* Ensure no stale acadfig_cache_* path from an earlier session shadows isolated suites
+local _adop `"`c(adopath)'"'
+local _adop : subinstr local _adop ";" " ", all
+foreach _ap of local _adop {
+    if strpos(lower(`"`_ap'"'), "acadfig_cache_") > 0 {
+        capture quietly adopath - `"`_ap'"'
+    }
+}
+global FIGSET_CACHE_ADOPATH ""
+global FIGSET_CACHE_ROOT ""
+
 local idx = 0
 foreach s of local suites {
     local ++idx
@@ -57,6 +68,15 @@ foreach s of local suites {
     di as text _n ">>> [`idx'/`n_total'] Running tests/`s' ..."
     capture noisily quietly do "tests/`s'"
     local s_rc = _rc
+    local _adop `"`c(adopath)'"'
+    local _adop : subinstr local _adop ";" " ", all
+    foreach _ap of local _adop {
+        if strpos(lower(`"`_ap'"'), "acadfig_cache_") > 0 {
+            capture quietly adopath - `"`_ap'"'
+        }
+    }
+    global FIGSET_CACHE_ADOPATH ""
+    global FIGSET_CACHE_ROOT ""
     local t1 = clock("`c(current_date)' `c(current_time)'", "DMYhms")
     local dt = round((`t1' - `t0') / 1000, 1)
     local res_name_`idx' "`s'"

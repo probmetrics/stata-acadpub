@@ -246,8 +246,8 @@ local pre_c_ado `"`c(adopath)'"'
 
 figset colors, palette(classic)
 local _ok_c1 = ("`r(fillstyle)'" == "default" ///
-    & "`r(box1)'" == "59 125 200%76" & "`r(area1)'" == "52 124 207%25" ///
-    & "`r(arealine1)'" == "22 62 108" & "`r(hist_fill)'" == "74 138 192%68" ///
+    & "`r(box1)'" == "84 155 189%72" & "`r(area1)'" == "83 156 191%20" ///
+    & "`r(arealine1)'" == "30 88 116" & "`r(hist_fill)'" == "104 146 184%76" ///
     & "`r(hist1)'" != "" & "`r(histline1)'" != "" ///
     & "`c(scheme)'" == "`pre_c_scm'" & "$FIGSET_PALETTE" == "`pre_c_pal'" ///
     & "$FIGSET_FILLSTYLE" == "`pre_c_fl'" & `"`c(adopath)'"' == `"`pre_c_ado'"')
@@ -255,11 +255,11 @@ _v27_assert `_ok_c1' "C1: figset colors, palette(classic) preserves defaults & z
 
 figset colors, palette(classic) fillstyle(contrast)
 local _ok_c2 = ("`r(fillstyle)'" == "contrast" ///
-    & "`r(box1)'" == "150 198 238%68" & "`r(box2)'" == "166 56 42%82" ///
-    & "`r(boxline1)'" == "56 114 170" & "`r(boxline2)'" == "96 24 16" ///
-    & "`r(area1)'" == "148 198 238%30" & "`r(area2)'" == "174 64 48%46" ///
-    & "`r(arealine1)'" == "60 118 176" & "`r(arealine2)'" == "126 38 26" ///
-    & "`r(hist1)'" == "146 194 234%56" & "`r(hist2)'" == "172 64 48%62" ///
+    & "`r(box1)'" == "152 200 224%66" & "`r(box2)'" == "156 56 36%82" ///
+    & "`r(boxline1)'" == "48 108 140" & "`r(boxline2)'" == "98 28 16" ///
+    & "`r(area1)'" == "150 198 222%28" & "`r(area2)'" == "162 60 40%44" ///
+    & "`r(arealine1)'" == "52 112 144" & "`r(arealine2)'" == "122 40 24" ///
+    & "`r(hist1)'" == "150 198 222%54" & "`r(hist2)'" == "162 62 42%62" ///
     & "`c(scheme)'" == "`pre_c_scm'" & "$FIGSET_PALETTE" == "`pre_c_pal'")
 _v27_assert `_ok_c2' "C2: figset colors, palette(classic) fillstyle(contrast) returns calibrated tokens with zero writes"
 
@@ -344,8 +344,8 @@ local box_c2  "`.g_v27_box.barstyles[2].area.shadestyle.color.rgb'"
 local box_l1  "`.g_v27_box.barstyles[1].area.linestyle.color.rgb'"
 local box_l2  "`.g_v27_box.barstyles[2].area.linestyle.color.rgb'"
 local _ok_d1 = ("`box_scm'" == "_af6_dcokdk_classic" ///
-    & "`box_c1'" == "150 198 238" & "`box_c2'" == "166 56 42" ///
-    & "`box_l1'" == "56 114 170"  & "`box_l2'" == "96 24 16")
+    & "`box_c1'" == "152 200 224" & "`box_c2'" == "156 56 36" ///
+    & "`box_l1'" == "48 108 140"  & "`box_l2'" == "98 28 16")
 _v27_assert `_ok_d1' "D1: graph box renders exact contrast fills/lines (c1=`box_c1', c2=`box_c2', l1=`box_l1', l2=`box_l2')"
 
 * D2. Overlaid density area plot under preset(contrast) -> strictly SOLID outlines + contrast fills!
@@ -362,8 +362,8 @@ local a_l1   "`.g_v27_area.plotregion1.plot1.style.area.linestyle.color.rgb'"
 local a_l2   "`.g_v27_area.plotregion1.plot2.style.area.linestyle.color.rgb'"
 local _ok_d2 = ("`a_scm'" == "_af6_dcokdk_classic" ///
     & "`a_pat1'" == "solid" & "`a_pat2'" == "solid" ///
-    & "`a_c1'" == "148 198 238" & "`a_c2'" == "174 64 48" ///
-    & "`a_l1'" == "60 118 176"  & "`a_l2'" == "126 38 26")
+    & "`a_c1'" == "150 198 222" & "`a_c2'" == "162 60 40" ///
+    & "`a_l1'" == "52 112 144"  & "`a_l2'" == "122 40 24")
 _v27_assert `_ok_d2' "D2: twoway area renders strictly solid outlines (`a_pat1'/`a_pat2') & contrast fills (`a_c1'/`a_c2')"
 
 * D3. Gentle overlaid histogram via figset colors + bwcheck export

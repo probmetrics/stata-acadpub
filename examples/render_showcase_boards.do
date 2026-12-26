@@ -1,5 +1,5 @@
 *! render_showcase_boards.do
-* Self-contained 3-Part Showcase Gallery generator for acadfig (v3.0.0)
+* Self-contained 3-Part Showcase Gallery generator for acadfig (v3.1.0)
 * - Parts 1-2 (Panels 1-12): public stata-schemepack benchmark data (with Mata offline fallback)
 * - Part 3 (Panels 13-20): 100% pure-Stata + Mata deterministic simulation (zero private files)
 *
@@ -181,25 +181,19 @@ void _sb_sim_p16()
 
 void _sb_sim_p17()
 {
-    real colvector t, y1, y2, y3, y4
-    real scalar n, i, ti
+    real colvector t, b, se, lo, hi
 
-    n  = 17
-    t  = range(-4, 12, 1)
-    y1 = J(n, 1, 0); y2 = J(n, 1, 0); y3 = J(n, 1, 0); y4 = J(n, 1, 0)
-    for (i = 1; i <= n; i++) {
-        ti = t[i]
-        y1[i] = (ti < 0 ?  0.03 * ti :  0.08 + 0.140 * ti - 0.008 * ti^2)
-        y2[i] = (ti < 0 ? -0.02 * ti : -0.04 + 0.065 * ti)
-        y3[i] = (ti < 0 ?  0.04      :  0.05 + 0.095 * ti - 0.006 * ti^2)
-        y4[i] = (ti < 0 ? -0.03      : -0.01 + 0.030 * ti)
-    }
+    t  = (-4 \ -3 \ -2 \ -1 \ 0 \ 1 \ 2 \ 3 \ 4 \ 5 \ 6)
+    b  = (0.006 \ 0.010 \ -0.004 \ 0.000 \ 0.022 \ 0.038 \ 0.056 \ 0.071 \ 0.080 \ 0.085 \ 0.088)
+    se = (0.013 \ 0.012 \  0.010 \ 0.000 \ 0.011 \ 0.012 \ 0.014 \ 0.015 \ 0.016 \ 0.017 \ 0.018)
+    lo = b :- 1.96 :* se
+    hi = b :+ 1.96 :* se
 
     stata("clear")
-    st_addobs(n)
+    st_addobs(rows(t))
     (void) st_addvar("int", "t")
-    (void) st_addvar("double", ("y1", "y2", "y3", "y4"))
-    st_store(., ("t", "y1", "y2", "y3", "y4"), (t, y1, y2, y3, y4))
+    (void) st_addvar("double", ("b", "se", "lo", "hi"))
+    st_store(., ("t", "b", "se", "lo", "hi"), (t, b, se, lo, hi))
 }
 
 void _sb_sim_p18()
@@ -351,11 +345,11 @@ program define _render_showcase_theme
         graph bar var*, blabel(bar, format(%5.0f)) legend(cols(3)) title("10. Bar (var1-var9)") name(p2_4, replace)
 
         graph hbar (mean) var* if group <= 6, over(group) percentages stack ///
-            legend(order(1 "v1" 2 "v2" 3 "v3" 4 "v4" 5 "v5" 6 "v6" 7 "v7" 8 "v8" 9 "v9") cols(5)) ///
+            legend(order(1 "v1" 2 "v2" 3 "v3" 4 "v4" 5 "v5" 6 "v6" 7 "v7" 8 "v8" 9 "v9") cols(3) symxsize(5)) ///
             title("11. Hbar Stacked (%)") name(p2_5, replace)
 
-        graph pie var2 if group <= 10, over(group) plabel(_all percent, format(%4.1f)) ///
-            legend(cols(5)) title("12. Pie (10 groups)") name(p2_6, replace)
+        graph pie var2 if group <= 10, over(group) plabel(_all percent, format(%4.1f) gap(6)) ///
+            legend(cols(4) symxsize(4.5)) title("12. Pie (10 groups)") name(p2_6, replace)
 
         graph combine p2_1 p2_2 p2_3 p2_4 p2_5 p2_6, cols(3) xsize(15.6) ysize(9.4) iscale(0.42) ///
             title("`pal' (`desc') — Part 2/3: Distributions, Box, Bars & Pie") name(b_p2, replace)
@@ -412,11 +406,17 @@ program define _render_showcase_theme
             legend(off) name(p3_4, replace)
         figset, polish font(simsun_times) mathitalic fontscope(labels)
 
-        * 17. Event Study (4 series)
+        * 17. Dynamic Event Study (Borderless CI + rcap)
         mata: _sb_sim_p17()
-        twoway (connected y1 t) (connected y2 t) (connected y3 t) (connected y4 t), ///
-            yline(0) title("17. Event Study (4 series)") xtitle("相对期数 t") ytitle("平均处理效应 τ(x)") ///
-            legend(order(1 "基准 DID" 2 "均值 Base" 3 "稳健 Robust" 4 "安慰剂 Placebo") cols(2)) name(p3_5, replace)
+        twoway (rarea lo hi t, sort pstyle(ci)) ///
+               (rcap lo hi t, lcolor("`c1'%72") lwidth(0.22) msize(small)) ///
+               (connected b t, sort pstyle(p1)), ///
+            yline(0, lcolor("148 163 184") lpattern(solid) lwidth(0.20)) ///
+            xline(-1, lcolor("`acc'%70") lpattern(shortdash) lwidth(0.22)) ///
+            xlabel(-4(2)6) ylabel(-0.04(0.04)0.12, format(%4.2f)) ///
+            title("17. Dynamic Event Study (CI + rcap)") ///
+            xtitle("相对期数 t") ytitle("动态处理效应 τ(t)") ///
+            legend(order(3 "点估计" 1 "95% 置信区间") rows(1)) name(p3_5, replace)
         figset, polish font(simsun_times) mathitalic
 
         * 18. Paired Coefficient Error Bars
@@ -444,7 +444,7 @@ program define _render_showcase_theme
         mata: _sb_sim_p20()
         twoway (rcap lo18 hi18 idx, lcolor("`c1'") lwidth(medthin)) (connected pct18 idx, pstyle(p1)) ///
                (rcap lo19 hi19 idx, lcolor("`acc'") lwidth(medthin)) (connected pct19 idx, pstyle(`accp')), ///
-            xlabel(1 "10-25" 2 "25-50" 3 "50-75" 4 "75-100" 5 "100-150" 6 "150-220" 7 "220-350", noticks labsize(*0.84)) ///
+            xlabel(1 "10–25" 2 "25–50" 3 "50–75" 4 "75–100" 5 "100–150" 6 "150–220" 7 "220–350", noticks labsize(*0.74)) ///
             xscale(range(0.6 7.4)) ylabel(2(2)10) ///
             title("20. Grouped Line + CI") xtitle("基期规模区间") ytitle("行为响应率 (%)") ///
             legend(order(2 "2018年" 4 "2019年") rows(1)) name(p3_8, replace)
@@ -462,7 +462,7 @@ end
 * Execute selected parts and palettes
 * -----------------------------------------------------------------------------
 foreach spec in ///
-    "01|classic|Academic Navy x Terracotta" ///
+    "01|classic|Nordic Petrol x Terracotta" ///
     "02|cblind|Okabe-Ito Blue x Orange x Green" ///
     "03|forest|Forest Pine x Copper x Royal Slate" ///
     "04|arctic|Polar Cyan x Crimson x Deep Slate" ///

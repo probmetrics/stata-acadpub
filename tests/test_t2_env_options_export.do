@@ -331,7 +331,7 @@ _t2_assert `=(`"`r(fontface)'"' == "Georgia" & `"`r(fontfacesans)'"' == "Georgia
 quietly graph set svg
 _t2_assert `=(`"`r(fontface)'"' == "Georgia" & `"`r(fontfacesans)'"' == "Georgia")' "AP-02 restore reverts svg back to Georgia"
 
-mata: st_local("still_in", strofreal(t2_path_in_adopath("tests/out/t2/cache_root/acadfig_cache_v300", c("adopath"), c("os"))))
+mata: st_local("still_in", strofreal(t2_path_in_adopath("tests/out/t2/cache_root/acadfig_cache_v310", c("adopath"), c("os"))))
 _t2_assert `=(`still_in' == 0)' "AP-02 restore removes package-added cache adopath"
 
 * A7. Consecutive second restore changes nothing
@@ -494,13 +494,13 @@ local s_file `"`r(fn)'"'
 mata: st_local("ndups", strofreal(t2_check_scheme_dups(st_local("s_file"))))
 _t2_assert `=(`ndups' == 0)' "AP-04 generated slides scheme has 0 duplicate property definitions"
 mata:
-st_local("has_p1",  strofreal(t2_scheme_has_line(st_local("s_file"), "linewidth p1line 0.65")))
-st_local("has_p1p", strofreal(t2_scheme_has_line(st_local("s_file"), "linewidth p1lineplot 0.65")))
-st_local("has_p2",  strofreal(t2_scheme_has_line(st_local("s_file"), "linewidth p2line 0.52")))
-st_local("has_p3",  strofreal(t2_scheme_has_line(st_local("s_file"), "linewidth p3line 0.52")))
-st_local("has_p4",  strofreal(t2_scheme_has_line(st_local("s_file"), "linewidth p4line 0.54")))
+st_local("has_p1",  strofreal(t2_scheme_has_line(st_local("s_file"), "linewidth p1line 0.50")))
+st_local("has_p1p", strofreal(t2_scheme_has_line(st_local("s_file"), "linewidth p1lineplot 0.50")))
+st_local("has_p2",  strofreal(t2_scheme_has_line(st_local("s_file"), "linewidth p2line 0.46")))
+st_local("has_p3",  strofreal(t2_scheme_has_line(st_local("s_file"), "linewidth p3line 0.48")))
+st_local("has_p4",  strofreal(t2_scheme_has_line(st_local("s_file"), "linewidth p4line 0.46")))
 end
-_t2_assert `=(`has_p1' == 1 & `has_p1p' == 1 & `has_p2' == 1 & `has_p3' == 1 & `has_p4' == 1)' "AP-04 slides writes 0.65/0.52/0.52/0.54 to p1..p4 line & lineplot"
+_t2_assert `=(`has_p1' == 1 & `has_p1p' == 1 & `has_p2' == 1 & `has_p3' == 1 & `has_p4' == 1)' "AP-04 slides writes 0.50/0.46/0.48/0.46 to p1..p4 line & lineplot"
 
 clear
 set obs 10
@@ -533,32 +533,32 @@ di as text "  line width default  : `d_lw1' / `d_lw2' / `d_lw3' / `d_lw4'"
 di as text "  line width slides   : `s_lw1' / `s_lw2' / `s_lw3' / `s_lw4'"
 di as text "  conn width default  : `d_cw1' / `d_cw2' / `d_cw3' / `d_cw4'"
 di as text "  conn width slides   : `s_cw1' / `s_cw2' / `s_cw3' / `s_cw4'"
-_t2_assert `=(`s_lw1' > `d_lw1' & `s_lw2' > `d_lw2' & abs(`s_lw3' - `d_lw3') < 1e-6 & `s_lw4' > `d_lw4')' "AP-04 line: slides thicker on p1,p2,p4 & equal on p3"
-_t2_assert `=(`s_cw1' > `d_cw1' & `s_cw2' > `d_cw2' & abs(`s_cw3' - `d_cw3') < 1e-6 & `s_cw4' > `d_cw4')' "AP-04 connected: slides thicker on p1,p2,p4 & equal on p3"
+_t2_assert `=(`s_lw1' > `d_lw1' & `s_lw2' > `d_lw2' & `s_lw3' > `d_lw3' & `s_lw4' > `d_lw4')' "AP-04 line: slides thicker on p1..p4"
+_t2_assert `=(`s_cw1' > `d_cw1' & `s_cw2' > `d_cw2' & `s_cw3' > `d_cw3' & `s_cw4' > `d_cw4')' "AP-04 connected: slides thicker on p1..p4"
 
 mata:
-st_local("sw_d1", strofreal(t2_svg_color_width("tests/out/t2/lw_default.svg", "#163E6C")))
-st_local("sw_d2", strofreal(t2_svg_color_width("tests/out/t2/lw_default.svg", "#A83E2B")))
-st_local("sw_d3", strofreal(t2_svg_color_width("tests/out/t2/lw_default.svg", "#3676AC")))
-st_local("sw_d4", strofreal(t2_svg_color_width("tests/out/t2/lw_default.svg", "#7E8A98")))
-st_local("sw_s1", strofreal(t2_svg_color_width("tests/out/t2/lw_slides.svg",  "#163E6C")))
-st_local("sw_s2", strofreal(t2_svg_color_width("tests/out/t2/lw_slides.svg",  "#A83E2B")))
-st_local("sw_s3", strofreal(t2_svg_color_width("tests/out/t2/lw_slides.svg",  "#3676AC")))
-st_local("sw_s4", strofreal(t2_svg_color_width("tests/out/t2/lw_slides.svg",  "#7E8A98")))
+st_local("sw_d1", strofreal(t2_svg_color_width("tests/out/t2/lw_default.svg", "#1E5874")))
+st_local("sw_d2", strofreal(t2_svg_color_width("tests/out/t2/lw_default.svg", "#B05236")))
+st_local("sw_d3", strofreal(t2_svg_color_width("tests/out/t2/lw_default.svg", "#608CAE")))
+st_local("sw_d4", strofreal(t2_svg_color_width("tests/out/t2/lw_default.svg", "#2E3844")))
+st_local("sw_s1", strofreal(t2_svg_color_width("tests/out/t2/lw_slides.svg",  "#1E5874")))
+st_local("sw_s2", strofreal(t2_svg_color_width("tests/out/t2/lw_slides.svg",  "#B05236")))
+st_local("sw_s3", strofreal(t2_svg_color_width("tests/out/t2/lw_slides.svg",  "#608CAE")))
+st_local("sw_s4", strofreal(t2_svg_color_width("tests/out/t2/lw_slides.svg",  "#2E3844")))
 end
 di as text "  SVG default p1-p4   : `sw_d1' / `sw_d2' / `sw_d3' / `sw_d4'"
 di as text "  SVG slides  p1-p4   : `sw_s1' / `sw_s2' / `sw_s3' / `sw_s4'"
-_t2_assert `=(`sw_s1' > `sw_d1' & `sw_s2' > `sw_d2' & abs(`sw_s3' - `sw_d3') < 1e-4 & `sw_s4' > `sw_d4')' "AP-04 SVG rendered strokes: slides > default on p1,p2,p4 & equal on p3"
+_t2_assert `=(`sw_s1' > `sw_d1' & `sw_s2' > `sw_d2' & `sw_s3' > `sw_d3' & `sw_s4' > `sw_d4')' "AP-04 SVG rendered strokes: slides > default on p1..p4"
 
 figset, clearcache
 figset, style(slides) palette(classic)
 twoway (line y1 x) (line y2 x) (line y3 x) (line y4 x), xsize(6.8) ysize(3.6) name(g_sld_cold, replace)
 figset, name(g_sld_cold) export("tests/out/t2/lw_slides_cold") formats("pdf svg") replace
 mata:
-st_local("sw_c1", strofreal(t2_svg_color_width("tests/out/t2/lw_slides_cold.svg", "#163E6C")))
-st_local("sw_c2", strofreal(t2_svg_color_width("tests/out/t2/lw_slides_cold.svg", "#A83E2B")))
-st_local("sw_c3", strofreal(t2_svg_color_width("tests/out/t2/lw_slides_cold.svg", "#3676AC")))
-st_local("sw_c4", strofreal(t2_svg_color_width("tests/out/t2/lw_slides_cold.svg", "#7E8A98")))
+st_local("sw_c1", strofreal(t2_svg_color_width("tests/out/t2/lw_slides_cold.svg", "#1E5874")))
+st_local("sw_c2", strofreal(t2_svg_color_width("tests/out/t2/lw_slides_cold.svg", "#B05236")))
+st_local("sw_c3", strofreal(t2_svg_color_width("tests/out/t2/lw_slides_cold.svg", "#608CAE")))
+st_local("sw_c4", strofreal(t2_svg_color_width("tests/out/t2/lw_slides_cold.svg", "#2E3844")))
 end
 _t2_assert `=(abs(`sw_c1' - `sw_s1') < 1e-4 & abs(`sw_c2' - `sw_s2') < 1e-4 & abs(`sw_c3' - `sw_s3') < 1e-4 & abs(`sw_c4' - `sw_s4') < 1e-4)' "AP-04 cold-start vs warm-cache SVG strokes identical across p1-p4"
 graph drop g_def_l g_def_c g_sld_l g_sld_c g_sld_cold
@@ -571,7 +571,7 @@ di as text _n "--- Part D: AP-06 cache integrity, adopath safety & clearcache --
 mata:
 ap = c("adopath")
 st_local("pos_base", strofreal(strpos(strlower(ap), "base")))
-st_local("pos_cache", strofreal(strpos(strlower(ap), "acadfig_cache_v300")))
+st_local("pos_cache", strofreal(strpos(strlower(ap), "acadfig_cache_v310")))
 st_local("root_in_ado", strofreal(t2_path_in_adopath("tests/out/t2/cache_root", ap, c("os"))))
 end
 _t2_assert `=(`pos_cache' > `pos_base' & `pos_base' > 0)' "AP-06 cache dir appended AFTER BASE (not prepended)"
@@ -591,16 +591,16 @@ mata: st_local("rebuilt_dups", strofreal(t2_check_scheme_dups(st_local("target_c
 _t2_assert `=(`rebuilt_ok' == 1 & `rebuilt_dups' == 0)' "AP-06 truncated/corrupted cache file auto-detected & rebuilt"
 
 tempname fh_usr
-file open `fh_usr' using "tests/out/t2/cache_root/acadfig_cache_v300/unrelated_keep.txt", write replace
+file open `fh_usr' using "tests/out/t2/cache_root/acadfig_cache_v310/unrelated_keep.txt", write replace
 file write `fh_usr' "keep me" _n
 file close `fh_usr'
 
 figset, clearcache
 local nclr = r(n_cleared)
 _t2_assert `=(`nclr' >= 1)' "AP-06 clearcache cleared verified scheme files (`nclr')"
-capture confirm file "tests/out/t2/cache_root/acadfig_cache_v300/unrelated_keep.txt"
+capture confirm file "tests/out/t2/cache_root/acadfig_cache_v310/unrelated_keep.txt"
 _t2_assert `=(_rc == 0)' "AP-06 clearcache did NOT touch unrelated file"
-capture erase "tests/out/t2/cache_root/acadfig_cache_v300/unrelated_keep.txt"
+capture erase "tests/out/t2/cache_root/acadfig_cache_v310/unrelated_keep.txt"
 
 global FIGSET_CACHE_ROOT "Z:/nonexistent_readonly_drive_xyz/sub"
 capture noisily figset, style(wide) palette(arctic)

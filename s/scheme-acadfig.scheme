@@ -1,5 +1,5 @@
-*! version 3.0.0  acadfig: Academic & Social Science Publication Graphics Scheme (Default Classic Style)
-* Warm-Cool Duality + 4-Way B&W Orthogonal Encoding + Translucent Jewel Scatters & Bars
+*! version 3.1.0  acadfig: Academic & Social Science Publication Graphics Scheme (Airy Editorial Classic)
+* Nordic Editorial Petrol x Terracotta + 4-Way B&W Orthogonal Encoding + White-Seam Airy Bars & Gossamer CI
 * Full 12-series cycle; calibrated heading & axis spacing; zero runtime dependencies.
 * Usage:
 *   set scheme acadfig
@@ -9,7 +9,7 @@
 #include s2color
 
 sequence 1300
-label "Academic Publication Standard (acadfig)"
+label "Academic Publication Standard (acadfig v3.1.0)"
 
 system naturally_white 1
 
@@ -36,7 +36,7 @@ yesno note_span        yes
 yesno caption_span     yes
 
 * -----------------------------------------------------------------------------
-* 2. Pure White Canvas, Clean Spines & Subtle Solid Horizontal Grid (#EAECEF)
+* 2. Pure White Canvas, Clean Spines & Print-Safe Horizontal Grid (#E4E8EE)
 * -----------------------------------------------------------------------------
 color background            "255 255 255"
 color graphregion           "255 255 255"
@@ -54,7 +54,7 @@ color mat_label_box         "255 255 255"
 color bylabel_outline       "222 228 236"
 yesno textbox               no
 linestyle textbox           solid
-linewidth textbox           0.18
+linewidth textbox           0.16
 margin textbox              "1.2 1.2 1.2 1.2"
 
 * -----------------------------------------------------------------------------
@@ -106,24 +106,24 @@ horizontal key_label        left
 compass2dir legend_fillpos  center
 
 gsize title_gap             2.40
-gsize axis_title_gap        0.85
+gsize axis_title_gap        1.45
 gsize axis_space            0.50
 gsize tickgap               0.50
 gsize notickgap             1.65
 gsize barlabel_gap          1.15
 
 * -----------------------------------------------------------------------------
-* 4. Axes, Outward Ticks & Subtle Solid Horizontal Grid (#EAECEF)
+* 4. Retreating Slate Axes (#4B5563), Short Outward Ticks & Print-Safe Grid (#E4E8EE)
 * -----------------------------------------------------------------------------
-color axisline              "17 24 39"
-color tick                  "17 24 39"
-color minortick             "71 85 105"
+color axisline              "75 85 99"
+color tick                  "75 85 99"
+color minortick             "100 116 139"
 
-linewidth axisline          0.24
-linewidth tick              0.225
-linewidth minortick         0.19
-gsize tick                  1.15
-gsize minortick             0.65
+linewidth axisline          0.18
+linewidth tick              0.18
+linewidth minortick         0.15
+gsize tick                  0.88
+gsize minortick             0.52
 
 tickposition axis_tick      outside
 anglestyle horizontal_tick  horizontal
@@ -144,15 +144,15 @@ yesno draw_majornl_vgrid    no
 yesno grid_draw_min         no
 yesno grid_draw_max         yes
 
-color grid                  "234 236 239"
-color major_grid            "234 236 239"
-color minor_grid            "242 244 247"
+color grid                  "228 232 238"
+color major_grid            "228 232 238"
+color minor_grid            "236 240 245"
 linepattern grid            solid
 linepattern major_grid      solid
 linepattern minor_grid      dot
-linewidth grid              0.20
-linewidth major_grid        0.20
-linewidth minor_grid        0.16
+linewidth grid              0.18
+linewidth major_grid        0.18
+linewidth minor_grid        0.15
 
 axisstyle bar_scale_horiz   horizontal_nogrid
 axisstyle bar_scale_vert    vertical_withgrid
@@ -187,68 +187,68 @@ gsize zyx2rowgap            tiny
 gsize legend_key_xsize      7.6
 gsize legend_key_ysize      3.05
 gsize legend_key_gap        1.35
-gsize legend_colgap         5.0
-gsize legend_col_gap        5.0
+gsize legend_colgap         4.2
+gsize legend_col_gap        4.2
 gsize legend_row_gap        1.8
 gsize key_gap               1.35
 gsize key_linespace         1.3
 
 * -----------------------------------------------------------------------------
-* 6. Full 12-Color Academic Cycle (Classic Navy x Terracotta + 5-12 Extension)
+* 6. Full 12-Color Academic Cycle (v3.1.0 Nordic Editorial Petrol x Terracotta)
 * -----------------------------------------------------------------------------
 numstyle pcycle             12
 
-color p                     "22 62 108"
-color p1                    "22 62 108"
-color p2                    "168 62 43"
-color p3                    "54 118 172"
-color p4                    "126 138 152"
-color p5                    "172 114 42"
-color p6                    "46 102 108"
-color p7                    "104 82 114"
-color p8                    "74 108 88"
-color p9                    "148 76 74"
-color p10                   "148 124 82"
-color p11                   "74 102 146"
-color p12                   "56 70 88"
-color p13                   "22 62 108"
-color p14                   "168 62 43"
-color p15                   "54 118 172"
+color p                     "30 88 116"
+color p1                    "30 88 116"
+color p2                    "176 82 54"
+color p3                    "96 140 174"
+color p4                    "46 56 68"
+color p5                    "164 114 48"
+color p6                    "46 112 108"
+color p7                    "114 90 124"
+color p8                    "76 114 90"
+color p9                    "152 84 82"
+color p10                   "138 120 78"
+color p11                   "70 100 142"
+color p12                   "118 128 139"
+color p13                   "30 88 116"
+color p14                   "176 82 54"
+color p15                   "96 140 174"
 
-color p1line                "22 62 108"
-color p2line                "168 62 43"
-color p3line                "54 118 172"
-color p4line                "126 138 152"
-color p5line                "172 114 42"
-color p6line                "46 102 108"
-color p7line                "104 82 114"
-color p8line                "74 108 88"
-color p9line                "148 76 74"
-color p10line               "148 124 82"
-color p11line               "74 102 146"
-color p12line               "56 70 88"
-color p13line               "22 62 108"
-color p14line               "168 62 43"
-color p15line               "54 118 172"
+color p1line                "30 88 116"
+color p2line                "176 82 54"
+color p3line                "96 140 174"
+color p4line                "46 56 68"
+color p5line                "164 114 48"
+color p6line                "46 112 108"
+color p7line                "114 90 124"
+color p8line                "76 114 90"
+color p9line                "152 84 82"
+color p10line               "138 120 78"
+color p11line               "70 100 142"
+color p12line               "118 128 139"
+color p13line               "30 88 116"
+color p14line               "176 82 54"
+color p15line               "96 140 174"
 
-color p1lineplot            "22 62 108"
-color p2lineplot            "168 62 43"
-color p3lineplot            "54 118 172"
-color p4lineplot            "126 138 152"
-color p5lineplot            "172 114 42"
-color p6lineplot            "46 102 108"
-color p7lineplot            "104 82 114"
-color p8lineplot            "74 108 88"
-color p9lineplot            "148 76 74"
-color p10lineplot           "148 124 82"
-color p11lineplot           "74 102 146"
-color p12lineplot           "56 70 88"
-color p13lineplot           "22 62 108"
-color p14lineplot           "168 62 43"
-color p15lineplot           "54 118 172"
+color p1lineplot            "30 88 116"
+color p2lineplot            "176 82 54"
+color p3lineplot            "96 140 174"
+color p4lineplot            "46 56 68"
+color p5lineplot            "164 114 48"
+color p6lineplot            "46 112 108"
+color p7lineplot            "114 90 124"
+color p8lineplot            "76 114 90"
+color p9lineplot            "152 84 82"
+color p10lineplot           "138 120 78"
+color p11lineplot           "70 100 142"
+color p12lineplot           "118 128 139"
+color p13lineplot           "30 88 116"
+color p14lineplot           "176 82 54"
+color p15lineplot           "96 140 174"
 
 * -----------------------------------------------------------------------------
-* 7. Four-Way B&W Orthogonal Encoding + Full 12-Group Scatter/Line Differentiation
+* 7. Four-Way B&W Orthogonal Encoding + Airy Editorial Lineweights & Markers
 * -----------------------------------------------------------------------------
 intensity p                 inten100
 intensity symbol            inten100
@@ -301,55 +301,55 @@ linepattern p13lineplot     solid
 linepattern p14lineplot     dash
 linepattern p15lineplot     shortdash
 
-linewidth p                 0.48
-linewidth pline             0.48
-linewidth p1                0.56
-linewidth p2                0.50
-linewidth p3                0.52
-linewidth p4                0.50
-linewidth p5                0.54
-linewidth p6                0.48
-linewidth p7                0.46
-linewidth p8                0.48
-linewidth p9                0.46
-linewidth p10               0.46
-linewidth p11               0.46
-linewidth p12               0.62
-linewidth p13               0.50
-linewidth p14               0.50
-linewidth p15               0.52
+linewidth p                 0.38
+linewidth pline             0.38
+linewidth p1                0.40
+linewidth p2                0.36
+linewidth p3                0.38
+linewidth p4                0.36
+linewidth p5                0.38
+linewidth p6                0.36
+linewidth p7                0.34
+linewidth p8                0.36
+linewidth p9                0.34
+linewidth p10               0.34
+linewidth p11               0.34
+linewidth p12               0.44
+linewidth p13               0.38
+linewidth p14               0.36
+linewidth p15               0.38
 
-linewidth p1line            0.56
-linewidth p2line            0.50
-linewidth p3line            0.52
-linewidth p4line            0.50
-linewidth p5line            0.54
-linewidth p6line            0.48
-linewidth p7line            0.46
-linewidth p8line            0.48
-linewidth p9line            0.46
-linewidth p10line           0.46
-linewidth p11line           0.46
-linewidth p12line           0.62
-linewidth p13line           0.50
-linewidth p14line           0.50
-linewidth p15line           0.52
+linewidth p1line            0.40
+linewidth p2line            0.36
+linewidth p3line            0.38
+linewidth p4line            0.36
+linewidth p5line            0.38
+linewidth p6line            0.36
+linewidth p7line            0.34
+linewidth p8line            0.36
+linewidth p9line            0.34
+linewidth p10line           0.34
+linewidth p11line           0.34
+linewidth p12line           0.44
+linewidth p13line           0.38
+linewidth p14line           0.36
+linewidth p15line           0.38
 
-linewidth p1lineplot        0.56
-linewidth p2lineplot        0.50
-linewidth p3lineplot        0.52
-linewidth p4lineplot        0.50
-linewidth p5lineplot        0.54
-linewidth p6lineplot        0.48
-linewidth p7lineplot        0.46
-linewidth p8lineplot        0.48
-linewidth p9lineplot        0.46
-linewidth p10lineplot       0.46
-linewidth p11lineplot       0.46
-linewidth p12lineplot       0.62
-linewidth p13lineplot       0.50
-linewidth p14lineplot       0.50
-linewidth p15lineplot       0.52
+linewidth p1lineplot        0.40
+linewidth p2lineplot        0.36
+linewidth p3lineplot        0.38
+linewidth p4lineplot        0.36
+linewidth p5lineplot        0.38
+linewidth p6lineplot        0.36
+linewidth p7lineplot        0.34
+linewidth p8lineplot        0.36
+linewidth p9lineplot        0.34
+linewidth p10lineplot       0.34
+linewidth p11lineplot       0.34
+linewidth p12lineplot       0.44
+linewidth p13lineplot       0.38
+linewidth p14lineplot       0.36
+linewidth p15lineplot       0.38
 
 symbol p                    circle
 symbol p1                   circle
@@ -368,77 +368,77 @@ symbol p13                  smsquare
 symbol p14                  smdiamond
 symbol p15                  circle_hollow
 
-symbolsize p                1.40
-symbolsize p1               1.42
-symbolsize p2               1.46
-symbolsize p3               1.36
-symbolsize p4               1.48
-symbolsize p5               1.38
-symbolsize p6               1.40
-symbolsize p7               1.34
-symbolsize p8               1.42
-symbolsize p9               1.40
-symbolsize p10              1.35
-symbolsize p11              1.25
-symbolsize p12              1.28
-symbolsize p13              1.25
-symbolsize p14              1.28
-symbolsize p15              1.32
+symbolsize p                1.20
+symbolsize p1               1.22
+symbolsize p2               1.24
+symbolsize p3               1.18
+symbolsize p4               1.24
+symbolsize p5               1.18
+symbolsize p6               1.20
+symbolsize p7               1.16
+symbolsize p8               1.22
+symbolsize p9               1.20
+symbolsize p10              1.16
+symbolsize p11              1.10
+symbolsize p12              1.12
+symbolsize p13              1.10
+symbolsize p14              1.12
+symbolsize p15              1.16
 
-* Jewel 3D translucent marker fill + crisp dark rim across all 15 series
-color pmarkfill             "73 104 140%74"
-color pmarkline             "17 48 84%96"
-color p1markfill            "73 104 140%74"
-color p2markfill            "187 104 90%74"
-color p3markfill            "98 148 190%74"
-color p4markfill            "154 164 175%74"
-color p5markfill            "190 145 89%74"
-color p6markfill            "92 136 140%74"
-color p7markfill            "137 120 145%74"
-color p8markfill            "114 140 125%74"
-color p9markfill            "172 115 114%74"
-color p10markfill           "172 153 120%74"
-color p11markfill           "114 136 170%74"
-color p12markfill           "100 111 125%74"
-color p13markfill           "73 104 140%74"
-color p14markfill           "187 104 90%74"
-color p15markfill           "98 148 190%74"
+* Airy translucent marker fill + fine dark rim across all 15 series
+color pmarkfill             "80 125 147%76"
+color pmarkline             "23 69 90%94"
+color p1markfill            "80 125 147%76"
+color p2markfill            "193 120 98%76"
+color p3markfill            "131 165 192%76"
+color p4markfill            "92 100 109%76"
+color p5markfill            "184 145 94%76"
+color p6markfill            "92 143 140%76"
+color p7markfill            "145 126 153%76"
+color p8markfill            "115 145 126%76"
+color p9markfill            "175 122 120%76"
+color p10markfill           "164 150 117%76"
+color p11markfill           "111 134 167%76"
+color p12markfill           "148 156 165%76"
+color p13markfill           "80 125 147%76"
+color p14markfill           "193 120 98%76"
+color p15markfill           "131 165 192%76"
 
-color p1markline            "17 48 84%96"
-color p2markline            "131 48 34%96"
-color p3markline            "42 92 134%96"
-color p4markline            "98 108 119%96"
-color p5markline            "134 89 33%96"
-color p6markline            "36 80 84%96"
-color p7markline            "81 64 89%96"
-color p8markline            "58 84 69%96"
-color p9markline            "115 59 58%96"
-color p10markline           "115 97 64%96"
-color p11markline           "58 80 114%96"
-color p12markline           "44 55 69%96"
-color p13markline           "17 48 84%96"
-color p14markline           "131 48 34%96"
-color p15markline           "42 92 134%96"
+color p1markline            "23 69 90%94"
+color p2markline            "137 64 42%94"
+color p3markline            "75 109 136%94"
+color p4markline            "36 44 53%94"
+color p5markline            "128 89 37%94"
+color p6markline            "36 87 84%94"
+color p7markline            "89 70 97%94"
+color p8markline            "59 89 70%94"
+color p9markline            "119 66 64%94"
+color p10markline           "108 94 61%94"
+color p11markline           "55 78 111%94"
+color p12markline           "92 100 108%94"
+color p13markline           "23 69 90%94"
+color p14markline           "137 64 42%94"
+color p15markline           "75 109 136%94"
 
-linewidth pmark             0.35
-linewidth p1mark            0.35
-linewidth p2mark            0.35
-linewidth p3mark            0.35
-linewidth p4mark            0.35
-linewidth p5mark            0.35
-linewidth p6mark            0.35
-linewidth p7mark            0.35
-linewidth p8mark            0.35
-linewidth p9mark            0.35
-linewidth p10mark           0.35
-linewidth p11mark           0.35
-linewidth p12mark           0.35
-linewidth p13mark           0.35
-linewidth p14mark           0.35
-linewidth p15mark           0.35
+linewidth pmark             0.20
+linewidth p1mark            0.20
+linewidth p2mark            0.20
+linewidth p3mark            0.20
+linewidth p4mark            0.20
+linewidth p5mark            0.20
+linewidth p6mark            0.20
+linewidth p7mark            0.20
+linewidth p8mark            0.20
+linewidth p9mark            0.20
+linewidth p10mark           0.20
+linewidth p11mark           0.20
+linewidth p12mark           0.20
+linewidth p13mark           0.20
+linewidth p14mark           0.20
+linewidth p15mark           0.20
 
 * -----------------------------------------------------------------------------
-* 8. Bars, Histograms, Boxes & Pies (Unified Categorical Default + Crisp Pies)
+* 8. Airy White-Seam Bars (Unified Flat & Stacked Default), Histograms, Boxes & Pies
 * -----------------------------------------------------------------------------
 intensity bar               full
 intensity bar_line          full
@@ -447,230 +447,248 @@ intensity box               full
 intensity box_line          full
 intensity pie               full
 
-relsize bar_gap             6pct
-relsize bar_groupgap        50pct
+relsize bar_gap             10pct
+relsize bar_groupgap        67pct
 relsize bar_supgroupgap     150pct
-relsize bar_outergap        20pct
+relsize bar_outergap        30pct
 
-linewidth pbar              0.28
-linewidth p1bar             0.28
-linewidth p2bar             0.28
-linewidth p3bar             0.28
-linewidth p4bar             0.28
-linewidth p5bar             0.28
-linewidth p6bar             0.28
-linewidth p7bar             0.28
-linewidth p8bar             0.28
-linewidth p9bar             0.28
-linewidth p10bar            0.28
-linewidth p11bar            0.28
-linewidth p12bar            0.28
-linewidth p13bar            0.28
-linewidth p14bar            0.28
-linewidth p15bar            0.28
+linewidth pbar              0.18
+linewidth p1bar             0.18
+linewidth p2bar             0.18
+linewidth p3bar             0.18
+linewidth p4bar             0.18
+linewidth p5bar             0.18
+linewidth p6bar             0.18
+linewidth p7bar             0.18
+linewidth p8bar             0.18
+linewidth p9bar             0.18
+linewidth p10bar            0.18
+linewidth p11bar            0.18
+linewidth p12bar            0.18
+linewidth p13bar            0.18
+linewidth p14bar            0.18
+linewidth p15bar            0.18
 
-color pbar                  "59 125 200%86"
-color pbarline              "41 88 140%94"
-color p1bar                 "59 125 200%86"
-color p1barline             "41 88 140%94"
-color p2bar                 "209 114 97%86"
-color p2barline             "146 80 68%94"
-color p3bar                 "110 161 204%86"
-color p3barline             "77 113 143%94"
-color p4bar                 "179 184 190%86"
-color p4barline             "125 129 133%94"
-color p5bar                 "210 160 97%86"
-color p5barline             "147 112 68%94"
-color p6bar                 "93 172 180%86"
-color p6barline             "65 120 126%94"
-color p7bar                 "154 138 162%86"
-color p7barline             "108 97 113%94"
-color p8bar                 "105 184 138%86"
-color p8barline             "74 129 97%94"
-color p9bar                 "192 123 121%86"
-color p9barline             "134 86 85%94"
-color p10bar                "193 168 124%86"
-color p10barline            "135 118 87%94"
-color p11bar                "120 148 191%86"
-color p11barline            "84 104 134%94"
-color p12bar                "108 125 147%86"
-color p12barline            "76 88 103%94"
-color p13bar                "59 125 200%86"
-color p13barline            "41 88 140%94"
-color p14bar                "209 114 97%86"
-color p14barline            "146 80 68%94"
-color p15bar                "110 161 204%86"
-color p15barline            "77 113 143%94"
+alignstroke pbar            inside
+alignstroke p1bar           inside
+alignstroke p2bar           inside
+alignstroke p3bar           inside
+alignstroke p4bar           inside
+alignstroke p5bar           inside
+alignstroke p6bar           inside
+alignstroke p7bar           inside
+alignstroke p8bar           inside
+alignstroke p9bar           inside
+alignstroke p10bar          inside
+alignstroke p11bar          inside
+alignstroke p12bar          inside
+alignstroke p13bar          inside
+alignstroke p14bar          inside
+alignstroke p15bar          inside
 
-color histogram             "74 138 192%68"
-color histogram_line        "48 94 134%94"
-linewidth histogram         0.40
+color pbar                  "84 132 164%88"
+color pbarline              "255 255 255"
+color p1bar                 "84 132 164%88"
+color p1barline             "255 255 255"
+color p2bar                 "212 142 118%88"
+color p2barline             "255 255 255"
+color p3bar                 "172 208 204%88"
+color p3barline             "255 255 255"
+color p4bar                 "99 113 130%88"
+color p4barline             "255 255 255"
+color p5bar                 "199 160 110%88"
+color p5barline             "255 255 255"
+color p6bar                 "100 179 174%88"
+color p6barline             "255 255 255"
+color p7bar                 "166 127 183%88"
+color p7barline             "255 255 255"
+color p8bar                 "118 178 140%88"
+color p8barline             "255 255 255"
+color p9bar                 "187 135 134%88"
+color p9barline             "255 255 255"
+color p10bar                "183 166 127%88"
+color p10barline            "255 255 255"
+color p11bar                "126 149 182%88"
+color p11barline            "255 255 255"
+color p12bar                "171 175 180%88"
+color p12barline            "255 255 255"
+color p13bar                "84 132 164%88"
+color p13barline            "255 255 255"
+color p14bar                "212 142 118%88"
+color p14barline            "255 255 255"
+color p15bar                "172 208 204%88"
+color p15barline            "255 255 255"
+
+color histogram             "104 146 184%76"
+color histogram_line        "76 112 146%56"
+linewidth histogram         0.14
 alignstroke histogram       inside
 
 relsize box_gap             25pct
 relsize box_groupgap        125pct
 relsize box_supgroupgap     200pct
-relsize box_outergap        20pct
+relsize box_outergap        25pct
 relsize box_fence           50pct
 
-color pboxline              "17 48 84"
-color p1box                 "59 125 200%76"
-color p2box                 "209 114 97%76"
-color p3box                 "110 161 204%76"
-color p4box                 "179 184 190%76"
-color p5box                 "210 160 97%76"
-color p6box                 "93 172 180%76"
-color p7box                 "154 138 162%76"
-color p8box                 "105 184 138%76"
-color p9box                 "192 123 121%76"
-color p10box                "193 168 124%76"
-color p11box                "120 148 191%76"
-color p12box                "108 125 147%76"
-color p13box                "59 125 200%76"
-color p14box                "209 114 97%76"
-color p15box                "110 161 204%76"
+color pboxline              "23 69 90"
+color p1box                 "84 155 189%72"
+color p2box                 "201 136 117%72"
+color p3box                 "146 173 194%72"
+color p4box                 "99 113 130%72"
+color p5box                 "199 160 110%72"
+color p6box                 "100 179 174%72"
+color p7box                 "166 127 183%72"
+color p8box                 "118 178 140%72"
+color p9box                 "187 135 134%72"
+color p10box                "183 166 127%72"
+color p11box                "126 149 182%72"
+color p12box                "171 175 180%72"
+color p13box                "84 155 189%72"
+color p14box                "201 136 117%72"
+color p15box                "146 173 194%72"
 
-color p1boxline             "17 48 84"
-color p2boxline             "131 48 34"
-color p3boxline             "42 92 134"
-color p4boxline             "98 108 119"
-color p5boxline             "134 89 33"
-color p6boxline             "36 80 84"
-color p7boxline             "81 64 89"
-color p8boxline             "58 84 69"
-color p9boxline             "115 59 58"
-color p10boxline            "115 97 64"
-color p11boxline            "58 80 114"
-color p12boxline            "44 55 69"
-color p13boxline            "17 48 84"
-color p14boxline            "131 48 34"
-color p15boxline            "42 92 134"
+color p1boxline             "23 69 90"
+color p2boxline             "137 64 42"
+color p3boxline             "75 109 136"
+color p4boxline             "36 44 53"
+color p5boxline             "128 89 37"
+color p6boxline             "36 87 84"
+color p7boxline             "89 70 97"
+color p8boxline             "59 89 70"
+color p9boxline             "119 66 64"
+color p10boxline            "108 94 61"
+color p11boxline            "55 78 111"
+color p12boxline            "92 100 108"
+color p13boxline            "23 69 90"
+color p14boxline            "137 64 42"
+color p15boxline            "75 109 136"
 
-color p1boxmarkfill         "73 104 140%58"
-color p2boxmarkfill         "187 104 90%58"
-color p3boxmarkfill         "98 148 190%58"
-color p4boxmarkfill         "154 164 175%58"
-color p5boxmarkfill         "190 145 89%58"
-color p6boxmarkfill         "92 136 140%58"
-color p7boxmarkfill         "137 120 145%58"
-color p8boxmarkfill         "114 140 125%58"
-color p9boxmarkfill         "172 115 114%58"
-color p10boxmarkfill        "172 153 120%58"
-color p11boxmarkfill        "114 136 170%58"
-color p12boxmarkfill        "100 111 125%58"
-color p13boxmarkfill        "73 104 140%58"
-color p14boxmarkfill        "187 104 90%58"
-color p15boxmarkfill        "98 148 190%58"
+color p1boxmarkfill         "80 125 147%58"
+color p2boxmarkfill         "193 120 98%58"
+color p3boxmarkfill         "131 165 192%58"
+color p4boxmarkfill         "92 100 109%58"
+color p5boxmarkfill         "184 145 94%58"
+color p6boxmarkfill         "92 143 140%58"
+color p7boxmarkfill         "145 126 153%58"
+color p8boxmarkfill         "115 145 126%58"
+color p9boxmarkfill         "175 122 120%58"
+color p10boxmarkfill        "164 150 117%58"
+color p11boxmarkfill        "111 134 167%58"
+color p12boxmarkfill        "148 156 165%58"
+color p13boxmarkfill        "80 125 147%58"
+color p14boxmarkfill        "193 120 98%58"
+color p15boxmarkfill        "131 165 192%58"
 
-color p1boxmarkline         "17 48 84%88"
-color p2boxmarkline         "131 48 34%88"
-color p3boxmarkline         "42 92 134%88"
-color p4boxmarkline         "98 108 119%88"
-color p5boxmarkline         "134 89 33%88"
-color p6boxmarkline         "36 80 84%88"
-color p7boxmarkline         "81 64 89%88"
-color p8boxmarkline         "58 84 69%88"
-color p9boxmarkline         "115 59 58%88"
-color p10boxmarkline        "115 97 64%88"
-color p11boxmarkline        "58 80 114%88"
-color p12boxmarkline        "44 55 69%88"
-color p13boxmarkline        "17 48 84%88"
-color p14boxmarkline        "131 48 34%88"
-color p15boxmarkline        "42 92 134%88"
+color p1boxmarkline         "23 69 90%88"
+color p2boxmarkline         "137 64 42%88"
+color p3boxmarkline         "75 109 136%88"
+color p4boxmarkline         "36 44 53%88"
+color p5boxmarkline         "128 89 37%88"
+color p6boxmarkline         "36 87 84%88"
+color p7boxmarkline         "89 70 97%88"
+color p8boxmarkline         "59 89 70%88"
+color p9boxmarkline         "119 66 64%88"
+color p10boxmarkline        "108 94 61%88"
+color p11boxmarkline        "55 78 111%88"
+color p12boxmarkline        "92 100 108%88"
+color p13boxmarkline        "23 69 90%88"
+color p14boxmarkline        "137 64 42%88"
+color p15boxmarkline        "75 109 136%88"
 
-symbolsize p1box            0.88
-symbolsize p2box            0.88
-symbolsize p3box            0.88
-symbolsize p4box            0.88
-symbolsize p5box            0.88
-symbolsize p6box            0.88
-symbolsize p7box            0.88
-symbolsize p8box            0.88
-symbolsize p9box            0.88
-symbolsize p10box           0.88
-symbolsize p11box           0.88
-symbolsize p12box           0.88
-symbolsize p13box           0.88
-symbolsize p14box           0.88
-symbolsize p15box           0.88
+symbolsize p1box            0.84
+symbolsize p2box            0.84
+symbolsize p3box            0.84
+symbolsize p4box            0.84
+symbolsize p5box            0.84
+symbolsize p6box            0.84
+symbolsize p7box            0.84
+symbolsize p8box            0.84
+symbolsize p9box            0.84
+symbolsize p10box           0.84
+symbolsize p11box           0.84
+symbolsize p12box           0.84
+symbolsize p13box           0.84
+symbolsize p14box           0.84
+symbolsize p15box           0.84
 
 medtypestyle boxplot        line
-linewidth pbox              0.30
-linewidth pboxmark          0.24
+linewidth pbox              0.24
+linewidth pboxmark          0.20
 
 linewidth pie               0.90
 linestyle pie_lines         pie
 linepattern pie             solid
 alignstroke pie             center
 color pieline               "255 255 255"
-color p1pie                 "87 142 205"
-color p2pie                 "215 134 120"
-color p3pie                 "131 174 211"
-color p4pie                 "188 193 198"
-color p5pie                 "215 173 121"
-color p6pie                 "114 183 190"
-color p7pie                 "172 158 178"
-color p8pie                 "125 194 153"
-color p9pie                 "201 141 139"
-color p10pie                "202 180 142"
-color p11pie                "139 163 200"
-color p12pie                "136 150 168"
-color p13pie                "87 142 205"
-color p14pie                "215 134 120"
-color p15pie                "131 174 211"
+color p1pie                 "102 165 195"
+color p2pie                 "207 150 133"
+color p3pie                 "159 182 201"
+color p4pie                 "127 141 158"
+color p5pie                 "205 171 126"
+color p6pie                 "116 187 183"
+color p7pie                 "176 141 191"
+color p8pie                 "133 186 153"
+color p9pie                 "194 148 147"
+color p10pie                "191 176 141"
+color p11pie                "140 161 190"
+color p12pie                "183 187 191"
+color p13pie                "102 165 195"
+color p14pie                "207 150 133"
+color p15pie                "159 182 201"
 
 * -----------------------------------------------------------------------------
-* 9. Confidence Intervals, Area Plots & Reference Lines
+* 9. Gossamer Borderless Confidence Intervals, Area Plots & Reference Lines
+*    (Uses linewidth ci_area none instead of color none so Stata rarea renders fill)
 * -----------------------------------------------------------------------------
 intensity ci_area           full
-color ci_area               "139 154 171%35"
-color ci_arealine           "117 135 156%70"
-color ci_line               "100 116 139"
-color ci_symbol             "100 116 139"
-linewidth ci                0.34
-linewidth ci_area           0.24
+color ci_area               "30 88 116%20"
+color ci_arealine           "30 88 116%20"
+color ci_line               "75 85 99"
+color ci_symbol             "75 85 99"
+linewidth ci                0.24
+linewidth ci_area           none
 linepattern ci              solid
 linepattern ci_area         solid
 
-color ci2_area              "194 146 138%30"
-color ci2_arealine          "184 131 122%60"
-color ci2_line              "168 62 43"
-color ci2_symbol            "168 62 43"
-linewidth ci2               0.32
-linewidth ci2_area          0.24
+color ci2_area              "176 82 54%20"
+color ci2_arealine          "176 82 54%20"
+color ci2_line              "176 82 54"
+color ci2_symbol            "176 82 54"
+linewidth ci2               0.22
+linewidth ci2_area          none
 linepattern ci2             dash_dot
 linepattern ci2_area        solid
 
-color p1area                "52 124 207%25"
-color p1arealine            "22 62 108"
-color p2area                "209 108 90%25"
-color p2arealine            "168 62 43"
-color p3area                "103 158 204%25"
-color p3arealine            "54 118 172"
-color p4area                "176 182 188%25"
-color p4arealine            "126 138 152"
-color p5area                "211 157 90%25"
-color p5arealine            "172 114 42"
-color p6area                "88 174 183%25"
-color p6arealine            "46 102 108"
-color p7area                "160 144 167%25"
-color p7arealine            "104 82 114"
-color p8area                "97 187 134%25"
-color p8arealine            "74 108 88"
-color p9area                "193 114 111%25"
-color p9arealine            "148 76 74"
-color p10area               "195 165 114%25"
-color p10arealine           "148 124 82"
-color p11area               "111 143 193%25"
-color p11arealine           "74 102 146"
-color p12area               "120 136 157%25"
-color p12arealine           "56 70 88"
-color p13area               "52 124 207%25"
-color p13arealine           "22 62 108"
-color p14area               "209 108 90%25"
-color p14arealine           "168 62 43"
-color p15area               "103 158 204%25"
-color p15arealine           "54 118 172"
+color p1area                "83 156 191%20"
+color p1arealine            "30 88 116"
+color p2area                "201 134 114%20"
+color p2arealine            "176 82 54"
+color p3area                "142 170 191%20"
+color p3arealine            "96 140 174"
+color p4area                "112 127 146%20"
+color p4arealine            "46 56 68"
+color p5area                "200 159 106%20"
+color p5arealine            "164 114 48"
+color p6area                "100 180 175%20"
+color p6arealine            "46 112 108"
+color p7area                "165 125 182%20"
+color p7arealine            "114 90 124"
+color p8area                "118 178 140%20"
+color p8arealine            "76 114 90"
+color p9area                "185 133 131%20"
+color p9arealine            "152 84 82"
+color p10area               "182 165 126%20"
+color p10arealine           "138 120 78"
+color p11area               "124 148 182%20"
+color p11arealine           "70 100 142"
+color p12area               "171 175 180%20"
+color p12arealine           "118 128 139"
+color p13area               "83 156 191%20"
+color p13arealine           "30 88 116"
+color p14area               "201 134 114%20"
+color p14arealine           "176 82 54"
+color p15area               "142 170 191%20"
+color p15arealine           "96 140 174"
 linepattern p1area          solid
 linepattern p2area          solid
 linepattern p3area          solid
@@ -686,35 +704,35 @@ linepattern p12area         solid
 linepattern p13area         solid
 linepattern p14area         solid
 linepattern p15area         solid
-linewidth p1area            0.46
-linewidth p2area            0.46
-linewidth p3area            0.46
-linewidth p4area            0.46
-linewidth p5area            0.46
-linewidth p6area            0.46
-linewidth p7area            0.46
-linewidth p8area            0.46
-linewidth p9area            0.46
-linewidth p10area           0.46
-linewidth p11area           0.46
-linewidth p12area           0.46
-linewidth p13area           0.46
-linewidth p14area           0.46
-linewidth p15area           0.46
+linewidth p1area            0.36
+linewidth p2area            0.36
+linewidth p3area            0.36
+linewidth p4area            0.36
+linewidth p5area            0.36
+linewidth p6area            0.36
+linewidth p7area            0.36
+linewidth p8area            0.36
+linewidth p9area            0.36
+linewidth p10area           0.36
+linewidth p11area           0.36
+linewidth p12area           0.36
+linewidth p13area           0.36
+linewidth p14area           0.36
+linewidth p15area           0.36
 
-color xyline                "100 116 139"
+color xyline                "148 163 184"
 linepattern xyline          dash
-linewidth xyline            0.32
-color refline               "17 24 39"
+linewidth xyline            0.22
+color refline               "75 85 99"
 linepattern refline         dash
-linewidth refline           0.33
+linewidth refline           0.24
 
 * -----------------------------------------------------------------------------
 * 10. Contours & Color Ramps (AP-32: Sleek Colorbar & Wide Tonal Range)
 * -----------------------------------------------------------------------------
 numstyle contours           8
-color contour_begin         "236 240 243"
-color contour_end           "22 62 108"
+color contour_begin         "237 242 244"
+color contour_end           "30 88 116"
 zyx2rule contour            linear
 yesno contours_outline      no
 gsize clegend_width         4.0
@@ -729,25 +747,25 @@ linestyle clegend           none
 * -----------------------------------------------------------------------------
 * 11. Matrix & Forest-Plot Defaults (s2color-compatible without stc* aliases)
 * -----------------------------------------------------------------------------
-color matrix                "22 62 108"
-color matrixmarkline        "22 62 108"
+color matrix                "30 88 116"
+color matrixmarkline        "30 88 116"
 areastyle fpciarea          fpciarea
 areastyle fpgrparea         fpgrp
 areastyle fpallarea         fpall
-color fp                    "22 62 108"
-color fp_line               "22 62 108"
-color fp_symbol             "22 62 108"
-color fpgrp                 "168 62 43"
-color fpgrp_arealine        "168 62 43"
-color fpgrp_area            "168 62 43"
-color fpgrp_line            "168 62 43"
-color fpgrp_symbol          "168 62 43"
-color fpall                 "54 118 172"
-color fpall_arealine        "54 118 172"
-color fpall_area            "54 118 172"
-color fpall_line            "54 118 172"
-color fpall_symbol          "54 118 172"
-color fpesinside_symbol     "126 138 152"
-color fpesinside_line       "126 138 152"
+color fp                    "30 88 116"
+color fp_line               "30 88 116"
+color fp_symbol             "30 88 116"
+color fpgrp                 "176 82 54"
+color fpgrp_arealine        "176 82 54"
+color fpgrp_area            "176 82 54"
+color fpgrp_line            "176 82 54"
+color fpgrp_symbol          "176 82 54"
+color fpall                 "96 140 174"
+color fpall_arealine        "96 140 174"
+color fpall_area            "96 140 174"
+color fpall_line            "96 140 174"
+color fpall_symbol          "96 140 174"
+color fpesinside_symbol     "46 56 68"
+color fpesinside_line       "46 56 68"
 
 * end: scheme-acadfig.scheme
