@@ -244,7 +244,7 @@ figset query | restore | reset | clearcache
 
 `figset` strictly separates **pre-plot scheme configuration** from **post-plot `polish` & export editing**:
 
-1. **Pre-plot**: `figset [, pre_plot_options]` (or `figset set, ...`) selects the scheme (`acadfig` or verified cached `_af6_*` child scheme in `c(tmpdir)/acadfig_cache_v310`), optional explicit device font, and sticky session globals `$FIGSET_*`. It governs graphs drawn **after** the call (never alters colors of already-drawn graphs in memory).
+1. **Pre-plot**: `figset [, pre_plot_options]` (or `figset set, ...`) selects the scheme (`acadfig` or verified cached `_af6_*` child scheme in `c(tmpdir)/acadfig_cache_v320`), optional explicit device font, and sticky session globals `$FIGSET_*`. It governs graphs drawn **after** the call (never alters colors of already-drawn graphs in memory).
 2. **Plot**: Run `twoway`, `histogram`, `graph bar/hbar/box/pie`, `coefplot`, `binscatter`, etc.
 3. **Post-plot**: `figset, polish [font_options export(...)]` executes five ordered steps on the active graph (or `name()`):
    - Applies optional `xsize()`/`ysize()` and `title()`/`xtitle()`/`ytitle()` overrides;
@@ -329,7 +329,7 @@ histogram mpg, bin(20) percent ///
 figset, polish
 ```
 
-#### Vertical White-Seam Stacked Bar & Dynamic Event Study (`v3.1.0` Idiomatic Recipe)
+#### Vertical White-Seam Stacked Bar & Dynamic Event Study (`v3.2.0` Idiomatic Recipe)
 
 ```stata
 * 1) Vertical 100% white-seam stacked bar (pure scheme — zero manual bar RGBs)
@@ -340,17 +340,18 @@ graph bar (asis) s1 s2 s3, over(yr, gap(85)) stack ///
     legend(order(1 "Base" 2 "Adjustment" 3 "Marginal") rows(1))
 figset polish, legendcols(3)
 
-* 2) Dynamic event study (borderless %20 cloud via pstyle(ci); NEVER use lcolor(none) on rarea!)
+* 2) Dynamic event study: clean unshaded rcap whiskers via pstyle(p1); prepend (rarea ..., sort pstyle(ci)) when shaded CI bands are desired
 quietly figset colors, palette(classic)
-local c1 "`r(c1)'"
+local c1  "`r(c1)'"
+local rln "`r(refline)'"
 twoway (rarea lo hi t, sort pstyle(ci)) ///
-       (rcap lo hi t, lcolor("`c1'%72") lwidth(0.22) msize(small)) ///
+       (rcap lo hi t, pstyle(p1)) ///
        (connected b t, sort pstyle(p1)), ///
-    yline(0, lcolor("148 163 184") lpattern(solid) lwidth(0.20)) ///
+    yline(0, lcolor("`rln'") lpattern(solid) lwidth(0.20)) ///
     xline(-1, lcolor("`c1'%60") lpattern(shortdash) lwidth(0.22)) ///
     legend(order(3 "Treatment effect" 1 "95% CI") rows(1))
 figset polish, legendcols(2)
-* See examples/demo_v310_editorial.do for the full dual-panel script and export
+* See examples/demo_v310_editorial.do & examples/demo_v320_empirical_polish.do for full scripts
 ```
 
 #### D. Multi-Panel `graph combine` (Crucial Rule: **Polish Each Subplot BEFORE Combining**)
