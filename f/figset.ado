@@ -1,4 +1,4 @@
-*! version 3.1.0  figset: Academic & Social Science Publication Graphics Setup, Palettes, Polish, Subcommands & Diagnostics
+*! version 3.2.0  figset: Academic & Social Science Publication Graphics Setup, Palettes, Polish, Subcommands & Diagnostics
 * Works seamlessly with scheme-acadfig.scheme (default, AcadPub Suite) with zero external packages.
 * Author: probmetrics (Stata 16.0+ pure Stata + Mata)
 
@@ -71,7 +71,7 @@ program define figset, rclass
         MARKSTYLE(string asis) FILLSTYLE(string asis) HISTSTYLE(string asis) ///
         FONT(string asis) CNFONT(string asis) ENFONT(string asis) FONTSCOPE(string asis) ///
         EXPORTFORMATS(string asis) EXPORTDPI(string asis) ///
-        POLISH PANELSTRIP FIXMARKERS LEGENDCOLS(string asis) LEGENDPOS(string asis) ///
+        POLISH PANELSTRIP FIXMARKERS BARBASE LEGENDCOLS(string asis) LEGENDPOS(string asis) ///
         XSIZE(string asis) YSIZE(string asis) ///
         TITLE(string asis) XTITLE(string asis) YTITLE(string asis) ///
         NAME(string asis) EXPORT(string asis) FORMATS(string asis) DPI(string asis) ///
@@ -165,7 +165,7 @@ program define figset, rclass
     local has_pre = (`sup_preset' | `sup_style' | `sup_palette' | `sup_barstyle' | `sup_spines' | `sup_markstyle' | `sup_fillstyle' | `sup_histstyle')
     local has_font_opt = (`sup_font' | `sup_cnfont' | `sup_enfont' | `sup_fontscope' | "`mathitalic'" != "" | "`nomathitalic'" != "")
     local has_exp_def  = (`sup_expfmts' | `sup_expdpi')
-    local has_post_primary = ("`polish'" != "" | "`panelstrip'" != "" | "`fixmarkers'" != "" ///
+    local has_post_primary = ("`polish'" != "" | "`panelstrip'" != "" | "`fixmarkers'" != "" | "`barbase'" != "" ///
         | "`autolegend'" != "" | "`noautolegend'" != "" ///
         | `sup_legendcols' | `sup_legendpos' | `sup_xsize' | `sup_ysize' ///
         | `sup_title' | `sup_xtitle' | `sup_ytitle' | `sup_export')
@@ -408,6 +408,7 @@ program define figset, rclass
     local pr_fillstyle ""
     local pr_histstyle ""
     local pr_font ""
+    local pr_fontscope ""
     local pr_mathit ""
     local pr_expfmts ""
     local pr_expdpi ""
@@ -422,6 +423,7 @@ program define figset, rclass
             local pr_fillstyle "default"
             local pr_histstyle "default"
             local pr_font      "arial_times"
+            local pr_fontscope "titles"
             local pr_mathit    "1"
             local pr_expfmts   "png pdf"
             local pr_expdpi    "450"
@@ -435,6 +437,7 @@ program define figset, rclass
             local pr_fillstyle "default"
             local pr_histstyle "default"
             local pr_font      "simsun_times"
+            local pr_fontscope "labels"
             local pr_mathit    "1"
             local pr_expfmts   "png pdf gph"
             local pr_expdpi    "320"
@@ -448,6 +451,7 @@ program define figset, rclass
             local pr_fillstyle "default"
             local pr_histstyle "default"
             local pr_font      "arial_times"
+            local pr_fontscope "titles"
             local pr_mathit    "0"
             local pr_expfmts   "png pdf"
             local pr_expdpi    "300"
@@ -461,6 +465,7 @@ program define figset, rclass
             local pr_fillstyle "default"
             local pr_histstyle "default"
             local pr_font      "default"
+            local pr_fontscope "titles"
             local pr_mathit    "0"
             local pr_expfmts   "png pdf"
             local pr_expdpi    "450"
@@ -474,6 +479,7 @@ program define figset, rclass
             local pr_fillstyle "contrast"
             local pr_histstyle "default"
             local pr_font      "default"
+            local pr_fontscope "titles"
             local pr_mathit    "0"
             local pr_expfmts   "png pdf"
             local pr_expdpi    "450"
@@ -683,8 +689,8 @@ program define figset, rclass
         exit 198
     }
 
-    * AP-24: Validate fontscope() upfront (zero state mutation on error)
-    local eff_fontscope = cond(`pure_bare', "titles", cond(`sup_fontscope', lower(strtrim(`"`fontscope'"')), cond("$FIGSET_FONTSCOPE" != "", "$FIGSET_FONTSCOPE", "titles")))
+    * AP-24 / v3.2.0: Validate fontscope() upfront (explicit > preset > session > titles)
+    local eff_fontscope = cond(`pure_bare', "titles", cond(`sup_fontscope', lower(strtrim(`"`fontscope'"')), cond(`sup_preset' & "`pr_fontscope'" != "", "`pr_fontscope'", cond("$FIGSET_FONTSCOPE" != "", "$FIGSET_FONTSCOPE", "titles"))))
     if !inlist("`eff_fontscope'", "titles", "labels") {
         di as error "figset error: fontscope() must be titles or labels."
         exit 198
@@ -840,6 +846,9 @@ program define figset, rclass
         }
         if "`nomathitalic'" != "" global FIGSET_MATHIT "0"
         if "`mathitalic'"   != "" global FIGSET_MATHIT "1"
+        if `sup_preset' & !`sup_fontscope' & "`pr_fontscope'" != "" {
+            global FIGSET_FONTSCOPE "`pr_fontscope'"
+        }
         if `sup_fontscope' & (!`has_post_primary' | `has_pre') {
             global FIGSET_FONTSCOPE "`eff_fontscope'"
         }
@@ -884,7 +893,7 @@ program define figset, rclass
         if `sup_preset' {
             local _pr_ef_disp = cond("$FIGSET_EXPORT_FORMATS" != "", "$FIGSET_EXPORT_FORMATS", "png pdf")
             local _pr_ed_disp = cond("$FIGSET_EXPORT_DPI"     != "", "$FIGSET_EXPORT_DPI",     "450")
-            di as text "figset preset(`eff_preset') expanded -> " as result "style=`eff_style', palette=`eff_palette', barstyle=`eff_barstyle', spines=`eff_spines', markstyle=`eff_markstyle', fillstyle=`eff_fillstyle', histstyle=`eff_histstyle', font=$FIGSET_FONT (CN=$FIGSET_CNFONT, EN=$FIGSET_ENFONT), mathitalic=$FIGSET_MATHIT, exportformats(`_pr_ef_disp'), exportdpi(`_pr_ed_disp')"
+            di as text "figset preset(`eff_preset') expanded -> " as result "style=`eff_style', palette=`eff_palette', barstyle=`eff_barstyle', spines=`eff_spines', markstyle=`eff_markstyle', fillstyle=`eff_fillstyle', histstyle=`eff_histstyle', font=$FIGSET_FONT (CN=$FIGSET_CNFONT, EN=$FIGSET_ENFONT), fontscope=$FIGSET_FONTSCOPE, mathitalic=$FIGSET_MATHIT, exportformats(`_pr_ef_disp'), exportdpi(`_pr_ed_disp')"
         }
         if !`has_post_primary' {
             local _ef_msg = cond("$FIGSET_EXPORT_FORMATS" != "", ", export_formats=$FIGSET_EXPORT_FORMATS", "")
@@ -927,7 +936,7 @@ program define figset, rclass
         if "`noautolegend'" != "" local do_autoleg = 0
         local do_mixed = (`req_mixed' == 1 | ("`polish'" != "" & "$FIGSET_MIXED" == "1"))
         local has_edit = (`sup_xsize' | `sup_ysize' | `sup_title' | `sup_xtitle' | `sup_ytitle' ///
-            | `do_autoleg' | "`polish'" != "" | "`panelstrip'" != "" | "`fixmarkers'" != "" | `do_mixed')
+            | `do_autoleg' | "`polish'" != "" | "`panelstrip'" != "" | "`fixmarkers'" != "" | "`barbase'" != "" | `do_mixed')
 
         if `has_edit' {
             local _cur_gr ""
@@ -1147,6 +1156,34 @@ program define figset, rclass
             if `_fmf' > 0 {
                 di as error `"figset error: fixmarkers failed on `grname' (`r(failed_objs)'); export aborted."'
                 exit 198
+            }
+        }
+
+        * 6d4. Optional flush-zero bar baseline (v3.2.0 barbase: removes plotregion bottom hover gap)
+        if "`barbase'" != "" {
+            _figset_apply_barbase "`grname'"
+            local _bbp = r(n_processed)
+            local _bbs = r(n_skipped)
+            local _bbf = r(n_failed)
+            local n_processed = `n_processed' + `_bbp'
+            local n_skipped   = `n_skipped'   + `_bbs'
+            local n_failed    = `n_failed'    + `_bbf'
+            if `"`r(processed_objs)'"' != "" local processed_objs "`processed_objs' `r(processed_objs)'"
+            if `"`r(skipped_objs)'"'   != "" local skipped_objs   "`skipped_objs' `r(skipped_objs)'"
+            if `"`r(failed_objs)'"'    != "" local failed_objs    "`failed_objs' `r(failed_objs)'"
+            if `_bbf' > 0 {
+                di as error `"figset error: barbase failed on `grname' (`r(failed_objs)'); export aborted."'
+                exit 198
+            }
+        }
+
+        * 6d5. Calibrate oversized outer title/subtitle/note/caption on tall multi-row combine graphs (v3.2.0)
+        if "`polish'" != "" {
+            _figset_scale_combine_outer "`grname'"
+            local _cop = r(n_processed)
+            if `_cop' > 0 {
+                local n_processed = `n_processed' + `_cop'
+                if `"`r(processed_objs)'"' != "" local processed_objs "`processed_objs' `r(processed_objs)'"
             }
         }
 
@@ -1945,7 +1982,7 @@ program define _figset_get_cache_dir, rclass
         if strlen(`"`root'"') == 3 & substr(`"`root'"', 2, 1) == ":" continue, break
         local root = substr(`"`root'"', 1, strlen(`"`root'"') - 1)
     }
-    local cache_ver "v310"
+    local cache_ver "v320"
     local cdir `"`root'/acadfig_cache_`cache_ver'"'
     return local cache_dir `"`cdir'"'
     return local cache_ver "`cache_ver'"
@@ -2017,7 +2054,7 @@ program define _figset_build_apply_scheme
     local cachedir  `"`r(cache_dir)'"'
     local cache_ver "`r(cache_ver)'"
     local cfg_sig   "`style'|`palette'|`barstyle'|`spines'|`markstyle'|`histstyle'|`fillstyle'"
-    local hdr_line  "* ACADFIG_SCHEME_HEADER ver=`cache_ver' name=`sname' cfg=`cfg_sig' lp=v310"
+    local hdr_line  "* ACADFIG_SCHEME_HEADER ver=`cache_ver' name=`sname' cfg=`cfg_sig' lp=v320"
     local end_line  "* ACADFIG_SCHEME_END ver=`cache_ver' name=`sname'"
     local spath     `"`cachedir'/scheme-`sname'.scheme"'
 
@@ -2056,7 +2093,7 @@ program define _figset_build_apply_scheme
             file write `fh' "gsize key_label 3.45" _n
             file write `fh' "gsize legend_key_xsize 7.4" _n
             file write `fh' "gsize legend_key_ysize 3.00" _n
-            file write `fh' "gsize axis_title_gap 1.55" _n
+            file write `fh' "gsize axis_title_gap 1.70" _n
             file write `fh' "gsize notickgap 1.65" _n
             file write `fh' `"margin twoway "1.0 4.0 1.2 1.2""' _n
         }
@@ -2070,12 +2107,12 @@ program define _figset_build_apply_scheme
             file write `fh' "gsize legend_colgap 5.5" _n
             file write `fh' "gsize legend_col_gap 5.5" _n
             file write `fh' "gsize legend_row_gap 1.8" _n
-            file write `fh' "gsize axis_title_gap 1.35" _n
+            file write `fh' "gsize axis_title_gap 1.70" _n
         }
         else if "`style'" == "square" {
             file write `fh' "graphsize x 4.20" _n
             file write `fh' "graphsize y 4.20" _n
-            file write `fh' "gsize axis_title_gap 1.35" _n
+            file write `fh' "gsize axis_title_gap 1.70" _n
         }
         else if "`style'" == "slides" {
             file write `fh' "graphsize x 7.20" _n
@@ -2090,7 +2127,7 @@ program define _figset_build_apply_scheme
             file write `fh' "gsize note 3.35" _n
             file write `fh' "gsize legend_key_xsize 8.2" _n
             file write `fh' "gsize legend_key_ysize 3.20" _n
-            file write `fh' "gsize axis_title_gap 1.55" _n
+            file write `fh' "gsize axis_title_gap 1.90" _n
             file write `fh' `"color axisline "55 65 81""' _n
             file write `fh' `"color tick "55 65 81""' _n
             file write `fh' "linewidth axisline 0.24" _n
@@ -2177,6 +2214,7 @@ program define _figset_build_apply_scheme
         local _mk_lw_j = cond("`style'" == "slides", "0.24", "0.20")
         local _mk_lw_c = cond("`style'" == "slides", "0.40", "0.36")
         local _mk_lw_k = cond("`style'" == "slides", "0.26", "0.22")
+        local _rcap_lw = cond("`style'" == "slides", "0.28", cond("`style'" == "compact", "0.20", "0.22"))
 
         * Write all 15 series colors with airy editorial markers, white pie/bar dividers & gossamer fills
         file write `fh' "linewidth pie 0.90" _n
@@ -2196,6 +2234,9 @@ program define _figset_build_apply_scheme
             file write `fh' "linewidth p`j' `lw`j''" _n
             file write `fh' "linewidth p`j'line `lw`j''" _n
             file write `fh' "linewidth p`j'lineplot `lw`j''" _n
+            file write `fh' `"color p`j'otherline "`cj'%72""' _n
+            file write `fh' "linewidth p`j'other `_rcap_lw'" _n
+            file write `fh' "linepattern p`j'other solid" _n
             if "`markstyle'" == "clean" {
                 local _csz_cl = cond("`style'" == "slides", "1.32", "1.18")
                 file write `fh' `"color p`j'markfill "255 255 255%96""' _n
@@ -2296,13 +2337,18 @@ program define _figset_build_apply_scheme
         }
         local _ci_op  = cond("`style'" == "slides", "24", "20")
         local _ci2_op = cond("`style'" == "slides", "24", "20")
-        local _ci_lw  = cond("`style'" == "slides", "0.30", "0.24")
-        local _ci2_lw = cond("`style'" == "slides", "0.28", "0.22")
+        local _ci_lw  = cond("`style'" == "slides", "0.28", cond("`style'" == "compact", "0.20", "0.22"))
+        local _ci2_lw = "`_ci_lw'"
+        local _ci_cap = cond("`style'" == "slides", "medsmall", cond("`style'" == "compact", "vsmall", "small"))
         file write `fh' `"color ci_area "`cibg'%`_ci_op'""' _n
         file write `fh' `"color ci_arealine "`cibg'%`_ci_op'""' _n
+        file write `fh' `"color ci_line "`c1'%72""' _n
+        file write `fh' `"color ci_symbol "`c1'%72""' _n
         file write `fh' "linewidth ci_area none" _n
         file write `fh' "linewidth ci `_ci_lw'" _n
+        file write `fh' "linepattern ci solid" _n
         file write `fh' "linepattern ci_area solid" _n
+        file write `fh' "symbolsize ci `_ci_cap'" _n
         file write `fh' `"color histogram "`hfill'%76""' _n
         file write `fh' `"color histogram_line "`hline'%56""' _n
         if "`histstyle'" == "crisp" {
@@ -2317,11 +2363,13 @@ program define _figset_build_apply_scheme
         file write `fh' "alignstroke histogram inside" _n
         file write `fh' `"color ci2_area "`cibg2'%`_ci2_op'""' _n
         file write `fh' `"color ci2_arealine "`cibg2'%`_ci2_op'""' _n
+        file write `fh' `"color ci2_line "`c2'%72""' _n
+        file write `fh' `"color ci2_symbol "`c2'%72""' _n
         file write `fh' "linewidth ci2_area none" _n
         file write `fh' "linewidth ci2 `_ci2_lw'" _n
+        file write `fh' "linepattern ci2 solid" _n
         file write `fh' "linepattern ci2_area solid" _n
-        file write `fh' `"color ci2_line "`c2'""' _n
-        file write `fh' `"color ci2_symbol "`c2'""' _n
+        file write `fh' "symbolsize ci2 `_ci_cap'" _n
         file write `fh' `"color contour_begin "`cbeg'""' _n
         file write `fh' `"color contour_end "`c1'""' _n
         file write `fh' `"color matrix "`c1'""' _n
@@ -2508,6 +2556,8 @@ program define _figset_cmd_colors, rclass
     }
     di as text "{hline 78}"
     di as text "  Scheme fills : ci_area=" as result `""`cibg'%20""' as text "  ci2_area=" as result `""`cibg2'%20""' as text "  hist=" as result `""`hfill'%76""'
+    di as text "  Neutrals     : shade=" as result `""226 232 240%42""' as text "  refline=" as result `""148 163 184""' as text "  baseline=" as result `""75 85 99""' as text "  muted_text=" as result `""51 65 85""'
+    di as text "  Ready macros : r(hist_baropt) | r(ci_capopt) | r(ci2_capopt)"
     di as text "{hline 78}"
 
     forvalues j = 1/12 {
@@ -2558,6 +2608,14 @@ program define _figset_cmd_colors, rclass
     return local hist_rim      "`hline'%56"
     return local hist_fill_rgb "`hfill'"
     return local hist_rim_rgb  "`hline'"
+    return local hist_baropt   `"fcolor("`hfill'%76") lcolor("`hline'%56") lwidth(0.10)"'
+    return local ci_capopt     `"lcolor("`c1'%72") lwidth(0.22) msize(small)"'
+    return local ci2_capopt    `"lcolor("`c2'%72") lwidth(0.22) msize(small)"'
+    return local shade         "226 232 240%42"
+    return local refline       "148 163 184"
+    return local baseline      "75 85 99"
+    return local ink           "17 24 39"
+    return local muted_text    "51 65 85"
     return local contour_begin "`cbeg'"
     return local contour_end   "`c1'"
     return scalar n_colors    = 12
@@ -2611,7 +2669,7 @@ program define _figset_cmd_polish, rclass
         XSIZE(string asis) YSIZE(string asis) ///
         TITLE(string asis) XTITLE(string asis) YTITLE(string asis) ///
         FONT(string asis) CNFONT(string asis) ENFONT(string asis) FONTSCOPE(string asis) ///
-        PANELSTRIP FIXMARKERS ///
+        PANELSTRIP FIXMARKERS BARBASE ///
         NAME(string asis) STRICT ///
         * ///
     ]
@@ -3083,6 +3141,7 @@ program define _figset_cmd_check, rclass
     local bar_lstar_min_gap = .
     local bar_lstar_pair ""
     local bar_check_scope ""
+    local bar_base_gap = .
 
     if `has_graph' == 1 {
         capture local g_class  "`.`grname'.classname'"
@@ -3136,7 +3195,15 @@ program define _figset_cmd_check, rclass
                     }
                 }
             }
-            if `n_bar_series' > 0 local bar_check_scope "twoway bar (`n_bar_series' series)"
+            if `n_bar_series' > 0 {
+                local bar_check_scope "twoway bar (`n_bar_series' series)"
+                local _bm_raw ""
+                capture local _bm_raw "`.`grname'.plotregion1.style.margin.bottom'"
+                local _bm_val = real("`_bm_raw'")
+                if `_bm_val' < . {
+                    local bar_base_gap = (`_bm_val' > 0.05)
+                }
+            }
         }
         else if "`g_class'" == "combinegraph_g" {
             * Inspect child subgraphs if any child is a multi-series bargraph_g
@@ -3449,6 +3516,12 @@ program define _figset_cmd_check, rclass
         else {
             di as text "    Bar grayscale : " as result "N/A (not a multi-series bar graph; `n_bar_series' bar series)"
         }
+        if `bar_base_gap' == 1 {
+            di as text "    Bar baseline  : " as result "plotregion bottom margin > 0 (bars hover above x-axis; use plotregion(margin(b=0)) or figset polish ..., barbase)"
+        }
+        else if `bar_base_gap' == 0 {
+            di as text "    Bar baseline  : " as result "flush on x-axis (plotregion bottom margin = 0)"
+        }
     }
     else {
         di as text "    (Not checked — no in-memory graph specified/active)"
@@ -3638,6 +3711,7 @@ program define _figset_cmd_check, rclass
     if `bar_gray_3'       < . return scalar bar_gray_3           = `bar_gray_3'
     if `bar_gray_min_gap'  < . return scalar bar_gray_min_gap     = `bar_gray_min_gap'
     if `bar_lstar_min_gap' < . return scalar bar_lstar_min_gap    = `bar_lstar_min_gap'
+    if `bar_base_gap'      < . return scalar bar_base_gap         = `bar_base_gap'
     if `png_w'            < . return scalar png_width_px         = `png_w'
     if `png_h'            < . return scalar png_height_px        = `png_h'
     if `png_phys'         < . return scalar png_phys_dpi         = `png_phys'
@@ -4466,6 +4540,196 @@ program define _figset_apply_panelstrip, rclass
     return local  processed_objs `"`=strtrim("`p_objs'")'"'
     return local  skipped_objs   `"`=strtrim("`s_objs'")'"'
     return local  failed_objs    `"`=strtrim("`f_objs'")'"'
+end
+
+* =============================================================================
+* Helper 5b2: Flush-Zero Bar Baseline (v3.2.0 `barbase`)
+* Removes the bottom plotregion margin hover gap on twoway bar / rbar / histogram
+* while preserving top, left, and right plotregion margins intact.
+* =============================================================================
+program define _figset_apply_barbase, rclass
+    args grname
+
+    local n_proc = 0
+    local n_skip = 0
+    local n_fail = 0
+    local p_objs ""
+    local s_objs ""
+    local f_objs ""
+
+    local gcls ""
+    capture local gcls "`.`grname'.classname'"
+
+    local targets ""
+    if "`gcls'" == "combinegraph_g" {
+        forvalues sg = 1/16 {
+            local _sgc ""
+            capture local _sgc "`.`grname'.plotregion1.graph`sg'.classname'"
+            if "`_sgc'" == "" continue, break
+            if "`_sgc'" == "twowaygraph_g" {
+                local _has_bar = 0
+                forvalues pi = 1/30 {
+                    local _pt ""
+                    capture local _pt "`.`grname'.plotregion1.graph`sg'.plotregion1.plot`pi'.type.stylename'"
+                    if "`_pt'" == "" continue, break
+                    if inlist("`_pt'", "bar", "rbar", "histogram") {
+                        local _has_bar = 1
+                        continue, break
+                    }
+                }
+                if `_has_bar' == 1 {
+                    local targets `"`targets' plotregion1.graph`sg'.plotregion1"'
+                }
+                else {
+                    local ++n_skip
+                    local s_objs "`s_objs' plotregion1.graph`sg'.barbase"
+                }
+            }
+            else {
+                local ++n_skip
+                local s_objs "`s_objs' plotregion1.graph`sg'.barbase"
+            }
+        }
+    }
+    else {
+        local _prc ""
+        capture local _prc "`.`grname'.plotregion1.classname'"
+        if "`_prc'" == "plotregion" {
+            local targets "plotregion1"
+        }
+        else {
+            local ++n_skip
+            local s_objs "`s_objs' plotregion1.barbase"
+        }
+    }
+
+    foreach prp of local targets {
+        if "$FIGSET_TEST_FAIL_OP" == "barbase" {
+            local _rc1 = 998
+        }
+        else {
+            capture gr_edit .`prp'.style.editstyle margin(b=0) editcopy
+            local _rc1 = _rc
+        }
+        if `_rc1' == 0 {
+            local ++n_proc
+            local p_objs "`p_objs' `prp'.barbase"
+        }
+        else {
+            local ++n_fail
+            local f_objs "`f_objs' `prp'.barbase"
+        }
+    }
+
+    return scalar n_processed    = `n_proc'
+    return scalar n_skipped      = `n_skip'
+    return scalar n_failed       = `n_fail'
+    return local  processed_objs `"`=strtrim("`p_objs'")'"'
+    return local  skipped_objs   `"`=strtrim("`s_objs'")'"'
+    return local  failed_objs    `"`=strtrim("`f_objs'")'"'
+end
+
+* =============================================================================
+* Helper 5b3: Calibrate Outer Title/Subtitle/Note/Caption on Tall Multi-Row
+* Combine Graphs (v3.2.0). Prevents outer note/title from rendering larger than
+* subplot titles when min(xsize, ysize) > 4.2in (e.g., 2x2 combine 8.4x6.2in).
+* Computed purely from min(xsize, ysize) -> 100% idempotent; respects user custom sizes.
+* =============================================================================
+program define _figset_scale_combine_outer, rclass
+    args grname
+
+    local n_proc = 0
+    local p_objs ""
+
+    local gcls ""
+    capture local gcls "`.`grname'.classname'"
+    if "`gcls'" != "combinegraph_g" {
+        return scalar n_processed = 0
+        return local processed_objs ""
+        exit
+    }
+
+    local dx = .
+    local dy = .
+    capture local dx = `.`grname'.style.declared_xsize.val'
+    capture local dy = `.`grname'.style.declared_ysize.val'
+    if `dx' >= . | `dy' >= . | `dx' <= 0 | `dy' <= 0 {
+        return scalar n_processed = 0
+        return local processed_objs ""
+        exit
+    }
+
+    local min_dim = min(`dx', `dy')
+    if `min_dim' <= 4.2 {
+        return scalar n_processed = 0
+        return local processed_objs ""
+        exit
+    }
+
+    * Determine whether combined graph uses slides typography
+    local _co_scm ""
+    capture local _co_scm "`.`grname'._scheme.scheme_name'"
+    local _co_st ""
+    if substr("`_co_scm'", 1, 5) == "_af6_" {
+        _figset_decode_af6_scheme "`_co_scm'"
+        if r(valid) == 1 local _co_st "`r(style)'"
+    }
+    if "`_co_st'" == "" local _co_st "$FIGSET_STYLE"
+    local is_sl = ("`_co_st'" == "slides")
+    local is_cp = ("`_co_st'" == "compact")
+
+    local base_title    = cond(`is_sl', 4.30, cond(`is_cp', 4.00, 3.85))
+    local base_subtitle = cond(`is_sl', 4.05, 3.55)
+    local base_note     = cond(`is_sl', 3.35, 3.19)
+    local base_caption  = cond(`is_sl', 3.35, 3.19)
+
+    * Target raw physical pt (preserves title > subplot header > note hierarchy AND >= 7pt @ 160mm)
+    local pt_title    = cond(`is_sl', 15.0, 13.0)
+    local pt_subtitle = cond(`is_sl', 13.2, 11.5)
+    local pt_note     = cond(`is_sl', 11.2,  9.8)
+    local pt_caption  = cond(`is_sl', 11.2,  9.8)
+
+    local flr_title    = 2.15
+    local flr_subtitle = 1.95
+    local flr_note     = 1.70
+    local flr_caption  = 1.70
+
+    foreach tp in title subtitle note caption {
+        local drawn ""
+        capture local drawn "`.`grname'.`tp'.draw_view.istrue'"
+        if "`drawn'" != "1" continue
+        local nl = 0
+        capture local nl = 0`.`grname'.`tp'.text.arrnels'
+        local has_txt = 0
+        if `nl' >= 1 {
+            forvalues li = 1/`nl' {
+                local _t ""
+                capture local _t `"`.`grname'.`tp'.text[`li']'"'
+                if strtrim(`"`_t'"') != "" local has_txt = 1
+            }
+        }
+        if `has_txt' != 1 continue
+
+        local cur_sz = .
+        capture local cur_sz = `.`grname'.`tp'.style.size.val'
+        if `cur_sz' >= . continue
+
+        local b_sz = `base_`tp''
+        local tgt_sz = round(max(`flr_`tp'', min(`b_sz', `pt_`tp'' / (0.72 * `min_dim'))), 0.01)
+        if `tgt_sz' >= `b_sz' - 0.02 continue
+
+        * Respect explicit user custom size(); only edit scheme-default or already-calibrated target
+        if abs(`cur_sz' - `b_sz') <= 0.06 | abs(`cur_sz' - `tgt_sz') <= 0.03 {
+            capture gr_edit .`tp'.style.editstyle size(`tgt_sz') editcopy
+            if _rc == 0 {
+                local ++n_proc
+                local p_objs "`p_objs' combine_outer_`tp'"
+            }
+        }
+    }
+
+    return scalar n_processed    = `n_proc'
+    return local  processed_objs `"`=strtrim("`p_objs'")'"'
 end
 
 * =============================================================================

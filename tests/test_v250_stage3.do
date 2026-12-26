@@ -120,7 +120,7 @@ label define s5a_lbl ///
     5 "西部陆海新通道重点开放枢纽承载区"
 label values grp s5a_lbl
 
-figset, style(wide) palette(cblind) font(simsun_times) mathitalic
+figset, style(wide) palette(cblind) font(simsun_times) fontscope(titles) mathitalic
 graph bar (asis) v1 v2, over(grp, label(angle(45))) ///
     blabel(bar, size(vsmall) format(%4.1f)) ///
     title("斜排长中文标签与孤立小柱值检验（s5a 类）") ///

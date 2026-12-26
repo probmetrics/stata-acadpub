@@ -137,7 +137,7 @@ ok = 1
 ok = ok & _v31_scheme_has(f, `"color axisline "75 85 99""')
 ok = ok & _v31_scheme_has(f, "linewidth axisline 0.18")
 ok = ok & _v31_scheme_has(f, "gsize tick 0.88")
-ok = ok & _v31_scheme_has(f, "gsize axis_title_gap 1.45")
+ok = ok & _v31_scheme_has(f, "gsize axis_title_gap 1.80")
 ok = ok & _v31_scheme_has(f, `"color grid "228 232 238""')
 ok = ok & _v31_scheme_has(f, "linewidth grid 0.18")
 ok = ok & _v31_scheme_has(f, "linewidth p1line 0.40")
@@ -163,7 +163,7 @@ local s_wbox `"`r(fn)'"'
 local ok_a2 = 0
 mata:
 f = st_local("s_wbox")
-ok = _v31_scheme_has(f, "gsize axis_title_gap 1.35") & ///
+ok = _v31_scheme_has(f, "gsize axis_title_gap 1.70") & ///
      _v31_scheme_has(f, `"color plotregion_line "75 85 99""') & ///
      _v31_scheme_has(f, "linewidth plotregion 0.18") & ///
      _v31_scheme_has(f, `"color pmarkfill "69 139 104%76""') & ///

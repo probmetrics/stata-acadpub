@@ -311,8 +311,8 @@ local _ok = ("`r(preset)'" == "journal" & "$FIGSET_STYLE" == "default" & "$FIGSE
 _s4_assert `_ok' "C1: preset(journal) expands cleanly"
 
 figset set, preset(journal_cn)
-local _ok = ("`r(preset)'" == "journal_cn" & "$FIGSET_STYLE" == "wide" & "$FIGSET_PALETTE" == "classic" & "$FIGSET_FONT" == "simsun_times" & "$FIGSET_CNFONT" == "SimSun" & "$FIGSET_ENFONT" == "Times New Roman" & "$FIGSET_MATHIT" == "1" & "$FIGSET_EXPORT_FORMATS" == "png pdf gph" & "$FIGSET_EXPORT_DPI" == "320")
-_s4_assert `_ok' "C2: preset(journal_cn) expands cleanly"
+local _ok = ("`r(preset)'" == "journal_cn" & "$FIGSET_STYLE" == "wide" & "$FIGSET_PALETTE" == "classic" & "$FIGSET_FONT" == "simsun_times" & "$FIGSET_CNFONT" == "SimSun" & "$FIGSET_ENFONT" == "Times New Roman" & "$FIGSET_FONTSCOPE" == "labels" & "$FIGSET_MATHIT" == "1" & "$FIGSET_EXPORT_FORMATS" == "png pdf gph" & "$FIGSET_EXPORT_DPI" == "320")
+_s4_assert `_ok' "C2: preset(journal_cn) expands cleanly (incl. fontscope=labels)"
 
 figset, preset(slides)
 local _ok = ("`r(preset)'" == "slides" & "$FIGSET_STYLE" == "slides" & "$FIGSET_PALETTE" == "classic" & "$FIGSET_FONT" == "arial_times" & "$FIGSET_MATHIT" == "0" & "$FIGSET_EXPORT_FORMATS" == "png pdf" & "$FIGSET_EXPORT_DPI" == "300")

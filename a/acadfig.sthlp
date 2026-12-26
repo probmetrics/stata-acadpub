@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.1.0  26dec2026}{...}
+{* *! version 3.2.0  26dec2026}{...}
 {vieweralsosee "figset" "help figset"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "[G-2] set scheme" "help set_scheme"}{...}
@@ -7,7 +7,7 @@
 {viewerjumpto "Overview" "acadfig##overview"}{...}
 {viewerjumpto "Quick Switcher" "acadfig##switcher"}{...}
 {viewerjumpto "AcadPub Suite & License" "acadfig##author"}{...}
-{right:{browse "https://github.com/probmetrics/acadfig-stata":acadfig v3.1.0 (GitHub)}}
+{right:{browse "https://github.com/probmetrics/acadfig-stata":acadfig v3.2.0 (GitHub)}}
 {hline}
 {title:Title}
 
@@ -34,11 +34,14 @@ palettes: pure-white open-spine canvases with retreating slate axes
 plot-centered borderless bottom legends with content-aware 2-column spacing,
 four-way B&W orthogonal line/marker differentiation across 12+ series,
 translucent {cmd:jewel} scatter markers, airy flat and white-seam stacked bars
-unified across {cmd:bar}/{cmd:hbar}/{cmd:rbar}/{cmd:twoway bar}, borderless
-gossamer CI clouds ({cmd:%20} fill, {cmd:linewidth none}), series-rimmed
-boxplots with airy translucent outliers, slim 2D contour colorbars, readable
-default bar/note/marker labels (>= 7 pt at 160 mm), white-separated pie slices,
-and calibrated title/axis/note spacing.
+unified across {cmd:bar}/{cmd:hbar}/{cmd:rbar}/{cmd:twoway bar}, same-color
+fine solid {cmd:rcap}/{cmd:rspike} whiskers via {cmd:pstyle(p1..p15)} alongside
+opt-in borderless gossamer CI clouds ({cmd:%20} fill, {cmd:linewidth none}),
+series-rimmed boxplots with airy translucent outliers, slim 2D contour
+colorbars, readable default bar/note/marker labels (>= 7 pt at 160 mm),
+white-separated pie slices, and calibrated title/axis/note spacing
+(including automatic outer title/note calibration on tall multi-row
+{cmd:graph combine} canvases).
 
 {pstd}
 You can use the baseline theme directly via native Stata syntax
@@ -48,11 +51,12 @@ ratios, {cmd:markstyle(jewel|clean|contrast)}, {cmd:fillstyle(default|contrast)}
 {cmd:barstyle(categorical|ladder|diverging|diverging_rev)},
 one-line presets ({cmd:preset(journal|journal_cn|slides|print|contrast)}),
 post-plot {cmd:polish} bottom-legend compaction & CJK centering (plus
-{cmd:panelstrip} cool-gray subplot header strips and {cmd:fixmarkers} 3D marker
-restoration), multi-line
+{cmd:panelstrip} cool-gray subplot header strips, {cmd:fixmarkers} 3D marker
+restoration, and {cmd:barbase} flush-zero bar baselines), multi-line
 bilingual {bf:SimSun} + {bf:Times New Roman} font splitting (covering titles,
-facet subtitles, {cmd:text()}, colorbar {cmd:ztitle}, and opt-in
-{cmd:fontscope(labels)} for category/custom axis labels), atomic
+facet subtitles, {cmd:text()}, colorbar {cmd:ztitle}, and
+{cmd:fontscope(labels)} for category/custom axis labels — enabled automatically
+in {cmd:preset(journal_cn)}), atomic
 multi-format export ({cmd:png pdf svg eps gph}, optional {cmd:bundlescheme}),
 cross-session LiveGPH reopening ({cmd:figset use}), Stata-style subcommands
 ({cmd:figset set/polish/export/use/check/colors/query/restore}), and read-only
@@ -117,7 +121,7 @@ Jann's {bf:grstyle}/{bf:palettes}/{bf:colrspace}, Masataka Okabe & Kei Ito's
 Color Universal Design (CUD), and Paul Tol's scientific color schemes.
 
 {p2colset 4 19 21 2}{...}
-{p2col :Version}{bf:acadfig} v3.1.0{p_end}
+{p2col :Version}{bf:acadfig} v3.2.0{p_end}
 {p2col :Release Date}26 Dec 2026{p_end}
 {p2col :Suite}AcadPub Suite ({cmd:acadpaper} · {cmd:acadtalk-beamer} · {cmd:acadfig-stata}){p_end}
 {p2col :Components}{cmd:figset.ado}, {cmd:figset.sthlp},

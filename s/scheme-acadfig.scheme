@@ -1,5 +1,5 @@
-*! version 3.1.0  acadfig: Academic & Social Science Publication Graphics Scheme (Airy Editorial Classic)
-* Nordic Editorial Petrol x Terracotta + 4-Way B&W Orthogonal Encoding + White-Seam Airy Bars & Gossamer CI
+*! version 3.2.0  acadfig: Academic & Social Science Publication Graphics Scheme (Airy Editorial Classic)
+* Nordic Editorial Petrol x Terracotta + 4-Way B&W Orthogonal Encoding + White-Seam Airy Bars & Unified CI Whiskers
 * Full 12-series cycle; calibrated heading & axis spacing; zero runtime dependencies.
 * Usage:
 *   set scheme acadfig
@@ -9,7 +9,7 @@
 #include s2color
 
 sequence 1300
-label "Academic Publication Standard (acadfig v3.1.0)"
+label "Academic Publication Standard (acadfig v3.2.0)"
 
 system naturally_white 1
 
@@ -106,7 +106,7 @@ horizontal key_label        left
 compass2dir legend_fillpos  center
 
 gsize title_gap             2.40
-gsize axis_title_gap        1.45
+gsize axis_title_gap        1.80
 gsize axis_space            0.50
 gsize tickgap               0.50
 gsize notickgap             1.65
@@ -637,27 +637,78 @@ color p14pie                "207 150 133"
 color p15pie                "159 182 201"
 
 * -----------------------------------------------------------------------------
-* 9. Gossamer Borderless Confidence Intervals, Area Plots & Reference Lines
-*    (Uses linewidth ci_area none instead of color none so Stata rarea renders fill)
+* 9. Gossamer Borderless Confidence Intervals, Unified Same-Color rcap Whiskers
+*    (p1other..p15other for twoway rcap/rspike), Area Plots & Reference Lines
+*    (Uses linewidth ci_area none so Stata rarea renders borderless %20 fill;
+*     p1other..p15other gives twoway rcap/rspike pstyle(p1..p15) refined %72 solid whiskers)
 * -----------------------------------------------------------------------------
 intensity ci_area           full
 color ci_area               "30 88 116%20"
 color ci_arealine           "30 88 116%20"
-color ci_line               "75 85 99"
-color ci_symbol             "75 85 99"
-linewidth ci                0.24
+color ci_line               "30 88 116%72"
+color ci_symbol             "30 88 116%72"
+linewidth ci                0.22
 linewidth ci_area           none
 linepattern ci              solid
 linepattern ci_area         solid
+symbolsize ci               small
 
 color ci2_area              "176 82 54%20"
 color ci2_arealine          "176 82 54%20"
-color ci2_line              "176 82 54"
-color ci2_symbol            "176 82 54"
+color ci2_line              "176 82 54%72"
+color ci2_symbol            "176 82 54%72"
 linewidth ci2               0.22
 linewidth ci2_area          none
-linepattern ci2             dash_dot
+linepattern ci2             solid
 linepattern ci2_area        solid
+symbolsize ci2              small
+
+* Airy same-color solid whiskers for twoway rcap / rspike (pstyle(p1)..pstyle(p15))
+color p1otherline           "30 88 116%72"
+color p2otherline           "176 82 54%72"
+color p3otherline           "96 140 174%72"
+color p4otherline           "46 56 68%72"
+color p5otherline           "164 114 48%72"
+color p6otherline           "46 112 108%72"
+color p7otherline           "114 90 124%72"
+color p8otherline           "76 114 90%72"
+color p9otherline           "152 84 82%72"
+color p10otherline          "138 120 78%72"
+color p11otherline          "70 100 142%72"
+color p12otherline          "118 128 139%72"
+color p13otherline          "30 88 116%72"
+color p14otherline          "176 82 54%72"
+color p15otherline          "96 140 174%72"
+linewidth p1other           0.22
+linewidth p2other           0.22
+linewidth p3other           0.22
+linewidth p4other           0.22
+linewidth p5other           0.22
+linewidth p6other           0.22
+linewidth p7other           0.22
+linewidth p8other           0.22
+linewidth p9other           0.22
+linewidth p10other          0.22
+linewidth p11other          0.22
+linewidth p12other          0.22
+linewidth p13other          0.22
+linewidth p14other          0.22
+linewidth p15other          0.22
+linepattern p1other         solid
+linepattern p2other         solid
+linepattern p3other         solid
+linepattern p4other         solid
+linepattern p5other         solid
+linepattern p6other         solid
+linepattern p7other         solid
+linepattern p8other         solid
+linepattern p9other         solid
+linepattern p10other        solid
+linepattern p11other        solid
+linepattern p12other        solid
+linepattern p13other        solid
+linepattern p14other        solid
+linepattern p15other        solid
 
 color p1area                "83 156 191%20"
 color p1arealine            "30 88 116"

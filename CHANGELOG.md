@@ -5,6 +5,30 @@ Verification scope: unless explicitly stated otherwise, automated regression sui
 
 ---
 
+## [3.2.0] — 2026-12-26
+
+### Added
+- **Unified same-color fine `rcap`/`rspike` whiskers across all 15 series & 8 palettes (`p1other`–`p15other`)**:
+  - Calibrated `p1otherline`–`p15otherline` (`c#%72`), `linewidth p1other`–`p15other` (`0.22` default / `0.20` compact / `0.28` slides), and `linepattern p1other`–`p15other solid` across static `scheme-acadfig.scheme` and all 8 dynamic `_af6_*` schemes.
+  - Allows clean **unshaded capped-interval plots by default** in one line with zero manual RGBs (`(rcap lo hi x, pstyle(p1)) (connected y x, pstyle(p1))`), scaling cleanly to 15 series while preserving opt-in borderless `%20` `rarea` CI bands (`pstyle(ci)` / `pstyle(ci2)`) and opt-in `panelstrip` headers.
+- **Automatic outer `title`/`subtitle`/`note`/`caption` hierarchy calibration on tall multi-row `graph combine` canvases**:
+  - Inside `figset polish`, when a `combinegraph_g` has `min(declared_xsize, declared_ysize) > 4.2 in` (e.g., 2×2 `8.4 × 6.2 in` with `iscale(0.68)`), outer scheme-default `title` (`13.0 pt` / slides `15.0 pt`), `subtitle` (`11.5 pt` / `13.2 pt`), and `note`/`caption` (`9.8 pt` / `11.2 pt`) are calibrated from `min(x, y)` so outer footnotes never render larger than subplot titles while still clearing `>= 7.0 pt` at 160 mm (`7.37 pt` measured). 100% idempotent, respects explicit user `size()`, and leaves 1×2 side-by-side combines (`min <= 4.2 in`) untouched.
+- **Flush-zero bar baseline (`figset polish ..., barbase`) & read-only `figset check` `r(bar_base_gap)`**:
+  - Added post-plot `barbase` option (works standalone or with `polish` on both single graphs and `combinegraph_g` bar subplots) to zero `plotregion1` bottom margin while preserving top/left/right margins, eliminating the `twoway bar` / `rbar` hover gap above the X-axis.
+  - Added read-only `r(bar_base_gap)` diagnostic in `figset check` for `twoway bar`/`rbar`/`histogram` figures.
+- **`figset colors` semantic neutral tokens & ready-to-use option macros**:
+  - Added `r(shade)` (`"226 232 240%42"`), `r(refline)` (`"148 163 184"`), `r(baseline)` (`"75 85 99"`), `r(ink)` (`"17 24 39"`), `r(muted_text)` (`"51 65 85"`), `r(hist_baropt)`, `r(ci_capopt)`, and `r(ci2_capopt)` across all 8 palettes.
+- **New isolated test suite & empirical polish showcase**:
+  - Added `tests/test_v320_empirical_polish.do` (20/20 PASS, registered in `tests/run_all_tests.do`, now **15/15** suites PASS on Windows + Stata 18.0) and `examples/demo_v320_empirical_polish.do`.
+
+### Changed
+- **`preset(journal_cn)` defaults to `fontscope(labels)`**: Bare `figset polish` under `preset(journal_cn)` now automatically converts Chinese categorical/custom axis ticks to `SimSun` + `Times New Roman` (zero CJK split in PDF; explicit `fontscope(titles)` overrides cleanly; bare `font(simsun_times)` keeps `titles` default for full backward compatibility).
+- **Calibrated `axis_title_gap` for vertical Chinese y-axis titles**: Widened `gsize axis_title_gap` from `1.45` → `1.80` (static default), `1.55`/`1.35` → `1.70` (`compact`/`wide`/`square`), and `1.55` → `1.90` (`slides`), preventing vertical CJK y-axis titles from crowding multi-digit or comma-formatted ticks.
+- **Documentation & empirical recipes**: Expanded `a/acadfig.sthlp`, `f/figset.sthlp`, `README.md`, and `README_EN.md` with empirical best-practice recipes (`pstyle(p1..p15)` unshaded `rcap` vs. opt-in `rarea`, `pstyle(p1bar..p3bar)` on `twoway rbar`, narrow-segment bar labels, sparse-node dense multi-line plots, `pci` vertical threshold dividers, and explicit `mlabel`/numeric-tick font boundaries).
+- Bumped dynamic cache namespace to `c(tmpdir)/acadfig_cache_v320` (`lp=v320`).
+
+---
+
 ## [3.1.0] — 2026-12-26
 
 ### Added

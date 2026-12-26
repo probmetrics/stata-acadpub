@@ -198,7 +198,7 @@ graph drop _all
 * BLOCK 3: AP-24 & T6b — Controlled fontscope(titles|labels), 6 guardrails & bloat
 * =============================================================================
 di as text _n "--- Block 3: AP-24 (fontscope, 6 guardrails, rollback & width bloat) ---"
-figset, preset(journal_cn)
+figset, preset(journal_cn) fontscope(titles)
 
 * Upfront validation (zero state leak)
 capture figset, fontscope(invalid_mode)

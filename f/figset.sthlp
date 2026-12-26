@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.1.0  26dec2026}{...}
+{* *! version 3.2.0  26dec2026}{...}
 {vieweralsosee "acadfig" "help acadfig"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "[G-2] graph set" "help graph_set"}{...}
@@ -13,7 +13,7 @@
 {viewerjumpto "Examples" "figset##examples"}{...}
 {viewerjumpto "Technical Remarks" "figset##remarks"}{...}
 {viewerjumpto "Author" "figset##author"}{...}
-{right:package {bf:acadfig} v3.1.0 ({browse "https://github.com/probmetrics/acadfig-stata":GitHub})}
+{right:package {bf:acadfig} v3.2.0 ({browse "https://github.com/probmetrics/acadfig-stata":GitHub})}
 {hline}
 {title:Title}
 
@@ -126,9 +126,10 @@ keeping bold {bf:(a)-(h)} / {bf:(A)-(H)} tags and uppercase acronyms (ATE, DID)
 upright; {opt nomathitalic} turns italics off{p_end}
 {synopt:{opt fontscope(string)}}mixed-font target scope (usable in
 {cmd:figset set}, {cmd:figset polish}, or unified {cmd:figset, ...}):
-{bf:titles} (default: titles, subtitles, facet {cmd:by()} subtitles, notes,
-axis titles, {cmd:text()}, colorbar {cmd:ztitle}, and legend labels) or
-{bf:labels} (opt-in: additionally rewrites non-ASCII custom/categorical axis
+{bf:titles} (default for general mixed modes: titles, subtitles, facet
+{cmd:by()} subtitles, notes, axis titles, {cmd:text()}, colorbar {cmd:ztitle},
+and legend labels) or {bf:labels} (default inside {cmd:preset(journal_cn)},
+opt-in elsewhere: additionally rewrites non-ASCII custom/categorical axis
 tick labels while preserving numeric ticks and exact {cmd:hbar} bar coordinates,
 with atomic rollback on write failure){p_end}
 {synoptline}
@@ -138,7 +139,15 @@ with atomic rollback on write failure){p_end}
 {synopt:{opt polish}}run post-plot CJK vertical-axis width compensation
 (reclaiming Stata's UTF-8 left whitespace bloat on horizontal Chinese charts),
 legend auto-layout & CJK centering, axis {cmd:noticks}/category text-gap
-protection, and active mixed-font text splitting on target graph{p_end}
+protection, tall multi-row {cmd:combinegraph_g} outer {cmd:title}/{cmd:note}
+hierarchy calibration (when {it:min(xsize, ysize) > 4.2 in}; idempotent and
+respects explicit custom {cmd:size()}), and active mixed-font text splitting on
+target graph{p_end}
+{synopt:{opt barbase}}zero the bottom margin of {cmd:plotregion1} so
+{cmd:twoway bar}, {cmd:twoway rbar}, and {cmd:histogram} sit flush on the
+X-axis without a hover gap while preserving top/left/right margins; on a
+{cmd:combinegraph_g}, applies selectively to embedded bar/histogram subplots
+only{p_end}
 {synopt:{opt panelstrip}}style subplot title(s) into cool-gray full-width header
 strips ({cmd:#F4F6F9} fill, {cmd:#DEE4EC} 0.16 outline, centered padding; size
 auto-calibrated across {bf:slides} 4.05, standalone 3.55, and compact subpanels
@@ -949,14 +958,17 @@ RGB), {cmd:r(bar1)}-{cmd:r(bar12)}, {cmd:r(barline1)}-{cmd:r(barline12)},
 {cmd:r(arealine1)}-{cmd:r(arealine12)}, {cmd:r(hist1)}-{cmd:r(hist12)},
 {cmd:r(histline1)}-{cmd:r(histline12)},
 {cmd:r(ci_area)}, {cmd:r(ci_arealine)}, {cmd:r(ci2_area)},
-{cmd:r(hist_fill)}, {cmd:r(hist_rim)}, {cmd:r(contour_begin)}, and
-{cmd:r(contour_end)}. Under {cmd:figset check}, {cmd:r()} returns
-{cmd:r(status)} ({cmd:"ok"}|{cmd:"warn"}|{cmd:"unchecked"}),
+{cmd:r(hist_fill)}, {cmd:r(hist_rim)}, {cmd:r(hist_baropt)},
+{cmd:r(ci_capopt)}, {cmd:r(ci2_capopt)}, semantic neutrals {cmd:r(shade)},
+{cmd:r(refline)}, {cmd:r(baseline)}, {cmd:r(ink)}, {cmd:r(muted_text)},
+{cmd:r(contour_begin)}, and {cmd:r(contour_end)}. Under {cmd:figset check},
+{cmd:r()} returns {cmd:r(status)} ({cmd:"ok"}|{cmd:"warn"}|{cmd:"unchecked"}),
 {cmd:r(warning_items)}, {cmd:r(unchecked_items)}, {cmd:r(n_warnings)},
 {cmd:r(n_unchecked)}, {cmd:r(printwidth_mm)}, {cmd:r(minfontsize_pt)},
 {cmd:r(declared_xsize)}, {cmd:r(declared_ysize)}, {cmd:r(bar_gray_min_gap)},
 {cmd:r(bar_gray_pair)}, {cmd:r(bar_lstar_min_gap)}, {cmd:r(bar_lstar_pair)},
-{cmd:r(png_width_px)}, {cmd:r(png_height_px)},
+{cmd:r(bar_base_gap)} (1 if {cmd:twoway bar}/{cmd:rbar} hovers above X-axis,
+0 if flush), {cmd:r(png_width_px)}, {cmd:r(png_height_px)},
 {cmd:r(png_phys_dpi)}, {cmd:r(png_effective_dpi)}, {cmd:r(png_print_dpi)},
 {cmd:r(pdf_width_in)}, {cmd:r(pdf_height_in)}, {cmd:r(pdf_fonts_embedded)},
 {cmd:r(pdf_fonts_unembedded)}, {cmd:r(pdf_min_font_pt)} (body min),
@@ -995,9 +1007,13 @@ Left intact under default {cmd:fontscope(titles)} (ASCII uses {cmd:Helvetica},
 CJK falls back to {cmd:HPDF*+DengXian}); unified into {bf:SimSun} +
 {bf:Times New Roman} across PNG, PDF, and reloaded GPH when opt-in
 {cmd:fontscope(labels)} is supplied.{p_end}
-{p 8 12 2}- {bf:Numeric axis ticks, blabel(bar), & mlabel()}: Not rewritten by
-{cmd:polish}; exported as unembedded PDF Base-14 {cmd:Helvetica} (SVG
-{cmd:'Helvetica'}).{p_end}
+{p 8 12 2}- {bf:Numeric axis ticks, blabel(bar), & mlabel()}: Left intact by
+{cmd:polish} by design (preserving Stata's native device fonts without altering
+persistent {cmd:graph set} preferences); exported as unembedded PDF Base-14
+{cmd:Helvetica} (SVG {cmd:'Helvetica'}). Authors requiring uniform serif
+digits across numeric ticks and {cmd:mlabel()} may explicitly invoke
+{cmd:font("Times New Roman")} for the session and revert via
+{cmd:figset restore}.{p_end}
 {p 8 12 2}- {bf:Subplots in graph combine}: Preserve whatever SMCL tags were
 locked by {cmd:figset, polish} prior to combining; running {cmd:polish} on
 the outer combined graph updates outer titles/notes only.{p_end}
@@ -1006,13 +1022,38 @@ programmatic {cmd:r()} readback in Stata and is left untouched in
 console/batch mode even when an explicit device font is requested.{p_end}
 
 {pstd}
-4. {it:Stata plotting quirks & practical usage boundaries (v3.1.0)}:
+4. {it:Stata plotting quirks & empirical best-practice recipes (v3.2.0)}:
 
-{p 8 12 2}- {bf:Borderless} {cmd:twoway rarea} {bf:CI bands}: Stata silently
-drops the interior fill of {cmd:twoway rarea} whenever {cmd:lcolor(none)} is
-specified. Always use {cmd:pstyle(ci)} / {cmd:pstyle(ci2)} (automatically
-borderless at {cmd:%20} under {bf:acadfig}), or pass {cmd:fcolor("`r(ci_area)'") lwidth(none)}
--- never {cmd:lcolor(none)}.{p_end}
+{p 8 12 2}- {bf:Unshaded clean} {cmd:rcap} {bf:intervals (default) vs. opt-in} {cmd:rarea} {bf:CI bands}:
+Use {cmd:pstyle(p1)}..{cmd:pstyle(p15)} on {cmd:twoway rcap}/{cmd:rspike}
+({cmd:(rcap lo hi x, pstyle(p1)) (connected y x, pstyle(p1))}) to inherit
+refined same-color {cmd:%72} solid whiskers ({cmd:0.22} default / {cmd:0.20}
+compact / {cmd:0.28} slides) across all 15 series with zero shaded fill and
+zero manual RGBs. To add an optional borderless {cmd:%20} CI cloud behind the
+whiskers, prepend {cmd:(rarea lo hi x, sort pstyle(ci))} or
+{cmd:pstyle(ci2)} (or pass {cmd:fcolor("`r(ci_area)'") lwidth(none)} -- never
+{cmd:lcolor(none)}, which causes Stata to drop the fill). Because
+{cmd:pstyle(ci)} keeps {cmd:linewidth ci_area none} for borderless
+{cmd:rarea}, pass {cmd:pstyle(p1)} or {cmd:lwidth(0.22)} if you use
+{cmd:twoway lfitci ..., ciplot(rcap)}.{p_end}
+{p 8 12 2}- {bf:White-seam} {cmd:twoway bar}/{cmd:rbar} {bf:& flush-zero baseline}:
+Pass {cmd:pstyle(p1bar)}, {cmd:pstyle(p2bar)}, {cmd:pstyle(p3bar)} (not
+{cmd:pstyle(p1)}) on {cmd:twoway bar}/{cmd:rbar} layers to inherit airy
+white-seam bar fills directly without querying RGBs; pair with
+{cmd:figset polish, barbase} (or {cmd:plotregion(margin(b=0))}) so bars sit
+flush on the X-axis. For narrow stacked segments, place tiny middle-segment
+labels beside the bar in matching series ink and float tiny top-segment labels
+above the cap. For dense {cmd:twoway bar} bunching histograms, unpack
+{cmd:r(hist_baropt)} alongside {cmd:r(shade)} and {cmd:r(refline)} from
+{cmd:figset colors}.{p_end}
+{p 8 12 2}- {bf:Dense multi-line plots, ranked-bar cutoffs & aligned combines}:
+When plotting 20+ discrete periods across multiple converging series, draw
+{cmd:connected ... if mk} at spaced intervals plus endpoints to prevent marker
+clumping while keeping combined line+marker legend keys. On densely labeled
+ranked bars, replace horizontal {cmd:yline()} cutoffs that slice through bar
+value labels with a short vertical dashed divider ({cmd:pci}) placed between
+adjacent bars plus a whitespace callout. In side-by-side {cmd:graph combine}
+panels, match legend row counts across subplots so X-axis baselines stay level.{p_end}
 {p 8 12 2}- {bf:Multi-group overlaid} {cmd:twoway histogram}: Native
 {cmd:twoway (histogram x1) (histogram x2)} defaults both layers to the single
 {cmd:histogram} style; attach {cmd:pstyle(p1)} / {cmd:pstyle(p2)} or query
@@ -1057,7 +1098,7 @@ Jann's {bf:grstyle}/{bf:palettes}/{bf:colrspace}, Masataka Okabe & Kei Ito's
 CUD, and Paul Tol's scientific color schemes.
 
 {pstd}
-Package {bf:acadfig} ({cmd:figset} and scheme {bf:acadfig}) v3.1.0, MIT
+Package {bf:acadfig} ({cmd:figset} and scheme {bf:acadfig}) v3.2.0, MIT
 License.{break}
 Maintainer: {browse "https://github.com/probmetrics":probmetrics}{break}
 Repository:

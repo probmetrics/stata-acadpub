@@ -2,9 +2,9 @@
 * run_all_tests.do — Master Isolated Regression Runner for acadfig / figset
 *
 * Usage (run from repository root containing f/figset.ado):
-*   do tests/run_all_tests.do          // Run all 14 Stata verification suites
+*   do tests/run_all_tests.do          // Run all 15 Stata verification suites
 *   do tests/run_all_tests.do core     // Zero-third-party core only (skips T9)
-*   do tests/run_all_tests.do recent   // Fast check: v2.6.0 + v2.7.0 + SVG/EPS + v3.1.0
+*   do tests/run_all_tests.do recent   // Fast check: v2.6.0 + v2.7.0 + SVG/EPS + v3.1.0 + v3.2.0
 *
 * Companion Windows PowerShell PDF/pixel audits (optional, run after tests):
 *   powershell -ExecutionPolicy Bypass -File tests/verify_t3_artifacts.ps1
@@ -31,13 +31,13 @@ if !inlist("`mode'", "all", "core", "recent") {
 }
 
 if "`mode'" == "recent" {
-    local suites "test_v260_visual_globals.do test_v270_fillstyle_contrast.do test_svg_eps_edges.do test_v310_airy_editorial.do"
+    local suites "test_v260_visual_globals.do test_v270_fillstyle_contrast.do test_svg_eps_edges.do test_v310_airy_editorial.do test_v320_empirical_polish.do"
 }
 else if "`mode'" == "core" {
-    local suites "audit_palettes.do test_t1_text_integrity.do test_t2_env_options_export.do test_t3_publication_quality.do test_stage3_perf_colors_export.do test_stage4_subcmd_check.do test_v250_stage1_p0.do test_v250_stage2.do test_v250_stage3.do test_v260_visual_globals.do test_v270_fillstyle_contrast.do test_svg_eps_edges.do test_v310_airy_editorial.do"
+    local suites "audit_palettes.do test_t1_text_integrity.do test_t2_env_options_export.do test_t3_publication_quality.do test_stage3_perf_colors_export.do test_stage4_subcmd_check.do test_v250_stage1_p0.do test_v250_stage2.do test_v250_stage3.do test_v260_visual_globals.do test_v270_fillstyle_contrast.do test_svg_eps_edges.do test_v310_airy_editorial.do test_v320_empirical_polish.do"
 }
 else {
-    local suites "audit_palettes.do test_t1_text_integrity.do test_t2_env_options_export.do test_t3_publication_quality.do test_stage3_perf_colors_export.do test_stage4_subcmd_check.do test_v250_stage1_p0.do test_v250_stage2.do test_v250_stage3.do test_v250_t9_thirdparty.do test_v260_visual_globals.do test_v270_fillstyle_contrast.do test_svg_eps_edges.do test_v310_airy_editorial.do"
+    local suites "audit_palettes.do test_t1_text_integrity.do test_t2_env_options_export.do test_t3_publication_quality.do test_stage3_perf_colors_export.do test_stage4_subcmd_check.do test_v250_stage1_p0.do test_v250_stage2.do test_v250_stage3.do test_v250_t9_thirdparty.do test_v260_visual_globals.do test_v270_fillstyle_contrast.do test_svg_eps_edges.do test_v310_airy_editorial.do test_v320_empirical_polish.do"
 }
 
 local n_total : word count `suites'
